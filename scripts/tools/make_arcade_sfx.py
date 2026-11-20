@@ -146,22 +146,31 @@ SOUNDS = {}
 # and still sit in the music. The first version was in E major with C major jingles and it
 # sounded off against the music. If the music changes key, change the notes here to match.
 #
-# Coins: the two-note chime everybody knows (B5 -> E6, both in the key). After the first coin
-# of a streak AudioManager plays coin_tick, ONE clean note, stepping up the pentatonic in exact
-# semitones (see COIN_LADDER_SEMITONES there). One note per coin, so overlapping tails are
-# always a third or a fourth apart, never a clash.
-SOUNDS["coin_1"] = finish(seq([("B5", 0.07), ("E6", 0.30)], rate=11.0, duty=0.5), drive=1.0)
-SOUNDS["coin_2"] = finish(seq([("B5", 0.07), ("E6", 0.30)], rate=12.0, duty=0.25), drive=1.0)
-# Base note E6. Soft-edged (triangle and sine with a little square) so the top of the ladder,
-# an octave up, rings instead of piercing.
-SOUNDS["coin_tick"] = finish(mix(
-    (note("E6", 0.24, wave_fn=triangle, rate=15.0), 0.0, 1.0),
-    (note("E6", 0.24, wave_fn=square, rate=22.0, duty=0.25), 0.0, 0.22),
-    (note("E7", 0.16, wave_fn=sine, rate=22.0), 0.0, 0.30)), drive=1.0)
+# Coins: the first coin of a streak plays coin_1 / coin_2, every coin after it plays coin_tick,
+# ONE clean note, stepping up the pentatonic in exact semitones (see COIN_LADDER_SEMITONES in
+# AudioManager). One note per coin, so overlapping tails are a third or a fourth apart.
+# ONE voice for every coin sound (20/11, second pass): the first version had a bright square
+# chime for the first coin and a soft triangle note for the rest, and the streak sounded like
+# two instruments. coin_voice() is that single instrument: triangle body, a little square for
+# bite, a sine an octave up for sparkle.
+def coin_voice(name, dur=0.24, rate=15.0):
+    return mix(
+        (note(name, dur, wave_fn=triangle, rate=rate), 0.0, 1.0),
+        (note(name, dur, wave_fn=square, rate=rate * 1.45, duty=0.25), 0.0, 0.22),
+        (note(hz(name) * 2.0, dur * 0.67, wave_fn=sine, rate=rate * 1.45), 0.0, 0.30))
+
+
+# The streak note AudioManager steps up the scale. Base note E6.
+SOUNDS["coin_tick"] = finish(coin_voice("E6"), drive=1.0)
+# First coin of a streak: the same note with a quick grace note a fourth below (B5 -> E6, the
+# classic coin shape), so it reads as "coin" and the climb carries straight on from it.
+SOUNDS["coin_1"] = finish(mix((coin_voice("B5", 0.07, 26.0), 0.0, 0.8), (coin_voice("E6"), 0.06, 1.0)), drive=1.0)
+SOUNDS["coin_2"] = finish(mix((coin_voice("B5", 0.06, 30.0), 0.0, 0.65), (coin_voice("E6", 0.26, 14.0), 0.05, 1.0)), drive=1.0)
+# Big coin: the same voice running up a G major chord, with a low octave under it.
 SOUNDS["coin_big"] = finish(mix(
-    (seq([("D6", 0.05), ("G6", 0.05), ("B6", 0.05), ("D7", 0.34)], rate=8.0, duty=0.25), 0.0, 1.0),
-    (seq([("D5", 0.05), ("G5", 0.05), ("B5", 0.05), ("D6", 0.34)], wave_fn=triangle, rate=7.0), 0.0, 0.5),
-    (note("G7", 0.22, wave_fn=sine, rate=14.0), 0.17, 0.22)), drive=1.0)
+    (coin_voice("D6", 0.07, 24.0), 0.0, 0.9), (coin_voice("G6", 0.07, 24.0), 0.05, 0.9),
+    (coin_voice("B6", 0.07, 24.0), 0.10, 0.9), (coin_voice("D7", 0.36, 8.0), 0.15, 1.0),
+    (seq([("D5", 0.05), ("G5", 0.05), ("B5", 0.05), ("D6", 0.34)], wave_fn=triangle, rate=7.0), 0.0, 0.45)), drive=1.0)
 
 # Weapon power-ups: one identity per weapon, all rising.
 SOUNDS["power_phaser"] = finish(mix(
