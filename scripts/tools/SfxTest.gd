@@ -63,31 +63,21 @@ func _ready() -> void:
 	_check(AudioManager.next_coin_streak(t) == 1, "a quick second coin is step 1")
 	t += gap + 1
 	_check(AudioManager.next_coin_streak(t) == 0, "streak resets after a gap")
-	# Every step is a whole number of semitones and a note of the music's key:
-	# G major pentatonic (G A B D E), counted from the tick's base note E6.
-	var in_key: Array[int] = [0, 3, 5, 7, 10]     # E G A B D as semitones above E
-	var prev_semis: int = 0
-	var climbing: bool = true
-	var ladder_len: int = AudioManager.COIN_LADDER_SEMITONES.size()
-	for streak in range(1, 40):
-		var semis: int = AudioManager.coin_semitones_for_streak(streak)
-		_check(in_key.has(semis % 12), "streak %d: %d semitones is in the key" % [streak, semis])
-		_check(semis <= 12, "streak %d never goes above one octave (%d)" % [streak, semis])
-		if streak <= ladder_len:
-			if semis <= prev_semis:
-				climbing = false
-			prev_semis = semis
-		var ratio: float = AudioManager.semitone_ratio(semis)
-		_check(is_equal_approx(ratio, pow(2.0, semis / 12.0)), "ratio for %d semitones" % semis)
-	_check(climbing, "the ladder only goes up")
+	# One file per step; the first coin is step 0, the climb only goes up, and
+	# after the top it turns over the last three steps.
+	var steps: int = (AudioManager.PICKUP_SFX[&"coin"][0] as Array).size()
+	_check(steps == 9, "nine coin steps, got %d" % steps)
+	_check(AudioManager.coin_step_for_streak(0, steps) == 0, "the first coin is step 0, the same bell as the rest")
+	var rising: bool = true
+	for streak in range(1, steps):
+		if AudioManager.coin_step_for_streak(streak, steps) != AudioManager.coin_step_for_streak(streak - 1, steps) + 1:
+			rising = false
+	_check(rising, "each coin in a streak is exactly one step up")
+	for streak in range(steps, steps + 30):
+		var s: int = AudioManager.coin_step_for_streak(streak, steps)
+		_check(s >= steps - AudioManager.COIN_TOP_LOOP and s < steps, "streak %d stays in the top three (%d)" % [streak, s])
+	_check(AudioManager.coin_step_for_streak(steps, steps) == steps - 3, "after the top it starts the loop again")
 	_check(is_equal_approx(AudioManager.semitone_ratio(12), 2.0), "an octave doubles the speed")
-	# No two neighbouring steps are a semitone or a tritone apart (the clashes)
-	var clash: int = 0
-	for streak in range(1, 30):
-		var d: int = absi(AudioManager.coin_semitones_for_streak(streak + 1) - AudioManager.coin_semitones_for_streak(streak))
-		if d == 1 or d == 6 or d == 11:
-			clash += 1
-	_check(clash == 0, "no clashing neighbours in the climb (%d found)" % clash)
 	for s in AudioManager.COMBO_TIER_SEMITONES:
 		_check([0, 5, 7].has(s), "combo tiers sit on the key's main chords")
 

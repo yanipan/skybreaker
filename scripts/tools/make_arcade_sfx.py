@@ -146,31 +146,44 @@ SOUNDS = {}
 # and still sit in the music. The first version was in E major with C major jingles and it
 # sounded off against the music. If the music changes key, change the notes here to match.
 #
-# Coins: the first coin of a streak plays coin_1 / coin_2, every coin after it plays coin_tick,
-# ONE clean note, stepping up the pentatonic in exact semitones (see COIN_LADDER_SEMITONES in
-# AudioManager). One note per coin, so overlapping tails are a third or a fourth apart.
-# ONE voice for every coin sound (20/11, second pass): the first version had a bright square
-# chime for the first coin and a soft triangle note for the rest, and the streak sounded like
-# two instruments. coin_voice() is that single instrument: triangle body, a little square for
-# bite, a sine an octave up for sparkle.
-def coin_voice(name, dur=0.24, rate=15.0):
-    return mix(
-        (note(name, dur, wave_fn=triangle, rate=rate), 0.0, 1.0),
-        (note(name, dur, wave_fn=square, rate=rate * 1.45, duty=0.25), 0.0, 0.22),
-        (note(hz(name) * 2.0, dur * 0.67, wave_fn=sine, rate=rate * 1.45), 0.0, 0.30))
+# Coins (20/11, third pass, after Yaniv's "think Subway Surfers"): ONE sound for every coin,
+# the first included, and a rich one. coin_bell() is a small metal bell: a fundamental with
+# overtones that are deliberately not whole multiples (that is what makes a bell ring like
+# metal and not like an organ), every partial doubled a hair out of tune for shimmer, a tiny
+# bright click on the attack, and two quiet echoes for a sense of space.
+# The streak is nine separate files, coin_step_0 .. coin_step_8, one per note of the climb
+# (G5 A5 B5 D6 E6 G6 A6 B6 D7, the pentatonic of the music's key). Separate files, not one
+# file sped up: speeding a sample up also shortens it, so high coins would turn into clicks.
+BELL_PARTIALS = ((1.0, 1.0, 8.0), (2.0, 0.55, 11.0), (3.01, 0.30, 15.0), (4.17, 0.24, 19.0), (5.43, 0.15, 25.0), (6.79, 0.09, 31.0))
 
 
-# The streak note AudioManager steps up the scale. Base note E6.
-SOUNDS["coin_tick"] = finish(coin_voice("E6"), drive=1.0)
-# First coin of a streak: the same note with a quick grace note a fourth below (B5 -> E6, the
-# classic coin shape), so it reads as "coin" and the climb carries straight on from it.
-SOUNDS["coin_1"] = finish(mix((coin_voice("B5", 0.07, 26.0), 0.0, 0.8), (coin_voice("E6"), 0.06, 1.0)), drive=1.0)
-SOUNDS["coin_2"] = finish(mix((coin_voice("B5", 0.06, 30.0), 0.0, 0.65), (coin_voice("E6", 0.26, 14.0), 0.05, 1.0)), drive=1.0)
-# Big coin: the same voice running up a G major chord, with a low octave under it.
+def coin_bell(name_or_hz, dur=0.42, gain_hi=1.0):
+    f0 = hz(name_or_hz) if isinstance(name_or_hz, str) else float(name_or_hz)
+    t = t_axis(dur)
+    body = np.zeros(len(t))
+    for mult, gain, rate in BELL_PARTIALS:
+        f = f0 * mult
+        if f > 15000:
+            continue
+        g = gain * (gain_hi if mult > 1.5 else 1.0)
+        env = np.minimum(1.0, t / 0.002) * np.exp(-rate * t)
+        body += g * 0.5 * (np.sin(2 * np.pi * f * 1.0022 * t) + np.sin(2 * np.pi * f * 0.9978 * t)) * env
+    rng = np.random.default_rng(int(f0))
+    click = rng.uniform(-1, 1, int(SR * 0.007))
+    click = (click - lowpass(click, 3500)) * np.linspace(1.0, 0.0, len(click))      # keep only the bright part
+    out = mix((body, 0.0, 1.0), (click, 0.0, 0.32))
+    # two soft echoes: the "room" that makes it sound expensive
+    return mix((out, 0.0, 1.0), (out, 0.072, 0.20), (out, 0.150, 0.09))
+
+
+COIN_STEPS = ("G5", "A5", "B5", "D6", "E6", "G6", "A6", "B6", "D7")
+for _i, _n in enumerate(COIN_STEPS):
+    # the higher the note, the less of the very top it needs
+    SOUNDS["coin_step_%d" % _i] = finish(coin_bell(_n, gain_hi=1.0 - 0.045 * _i), drive=1.0)
+# Big coin: the same bell rolling up a G major chord and ringing on the top note.
 SOUNDS["coin_big"] = finish(mix(
-    (coin_voice("D6", 0.07, 24.0), 0.0, 0.9), (coin_voice("G6", 0.07, 24.0), 0.05, 0.9),
-    (coin_voice("B6", 0.07, 24.0), 0.10, 0.9), (coin_voice("D7", 0.36, 8.0), 0.15, 1.0),
-    (seq([("D5", 0.05), ("G5", 0.05), ("B5", 0.05), ("D6", 0.34)], wave_fn=triangle, rate=7.0), 0.0, 0.45)), drive=1.0)
+    (coin_bell("G5", 0.30), 0.0, 0.8), (coin_bell("B5", 0.30), 0.055, 0.8), (coin_bell("D6", 0.30), 0.11, 0.85),
+    (coin_bell("G6", 0.55), 0.165, 1.0), (coin_bell("D7", 0.40, 0.7), 0.22, 0.35)), drive=1.0)
 
 # Weapon power-ups: one identity per weapon, all rising.
 SOUNDS["power_phaser"] = finish(mix(

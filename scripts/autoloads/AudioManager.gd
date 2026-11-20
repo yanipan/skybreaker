@@ -87,8 +87,9 @@ const SFX_SHIELD_HIT: AudioStream = null
 const ARCADE_DIR: String = "res://assets/audio/sfx/arcade/"
 ## kind -> [file names without extension, volume dB]
 const PICKUP_SFX: Dictionary = {
-	&"coin": [["coin_1", "coin_2"], -6.0],
-	&"coin_tick": [["coin_tick"], -6.0],
+	## One bell, nine notes: the same sound for every coin, a step higher each time.
+	&"coin": [["coin_step_0", "coin_step_1", "coin_step_2", "coin_step_3", "coin_step_4",
+		"coin_step_5", "coin_step_6", "coin_step_7", "coin_step_8"], -6.0],
 	&"coin_big": [["coin_big"], -4.0],
 	&"power_phaser": [["power_phaser"], -4.0],
 	&"power_beam": [["power_beam"], -4.0],
@@ -123,14 +124,11 @@ const COIN_BIG_VALUE: int = 30
 ## Coins picked up within this gap of each other climb in pitch; the next
 ## lone coin starts with the chime again.
 const COIN_STREAK_GAP_MS: int = 650
-## The climb, in SEMITONES above the tick's base note (E6): G6 A6 B6 D7 E7,
-## the pentatonic of the music's key (G major). Exact semitones on purpose:
-## the first version climbed in equal 5.5% steps, which is not a musical
-## interval, so every coin landed between notes and sounded out of tune.
-const COIN_LADDER_SEMITONES: Array[int] = [3, 5, 7, 10, 12]
-## After the top of the ladder the streak keeps turning over these three
-## (B6 D7 E7): still rising, never getting shrill.
-const COIN_TOP_LOOP_SEMITONES: Array[int] = [7, 10, 12]
+## The climb is nine files, coin_step_0 .. coin_step_8 (G5 A5 B5 D6 E6 G6 A6 B6
+## D7: the pentatonic of the music's key, G major). The first coin of a streak
+## is step 0, the same bell as all the others. After the top the streak keeps
+## turning over the last three notes: still rising, never shrill.
+const COIN_TOP_LOOP: int = 3
 ## Kill-combo callout: the same climb played on G, then C, then D (I, IV, V
 ## of G major), in semitones.
 const COMBO_TIER_SEMITONES: Array[int] = [0, 5, 7]
@@ -217,7 +215,8 @@ func warm_assets() -> void:
 		_PATH_PLAYER_SHOT, _PATH_COIN_PICKUP, _PATH_TORPEDO_FIRE,
 		_PATH_TORPEDO_EXPLOSION, _PATH_TAKING_IMPACT, _PATH_SPACESHIP_EXPLODING,
 		_PATH_POWERUP_ZAP, _PATH_BEAM, _PATH_MISSILE_LAUNCH,
-		ARCADE_DIR + "coin_1.wav", ARCADE_DIR + "coin_2.wav", ARCADE_DIR + "coin_tick.wav",
+		ARCADE_DIR + "coin_step_0.wav", ARCADE_DIR + "coin_step_1.wav", ARCADE_DIR + "coin_step_2.wav",
+		ARCADE_DIR + "coin_step_3.wav", ARCADE_DIR + "coin_step_4.wav",
 		ARCADE_DIR + "explosion_small_1.wav", ARCADE_DIR + "explosion_small_2.wav",
 		ARCADE_DIR + "explosion_small_3.wav", ARCADE_DIR + "explosion_small_4.wav",
 		ARCADE_DIR + "explosion_medium_1.wav", ARCADE_DIR + "explosion_medium_2.wav",
@@ -253,14 +252,13 @@ func semitone_ratio(semitones: int) -> float:
 	return pow(2.0, float(semitones) / 12.0)
 
 
-## Semitones above the tick's base note for the coin at this place in a
-## streak (1 = the second coin). The first coin (0) plays the chime instead.
-func coin_semitones_for_streak(streak: int) -> int:
-	if streak <= 0:
-		return 0
-	if streak <= COIN_LADDER_SEMITONES.size():
-		return COIN_LADDER_SEMITONES[streak - 1]
-	return COIN_TOP_LOOP_SEMITONES[(streak - COIN_LADDER_SEMITONES.size() - 1) % COIN_TOP_LOOP_SEMITONES.size()]
+## Which of the coin files plays for the coin at this place in a streak
+## (0 = the first coin). `steps` is how many files there are.
+func coin_step_for_streak(streak: int, steps: int) -> int:
+	if streak < steps:
+		return maxi(streak, 0)
+	var loop: int = mini(COIN_TOP_LOOP, steps)
+	return steps - loop + (streak - steps) % loop
 
 
 ## Advances the coin streak and returns its new length minus one (0 = this
@@ -285,11 +283,11 @@ func play_pickup(kind: StringName, value: int = 0) -> bool:
 	var volume: float = PICKUP_SFX[kind][1]
 	if kind == &"coin" or kind == &"coin_big":
 		var streak: int = next_coin_streak(Time.get_ticks_msec())
-		# First coin: the chime. Coins that follow quickly: one clean note each,
-		# climbing the scale. A big coin always plays its own flourish.
-		if kind == &"coin" and streak > 0:
-			var semis: int = coin_semitones_for_streak(streak)
-			play_sfx(_arcade_stream("coin_tick"), PICKUP_SFX[&"coin_tick"][1] - 0.2 * float(semis), semitone_ratio(semis))
+		# Every coin is the same bell; each one in a streak is the next note up.
+		# A big coin plays its own flourish (and still counts toward the streak).
+		if kind == &"coin":
+			var step: int = coin_step_for_streak(streak, files.size())
+			play_sfx(_arcade_stream(files[step]), volume - 0.25 * float(step), 1.0)
 			return true
 	play_sfx(_arcade_stream(files[pick_variant(kind, files.size())]), volume, 1.0)
 	return true

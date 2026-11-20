@@ -104,9 +104,11 @@ assets/audio/
   sfx/arcade/  — 33 synthesized one-shots (20/11): pickups, shop, explosions, combo callouts. ALL PITCHED SOUNDS ARE IN G MAJOR, the key of basic-bg-music.mp3
                  (measured with a chroma analysis); keep new ones in G major pentatonic (G A B D E) or they clash with the music. Made by scripts/tools/make_arcade_sfx.py (numpy);
                  played through AudioManager.play_pickup(kind, value) and play_explosion(kind, radius), never play_sfx directly.
-                 EnemyExplosion plays its own sound (`sound` = auto / rock / part / none). Coin streak: chime first, then one `coin_tick` note per coin
-                 climbing the pentatonic in EXACT semitones (`AudioManager.COIN_LADDER_SEMITONES`); never scale pitch by a plain percentage, it lands between notes.
-                 Test: scenes/tools/SfxTest.tscn (258 checks)
+                 EnemyExplosion plays its own sound (`sound` = auto / rock / part / none). Coins: ONE bell for every coin, the first included
+                 (`coin_bell()` in the generator: non-whole overtones, doubled partials, click, two echoes), as nine files `coin_step_0..8`
+                 up the pentatonic; a streak plays the next file each coin, then loops the top three. Two earlier tries failed with Yaniv:
+                 a square chime first + soft note after (two instruments), and a plain triangle voice (not rich enough). Reference he gave: Subway Surfers.
+                 Test: scenes/tools/SfxTest.tscn (183 checks)
 
 assets/fonts/
 ```
