@@ -15,6 +15,7 @@ Solo project by Yaniv. Nearly complete — bug fix + fire-balance pass remaining
 | `EventBus` | `scripts/autoloads/EventBus.gd` | All cross-system signals. Emit here instead of coupling nodes |
 | `AudioManager` | `scripts/autoloads/AudioManager.gd` | SFX + music |
 | `Fonts` | `scripts/autoloads/Fonts.gd` | Font resources |
+| `Juice` | `scripts/autoloads/Juice.gd` | Game feel (20/11): kill combos + callouts, hit-stop, screen flash, floating words, sparkles, staged boss death, coin scatter. Picture and sound only: never changes score, damage or a drop's total |
 
 ### Scene Tree
 ```
@@ -99,6 +100,10 @@ assets/sprites/
 assets/audio/
   music/       — sector tracks
   sfx/         — sound effects
+  sfx/arcade/  — 30 synthesized one-shots (20/11): pickups, shop, explosions. Made by scripts/tools/make_arcade_sfx.py (numpy);
+                 played through AudioManager.play_pickup(kind, value) and play_explosion(kind, radius), never play_sfx directly.
+                 EnemyExplosion plays its own sound (`sound` = auto / rock / part / none). Coins climb in pitch when picked up in a row.
+                 Test: scenes/tools/SfxTest.tscn (125 checks)
 
 assets/fonts/
 ```
@@ -128,6 +133,15 @@ assets/fonts/
 - A cutscene beat plays `assets/cutscenes/<image_file>.ogv` when it exists (one per cutscene: intro launch 10 s, acts 1-5 6 s each, ending 10 s). Godot plays only Ogg Theora: convert with `scripts/tools/clip_to_ogv.sh clip.mp4 out.ogv 5` (720 wide, quality 5, no audio, about 2 MB per 10 s).
 - Clips are generated from the existing stills (image-to-video) with the translate skill's `art.mjs --engine grok --video --image still.png --duration 6|10`; see docs/ART_PROMPTS_24.md. Always check frames before installing.
 - `scenes/tools/CutsceneVideoShot.tscn` (windowed) proves a clip plays, covers the screen and sets the beat length.
+
+## Game feel (20/11, `Juice` autoload; test `JuiceTest.tscn` 112 checks)
+- Route reactions through `Juice`: `kill_feedback(pos, size, parent, mine)` on every enemy death (shake with some luck in it, combo count, callout at 3 / 5 / 8 / 12 / 16 / 20 then every 10, a 45 ms freeze for enemies of size 108+), `boss_death(...)` (flash, 120 ms freeze, seven delayed blasts, DESTROYED!), `pickup_feedback(...)` (sparkle + words on the ship), `popup`, `sparkle`, `shake`, `flash`.
+- Combos pay NOTHING (no score, no money): the leaderboard server caps score per sector, so anything that adds score would flag honest runs.
+- Money drops of 10+ scatter into 2 to 4 coins (15% chance of two more) that sum to the same value: `Juice.split_coins`. Solo only; co-op and the room server keep one coin because the server owns drops.
+- `hit_stop` only ever changes a time scale of exactly 1.0, and is off in co-op, in headless runs and on the dedicated server. Do not call `Engine.time_scale` for feel anywhere else.
+- `EnemyExplosion` rolls extras per burst (10% white-blue critical, double ring, rays, follow-up pops); `ScorePopup` takes `text` / `font_size`, tilts, drifts and overshoots; Main's shake is two sines per axis and adds up over a chain of kills (capped at 22).
+- `Juice.effects_scale` (1.0) is the hook for a "reduce effects" setting; it is not in the settings screen yet.
+- Known before this work, not caused by it: `NetClientTest` 19 of 21 and `BossNetTest` 14 of 15 on a clean checkout of 0084e93.
 
 ## Performance (measure, do not guess)
 - `godot --headless --fixed-fps 60 --path . res://scenes/tools/PerfProbe.tscn` prints CPU ms per frame on a busy sector 24 (ship untouchable, firing). 9/11: 4.30 ms -> 2.26 ms on the M-series Mac after the shot pass.

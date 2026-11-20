@@ -160,6 +160,7 @@ func _on_area_entered(area: Area2D) -> void:
 		# small fireball on every impact so missiles feel like they land
 		# (deferred: this runs inside a physics callback).
 		var burst: EnemyExplosion = preload("res://scripts/EnemyExplosion.gd").new()
+		burst.sound = &"none"   # one per missile impact: the launch and the kill carry the sound
 		burst.position = global_position
 		burst.burst_radius = IMPACT_BURST_RADIUS
 		burst.lifetime = 0.42

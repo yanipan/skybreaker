@@ -1,0 +1,291 @@
+extends Node
+## Game feel: the "more dramatic, less predictable" layer (20/11).
+##
+## Everything here is picture and sound only. It never changes score, damage,
+## the total value of a drop, or anything the leaderboard server checks. Kill
+## combos are a display: they pay nothing.
+##
+## One place decides how big a reaction is, so the game stays in proportion:
+## a grunt gets a pop, a tank gets a short freeze, a boss gets the whole show.
+
+const ScorePopupScript := preload("res://scripts/ScorePopup.gd")
+const SparkleBurstScript := preload("res://scripts/SparkleBurst.gd")
+const EnemyExplosionScript := preload("res://scripts/EnemyExplosion.gd")
+
+## Kills closer together than this keep the combo alive.
+const COMBO_WINDOW_MS: int = 1700
+## A callout appears when the combo reaches one of these, then every 10 kills.
+const COMBO_MILESTONES: Array[int] = [3, 5, 8, 12, 16, 20]
+## Callout words by tier; one is picked at random so the same combo does not
+## always say the same thing.
+const COMBO_WORDS: Array = [
+	["NICE!", "SWEET!", "BOOM!"],
+	["GREAT!", "ON FIRE!", "SMASH!"],
+	["AWESOME!", "WILD!", "SAVAGE!"],
+	["UNSTOPPABLE!", "RAMPAGE!", "LEGEND!"],
+]
+const COMBO_COLORS: Array[Color] = [
+	Color(1.0, 0.95, 0.55), Color(1.0, 0.75, 0.25), Color(1.0, 0.5, 0.25), Color(1.0, 0.35, 0.75),
+]
+## Enemies at least this big freeze the game for a moment when they die.
+const HEAVY_SIZE: float = 108.0
+const HIT_STOP_HEAVY_SECS: float = 0.045
+const HIT_STOP_BOSS_SECS: float = 0.12
+const HIT_STOP_SCALE: float = 0.08
+## A money drop worth at least this much may scatter into several coins.
+const SPLIT_MIN_VALUE: int = 10
+## Chance that a scattering drop becomes a "jackpot" with two extra coins.
+## Same total money either way.
+const JACKPOT_CHANCE: float = 0.15
+
+## 1.0 = full effects, 0.0 = none. Hook for a "reduce effects" setting: shake,
+## freeze and flash all multiply by it. Not in the settings screen yet.
+var effects_scale: float = 1.0
+
+var combo: int = 0
+var best_combo: int = 0
+var _combo_last_ms: int = -100000
+var _hit_stop_id: int = 0
+var _flash_layer: CanvasLayer
+var _flash_rect: ColorRect
+var _flash_tween: Tween
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_flash_layer = CanvasLayer.new()
+	_flash_layer.layer = 90
+	add_child(_flash_layer)
+	_flash_rect = ColorRect.new()
+	_flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash_rect.color = Color(1, 1, 1, 0)
+	_flash_layer.add_child(_flash_rect)
+
+
+## True where freezes and scatter are safe: a solo game on a real screen.
+## Co-op must stay in step with the server, the room server has no screen,
+## and headless tests count frames.
+func _solo_on_screen() -> bool:
+	return Net.mode == Net.Mode.OFF and DisplayServer.get_name() != "headless" \
+		and not OS.has_feature("dedicated_server")
+
+
+# ── combo ─────────────────────────────────────────────────────────────────────
+
+## Counts a kill and returns the combo it brings. `now_ms` is a parameter so
+## the test can drive the clock.
+func register_kill(now_ms: int) -> int:
+	if now_ms - _combo_last_ms <= COMBO_WINDOW_MS:
+		combo += 1
+	else:
+		combo = 1
+	_combo_last_ms = now_ms
+	best_combo = maxi(best_combo, combo)
+	return combo
+
+
+func reset_combo() -> void:
+	combo = 0
+	_combo_last_ms = -100000
+
+
+func is_milestone(c: int) -> bool:
+	if COMBO_MILESTONES.has(c):
+		return true
+	return c > COMBO_MILESTONES[-1] and c % 10 == 0
+
+
+## 0..3: which word list, colour and sound a combo of `c` uses.
+func combo_tier(c: int) -> int:
+	if c >= 20:
+		return 3
+	if c >= 12:
+		return 2
+	if c >= 5:
+		return 1
+	return 0
+
+
+func combo_text(c: int) -> String:
+	var words: Array = COMBO_WORDS[combo_tier(c)]
+	return "x%d %s" % [c, words[randi() % words.size()]]
+
+
+# ── reactions ─────────────────────────────────────────────────────────────────
+
+## An enemy died at `pos`. `mine` is false for a partner's kill in co-op.
+func kill_feedback(pos: Vector2, size: float, parent: Node, mine: bool = true) -> void:
+	shake(clampf(size / 15.0, 2.5, 10.0) * (1.0 if mine else 0.5), 0.2)
+	if not mine:
+		return
+	var c: int = register_kill(Time.get_ticks_msec())
+	if is_milestone(c) and parent != null and is_instance_valid(parent):
+		var tier: int = combo_tier(c)
+		popup(parent, pos + Vector2(0, -size * 0.7), combo_text(c), COMBO_COLORS[tier], 30 + 5 * tier, 1.25)
+		AudioManager.play_combo(tier)
+		shake(4.0 + 2.5 * tier, 0.22)
+	if size >= HEAVY_SIZE:
+		hit_stop(HIT_STOP_HEAVY_SECS)
+
+
+## Screen shake with a little luck in it, so two identical kills differ.
+func shake(intensity: float, duration: float) -> void:
+	if effects_scale <= 0.0:
+		return
+	EventBus.screen_shake_requested.emit(intensity * randf_range(0.8, 1.25) * effects_scale, duration * randf_range(0.9, 1.2))
+
+
+## Freeze the game for a moment (real time). Skipped in co-op, in headless
+## runs, and whenever something else already owns the time scale (the death
+## slow-motion, a soak test): only a scale of exactly 1.0 is ever changed, and
+## only the newest call restores it.
+func hit_stop(duration: float, slow: float = HIT_STOP_SCALE) -> void:
+	if effects_scale <= 0.0 or not _solo_on_screen():
+		return
+	if not is_equal_approx(Engine.time_scale, 1.0) and _hit_stop_id == 0:
+		return
+	_hit_stop_id += 1
+	var my_id: int = _hit_stop_id
+	Engine.time_scale = slow
+	await get_tree().create_timer(duration * effects_scale, true, false, true).timeout
+	if my_id == _hit_stop_id:
+		Engine.time_scale = 1.0
+		_hit_stop_id = 0
+
+
+## One soft full-screen flash. Never called more than once per boss death, so
+## it stays far under three flashes a second.
+func flash(color: Color, alpha: float = 0.45, secs: float = 0.3) -> void:
+	if effects_scale <= 0.0 or _flash_rect == null:
+		return
+	if _flash_tween != null and _flash_tween.is_valid():
+		_flash_tween.kill()
+	_flash_rect.color = Color(color.r, color.g, color.b, alpha * effects_scale)
+	_flash_tween = create_tween()
+	_flash_tween.set_ignore_time_scale(true)
+	_flash_tween.tween_property(_flash_rect, "color:a", 0.0, secs).set_ease(Tween.EASE_OUT)
+
+
+## Floating words or numbers. Returns the popup (already in the tree).
+func popup(parent: Node, pos: Vector2, text: String, color: Color, font_size: int = 28, life: float = 0.9) -> Node2D:
+	var p: ScorePopup = ScorePopupScript.new()
+	p.text = text
+	p.text_color = color
+	p.font_size = font_size
+	p.lifetime = life
+	p.position = pos
+	parent.add_child(p)
+	return p
+
+
+## A ring of bright flecks, e.g. around the ship when it collects something.
+func sparkle(parent: Node, pos: Vector2, color: Color, radius: float = 46.0, count: int = 10) -> void:
+	var s: Node2D = SparkleBurstScript.new()
+	s.color = color
+	s.radius = radius * randf_range(0.85, 1.25)
+	s.count = count + randi() % 5
+	s.position = pos
+	parent.add_child(s)
+
+
+## The boss is gone: a flash, a longer freeze, and a string of blasts that
+## keeps going for most of a second instead of five bursts in one frame.
+func boss_death(pos: Vector2, size: float, color: Color, parent: Node) -> void:
+	flash(Color(1.0, 0.96, 0.85), 0.5, 0.45)
+	shake(16.0, 0.9)
+	hit_stop(HIT_STOP_BOSS_SECS)
+	if parent == null or not is_instance_valid(parent):
+		return
+	for i in 7:
+		_delayed_blast(parent, pos, size, color, 0.12 + 0.13 * i + randf_range(0.0, 0.07))
+	popup(parent, pos + Vector2(0, -size * 0.75), "DESTROYED!", Color(1.0, 0.85, 0.3), 44, 1.6)
+
+
+func _delayed_blast(parent: Node, pos: Vector2, size: float, color: Color, delay: float) -> void:
+	await get_tree().create_timer(delay).timeout
+	# The level may have changed while we waited: never touch a freed parent.
+	if not is_instance_valid(parent) or not parent.is_inside_tree():
+		return
+	var burst: EnemyExplosion = EnemyExplosionScript.new()
+	burst.position = pos + Vector2(randf_range(-size * 0.5, size * 0.5), randf_range(-size * 0.4, size * 0.4))
+	burst.burst_radius = size * randf_range(0.28, 0.5)
+	burst.spark_count = 16
+	burst.debris_count = 8
+	burst.smoke_count = 6
+	burst.base_color = color
+	burst.sound = &"large"
+	burst.sound_gain_db = -4.0
+	parent.add_child(burst)
+	shake(randf_range(5.0, 10.0), 0.2)
+
+
+## What the ship shows and says when it collects `pickup_type` (a Pickup.Type).
+func pickup_feedback(player: Node2D, pickup_type: int, value: int, color: Color) -> void:
+	var parent: Node = player.get_parent()
+	if parent == null:
+		return
+	var pos: Vector2 = player.global_position
+	var text: String = ""
+	var size: int = 24
+	match pickup_type:
+		Pickup.Type.MONEY:
+			text = "+%d" % value
+			color = Color(1.0, 0.86, 0.3)
+			size = 22 if value < AudioManager.COIN_BIG_VALUE else 30
+		Pickup.Type.POWER, Pickup.Type.POWER_PHASER, Pickup.Type.POWER_BEAM, Pickup.Type.POWER_MISSILE:
+			text = "POWER UP!"
+			size = 28
+		Pickup.Type.HEALTH_SMALL, Pickup.Type.HEALTH_MEDIUM:
+			text = "REPAIR"
+		Pickup.Type.HEALTH_FULL:
+			text = "FULL REPAIR!"
+			size = 28
+		Pickup.Type.TORPEDO:
+			text = "+1 TORPEDO"
+		Pickup.Type.LIFE:
+			text = "1UP!"
+			size = 34
+		Pickup.Type.SIDEKICK:
+			text = "WINGMAN!"
+			size = 32
+	var big: bool = size >= 28
+	sparkle(parent, pos, color, 58.0 if big else 40.0, 14 if big else 8)
+	if text != "":
+		popup(parent, pos + Vector2(randf_range(-18, 18), -52), text, color, size, 1.1 if big else 0.8)
+
+
+# ── coins ─────────────────────────────────────────────────────────────────────
+
+## Splits a money drop into several coins that add up to exactly `value`.
+## `jackpot_roll` is a 0..1 random number (a parameter so the test can fix it).
+func split_coins(value: int, jackpot_roll: float = 1.0) -> Array[int]:
+	var parts: Array[int] = []
+	if value < SPLIT_MIN_VALUE:
+		parts.append(value)
+		return parts
+	var n: int = 2
+	if value >= 50:
+		n = 4
+	elif value >= 25:
+		n = 3
+	if jackpot_roll < JACKPOT_CHANCE:
+		n += 2
+	n = mini(n, value)
+	var left: int = value
+	for i in n:
+		var remaining: int = n - i
+		if remaining == 1:
+			parts.append(left)
+			break
+		var even: int = left / remaining
+		# Uneven shares look like loot; an even split looks like accounting.
+		var share: int = clampi(int(round(even * randf_range(0.6, 1.4))), 1, left - (remaining - 1))
+		parts.append(share)
+		left -= share
+	return parts
+
+
+## Whether a money drop may scatter here (see _solo_on_screen for why not always).
+func coins_may_scatter() -> bool:
+	return effects_scale > 0.0 and Net.mode == Net.Mode.OFF and not OS.has_feature("dedicated_server")

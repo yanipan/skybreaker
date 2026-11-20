@@ -345,18 +345,21 @@ func _consume_pickup(pickup: Area2D) -> void:
 			hp = min(max_hp, hp + int(round(max_hp * 0.25)))
 			if sidekick != null and sidekick.has_method("receive_heal_pct"):
 				sidekick.receive_heal_pct(0.25)
+			AudioManager.play_pickup(&"health_small")
 			if OS.is_debug_build():
 				print("Picked up HEALTH_SMALL. HP=", hp)
 		Pickup.Type.HEALTH_MEDIUM:
 			hp = min(max_hp, hp + int(round(max_hp * 0.5)))
 			if sidekick != null and sidekick.has_method("receive_heal_pct"):
 				sidekick.receive_heal_pct(0.5)
+			AudioManager.play_pickup(&"health_medium")
 			if OS.is_debug_build():
 				print("Picked up HEALTH_MEDIUM. HP=", hp)
 		Pickup.Type.HEALTH_FULL:
 			hp = max_hp
 			if sidekick != null and sidekick.has_method("receive_heal_pct"):
 				sidekick.receive_heal_pct(1.0)
+			AudioManager.play_pickup(&"health_full")
 			if OS.is_debug_build():
 				print("Picked up HEALTH_FULL. HP=", hp)
 		Pickup.Type.POWER:
@@ -366,52 +369,56 @@ func _consume_pickup(pickup: Area2D) -> void:
 			add_power_to_weapon(weapon_type)
 			if sidekick != null and sidekick.has_method("receive_power_up"):
 				sidekick.receive_power_up()
-			AudioManager.play_sfx(AudioManager.SFX_POWERUP_ZAP, -3.0)
+			AudioManager.play_pickup(&"power_generic")
 			if OS.is_debug_build():
 				print("Picked up POWER. Level=", power_level, " (weapon ", weapon_type, ")")
 		Pickup.Type.POWER_PHASER:
 			add_power_to_weapon(WeaponType.PHASER)
 			if sidekick != null and sidekick.has_method("receive_power_up"):
 				sidekick.receive_power_up()
-			AudioManager.play_sfx(AudioManager.SFX_POWERUP_ZAP, -3.0)
+			AudioManager.play_pickup(&"power_phaser")
 			if OS.is_debug_build():
 				print("Picked up POWER_PHASER. Phaser=", weapon_levels[WeaponType.PHASER])
 		Pickup.Type.POWER_BEAM:
 			add_power_to_weapon(WeaponType.BEAM)
 			if sidekick != null and sidekick.has_method("receive_power_up"):
 				sidekick.receive_power_up()
-			AudioManager.play_sfx(AudioManager.SFX_POWERUP_ZAP, -3.0)
+			AudioManager.play_pickup(&"power_beam")
 			if OS.is_debug_build():
 				print("Picked up POWER_BEAM. Beam=", weapon_levels[WeaponType.BEAM])
 		Pickup.Type.POWER_MISSILE:
 			add_power_to_weapon(WeaponType.MISSILE)
 			if sidekick != null and sidekick.has_method("receive_power_up"):
 				sidekick.receive_power_up()
-			AudioManager.play_sfx(AudioManager.SFX_POWERUP_ZAP, -3.0)
+			AudioManager.play_pickup(&"power_missile")
 			if OS.is_debug_build():
 				print("Picked up POWER_MISSILE. Missile=", weapon_levels[WeaponType.MISSILE])
 		Pickup.Type.TORPEDO:
 			torpedo_count = min(max_torpedoes, torpedo_count + 1)
+			AudioManager.play_pickup(&"torpedo_ammo")
 			if OS.is_debug_build():
 				print("Picked up TORPEDO. Ammo=", torpedo_count)
 		Pickup.Type.MONEY:
 			var coins: int = pickup.money_value if "money_value" in pickup else 1
 			GameState.add_money(coins)
-			AudioManager.play_sfx(AudioManager.SFX_COIN_PICKUP, -4.0)
+			AudioManager.play_pickup(&"coin", coins)
 			if OS.is_debug_build():
 				print("Picked up MONEY +", coins, " (total=", GameState.money, ")")
 		Pickup.Type.WEAPON_CHANGE:
 			cycle_weapon()
 		Pickup.Type.LIFE:
 			GameState.lives = min(GameState.MAX_LIVES, GameState.lives + 1)
-			AudioManager.play_sfx(AudioManager.SFX_POWERUP_ZAP, 0.0)
+			AudioManager.play_pickup(&"extra_life")
 			if OS.is_debug_build():
 				print("Picked up LIFE. Lives=", GameState.lives)
 		Pickup.Type.SIDEKICK:
 			_grant_sidekick()
-			AudioManager.play_sfx(AudioManager.SFX_POWERUP_ZAP, 0.0)
+			AudioManager.play_pickup(&"sidekick_join")
 			if OS.is_debug_build():
 				print("Picked up SIDEKICK")
+	# Sparkle and floating words on the ship, coloured like the pickup
+	Juice.pickup_feedback(self, pickup.type, pickup.money_value if "money_value" in pickup else 0,
+		pickup._color if "_color" in pickup else Color(1, 1, 1))
 	AudioManager.haptic_light()
 	pickup.queue_free()
 
@@ -1285,7 +1292,7 @@ func cycle_weapon() -> void:
 	# the last switch was under SWITCH_SFX_GAP ago.
 	var now: int = Time.get_ticks_msec()
 	if now - _last_switch_ms >= SWITCH_SFX_GAP_MS:
-		AudioManager.play_sfx(AudioManager.SFX_POWERUP_ZAP, -11.0, 1.25)
+		AudioManager.play_pickup(&"weapon_change")
 	_last_switch_ms = now
 	AudioManager.haptic_light()
 

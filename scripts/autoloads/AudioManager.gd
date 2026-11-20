@@ -78,6 +78,63 @@ var SFX_RED_ALERT: AudioStream:
 ## to a soft takingimpact play in Player._take_damage.
 const SFX_SHIELD_HIT: AudioStream = null
 
+## ── Arcade one-shots (20/11) ────────────────────────────────────────────────
+## Synthesized by scripts/tools/make_arcade_sfx.py into this folder; the file
+## names below are the contract with that script. Call play_pickup() and
+## play_explosion() instead of play_sfx() for these: they pick a variant that
+## is not the one just played, nudge the pitch, and keep a pile of kills from
+## turning into one loud smear.
+const ARCADE_DIR: String = "res://assets/audio/sfx/arcade/"
+## kind -> [file names without extension, volume dB]
+const PICKUP_SFX: Dictionary = {
+	&"coin": [["coin_1", "coin_2"], -6.0],
+	&"coin_big": [["coin_big"], -4.0],
+	&"power_phaser": [["power_phaser"], -4.0],
+	&"power_beam": [["power_beam"], -4.0],
+	&"power_missile": [["power_missile"], -4.0],
+	&"power_generic": [["power_generic"], -4.0],
+	&"weapon_change": [["weapon_change"], -9.0],
+	&"health_small": [["health_small"], -5.0],
+	&"health_medium": [["health_medium"], -5.0],
+	&"health_full": [["health_full"], -3.0],
+	&"torpedo_ammo": [["torpedo_ammo"], -4.0],
+	&"extra_life": [["extra_life"], -2.0],
+	&"sidekick_join": [["sidekick_join"], -2.0],
+	&"shop_buy": [["shop_buy"], -4.0],
+	&"combo_up": [["combo_up"], -5.0],
+	&"combo_max": [["combo_max"], -3.0],
+}
+const EXPLOSION_SFX: Dictionary = {
+	&"small": [["explosion_small_1", "explosion_small_2", "explosion_small_3", "explosion_small_4"], -8.0],
+	&"medium": [["explosion_medium_1", "explosion_medium_2", "explosion_medium_3"], -6.0],
+	&"large": [["explosion_large_1", "explosion_large_2", "explosion_large_3"], -4.0],
+	&"rock": [["rock_break_1", "rock_break_2", "rock_break_3"], -8.0],
+	&"part": [["part_break"], -4.0],
+	&"boss": [["explosion_boss"], 0.0],
+}
+## EnemyExplosion.burst_radius below these values counts as small / medium;
+## anything larger is large. Enemy bursts are enemy_size * 0.65, so grunts and
+## dodgers (size under 80) are small, tanks and lancers (over 115) are large.
+const EXPLOSION_SMALL_BELOW: float = 52.0
+const EXPLOSION_MEDIUM_BELOW: float = 75.0
+## A money pickup worth at least this much plays the big-coin sound.
+const COIN_BIG_VALUE: int = 30
+## Coins picked up within this gap of each other climb in pitch, one step per
+## coin up to COIN_STREAK_MAX, then the next lone coin starts low again.
+const COIN_STREAK_GAP_MS: int = 650
+const COIN_STREAK_MAX: int = 8
+const COIN_STREAK_STEP: float = 0.055
+## At most this many explosion sounds may start inside one window; the rest
+## of a chain kill is skipped (the screen shake and the bursts still show it).
+const EXPLOSION_WINDOW_MS: int = 70
+const EXPLOSION_MAX_PER_WINDOW: int = 3
+
+var _last_variant: Dictionary = {}       ## kind -> index played last
+var _coin_streak: int = 0
+var _coin_last_ms: int = -100000
+var _explosion_window_start_ms: int = -100000
+var _explosion_in_window: int = 0
+
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _music_player: AudioStreamPlayer
 ## Second music deck so a cutscene track can crossfade over the game track
@@ -150,6 +207,11 @@ func warm_assets() -> void:
 		_PATH_PLAYER_SHOT, _PATH_COIN_PICKUP, _PATH_TORPEDO_FIRE,
 		_PATH_TORPEDO_EXPLOSION, _PATH_TAKING_IMPACT, _PATH_SPACESHIP_EXPLODING,
 		_PATH_POWERUP_ZAP, _PATH_BEAM, _PATH_MISSILE_LAUNCH,
+		ARCADE_DIR + "coin_1.wav", ARCADE_DIR + "coin_2.wav",
+		ARCADE_DIR + "explosion_small_1.wav", ARCADE_DIR + "explosion_small_2.wav",
+		ARCADE_DIR + "explosion_small_3.wav", ARCADE_DIR + "explosion_small_4.wav",
+		ARCADE_DIR + "explosion_medium_1.wav", ARCADE_DIR + "explosion_medium_2.wav",
+		ARCADE_DIR + "explosion_medium_3.wav",
 	]:
 		if not _stream_cache.has(path):
 			_stream_cache[path] = load(path)
@@ -157,6 +219,107 @@ func warm_assets() -> void:
 
 func play_player_shot() -> void:
 	play_sfx(SFX_PLAYER_SHOT, -6.0)
+
+
+## Index of the variant to play for `kind` out of `count`: random, but never
+## the one that just played (with two or more variants).
+func pick_variant(kind: StringName, count: int) -> int:
+	if count <= 1:
+		return 0
+	var last: int = _last_variant.get(kind, -1)
+	var i: int = randi() % count
+	if i == last:
+		i = (i + 1 + randi() % (count - 1)) % count
+	_last_variant[kind] = i
+	return i
+
+
+func _arcade_stream(file_name: String) -> AudioStream:
+	return _get_stream(ARCADE_DIR + file_name + ".wav")
+
+
+## Pitch for the next coin given how many came just before it (0 = first).
+func coin_pitch_for_streak(streak: int) -> float:
+	return 1.0 + COIN_STREAK_STEP * float(clampi(streak, 0, COIN_STREAK_MAX))
+
+
+## Advances the coin streak and returns the pitch to play at. `now_ms` is a
+## parameter so the test can drive the clock.
+func next_coin_pitch(now_ms: int) -> float:
+	if now_ms - _coin_last_ms <= COIN_STREAK_GAP_MS:
+		_coin_streak = mini(_coin_streak + 1, COIN_STREAK_MAX)
+	else:
+		_coin_streak = 0
+	_coin_last_ms = now_ms
+	return coin_pitch_for_streak(_coin_streak)
+
+
+## Pickup and shop sounds. `value` matters only for &"coin" (money amount).
+## Returns false when `kind` is unknown, so a typo shows up in the test.
+func play_pickup(kind: StringName, value: int = 0) -> bool:
+	if kind == &"coin" and value >= COIN_BIG_VALUE:
+		kind = &"coin_big"
+	if not PICKUP_SFX.has(kind):
+		return false
+	var files: Array = PICKUP_SFX[kind][0]
+	var volume: float = PICKUP_SFX[kind][1]
+	var pitch: float = 1.0
+	if kind == &"coin" or kind == &"coin_big":
+		pitch = next_coin_pitch(Time.get_ticks_msec())
+	play_sfx(_arcade_stream(files[pick_variant(kind, files.size())]), volume, pitch)
+	return true
+
+
+## Kill-combo callout sound. tier 0..2 = the same blip, higher each tier;
+## tier 3 = the flourish.
+func play_combo(tier: int) -> void:
+	if tier >= 3:
+		play_sfx(_arcade_stream("combo_max"), PICKUP_SFX[&"combo_max"][1])
+	else:
+		play_sfx(_arcade_stream("combo_up"), PICKUP_SFX[&"combo_up"][1], 1.0 + 0.14 * float(maxi(tier, 0)))
+
+
+## small / medium / large from the size of the burst that goes with it.
+func explosion_kind_for_radius(radius: float) -> StringName:
+	if radius < EXPLOSION_SMALL_BELOW:
+		return &"small"
+	if radius < EXPLOSION_MEDIUM_BELOW:
+		return &"medium"
+	return &"large"
+
+
+## True when one more explosion sound may start now. Boss and part sounds
+## always may; they are rare and the player must hear them.
+func explosion_allowed(now_ms: int) -> bool:
+	if now_ms - _explosion_window_start_ms > EXPLOSION_WINDOW_MS:
+		_explosion_window_start_ms = now_ms
+		_explosion_in_window = 0
+	if _explosion_in_window >= EXPLOSION_MAX_PER_WINDOW:
+		return false
+	_explosion_in_window += 1
+	return true
+
+
+## Explosion sound. kind: &"small" / &"medium" / &"large" / &"rock" / &"part" /
+## &"boss", or &"auto" to choose by `radius`. `gain_db` is added to the kind's
+## volume (a partner's kill in co-op passes a negative value). Returns whether
+## a sound started.
+func play_explosion(kind: StringName = &"auto", radius: float = 40.0, gain_db: float = 0.0) -> bool:
+	if kind == &"auto":
+		kind = explosion_kind_for_radius(radius)
+	if not EXPLOSION_SFX.has(kind):
+		return false
+	var rare: bool = kind == &"boss" or kind == &"part"
+	if not rare and not explosion_allowed(Time.get_ticks_msec()):
+		return false
+	var files: Array = EXPLOSION_SFX[kind][0]
+	var volume: float = EXPLOSION_SFX[kind][1] + gain_db
+	# Later blasts in the same window sit a little lower so the first one leads.
+	if not rare:
+		volume -= 2.0 * float(_explosion_in_window - 1)
+	var pitch: float = 1.0 if kind == &"boss" else randf_range(0.92, 1.08)
+	play_sfx(_arcade_stream(files[pick_variant(kind, files.size())]), volume, pitch)
+	return true
 
 
 func play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch: float = 1.0) -> void:

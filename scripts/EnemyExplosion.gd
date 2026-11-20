@@ -11,6 +11,12 @@ class_name EnemyExplosion
 @export var spark_count: int = 14
 @export var smoke_count: int = 5
 @export var debris_count: int = 6
+## Sound that goes with this burst. &"auto" picks small / medium / large from
+## burst_radius; &"rock" for asteroids; &"part" for a boss part; &"none" when the
+## caller plays its own sound (a boss death spawns five bursts and one boom).
+var sound: StringName = &"auto"
+## Added to the sound's volume, e.g. a negative value for a partner's kill.
+var sound_gain_db: float = 0.0
 
 var _time: float = 0.0
 
@@ -21,6 +27,15 @@ var _color_shift: float = 0.0       ## Hue offset for the fire core (-0.06..0.06
 var _ring_speed_mul: float = 1.0    ## Shockwave expansion variation
 var _rotation_offset: float = 0.0   ## Whole-burst rotation so silhouettes don't repeat
 var _asymmetry: Vector2 = Vector2.ZERO  ## Slight directional bias (off-center pop)
+# Luck of the draw (20/11): each burst rolls for extras, so a row of kills
+# never looks like the same stamp five times.
+var _double_ring: bool = false      ## A second, slower shockwave
+var _ray_count: int = 0             ## Long bright rays through the core (0 = none)
+var _ray_len: float = 0.0
+var _hot: bool = false              ## Rare white-blue "critical" pop: bigger and brighter
+var _after_offsets: Array[Vector2] = []   ## Small follow-up pops (bigger bursts only)
+var _after_starts: Array[float] = []      ## When each starts, as a fraction of lifetime
+var _after_radii: Array[float] = []
 
 # Sparks: bright streaks that fly out fast and fade
 var _spark_dirs: Array[Vector2] = []
@@ -40,9 +55,23 @@ var _debris_spin: Array[float] = []
 
 
 func _ready() -> void:
+	if sound != &"none":
+		AudioManager.play_explosion(sound, burst_radius, sound_gain_db)
 	# Roll personality for this specific burst
-	_size_jitter = randf_range(0.85, 1.20)
-	_life_jitter = randf_range(0.85, 1.15)
+	_size_jitter = randf_range(0.8, 1.4)
+	_life_jitter = randf_range(0.85, 1.3)
+	_hot = randf() < 0.1
+	if _hot:
+		_size_jitter *= 1.25
+	_double_ring = _hot or randf() < 0.35
+	if _hot or randf() < 0.3:
+		_ray_count = 4 + randi() % 4
+		_ray_len = randf_range(1.5, 2.3)
+	if burst_radius >= 34.0:
+		for i in randi() % 3:
+			_after_offsets.append(Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * burst_radius * 0.9)
+			_after_starts.append(randf_range(0.15, 0.45))
+			_after_radii.append(burst_radius * randf_range(0.25, 0.45))
 	_color_shift = randf_range(-0.06, 0.06)
 	_ring_speed_mul = randf_range(0.85, 1.20)
 	_rotation_offset = randf() * TAU
@@ -50,7 +79,7 @@ func _ready() -> void:
 	burst_radius *= _size_jitter
 	lifetime *= _life_jitter
 	# Particle counts also get a small ±25% jitter so density varies
-	spark_count = max(4, int(spark_count * randf_range(0.75, 1.25)))
+	spark_count = max(4, int(spark_count * randf_range(0.9, 1.6)))
 	debris_count = max(2, int(debris_count * randf_range(0.75, 1.25)))
 	smoke_count = max(2, int(smoke_count * randf_range(0.75, 1.25)))
 
@@ -112,13 +141,39 @@ func _draw() -> void:
 	# Apply per-instance hue jitter — pushes color slightly redder or yellower
 	core_color.r = clamp(core_color.r + _color_shift, 0.0, 1.0)
 	core_color.g = clamp(core_color.g - _color_shift * 0.5, 0.0, 1.0)
+	if _hot:
+		# Critical pop: the core runs white-blue for the first half
+		core_color = core_color.lerp(Color(0.75, 0.9, 1.0), clamp(1.0 - t * 2.0, 0.0, 1.0))
 	draw_circle(oc, core_r * 1.35, Color(core_color.r, core_color.g, core_color.b, inv * 0.35))
 	draw_circle(oc, core_r, Color(core_color.r, core_color.g, core_color.b, inv * 0.85))
 
 	# 3. Expanding shockwave ring — thin bright arc that races outward
 	var ring_r: float = burst_radius * (0.4 + ease(t, 0.25) * 1.6) * _ring_speed_mul
 	var ring_alpha: float = inv * 0.7
-	draw_arc(oc, ring_r, 0.0, TAU, 32, Color(1.0, 0.95, 0.7, ring_alpha), 2.5, true)
+	draw_arc(oc, ring_r, 0.0, TAU, 32, Color(1.0, 0.95, 0.7, ring_alpha), 2.5 + 3.0 * inv * inv, true)
+	if _double_ring:
+		var ring2_r: float = burst_radius * (0.2 + ease(t, 0.5) * 1.15) * _ring_speed_mul
+		draw_arc(oc, ring2_r, 0.0, TAU, 28, Color(1.0, 0.8, 0.45, ring_alpha * 0.6), 2.0, true)
+
+	# 3b. Rays: long bright spokes that flare and vanish in the first third
+	if _ray_count > 0 and t < 0.35:
+		var ray_a: float = 1.0 - t / 0.35
+		var reach: float = burst_radius * _ray_len * ease(t / 0.35, 0.35)
+		for i in _ray_count:
+			var ang: float = _rotation_offset + TAU * float(i) / float(_ray_count)
+			var d: Vector2 = Vector2(cos(ang), sin(ang))
+			draw_line(oc + d * burst_radius * 0.2, oc + d * reach, Color(1.0, 0.97, 0.8, ray_a * 0.85), 3.0 * ray_a + 0.5)
+
+	# 3c. Follow-up pops: small secondary blasts a beat later, off to the side
+	for i in _after_offsets.size():
+		var lt: float = (t - _after_starts[i]) / 0.3
+		if lt <= 0.0 or lt >= 1.0:
+			continue
+		var pr: float = _after_radii[i] * (0.4 + ease(lt, 0.4) * 0.9)
+		var pa: float = 1.0 - lt
+		draw_circle(_after_offsets[i], pr * 1.3, Color(1.0, 0.7, 0.25, pa * 0.35))
+		draw_circle(_after_offsets[i], pr, Color(1.0, 0.9, 0.55, pa * 0.9))
+		draw_arc(_after_offsets[i], pr * 1.6, 0.0, TAU, 20, Color(1.0, 0.95, 0.7, pa * 0.6), 1.5, true)
 
 	# 4. Sparks — bright streaks with trails. Drawn as a line from past pos to current pos.
 	for i in spark_count:

@@ -1144,9 +1144,8 @@ func take_damage(amount: int) -> void:
 		_spawn_death_burst()
 		_spawn_score_popup()
 		_maybe_drop_pickup()
-		# Bigger enemies kick the camera harder when they pop
-		var shake: float = clamp(enemy_size / 18.0, 2.0, 8.0)
-		EventBus.screen_shake_requested.emit(shake, 0.18)
+		# Shake, combo callout and (for the big ones) a split-second freeze
+		Juice.kill_feedback(global_position, enemy_size, get_parent(), true)
 		queue_free()
 
 
@@ -1158,7 +1157,7 @@ func net_kill(mine: bool) -> void:
 		GameState.mission_kills += 1
 		_spawn_score_popup()
 	_spawn_death_burst()
-	EventBus.screen_shake_requested.emit(clamp(enemy_size / 18.0, 2.0, 8.0) * (1.0 if mine else 0.5), 0.18)
+	Juice.kill_feedback(global_position, enemy_size, get_parent(), mine)
 	queue_free()
 
 
@@ -1225,14 +1224,23 @@ func _drop_pickup(t: int) -> void:
 
 
 func _drop_money() -> void:
-	var pickup: Pickup = PickupScript.new()
-	pickup.type = Pickup.Type.MONEY
-	pickup.money_value = money_value
-	pickup.position = global_position + Vector2(randf_range(-12, 12), 0)
-	# Deferred: drops usually spawn from inside an area_entered callback
-	# (bullet / ram kill), where adding an Area2D trips "Can't change this
-	# state while flushing queries".
-	get_parent().add_child.call_deferred(pickup)
+	# A bigger drop bursts into several coins thrown apart (same total), so the
+	# ship sweeps them up one chime after another. Co-op and the room server keep
+	# the single coin: the server owns drops there.
+	var parts: Array[int] = [money_value]
+	if Juice.coins_may_scatter():
+		parts = Juice.split_coins(money_value, randf())
+	for value in parts:
+		var pickup: Pickup = PickupScript.new()
+		pickup.type = Pickup.Type.MONEY
+		pickup.money_value = value
+		pickup.position = global_position + Vector2(randf_range(-12, 12), 0)
+		if parts.size() > 1:
+			pickup.scatter = Vector2.from_angle(randf() * TAU) * randf_range(70.0, 230.0)
+		# Deferred: drops usually spawn from inside an area_entered callback
+		# (bullet / ram kill), where adding an Area2D trips "Can't change this
+		# state while flushing queries".
+		get_parent().add_child.call_deferred(pickup)
 
 
 func _on_area_entered(_area: Area2D) -> void:

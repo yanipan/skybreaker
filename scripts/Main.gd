@@ -87,6 +87,9 @@ var _camera: Camera2D
 var _shake_intensity: float = 0.0
 var _shake_time_left: float = 0.0
 var _shake_duration: float = 0.0
+var _shake_clock: float = 0.0
+var _shake_phase: Vector2 = Vector2.ZERO   ## fresh for each shake, so no two look the same
+var _shake_dir: Vector2 = Vector2.ONE      ## each shake leans a little more one way
 
 
 ## CO-OP (docs/MULTIPLAYER_PLAN.md). True while this Main is one phone of a
@@ -547,11 +550,16 @@ func _spawn_camera() -> void:
 
 
 func _on_screen_shake_requested(intensity: float, duration: float) -> void:
-	# Take the strongest pending shake — additive feels jittery, max feels punchy.
+	# The strongest shake leads. A weaker one arriving on top adds a third of
+	# itself, so a chain of kills builds instead of being swallowed (capped).
 	if intensity > _shake_intensity or _shake_time_left <= 0.0:
 		_shake_intensity = intensity
 		_shake_time_left = duration
 		_shake_duration = duration
+		_shake_phase = Vector2(randf() * TAU, randf() * TAU)
+		_shake_dir = Vector2(randf_range(0.7, 1.3), randf_range(0.7, 1.3))
+	else:
+		_shake_intensity = minf(_shake_intensity + intensity * 0.33, 22.0)
 
 
 func _update_shake(delta: float) -> void:
@@ -562,8 +570,11 @@ func _update_shake(delta: float) -> void:
 		# Decay intensity smoothly toward zero so the shake settles
 		var k: float = _shake_time_left / _shake_duration if _shake_duration > 0.0 else 0.0
 		var amp: float = _shake_intensity * k
-		var ox: float = randf_range(-amp, amp)
-		var oy: float = randf_range(-amp, amp)
+		# Two sines at unrelated rates per axis: a hard, readable rattle. A new
+		# random offset every frame (the old way) reads as static, not impact.
+		_shake_clock += delta / maxf(Engine.time_scale, 0.0001)
+		var ox: float = (sin(_shake_clock * 61.0 + _shake_phase.x) * 0.65 + sin(_shake_clock * 37.0 + _shake_phase.y) * 0.35) * amp * _shake_dir.x
+		var oy: float = (sin(_shake_clock * 53.0 + _shake_phase.y) * 0.65 + sin(_shake_clock * 29.0 + _shake_phase.x) * 0.35) * amp * _shake_dir.y
 		_camera.offset = Vector2(ox, oy)
 	else:
 		_camera.offset = Vector2.ZERO

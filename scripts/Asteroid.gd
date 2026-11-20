@@ -196,6 +196,7 @@ func _spawn_burst() -> void:
 	var burst: EnemyExplosion = EnemyExplosionScript.new()
 	burst.position = global_position
 	burst.burst_radius = radius * 0.95
+	burst.sound = &"rock"
 	burst.spark_count = 12 + int(radius / 4.0)
 	burst.debris_count = 8 + int(radius / 8.0)
 	burst.smoke_count = 6 + int(radius / 10.0)

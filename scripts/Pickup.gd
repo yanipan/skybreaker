@@ -35,6 +35,9 @@ var money_value: int = 0  ## Set by Enemy when type == MONEY
 ## CLAIMS it; the server grants it to the first phone that asked.
 var net_id: int = 0
 var net_claimed: bool = false
+## Sideways throw when the pickup spawns (a drop scattering into several coins).
+## Fades out within about half a second, then the normal fall and magnet take over.
+var scatter: Vector2 = Vector2.ZERO
 
 var _viewport_size: Vector2
 var _time: float = 0.0
@@ -431,6 +434,10 @@ func _build_collision() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	position.y += fall_speed * delta
+	if scatter != Vector2.ZERO:
+		position += scatter * delta
+		scatter = scatter.move_toward(Vector2.ZERO, 420.0 * delta)
+		position.x = clampf(position.x, 20.0, _viewport_size.x - 20.0)
 
 	# Magnetism — within magnet_radius the pickup accelerates toward the player.
 	var player := get_tree().get_first_node_in_group(&"player")

@@ -386,6 +386,7 @@ func _crack_shell() -> void:
 	var burst: EnemyExplosion = EnemyExplosionScript.new()
 	burst.position = global_position
 	burst.burst_radius = boss_size * 0.45
+	burst.sound = &"part"
 	burst.spark_count = 26
 	burst.debris_count = 16
 	burst.smoke_count = 8
@@ -735,10 +736,13 @@ func net_kill(mine: bool) -> void:
 		GameState.mission_kills += 1
 	var host: Node = get_parent()
 	if host != null:
+		AudioManager.play_explosion(&"boss")
+		Juice.boss_death(global_position, boss_size, primary_color, host)
 		for i in 5:
 			var burst: EnemyExplosion = EnemyExplosionScript.new()
 			burst.position = global_position + Vector2(randf_range(-60, 60), randf_range(-40, 40))
 			burst.burst_radius = boss_size * 0.55
+			burst.sound = &"none"
 			burst.spark_count = 22
 			burst.debris_count = 12
 			burst.smoke_count = 10
@@ -761,11 +765,15 @@ func _die() -> void:
 		p.destroy(true)
 	GameState.add_score(reward)
 	GameState.mission_kills += 1
-	# Big multi-stage explosion
+	# Big multi-stage explosion: five bursts now, a string of blasts after,
+	# a flash, a freeze and one long boom
+	AudioManager.play_explosion(&"boss")
+	Juice.boss_death(global_position, boss_size, primary_color, get_parent())
 	for i in 5:
 		var burst: EnemyExplosion = EnemyExplosionScript.new()
 		burst.position = global_position + Vector2(randf_range(-60, 60), randf_range(-40, 40))
 		burst.burst_radius = boss_size * 0.55
+		burst.sound = &"none"
 		burst.spark_count = 22
 		burst.debris_count = 12
 		burst.smoke_count = 10

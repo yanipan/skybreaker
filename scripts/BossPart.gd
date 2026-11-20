@@ -115,6 +115,7 @@ func destroy(silent: bool = false) -> void:
 		var burst: EnemyExplosion = EnemyExplosionScript.new()
 		burst.position = global_position
 		burst.burst_radius = maxf(hit_half.x, hit_half.y) * 1.6
+		burst.sound = &"part"
 		burst.spark_count = 14
 		burst.debris_count = 8
 		burst.smoke_count = 6
