@@ -55,27 +55,41 @@ func _ready() -> void:
 	_check(AudioManager.explosion_kind_for_radius(95.0 * 0.65) == &"medium", "mid enemy is medium")
 	_check(AudioManager.explosion_kind_for_radius(140.0 * 0.65) == &"large", "tank is large")
 
-	# 5. coin streak: climbs one step per quick coin, caps, resets after a gap
+	# 5. coin streak: the chime first, then a climb in exact musical steps
 	var gap: int = AudioManager.COIN_STREAK_GAP_MS
 	var t: int = 1000000
-	var first: float = AudioManager.next_coin_pitch(t)
-	_check(is_equal_approx(first, 1.0), "first coin at base pitch, got %.3f" % first)
-	var prev: float = first
-	var climbed: bool = true
-	for i in 5:
-		t += gap - 50
-		var p: float = AudioManager.next_coin_pitch(t)
-		if p <= prev:
-			climbed = false
-		prev = p
-	_check(climbed, "pitch climbs on quick coins")
-	for i in 20:
-		t += 100
-		prev = AudioManager.next_coin_pitch(t)
-	_check(is_equal_approx(prev, AudioManager.coin_pitch_for_streak(AudioManager.COIN_STREAK_MAX)), "streak caps")
-	_check(prev < 1.6, "capped pitch stays musical, got %.3f" % prev)
+	_check(AudioManager.next_coin_streak(t) == 0, "a lone coin starts a streak (plays the chime)")
+	t += gap - 50
+	_check(AudioManager.next_coin_streak(t) == 1, "a quick second coin is step 1")
 	t += gap + 1
-	_check(is_equal_approx(AudioManager.next_coin_pitch(t), 1.0), "streak resets after a gap")
+	_check(AudioManager.next_coin_streak(t) == 0, "streak resets after a gap")
+	# Every step is a whole number of semitones and a note of the music's key:
+	# G major pentatonic (G A B D E), counted from the tick's base note E6.
+	var in_key: Array[int] = [0, 3, 5, 7, 10]     # E G A B D as semitones above E
+	var prev_semis: int = 0
+	var climbing: bool = true
+	var ladder_len: int = AudioManager.COIN_LADDER_SEMITONES.size()
+	for streak in range(1, 40):
+		var semis: int = AudioManager.coin_semitones_for_streak(streak)
+		_check(in_key.has(semis % 12), "streak %d: %d semitones is in the key" % [streak, semis])
+		_check(semis <= 12, "streak %d never goes above one octave (%d)" % [streak, semis])
+		if streak <= ladder_len:
+			if semis <= prev_semis:
+				climbing = false
+			prev_semis = semis
+		var ratio: float = AudioManager.semitone_ratio(semis)
+		_check(is_equal_approx(ratio, pow(2.0, semis / 12.0)), "ratio for %d semitones" % semis)
+	_check(climbing, "the ladder only goes up")
+	_check(is_equal_approx(AudioManager.semitone_ratio(12), 2.0), "an octave doubles the speed")
+	# No two neighbouring steps are a semitone or a tritone apart (the clashes)
+	var clash: int = 0
+	for streak in range(1, 30):
+		var d: int = absi(AudioManager.coin_semitones_for_streak(streak + 1) - AudioManager.coin_semitones_for_streak(streak))
+		if d == 1 or d == 6 or d == 11:
+			clash += 1
+	_check(clash == 0, "no clashing neighbours in the climb (%d found)" % clash)
+	for s in AudioManager.COMBO_TIER_SEMITONES:
+		_check([0, 5, 7].has(s), "combo tiers sit on the key's main chords")
 
 	# 6. chain kills: only the first few explosions in one window make a sound
 	var w: int = 5000000

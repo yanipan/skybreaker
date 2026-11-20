@@ -576,7 +576,24 @@ func _add_item(item_name: String, item_desc: String, kind: StringName, icon: Tex
 
 # --- Pricing / availability ---
 
+## 20/11: every upgrade costs 15% more (rounded to 5). Yaniv's playtest: buying
+## felt too easy, and recorded runs end sectors 16 to 20 with 14,000 to 38,000
+## unspent. Repairs and torpedo refills are NOT raised: they are what a player
+## in trouble buys, and making survival dearer would punish the wrong people.
+## The ladders below are the BASE prices; change this one number to retune.
+const PRICE_SCALE: float = 1.15
+const PRICE_SCALE_EXEMPT: Array[StringName] = [&"repair", &"torp_refill"]
+
+
+## What the shop charges for `kind` right now, or -1 when it is not for sale.
 func _price_for(kind: StringName) -> int:
+	var base: int = _base_price_for(kind)
+	if base < 0 or PRICE_SCALE_EXEMPT.has(kind):
+		return base
+	return int(round(float(base) * PRICE_SCALE / 5.0)) * 5
+
+
+func _base_price_for(kind: StringName) -> int:
 	var p: Player = player_ref as Player
 	match kind:
 		&"repair":

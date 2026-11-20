@@ -151,6 +151,11 @@ func _ready() -> void:
 	_viewport_size = get_viewport_rect().size
 	_spawn_x = position.x
 	_configure()
+	# Adaptive difficulty, read once at spawn so a living enemy never changes
+	# pace mid-fight. Both are 1.0 in co-op, on the server and in challenges.
+	if not net_puppet:
+		fire_interval *= Dda.fire_interval_mul()
+		health_drop_chance *= Dda.health_drop_mul()
 	if net_size > 0.0:
 		enemy_size = net_size
 	_build_collision()

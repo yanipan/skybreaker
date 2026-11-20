@@ -142,6 +142,8 @@ func snapshot(player: Node) -> Dictionary:
 		"fb": GameState.hit_fallbacks,
 		"stalls": GameState.physics_stalls,
 		"fps": Engine.get_frames_per_second(),
+		"dd": Dda.effective_level(),      # adaptive difficulty level, -3 .. 3
+		"cb": Juice.best_combo,            # best kill combo so far
 	}
 	if player != null and is_instance_valid(player):
 		var wl: Dictionary = player.weapon_levels if "weapon_levels" in player else {}

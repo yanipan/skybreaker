@@ -141,30 +141,44 @@ def explosion(seed, dur, hold=(2, 22), thump_hz=(170, 48), noise_rate=9.0, bass=
 SOUNDS = {}
 
 # ── pickups ──────────────────────────────────────────────────────────────────────────────
-# Coins: the two-note chime everybody knows. AudioManager raises the pitch for each coin
-# picked up in a row, so one clean sample (plus a second colour) is enough.
+# KEY: every pitched sound here is in G major (mostly its pentatonic: G A B D E), because the
+# game track (assets/audio/music/basic-bg-music.mp3) is in G major. Anything may overlap anything
+# and still sit in the music. The first version was in E major with C major jingles and it
+# sounded off against the music. If the music changes key, change the notes here to match.
+#
+# Coins: the two-note chime everybody knows (B5 -> E6, both in the key). After the first coin
+# of a streak AudioManager plays coin_tick, ONE clean note, stepping up the pentatonic in exact
+# semitones (see COIN_LADDER_SEMITONES there). One note per coin, so overlapping tails are
+# always a third or a fourth apart, never a clash.
 SOUNDS["coin_1"] = finish(seq([("B5", 0.07), ("E6", 0.30)], rate=11.0, duty=0.5), drive=1.0)
 SOUNDS["coin_2"] = finish(seq([("B5", 0.07), ("E6", 0.30)], rate=12.0, duty=0.25), drive=1.0)
+# Base note E6. Soft-edged (triangle and sine with a little square) so the top of the ladder,
+# an octave up, rings instead of piercing.
+SOUNDS["coin_tick"] = finish(mix(
+    (note("E6", 0.24, wave_fn=triangle, rate=15.0), 0.0, 1.0),
+    (note("E6", 0.24, wave_fn=square, rate=22.0, duty=0.25), 0.0, 0.22),
+    (note("E7", 0.16, wave_fn=sine, rate=22.0), 0.0, 0.30)), drive=1.0)
 SOUNDS["coin_big"] = finish(mix(
-    (seq([("E6", 0.05), ("G#6", 0.05), ("B6", 0.05), ("E7", 0.34)], rate=8.0, duty=0.25), 0.0, 1.0),
-    (seq([("E5", 0.05), ("G#5", 0.05), ("B5", 0.05), ("E6", 0.34)], wave_fn=triangle, rate=7.0), 0.0, 0.5),
-    (note("B7", 0.22, wave_fn=sine, rate=14.0), 0.17, 0.25)), drive=1.0)
+    (seq([("D6", 0.05), ("G6", 0.05), ("B6", 0.05), ("D7", 0.34)], rate=8.0, duty=0.25), 0.0, 1.0),
+    (seq([("D5", 0.05), ("G5", 0.05), ("B5", 0.05), ("D6", 0.34)], wave_fn=triangle, rate=7.0), 0.0, 0.5),
+    (note("G7", 0.22, wave_fn=sine, rate=14.0), 0.17, 0.22)), drive=1.0)
 
 # Weapon power-ups: one identity per weapon, all rising.
 SOUNDS["power_phaser"] = finish(mix(
-    (seq([("C5", 0.045), ("E5", 0.045), ("G5", 0.045), ("C6", 0.045), ("E6", 0.045), ("G6", 0.20)], rate=7.0, duty=0.25), 0.0, 1.0),
-    (sine(np.linspace(900, 2600, int(SR * 0.16))) * decay(int(SR * 0.16), 12.0), 0.24, 0.35)))
+    (seq([("D5", 0.045), ("G5", 0.045), ("B5", 0.045), ("D6", 0.045), ("G6", 0.045), ("B6", 0.20)], rate=7.0, duty=0.25), 0.0, 1.0),
+    (sine(np.linspace(900, 2600, int(SR * 0.16))) * decay(int(SR * 0.16), 12.0), 0.24, 0.3)))
 _beam_t = t_axis(0.48)
+_beam_f = hz("G4") * (4.0 ** (_beam_t / 0.48))          # G4 sliding up two octaves to G6
 SOUNDS["power_beam"] = finish(mix(
-    (triangle(320 * (4.4 ** (_beam_t / 0.48)) * (1 + 0.03 * np.sin(2 * np.pi * 28 * _beam_t))) * decay(len(_beam_t), 3.5), 0.0, 1.0),
-    (sine(640 * (4.4 ** (_beam_t / 0.48))) * decay(len(_beam_t), 5.0), 0.0, 0.4),
-    (note("E7", 0.16, wave_fn=sine, rate=16.0), 0.36, 0.5)), drive=1.1)
+    (triangle(_beam_f * (1 + 0.03 * np.sin(2 * np.pi * 28 * _beam_t))) * decay(len(_beam_t), 3.5), 0.0, 1.0),
+    (sine(_beam_f * 2) * decay(len(_beam_t), 5.0), 0.0, 0.4),
+    (note("D7", 0.16, wave_fn=sine, rate=16.0), 0.36, 0.5)), drive=1.1)
 SOUNDS["power_missile"] = finish(mix(
     (thump(0.14, 200, 70, 22.0), 0.0, 1.0),
     (held_noise(0.06, 2, 8, np.random.default_rng(7)) * decay(int(SR * 0.06), 40.0, attack=0.001), 0.0, 0.5),
     (seq([("G4", 0.08), ("D5", 0.08), ("G5", 0.24)], rate=6.0, duty=0.5), 0.09, 0.85)))
 SOUNDS["power_generic"] = finish(seq(
-    [(n, 0.035) for n in ("C5", "D5", "E5", "G5", "A5", "C6", "D6", "E6", "G6", "A6")] + [("C7", 0.18)], rate=6.0, duty=0.5))
+    [(n, 0.035) for n in ("G4", "A4", "B4", "D5", "E5", "G5", "A5", "B5", "D6", "E6")] + [("G6", 0.18)], rate=6.0, duty=0.5))
 
 SOUNDS["weapon_change"] = finish(mix(
     (note("E5", 0.05, wave_fn=triangle, rate=30.0), 0.0, 1.0),
@@ -172,14 +186,14 @@ SOUNDS["weapon_change"] = finish(mix(
     (held_noise(0.012, 1, 2, np.random.default_rng(3)), 0.0, 0.25)), drive=1.0)
 
 # Health: softer voices (sine + triangle), so "repair" never reads as "weapon".
-SOUNDS["health_small"] = finish(mix((seq([("C5", 0.08), ("E5", 0.22)], wave_fn=sine, rate=8.0), 0.0, 1.0),
-                                    (seq([("C6", 0.08), ("E6", 0.22)], wave_fn=triangle, rate=12.0), 0.0, 0.2)), drive=1.0)
-SOUNDS["health_medium"] = finish(mix((seq([("C5", 0.07), ("E5", 0.07), ("G5", 0.26)], wave_fn=sine, rate=7.0), 0.0, 1.0),
-                                     (seq([("C6", 0.07), ("E6", 0.07), ("G6", 0.26)], wave_fn=triangle, rate=11.0), 0.0, 0.2)), drive=1.0)
+SOUNDS["health_small"] = finish(mix((seq([("D5", 0.08), ("G5", 0.22)], wave_fn=sine, rate=8.0), 0.0, 1.0),
+                                    (seq([("D6", 0.08), ("G6", 0.22)], wave_fn=triangle, rate=12.0), 0.0, 0.2)), drive=1.0)
+SOUNDS["health_medium"] = finish(mix((seq([("B4", 0.07), ("D5", 0.07), ("G5", 0.26)], wave_fn=sine, rate=7.0), 0.0, 1.0),
+                                     (seq([("B5", 0.07), ("D6", 0.07), ("G6", 0.26)], wave_fn=triangle, rate=11.0), 0.0, 0.2)), drive=1.0)
 SOUNDS["health_full"] = finish(mix(
-    (seq([("C5", 0.07), ("E5", 0.07), ("G5", 0.07), ("C6", 0.42)], wave_fn=sine, rate=4.5, vibrato=0.004), 0.0, 1.0),
-    (seq([("C6", 0.07), ("E6", 0.07), ("G6", 0.07), ("C7", 0.42)], wave_fn=triangle, rate=7.0), 0.0, 0.25),
-    (note("G6", 0.30, wave_fn=sine, rate=7.0), 0.21, 0.3)), drive=1.0)
+    (seq([("G4", 0.07), ("B4", 0.07), ("D5", 0.07), ("G5", 0.42)], wave_fn=sine, rate=4.5, vibrato=0.004), 0.0, 1.0),
+    (seq([("G5", 0.07), ("B5", 0.07), ("D6", 0.07), ("G6", 0.42)], wave_fn=triangle, rate=7.0), 0.0, 0.25),
+    (note("D6", 0.30, wave_fn=sine, rate=7.0), 0.21, 0.3)), drive=1.0)
 
 SOUNDS["torpedo_ammo"] = finish(mix(
     (thump(0.12, 240, 90, 26.0), 0.0, 1.0),
@@ -188,26 +202,27 @@ SOUNDS["torpedo_ammo"] = finish(mix(
     (note("D6", 0.18, wave_fn=sine, rate=16.0), 0.14, 0.45)))
 
 SOUNDS["extra_life"] = finish(seq(
-    [("E5", 0.075), ("G5", 0.075), ("E6", 0.075), ("C6", 0.075), ("D6", 0.075), ("G6", 0.30)], rate=6.0, duty=0.5))
+    [("B4", 0.075), ("D5", 0.075), ("B5", 0.075), ("G5", 0.075), ("A5", 0.075), ("D6", 0.30)], rate=6.0, duty=0.5))
 SOUNDS["sidekick_join"] = finish(mix(
-    (seq([("C5", 0.09), ("E5", 0.09), ("G5", 0.09), ("C6", 0.34)], rate=5.0, duty=0.25), 0.0, 1.0),
-    (seq([("E5", 0.09), ("G5", 0.09), ("C6", 0.09), ("E6", 0.34)], rate=5.0, duty=0.5), 0.0, 0.7),
-    (seq([("C4", 0.27), ("C4", 0.34)], wave_fn=triangle, rate=3.0), 0.0, 0.6)))
+    (seq([("G4", 0.09), ("B4", 0.09), ("D5", 0.09), ("G5", 0.34)], rate=5.0, duty=0.25), 0.0, 1.0),
+    (seq([("B4", 0.09), ("D5", 0.09), ("G5", 0.09), ("B5", 0.34)], rate=5.0, duty=0.5), 0.0, 0.7),
+    (seq([("G3", 0.27), ("G3", 0.34)], wave_fn=triangle, rate=3.0), 0.0, 0.6)))
 
 SOUNDS["shop_buy"] = finish(mix(
     (held_noise(0.03, 1, 3, np.random.default_rng(5)) * decay(int(SR * 0.03), 60.0, attack=0.001), 0.0, 0.5),
     (note("G6", 0.09, wave_fn=sine, rate=18.0), 0.02, 0.9),
-    (note(hz("G6") * 2.76, 0.09, wave_fn=sine, rate=24.0), 0.02, 0.3),
-    (note("C7", 0.40, wave_fn=sine, rate=7.0), 0.10, 1.0),
-    (note(hz("C7") * 2.76, 0.30, wave_fn=sine, rate=11.0), 0.10, 0.3),
-    (note("C6", 0.30, wave_fn=triangle, rate=9.0), 0.10, 0.3)), drive=1.0)
+    (note(hz("G6") * 2.76, 0.09, wave_fn=sine, rate=24.0), 0.02, 0.25),
+    (note("D7", 0.40, wave_fn=sine, rate=7.0), 0.10, 1.0),
+    (note(hz("D7") * 2.76, 0.30, wave_fn=sine, rate=11.0), 0.10, 0.22),
+    (note("G5", 0.30, wave_fn=triangle, rate=9.0), 0.10, 0.3)), drive=1.0)
 
-# Kill combo callouts: a quick three-note climb (AudioManager raises it per tier) and a flourish.
-SOUNDS["combo_up"] = finish(seq([("A5", 0.045), ("C#6", 0.045), ("E6", 0.16)], rate=10.0, duty=0.25), drive=1.0)
+# Kill combo callouts. combo_up is a G major climb; AudioManager plays it on G, then up a fourth
+# (C major), then up a fifth (D major): I, IV, V of the key. combo_max is the return home to G.
+SOUNDS["combo_up"] = finish(seq([("G5", 0.045), ("B5", 0.045), ("D6", 0.16)], rate=10.0, duty=0.25), drive=1.0)
 SOUNDS["combo_max"] = finish(mix(
-    (seq([("A5", 0.05), ("C#6", 0.05), ("E6", 0.05), ("A6", 0.05), ("C#7", 0.05), ("E7", 0.30)], rate=6.0, duty=0.25), 0.0, 1.0),
-    (seq([("A4", 0.10), ("E5", 0.10), ("A5", 0.35)], wave_fn=triangle, rate=5.0), 0.0, 0.6),
-    (sine(np.linspace(1200, 3200, int(SR * 0.2))) * decay(int(SR * 0.2), 10.0), 0.26, 0.3)))
+    (seq([("G5", 0.05), ("B5", 0.05), ("D6", 0.05), ("G6", 0.05), ("B6", 0.05), ("D7", 0.30)], rate=6.0, duty=0.25), 0.0, 1.0),
+    (seq([("G4", 0.10), ("D5", 0.10), ("G5", 0.35)], wave_fn=triangle, rate=5.0), 0.0, 0.6),
+    (sine(np.linspace(1200, 3136, int(SR * 0.2))) * decay(int(SR * 0.2), 10.0), 0.26, 0.25)))
 
 # ── explosions ───────────────────────────────────────────────────────────────────────────
 SOUNDS["explosion_small_1"] = explosion(101, 0.28, hold=(2, 18), thump_hz=(190, 60), noise_rate=13.0, bass=0.7)

@@ -151,7 +151,8 @@ func coop_boss_hp_mul() -> float:
 
 func enemy_damage_mul() -> float:
 	var t: float = clampf(float(current_level - 1) / float(MAX_LEVEL - 1), 0.0, 1.0)
-	return lerpf(1.0, ENEMY_DMG_TOP, t) * difficulty_damage_mul
+	# Dda = the mild adaptive nudge (0.88 .. 1.12), 1.0 wherever it is off
+	return lerpf(1.0, ENEMY_DMG_TOP, t) * difficulty_damage_mul * Dda.damage_mul()
 
 
 func scale_enemy_damage(base: int) -> int:
@@ -304,6 +305,8 @@ func begin_run(seed: int, code: String = "", target: int = 0, who: String = "") 
 	challenge_code = code
 	challenge_target = target
 	challenge_name = who
+	Dda.reset_run()
+	Juice.reset_combo()
 
 
 func reset_mission_stats() -> void:

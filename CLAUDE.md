@@ -16,6 +16,7 @@ Solo project by Yaniv. Nearly complete — bug fix + fire-balance pass remaining
 | `AudioManager` | `scripts/autoloads/AudioManager.gd` | SFX + music |
 | `Fonts` | `scripts/autoloads/Fonts.gd` | Font resources |
 | `Juice` | `scripts/autoloads/Juice.gd` | Game feel (20/11): kill combos + callouts, hit-stop, screen flash, floating words, sparkles, staged boss death, coin scatter. Picture and sound only: never changes score, damage or a drop's total |
+| `Dda` | `scripts/autoloads/Dda.gd` | Adaptive difficulty (20/11): level -3..+3 judged every 5 waves; nudges enemy shot damage (through `GameState.enemy_damage_mul`), fire interval and repair drops (read at enemy spawn). Off in co-op, on the room server and in friend challenges. Never touches `GameRng`, enemy hull or score. Test `DdaTest.tscn` (56) |
 
 ### Scene Tree
 ```
@@ -100,10 +101,12 @@ assets/sprites/
 assets/audio/
   music/       — sector tracks
   sfx/         — sound effects
-  sfx/arcade/  — 30 synthesized one-shots (20/11): pickups, shop, explosions. Made by scripts/tools/make_arcade_sfx.py (numpy);
+  sfx/arcade/  — 33 synthesized one-shots (20/11): pickups, shop, explosions, combo callouts. ALL PITCHED SOUNDS ARE IN G MAJOR, the key of basic-bg-music.mp3
+                 (measured with a chroma analysis); keep new ones in G major pentatonic (G A B D E) or they clash with the music. Made by scripts/tools/make_arcade_sfx.py (numpy);
                  played through AudioManager.play_pickup(kind, value) and play_explosion(kind, radius), never play_sfx directly.
-                 EnemyExplosion plays its own sound (`sound` = auto / rock / part / none). Coins climb in pitch when picked up in a row.
-                 Test: scenes/tools/SfxTest.tscn (125 checks)
+                 EnemyExplosion plays its own sound (`sound` = auto / rock / part / none). Coin streak: chime first, then one `coin_tick` note per coin
+                 climbing the pentatonic in EXACT semitones (`AudioManager.COIN_LADDER_SEMITONES`); never scale pitch by a plain percentage, it lands between notes.
+                 Test: scenes/tools/SfxTest.tscn (258 checks)
 
 assets/fonts/
 ```
@@ -122,6 +125,8 @@ assets/fonts/
 - Hull repair, Shield (regen buffer, max 6), Engine (speed tier 0–3), Energy Cells (extend charge pool, max 8), per-weapon power ups, torpedo bay (max 10) + refill, sidekick
 
 ## Balance Notes (current tuning)
+- Every balance change gets an entry in `docs/TUNING_CHANGELOG.md` (what, why, expected effect, when to look again, what would undo it).
+- Shop prices (20/11): `StarbaseShop.PRICE_SCALE` = 1.15 on top of the base ladders in `_base_price_for`; repair and torpedo refill exempt.
 - Fast fire rate: 6.9 shots/sec base (raised from 5.4 → 6.4 → 6.9 for phaser feel)
 - Fire rate bonus per level: 0.49/level (dropped from 0.62 to make L25 ≈ old L20)
 - Max power level: 30 (20 → 25 → 30; levels 26-30 are real growth for the 24-sector ladder)

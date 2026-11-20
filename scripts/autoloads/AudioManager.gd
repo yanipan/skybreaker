@@ -88,6 +88,7 @@ const ARCADE_DIR: String = "res://assets/audio/sfx/arcade/"
 ## kind -> [file names without extension, volume dB]
 const PICKUP_SFX: Dictionary = {
 	&"coin": [["coin_1", "coin_2"], -6.0],
+	&"coin_tick": [["coin_tick"], -6.0],
 	&"coin_big": [["coin_big"], -4.0],
 	&"power_phaser": [["power_phaser"], -4.0],
 	&"power_beam": [["power_beam"], -4.0],
@@ -119,11 +120,20 @@ const EXPLOSION_SMALL_BELOW: float = 52.0
 const EXPLOSION_MEDIUM_BELOW: float = 75.0
 ## A money pickup worth at least this much plays the big-coin sound.
 const COIN_BIG_VALUE: int = 30
-## Coins picked up within this gap of each other climb in pitch, one step per
-## coin up to COIN_STREAK_MAX, then the next lone coin starts low again.
+## Coins picked up within this gap of each other climb in pitch; the next
+## lone coin starts with the chime again.
 const COIN_STREAK_GAP_MS: int = 650
-const COIN_STREAK_MAX: int = 8
-const COIN_STREAK_STEP: float = 0.055
+## The climb, in SEMITONES above the tick's base note (E6): G6 A6 B6 D7 E7,
+## the pentatonic of the music's key (G major). Exact semitones on purpose:
+## the first version climbed in equal 5.5% steps, which is not a musical
+## interval, so every coin landed between notes and sounded out of tune.
+const COIN_LADDER_SEMITONES: Array[int] = [3, 5, 7, 10, 12]
+## After the top of the ladder the streak keeps turning over these three
+## (B6 D7 E7): still rising, never getting shrill.
+const COIN_TOP_LOOP_SEMITONES: Array[int] = [7, 10, 12]
+## Kill-combo callout: the same climb played on G, then C, then D (I, IV, V
+## of G major), in semitones.
+const COMBO_TIER_SEMITONES: Array[int] = [0, 5, 7]
 ## At most this many explosion sounds may start inside one window; the rest
 ## of a chain kill is skipped (the screen shake and the bursts still show it).
 const EXPLOSION_WINDOW_MS: int = 70
@@ -207,7 +217,7 @@ func warm_assets() -> void:
 		_PATH_PLAYER_SHOT, _PATH_COIN_PICKUP, _PATH_TORPEDO_FIRE,
 		_PATH_TORPEDO_EXPLOSION, _PATH_TAKING_IMPACT, _PATH_SPACESHIP_EXPLODING,
 		_PATH_POWERUP_ZAP, _PATH_BEAM, _PATH_MISSILE_LAUNCH,
-		ARCADE_DIR + "coin_1.wav", ARCADE_DIR + "coin_2.wav",
+		ARCADE_DIR + "coin_1.wav", ARCADE_DIR + "coin_2.wav", ARCADE_DIR + "coin_tick.wav",
 		ARCADE_DIR + "explosion_small_1.wav", ARCADE_DIR + "explosion_small_2.wav",
 		ARCADE_DIR + "explosion_small_3.wav", ARCADE_DIR + "explosion_small_4.wav",
 		ARCADE_DIR + "explosion_medium_1.wav", ARCADE_DIR + "explosion_medium_2.wav",
@@ -238,20 +248,30 @@ func _arcade_stream(file_name: String) -> AudioStream:
 	return _get_stream(ARCADE_DIR + file_name + ".wav")
 
 
-## Pitch for the next coin given how many came just before it (0 = first).
-func coin_pitch_for_streak(streak: int) -> float:
-	return 1.0 + COIN_STREAK_STEP * float(clampi(streak, 0, COIN_STREAK_MAX))
+## Playback speed that raises a sound by a whole number of semitones.
+func semitone_ratio(semitones: int) -> float:
+	return pow(2.0, float(semitones) / 12.0)
 
 
-## Advances the coin streak and returns the pitch to play at. `now_ms` is a
-## parameter so the test can drive the clock.
-func next_coin_pitch(now_ms: int) -> float:
+## Semitones above the tick's base note for the coin at this place in a
+## streak (1 = the second coin). The first coin (0) plays the chime instead.
+func coin_semitones_for_streak(streak: int) -> int:
+	if streak <= 0:
+		return 0
+	if streak <= COIN_LADDER_SEMITONES.size():
+		return COIN_LADDER_SEMITONES[streak - 1]
+	return COIN_TOP_LOOP_SEMITONES[(streak - COIN_LADDER_SEMITONES.size() - 1) % COIN_TOP_LOOP_SEMITONES.size()]
+
+
+## Advances the coin streak and returns its new length minus one (0 = this
+## coin starts a streak). `now_ms` is a parameter so the test can drive the clock.
+func next_coin_streak(now_ms: int) -> int:
 	if now_ms - _coin_last_ms <= COIN_STREAK_GAP_MS:
-		_coin_streak = mini(_coin_streak + 1, COIN_STREAK_MAX)
+		_coin_streak += 1
 	else:
 		_coin_streak = 0
 	_coin_last_ms = now_ms
-	return coin_pitch_for_streak(_coin_streak)
+	return _coin_streak
 
 
 ## Pickup and shop sounds. `value` matters only for &"coin" (money amount).
@@ -263,10 +283,15 @@ func play_pickup(kind: StringName, value: int = 0) -> bool:
 		return false
 	var files: Array = PICKUP_SFX[kind][0]
 	var volume: float = PICKUP_SFX[kind][1]
-	var pitch: float = 1.0
 	if kind == &"coin" or kind == &"coin_big":
-		pitch = next_coin_pitch(Time.get_ticks_msec())
-	play_sfx(_arcade_stream(files[pick_variant(kind, files.size())]), volume, pitch)
+		var streak: int = next_coin_streak(Time.get_ticks_msec())
+		# First coin: the chime. Coins that follow quickly: one clean note each,
+		# climbing the scale. A big coin always plays its own flourish.
+		if kind == &"coin" and streak > 0:
+			var semis: int = coin_semitones_for_streak(streak)
+			play_sfx(_arcade_stream("coin_tick"), PICKUP_SFX[&"coin_tick"][1] - 0.2 * float(semis), semitone_ratio(semis))
+			return true
+	play_sfx(_arcade_stream(files[pick_variant(kind, files.size())]), volume, 1.0)
 	return true
 
 
@@ -276,7 +301,8 @@ func play_combo(tier: int) -> void:
 	if tier >= 3:
 		play_sfx(_arcade_stream("combo_max"), PICKUP_SFX[&"combo_max"][1])
 	else:
-		play_sfx(_arcade_stream("combo_up"), PICKUP_SFX[&"combo_up"][1], 1.0 + 0.14 * float(maxi(tier, 0)))
+		var semis: int = COMBO_TIER_SEMITONES[clampi(tier, 0, COMBO_TIER_SEMITONES.size() - 1)]
+		play_sfx(_arcade_stream("combo_up"), PICKUP_SFX[&"combo_up"][1], semitone_ratio(semis))
 
 
 ## small / medium / large from the size of the burst that goes with it.

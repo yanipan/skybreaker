@@ -540,6 +540,9 @@ func _spawn_wave() -> void:
 	var pool: Array = _level_data.get("enemy_pool", [Enemy.Type.GRUNT])
 	if pool.is_empty():
 		return
+	# Adaptive difficulty judges the last few waves here, BEFORE this wave's
+	# enemies read it. It never touches GameRng, so the seeded waves are the same.
+	Dda.on_wave_spawned()
 	var size_min: int = int(_level_data.get("wave_size_min", 1))
 	var size_max: int = int(_level_data.get("wave_size_max", 3))
 	var wave_size: int = GameRng.randi_range(size_min, size_max)

@@ -271,6 +271,7 @@ func _take_damage(amount: int) -> void:
 	# Anything left bleeds into the hull
 	if remaining > 0:
 		hp -= remaining
+		Dda.note_hull_damage(remaining)
 		AudioManager.play_sfx(AudioManager.SFX_TAKING_IMPACT, -3.0)
 		AudioManager.haptic_medium()
 		EventBus.screen_shake_requested.emit(8.0, 0.18)

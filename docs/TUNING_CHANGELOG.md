@@ -1,0 +1,41 @@
+# Tuning change log
+
+One entry per balance change: what changed, why, what we expect, when to look again and what
+would make us undo it. Newest first. Numbers live in the files named here, not in this log.
+
+## 2026-11-20: shop prices +15% (`StarbaseShop.PRICE_SCALE`, commit after 4cb6cf4)
+- **Changed:** every upgrade price x1.15, rounded to 5 (shield 220 -> 255, first power level
+  180 -> 205, first energy cell 300 -> 345, sidekick 1500 -> 1725). Repair (80) and torpedo
+  refill (140) are exempt.
+- **Why:** Yaniv's playtest on build 29: buying felt too easy once money drops scatter into
+  several coins. The scatter does not add money (`Juice.split_coins` keeps the total, tested),
+  so part of this is perception. The recorded runs do show a late surplus though: sectors 16 to
+  20 ended with 14,000 to 38,000 unspent against 235 to 2,400 in sectors 1 to 7. Caveats: those
+  runs are testers only (one to two runs per late sector), and money carries over between runs
+  (50% after game over, 100% after a quit), which inflates it on its own.
+- **Expected:** a player buys about one upgrade in eight fewer for the same money; early sectors
+  (where money was already tight after a shop visit) feel slightly leaner; the late surplus
+  shrinks but does not disappear.
+- **Look again:** after the next few full runs on a build with this change. Compare
+  `sector_clears.avg_money` from sector 8 on.
+- **Undo or change if:** players are short of repairs or stuck under-powered at the sector 4
+  and 8 bosses (deaths there go up), or the late surplus is unchanged, in which case the real
+  fix is the money carry-over between runs or a steeper late ladder, not a flat scale.
+- **Not changed:** the AI partner in co-op has its own price table (`AiPilot.gd`), left as is.
+
+## 2026-11-20: adaptive difficulty added (`scripts/autoloads/Dda.gd`)
+- **Changed:** new. Level -3 .. +3, judged every 5 waves. Per level: enemy shot damage 4%,
+  time between enemy shots 3%, repair drop chance 20%. Easier after one struggling window (40%
+  of the hull lost, or hit and down to 25%) or a death; harder after two clean windows in a row
+  (no hull damage, 70%+ hull).
+- **Why:** Yaniv asked for a mild nudge between waves, easier or harder by how the run is going.
+- **Expected:** invisible. A struggling player gets up to 12% softer hits, 9% slower fire and 60%
+  more repairs within about a minute; a strong player the reverse over two to three minutes.
+- **Look again:** telemetry field `dd` on sector_complete / death / game_over events. If most
+  runs sit at -3 or +3 the base difficulty is off, not the nudge; if deaths per sector do not
+  move at all the steps are too small.
+- **Does not touch:** wave seeds, enemy hull, score, drops other than repairs. Off in co-op, on
+  the room server and in friend challenges.
+- **Known limits:** not saved (a continued run restarts at 0); small base damages barely move
+  after rounding (3 stays 3 at every level), so fire rate and repairs carry most of the effect
+  against weak enemies.
