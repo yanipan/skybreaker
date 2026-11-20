@@ -45,6 +45,13 @@ var _time: float = 0.0
 var _radius: float = 18.0
 var _color: Color = Color.WHITE
 var _accent: Color = Color.WHITE
+## 20/11: pickups are 25% bigger and turn like discs seen in 3D (a visible edge,
+## a front and a back), with twinkles around them. Each one gets its own spin
+## speed and starting angle so a scatter of coins does not turn in step.
+const SIZE_SCALE: float = 1.25
+var _spin_phase: float = 0.0
+var _spin_speed: float = 1.0
+var _twinkle_seed: float = 0.0
 
 
 ## --- Power drop economy (6/11 playtest: everything maxed too fast, shop
@@ -98,7 +105,11 @@ static func boss_power_drop(tree: SceneTree) -> int:
 func _ready() -> void:
 	_viewport_size = get_viewport().get_visible_rect().size
 	add_to_group(&"pickups")
+	_spin_phase = randf() * TAU
+	_spin_speed = randf_range(0.85, 1.2)
+	_twinkle_seed = randf() * 100.0
 	_resolve_visuals()
+	_radius *= SIZE_SCALE
 	_build_collision()
 	queue_redraw()
 
@@ -173,9 +184,44 @@ func _draw() -> void:
 	# Coins get a special draw — circular metal disc with shine
 	if type == Type.MONEY:
 		_draw_coin()
-		return
-	_draw_orb()
-	_draw_icon()
+	else:
+		_draw_orb()
+	_draw_twinkles()
+
+
+## Turn angle of the disc right now. `dwell` (0..0.45) makes it linger when a
+## face points at the player and whip through the edge-on moment, so an icon
+## stays readable while the thing still clearly spins.
+func _spin_angle(speed: float, dwell: float = 0.0) -> float:
+	var a: float = _time * speed * _spin_speed + _spin_phase
+	return a - dwell * sin(2.0 * a)
+
+
+## Two or three four-point stars that blink on and off at changing spots near
+## the rim: the "this is treasure" glint.
+func _draw_twinkles() -> void:
+	var r: float = _radius
+	var count: int = 3 if r >= 24.0 else 2
+	for k in count:
+		var clock: float = (_time + _twinkle_seed) / 0.85 + float(k) * 0.37
+		var cycle: float = floor(clock)
+		var f: float = clock - cycle
+		# cheap repeatable "random" spot per twinkle and per cycle
+		var h: float = fposmod(sin((cycle + float(k) * 7.3 + _twinkle_seed) * 12.9898) * 43758.5453, 1.0)
+		var h2: float = fposmod(sin((cycle + float(k) * 3.1 + _twinkle_seed) * 78.233) * 12345.678, 1.0)
+		var ang: float = h * TAU
+		var pos := Vector2(cos(ang), sin(ang)) * r * (0.55 + 0.75 * h2)
+		var grow: float = sin(f * PI)                      # in, then out
+		var arm: float = r * (0.22 + 0.22 * h2) * grow
+		if arm < 0.6:
+			continue
+		var col := Color(1, 1, 1, 0.95 * grow)
+		draw_line(pos - Vector2(arm, 0), pos + Vector2(arm, 0), col, 1.6)
+		draw_line(pos - Vector2(0, arm), pos + Vector2(0, arm), col, 1.6)
+		var d: float = arm * 0.42
+		draw_line(pos - Vector2(d, d), pos + Vector2(d, d), Color(1, 1, 1, 0.55 * grow), 1.0)
+		draw_line(pos - Vector2(d, -d), pos + Vector2(d, -d), Color(1, 1, 1, 0.55 * grow), 1.0)
+		draw_circle(pos, 1.4 * grow + 0.3, col)
 
 
 # --- Generic glowing orb (shared by health/power/torpedo/weapon-change) ---
@@ -190,14 +236,38 @@ func _draw_orb() -> void:
 
 	# Mid body — translucent fill
 	draw_circle(Vector2.ZERO, r * 1.3, Color(_color.r, _color.g, _color.b, 0.45))
-	# Solid core
-	draw_circle(Vector2.ZERO, r, _color)
-	# Inner brighter ring at the center for depth
-	draw_circle(Vector2.ZERO, r * 0.7, Color(_color.r * 1.2, _color.g * 1.2, _color.b * 1.2, 0.85))
 
-	# Specular highlight — top-left, sells the spherical 3D feel
-	draw_circle(Vector2(-r * 0.35, -r * 0.40), r * 0.20, Color(1, 1, 1, 0.75))
-	draw_circle(Vector2(-r * 0.35, -r * 0.40), r * 0.10, Color(1, 1, 1, 0.95))
+	# The token itself: a thick disc turning around its vertical axis. Everything
+	# drawn between the two draw_set_transform calls is squeezed sideways by the
+	# cosine of the turn, and mirrored when the back faces us, which is exactly
+	# what a real turning disc does.
+	var turn: float = _spin_angle(2.1, 0.34)
+	var c: float = cos(turn)
+	var side: float = sin(turn)
+	var sx: float = maxf(absf(c), 0.09) * (1.0 if c >= 0.0 else -1.0)
+	var lit: float = 0.72 + 0.28 * absf(c)          # edge-on catches less light
+	# Thickness: the far rim shows as a darker disc sliding out behind the face
+	draw_set_transform(Vector2(-side * r * 0.20, 0.0), 0.0, Vector2(absf(sx), 1.0))
+	draw_circle(Vector2.ZERO, r, Color(_color.r * 0.42, _color.g * 0.42, _color.b * 0.42))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(sx, 1.0))
+	# Face
+	draw_circle(Vector2.ZERO, r, Color(_color.r * lit, _color.g * lit, _color.b * lit))
+	draw_arc(Vector2.ZERO, r * 0.93, 0.0, TAU, 40, Color(_accent.r, _accent.g, _accent.b, 0.9), maxf(1.5, r * 0.09), true)
+	draw_circle(Vector2.ZERO, r * 0.7, Color(minf(_color.r * 1.2, 1.0) * lit, minf(_color.g * 1.2, 1.0) * lit, minf(_color.b * 1.2, 1.0) * lit, 0.9))
+	# Specular highlight, rides the face
+	draw_circle(Vector2(-r * 0.35, -r * 0.40), r * 0.20, Color(1, 1, 1, 0.75 * absf(c)))
+	draw_circle(Vector2(-r * 0.35, -r * 0.40), r * 0.10, Color(1, 1, 1, 0.95 * absf(c)))
+	_draw_icon()
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# Nearly edge-on: show the disc's thickness as a solid bar, the strongest 3D cue there is
+	if absf(c) < 0.38:
+		var w: float = r * 0.24 * (1.0 - absf(c) / 0.38)
+		draw_rect(Rect2(-w * 0.5, -r * 0.96, w, r * 1.92), Color(_color.r * 0.5, _color.g * 0.5, _color.b * 0.5), true)
+		draw_rect(Rect2(-w * 0.5, -r * 0.96, w * 0.35, r * 1.92), Color(_accent.r, _accent.g, _accent.b, 0.85), true)
+	# A flash of light along the leading edge as it whips round
+	if absf(side) > 0.55:
+		var ex: float = signf(side) * r * absf(sx)
+		draw_line(Vector2(ex, -r * 0.8), Vector2(ex, r * 0.8), Color(1, 1, 1, 0.55 * absf(side)), 2.0)
 
 	# Rotating accent ring — orbits the orb so the eye is drawn to it
 	var spin: float = _time * 3.5
@@ -351,14 +421,15 @@ func _draw_weapon_change_icon() -> void:
 func _draw_coin() -> void:
 	# Coin spin — animate the horizontal scale so it reads as a flipping disc.
 	# Squish factor goes 1.0 → 0.15 → 1.0 over the spin cycle.
-	var spin_phase: float = fmod(_time * 2.4, TAU)
-	var squish: float = abs(cos(spin_phase))
-	squish = max(0.18, squish)  # never fully edge-on, keeps it readable
+	var spin_phase: float = fposmod(_spin_angle(3.0, 0.2), TAU)
+	var facing: float = cos(spin_phase)          # > 0 = front ("$"), < 0 = back (star)
+	var squish: float = abs(facing)
+	squish = max(0.1, squish)  # almost edge-on: the rim drawn below carries that moment
 	var r: float = _radius
 	var rx: float = r * squish        # horizontal radius
 	var ry: float = r                  # vertical radius
-	# Tilt the face brightness based on spin so the lit side reads
-	var face_lit: float = 0.55 + 0.45 * cos(spin_phase)
+	# The face is brightest when it points at us, on either side
+	var face_lit: float = 0.55 + 0.45 * abs(facing)
 
 	# --- Outer glow halo (always round) ---
 	draw_circle(Vector2.ZERO, r * 1.9, Color(1.0, 0.80, 0.10, 0.15))
@@ -370,6 +441,13 @@ func _draw_coin() -> void:
 	for i in seg:
 		var a: float = TAU * float(i) / float(seg)
 		oval.append(Vector2(cos(a) * rx, sin(a) * ry))
+	# Thickness: the far rim, a darker oval sliding out behind the face as it turns
+	var rim_shift: float = -sin(spin_phase) * r * 0.22
+	var back := PackedVector2Array()
+	for i in seg:
+		var ab: float = TAU * float(i) / float(seg)
+		back.append(Vector2(cos(ab) * rx + rim_shift, sin(ab) * ry))
+	draw_colored_polygon(back, Color(0.55, 0.33, 0.02))
 	# Outer rim ring (darker gold)
 	draw_colored_polygon(oval, Color(0.85, 0.55, 0.05))
 	# Inner face
@@ -388,8 +466,16 @@ func _draw_coin() -> void:
 	draw_colored_polygon(inner2, _accent)
 
 	# --- "$" stamp on the face — squished with the spin so it spins WITH the coin ---
-	# Skip drawing the stamp when the coin is near-edge-on (illegible anyway)
-	if squish > 0.30:
+	# Skip drawing the stamp when the coin is near-edge-on (illegible anyway).
+	# The back of the coin carries a star instead.
+	if squish > 0.30 and facing < 0.0:
+		var star := PackedVector2Array()
+		for i in 10:
+			var sa: float = -PI * 0.5 + TAU * float(i) / 10.0
+			var sr: float = 0.52 if i % 2 == 0 else 0.22
+			star.append(Vector2(cos(sa) * rx * sr, sin(sa) * ry * sr))
+		draw_colored_polygon(star, Color(0.45, 0.22, 0.02))
+	if squish > 0.30 and facing >= 0.0:
 		var mark_color := Color(0.45, 0.22, 0.02)
 		# Vertical bar
 		draw_rect(Rect2(-rx * 0.07, -ry * 0.50, rx * 0.14, ry * 1.00), mark_color, true)
@@ -416,6 +502,12 @@ func _draw_coin() -> void:
 		var hx: float = sin(spin_phase) * rx * 0.45
 		draw_circle(Vector2(hx - rx * 0.20, -ry * 0.45), max(rx, ry) * 0.18, Color(1, 1, 1, 0.70))
 		draw_circle(Vector2(hx - rx * 0.20, -ry * 0.45), max(rx, ry) * 0.09, Color(1, 1, 1, 0.95))
+
+	# --- Nearly edge-on: the coin's thickness as a solid gold bar ---
+	if abs(facing) < 0.38:
+		var bw: float = r * 0.26 * (1.0 - abs(facing) / 0.38)
+		draw_rect(Rect2(-bw * 0.5, -ry * 0.97, bw, ry * 1.94), Color(0.72, 0.45, 0.04), true)
+		draw_rect(Rect2(-bw * 0.5, -ry * 0.97, bw * 0.35, ry * 1.94), Color(1.0, 0.92, 0.55), true)
 
 	# --- Edge highlight — thin bright arc on the leading edge of the spin ---
 	var edge_x: float = sign(sin(spin_phase)) * rx

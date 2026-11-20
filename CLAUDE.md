@@ -45,7 +45,7 @@ Boot.tscn → StartScreen.tscn → Main.tscn (gameplay)
 | `Torpedo.gd` | Area2D | Player torpedo (secondary). `tier` 0-3 = TORPEDO WARHEAD shop upgrade (`Player.torpedo_tier`, carried and saved): body x1.65, blast radius x1.65, damage 24 -> 60 at level 3, deeper and layered boom |
 | `Missile.gd` | Area2D | Homing missile primary; 90% damage to bosses; small fireball on every impact |
 | `Beam.gd` | Node2D | Continuous beam weapon |
-| `Pickup.gd` | Area2D | Money, health, power-up drops |
+| `Pickup.gd` | Area2D | Money, health, power-up drops. 20/11: 25% bigger (`SIZE_SCALE`), turn like 3D discs (`_spin_angle`, squeezed with `draw_set_transform`, solid edge bar when edge-on, coin has a `$` front and a star back), twinkles (`_draw_twinkles`); `scatter` throws a coin sideways at spawn. Look check: `PickupShot.tscn` (still, or a clip with `--write-movie` + `--anim=4`; rendering works even with the Mac screen locked) |
 | `Explosion.gd` / `EnemyExplosion.gd` | Node2D | Particle FX |
 | `WeaponMeters.gd` | Control | HUD weapon charge display |
 | `MobileControls.gd` | Control | Touch input layer. Since 9/11: ONE fire wheel (`MobileFireWheel.gd`, three 120-degree wedges P / B / M, touch or slide to switch without lifting) plus a separate red torpedo button in the corner pocket (a firing thumb can curl onto it: one torpedo per visit, gun keeps firing). A finger that starts on the wheel is tracked in `_input` until it lifts |
@@ -108,6 +108,9 @@ assets/audio/
                  (`coin_bell()` in the generator: non-whole overtones, doubled partials, click, two echoes), as nine files `coin_step_0..8`
                  up the pentatonic; a streak plays the next file each coin, then loops the top three. Two earlier tries failed with Yaniv:
                  a square chime first + soft note after (two instruments), and a plain triangle voice (not rich enough). Reference he gave: Subway Surfers.
+                 All other pickups use the same rich kit (`coin_bell`, `lead`, `warm`, `space`, `riser`). Explosions are layered (`explosion()`: crack, falling boom,
+                 noise that darkens, mid body, debris, bell glitter on big ones, `room`). TUNE FOR PHONE SPEAKERS: keep under about 25% of the energy below 150 Hz
+                 (the first rebuild had 65-85% there and would have been a soft puff on a phone); measure with an FFT, do not guess.
                  Test: scenes/tools/SfxTest.tscn (183 checks)
 
 assets/fonts/
