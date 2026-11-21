@@ -62,6 +62,9 @@ if notes is not None:
     st, j = call('PATCH', f'/v1/appStoreReviewDetails/{rid}', {'data': {'type': 'appStoreReviewDetails', 'id': rid, 'attributes': {'notes': notes}}})
     must(st, j, 'update review notes')
 
+# 21/11: release by itself once Apple approves (Yaniv: "once ready move to production automatically").
+st, j = call('PATCH', f'/v1/appStoreVersions/{VER}', {'data': {'type': 'appStoreVersions', 'id': VER, 'attributes': {'releaseType': 'AFTER_APPROVAL'}}})
+must(st, j, 'release type AFTER_APPROVAL')
 st, j = call('PATCH', f'/v1/appStoreVersions/{VER}/relationships/build', {'data': {'type': 'builds', 'id': bid}})
 must(st, j, f'attach build {build_no}')
 

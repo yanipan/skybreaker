@@ -10,14 +10,20 @@ const ExplosionScript := preload("res://scripts/Explosion.gd")
 @export var torpedo_size: Vector2 = Vector2(28, 48)
 @export var torpedo_color: Color = Color(1.0, 0.85, 0.2)
 @export var splash_radius: float = 360.0
-@export var splash_damage: int = 24
+@export var splash_damage: int = 45
 ## Warhead upgrade from the starbase shop (0 = stock, 3 = max). Set by
 ## Player before the torpedo enters the tree; _ready scales the body, the
 ## blast radius and the damage from the tables below.
 @export var tier: int = 0
 const TIER_MAX: int = 3
 const TIER_RADIUS_MUL: Array = [1.0, 1.2, 1.4, 1.65]
-const TIER_DAMAGE: Array = [24, 34, 46, 60]
+## 21/11: 24/34/46/60 -> 45/65/90/120 (playtest: "very weak"). A stock torpedo
+## could not kill a mid-game tank; now each level clears the ordinary enemies
+## of its part of the game in one blast.
+const TIER_DAMAGE: Array = [45, 65, 90, 120]
+## Bosses and their parts take this share of the blast, so ten torpedoes do
+## not delete a boss: against them the gain is +12 to +20%, not double.
+const BOSS_DAMAGE_MUL: float = 0.6
 const TIER_BODY_MUL: Array = [1.0, 1.2, 1.4, 1.65]
 ## Aura colour drawn around the orb, hotter per tier.
 const TIER_AURA: Array = [Color(1.0, 0.6, 0.15), Color(1.0, 0.45, 0.25), Color(1.0, 0.45, 0.95), Color(0.55, 0.9, 1.0)]
@@ -25,6 +31,13 @@ const TIER_AURA: Array = [Color(1.0, 0.6, 0.15), Color(1.0, 0.45, 0.25), Color(1
 var _viewport_size: Vector2
 var _time: float = 0.0
 var _detonated: bool = false  ## Guards against multiple area_entered detonations in one step
+
+
+## What the blast does to `target`: full to ordinary enemies, less to bosses.
+func damage_against(target: Node) -> int:
+	if target.is_in_group(&"bosses") or target.is_in_group(&"boss_parts"):
+		return maxi(1, int(round(float(splash_damage) * BOSS_DAMAGE_MUL)))
+	return splash_damage
 
 
 func _ready() -> void:
@@ -143,7 +156,7 @@ func _detonate() -> void:
 			continue
 		var dist: float = position.distance_to(e.global_position)
 		if dist <= splash_radius and e.has_method("take_damage"):
-			e.take_damage(splash_damage)
+			e.take_damage(damage_against(e))
 
 	# Wipe enemy bullets caught in the blast — torpedoes are a rare, premium
 	# weapon, so unlike the beam they DO clear boss fire too. This makes the

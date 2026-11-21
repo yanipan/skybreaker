@@ -51,3 +51,11 @@ would make us undo it. Newest first. Numbers live in the files named here, not i
 - **Gate:** a weaker or equal vibration within 70 ms of, or during, another one is dropped.
 - **Setting:** SETTINGS > VIBRATION: ON/OFF, saved in settings.cfg (`feel/haptics`), default on.
 - **Check on a real phone:** that the four strengths feel different on iPhone, and that boss death is a rumble, not a rattle. Test `HapticsTest.tscn` (13).
+
+## 2026-11-21 -- torpedo: stronger, and a bigger button in a better place
+- **Why:** Yaniv: "I need a better place for the torpedo, make its base damage stronger and also the other levels, now it is very weak."
+- **Damage:** 24 / 34 / 46 / 60 -> 45 / 65 / 90 / 120. Before, a stock torpedo could not kill a mid-game tank (16 hull x about 1.8).
+- **Bosses:** take 60% of the blast (27 / 39 / 54 / 72, was 24-60), so the gain against them is +12 to +20%. Ten level-3 torpedoes = 720 of a late boss's roughly 1,600.
+- **Button:** wheel and torpedo swapped pockets. Wheel in the corner; torpedo 38% bigger, up and inward of the wheel. A thumb sliding from M to the torpedo now crosses P or B and switches weapon on the way.
+- **Not changed:** prices, ammo, blast radius. If torpedoes now feel too cheap, raise the refill (140) first.
+- **Check on a phone:** reach of the torpedo with the firing thumb, and accidental torpedoes when sliding off the wheel between P and B.

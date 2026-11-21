@@ -44,13 +44,13 @@ Boot.tscn → StartScreen.tscn → Main.tscn (gameplay)
 | `Bullet.gd` | Area2D | Player bullet (pooled) |
 | `EnemyBullet.gd` | Area2D | Enemy bullet. Style defaults OVERWRITE speed/radius/colour: set `speed_override` etc. for custom values. `burst_after`/`burst_count` = fused shell or mine, `homing_turn_rate`/`homing_secs` = homing missile. Redraws only while its trail grows, while steering, or every 3rd frame for animated styles |
 | `EnemyBeam.gd` | Area2D | Enemy beam: warning line for `charge_secs`, then a damaging column for `fire_secs`; follows its emitter, cancelled if the emitter dies during the wind-up |
-| `Torpedo.gd` | Area2D | Player torpedo (secondary). `tier` 0-3 = TORPEDO WARHEAD shop upgrade (`Player.torpedo_tier`, carried and saved): body x1.65, blast radius x1.65, damage 24 -> 60 at level 3, deeper and layered boom |
+| `Torpedo.gd` | Area2D | Player torpedo (secondary). `tier` 0-3 = TORPEDO WARHEAD shop upgrade (`Player.torpedo_tier`, carried and saved): body x1.65, blast radius x1.65, damage 45 / 65 / 90 / 120 by level (21/11, was 24-60); bosses and boss parts take 60% (`BOSS_DAMAGE_MUL`, `damage_against`), deeper and layered boom |
 | `Missile.gd` | Area2D | Homing missile primary; 90% damage to bosses; small fireball on every impact |
 | `Beam.gd` | Node2D | Continuous beam weapon |
 | `Pickup.gd` | Area2D | Money, health, power-up drops. 20/11: 25% bigger, 21/11 another 10% (`SIZE_SCALE` 1.375), turn like 3D discs (`_spin_angle`, squeezed with `draw_set_transform`, solid edge bar when edge-on, coin has a `$` front and a star back), twinkles (`_draw_twinkles`); `scatter` throws a coin sideways at spawn. Look check: `PickupShot.tscn` (still, or a clip with `--write-movie` + `--anim=4`; rendering works even with the Mac screen locked) |
 | `Explosion.gd` / `EnemyExplosion.gd` | Node2D | Particle FX |
 | `WeaponMeters.gd` | Control | HUD weapon charge display |
-| `MobileControls.gd` | Control | Touch input layer. Since 9/11: ONE fire wheel (`MobileFireWheel.gd`, three 120-degree wedges P / B / M, touch or slide to switch without lifting) plus a separate red torpedo button in the corner pocket (a firing thumb can curl onto it: one torpedo per visit, gun keeps firing). A finger that starts on the wheel is tracked in `_input` until it lifts |
+| `MobileControls.gd` | Control | Touch input layer. Since 9/11: ONE fire wheel (`MobileFireWheel.gd`, three 120-degree wedges P / B / M, touch or slide to switch without lifting) plus a separate red torpedo button (21/11: the wheel is in the corner pocket, the torpedo is bigger, `TORPEDO_SIZE_MUL` 0.58, and sits up and inward of the wheel between P and B; see `wheel_layout`) (a firing thumb can curl onto it: one torpedo per visit, gun keeps firing). A finger that starts on the wheel is tracked in `_input` until it lifts |
 | `ParallaxBg.gd` | Node2D | Scrolling background |
 | `Starfield.gd` | Node2D | Star particle layer |
 | `ScorePopup.gd` | Node2D | Floating score text |

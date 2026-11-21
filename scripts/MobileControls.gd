@@ -206,8 +206,8 @@ var _pad_touch: Dictionary = {}
 ## Wheel radius and torpedo button radius as multiples of the button size.
 ## Static for tests.
 const WHEEL_SIZE_MUL: float = 1.0    # 1.16 -> 1.0 (9/11 playtest: "a bit smaller"), radius = one button size
-const TORPEDO_SIZE_MUL: float = 0.42
-const WHEEL_TORPEDO_GAP: float = 12.0
+const TORPEDO_SIZE_MUL: float = 0.58   # 0.42 -> 0.58 (21/11: "need a better place for the torpedo")
+const WHEEL_TORPEDO_GAP: float = 20.0  # 12 -> 20: bigger button, so a wider gap against slips off the wheel
 const TORPEDO_HIT_MUL: float = 1.45
 var _torpedo_hit: Control = null
 
@@ -216,22 +216,23 @@ static func pad_reach(size: float) -> float:
 	return size * WHEEL_SIZE_MUL * MobileFireWheel.HIT_SLACK
 
 
-## [wheel centre, wheel radius, torpedo centre, torpedo radius]. The torpedo
-## keeps the corner pocket it always had; the wheel sits diagonally up and
-## inward from it with a small gap, whole circle on screen. Static so the
-## layout can be checked headless.
+## [wheel centre, wheel radius, torpedo centre, torpedo radius]. 21/11: the
+## two swapped places. The wheel, which the thumb rests on, now sits in the
+## corner pocket; the torpedo is a bigger button diagonally up and inward from
+## it, where an extended thumb lands, instead of a small one tucked under the
+## palm in the very corner. Static so the layout can be checked headless.
 static func wheel_layout(safe: Rect2, size: float, side: int) -> Array:
 	var r: float = size * WHEEL_SIZE_MUL
 	var tr: float = size * TORPEDO_SIZE_MUL
 	var right: bool = side == 1
 	var inward: float = -1.0 if right else 1.0
-	var tmargin: float = tr + 16.0
-	var tc := Vector2(
-		safe.position.x + safe.size.x - tmargin if right else safe.position.x + tmargin,
-		safe.position.y + safe.size.y - tmargin
+	var wmargin: float = r + 16.0
+	var c := Vector2(
+		safe.position.x + safe.size.x - wmargin if right else safe.position.x + wmargin,
+		safe.position.y + safe.size.y - wmargin
 	)
 	var d: float = (r + tr + WHEEL_TORPEDO_GAP) / sqrt(2.0)
-	var c := tc + Vector2(inward * d, -d)
+	var tc := c + Vector2(inward * d, -d)
 	return [c, r, tc, tr]
 
 

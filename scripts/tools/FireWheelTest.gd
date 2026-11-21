@@ -80,15 +80,18 @@ func _ready() -> void:
 	await _frames(2)
 	_check(p.weapon_type == 2 and p._fire_button_held, "slide across to missiles: still firing")
 	_check(p._weapon_buttons_down.size() == 1, "exactly one weapon is held after sliding (%d)" % p._weapon_buttons_down.size())
-	# curl onto the torpedo button and back
+	# curl onto the torpedo button and back. 21/11: the button is up and
+	# inward of the wheel, between the P and B wedges, so start from B.
 	p.torpedo_count = 3
+	_drag(4, cs[1])
+	await _frames(2)
 	_drag(4, centre + (torp - centre).normalized() * (wheel.radius + 4.0))
 	await _frames(2)
-	_check(p.torpedo_count == 3, "just past the rim toward the corner is not yet the torpedo")
+	_check(p.torpedo_count == 3, "just past the rim toward the torpedo is not yet the torpedo")
 	_drag(4, torp)
 	await _frames(2)
 	_check(p.torpedo_count == 2, "sliding onto the torpedo button fires one torpedo")
-	_check(p.weapon_type == 2 and p._fire_button_held, "main gun keeps firing during the torpedo flick")
+	_check(p.weapon_type != 2 and p._fire_button_held, "main gun keeps firing during the torpedo flick (weapon %d)" % p.weapon_type)
 	for t in get_tree().get_nodes_in_group(&"player_torpedoes"):
 		t.free()
 	_drag(4, torp + Vector2(5, 3))
@@ -125,14 +128,20 @@ func _ready() -> void:
 		_check(c.x - wl[1] >= 0.0 and c.x + wl[1] <= 720.0 and c.y + wl[1] <= 1560.0, "side %d: wheel inside the safe area" % side)
 		_check(tcn.x - wl[3] >= 0.0 and tcn.x + wl[3] <= 720.0 and tcn.y + wl[3] <= 1560.0, "side %d: torpedo button inside the safe area" % side)
 		_check(c.distance_to(jl[0]) > MC.pad_reach(106.0) + jl[2], "side %d: wheel clear of the joystick" % side)
+		_check(tcn.distance_to(jl[0]) > wl[3] * MC.TORPEDO_HIT_MUL + jl[2], "side %d: torpedo pad clear of the joystick" % side)
+		_check(tcn.distance_to(c) >= wl[1] + wl[3] + 19.0 and tcn.y < c.y, "side %d: torpedo above the wheel with a gap" % side)
 
 	# --- torpedo warhead upgrade ---
 	var T = load("res://scripts/Torpedo.gd")
 	var t0: Node = T.new(); add_child(t0)
 	var t3: Node = T.new(); t3.tier = 3; add_child(t3)
 	await _frames(1)
-	_check(t0.splash_damage == 24 and is_equal_approx(t0.splash_radius, 360.0), "stock torpedo unchanged")
-	_check(t3.splash_damage == 60 and is_equal_approx(t3.splash_radius, 360.0 * 1.65) and t3.torpedo_size.x > t0.torpedo_size.x * 1.5, "level 3 warhead: 60 damage, 65%% wider blast, bigger body")
+	_check(t0.splash_damage == 45 and is_equal_approx(t0.splash_radius, 360.0), "stock torpedo: 45 damage")
+	var fake_boss := Node.new(); fake_boss.add_to_group(&"bosses"); add_child(fake_boss)
+	var fake_grunt := Node.new(); add_child(fake_grunt)
+	_check(t0.damage_against(fake_grunt) == 45 and t0.damage_against(fake_boss) == 27 and t3.damage_against(fake_boss) == 72, "bosses take 60%% of the blast")
+	fake_boss.free(); fake_grunt.free()
+	_check(t3.splash_damage == 120 and is_equal_approx(t3.splash_radius, 360.0 * 1.65) and t3.torpedo_size.x > t0.torpedo_size.x * 1.5, "level 3 warhead: 120 damage, 65%% wider blast, bigger body")
 	t0.free(); t3.free()
 	p.torpedo_tier = 2
 	p.torpedo_count = 1
@@ -147,9 +156,9 @@ func _ready() -> void:
 	var shop: Node = load("res://scripts/StarbaseShop.gd").new()
 	shop.player_ref = p
 	p.torpedo_tier = 0
-	_check(shop._price_for(&"torp_power") == 900, "warhead level 1 costs 900")
+	_check(shop._price_for(&"torp_power") == 1035, "warhead level 1 costs 1035 (900 + 15%)")
 	p.torpedo_tier = 2
-	_check(shop._price_for(&"torp_power") == 2800, "warhead level 3 costs 2800")
+	_check(shop._price_for(&"torp_power") == 3220, "warhead level 3 costs 3220 (2800 + 15%)")
 	p.torpedo_tier = 3
 	_check(shop._price_for(&"torp_power") == -1, "three levels, then maxed")
 	shop.free()
