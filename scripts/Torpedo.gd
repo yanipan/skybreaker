@@ -10,20 +10,22 @@ const ExplosionScript := preload("res://scripts/Explosion.gd")
 @export var torpedo_size: Vector2 = Vector2(28, 48)
 @export var torpedo_color: Color = Color(1.0, 0.85, 0.2)
 @export var splash_radius: float = 360.0
-@export var splash_damage: int = 45
+@export var splash_damage: int = 120
 ## Warhead upgrade from the starbase shop (0 = stock, 3 = max). Set by
 ## Player before the torpedo enters the tree; _ready scales the body, the
 ## blast radius and the damage from the tables below.
 @export var tier: int = 0
 const TIER_MAX: int = 3
 const TIER_RADIUS_MUL: Array = [1.0, 1.2, 1.4, 1.65]
-## 21/11: 24/34/46/60 -> 45/65/90/120 (playtest: "very weak"). A stock torpedo
-## could not kill a mid-game tank; now each level clears the ordinary enemies
-## of its part of the game in one blast.
-const TIER_DAMAGE: Array = [45, 65, 90, 120]
-## Bosses and their parts take this share of the blast, so ten torpedoes do
-## not delete a boss: against them the gain is +12 to +20%, not double.
-const BOSS_DAMAGE_MUL: float = 0.6
+## 21/11: 24/34/46/60 -> 120/170/230/300 (playtest: "very weak"; a first pass
+## at 45-120 was still about one 2-missile volley). A torpedo is scarce ammo
+## and must feel like a bomb: every ordinary enemy in the blast dies, at any
+## sector (the toughest hull is about 80).
+const TIER_DAMAGE: Array = [120, 170, 230, 300]
+## Bosses and their parts take this share (60/85/115/150): a stock torpedo is
+## about a fifth of the first boss, roughly two seconds of early gunfire, and
+## two of them cannot skip the fight.
+const BOSS_DAMAGE_MUL: float = 0.5
 const TIER_BODY_MUL: Array = [1.0, 1.2, 1.4, 1.65]
 ## Aura colour drawn around the orb, hotter per tier.
 const TIER_AURA: Array = [Color(1.0, 0.6, 0.15), Color(1.0, 0.45, 0.25), Color(1.0, 0.45, 0.95), Color(0.55, 0.9, 1.0)]

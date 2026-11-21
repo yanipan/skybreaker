@@ -59,3 +59,9 @@ would make us undo it. Newest first. Numbers live in the files named here, not i
 - **Button:** wheel and torpedo swapped pockets. Wheel in the corner; torpedo 38% bigger, up and inward of the wheel. A thumb sliding from M to the torpedo now crosses P or B and switches weapon on the way.
 - **Not changed:** prices, ammo, blast radius. If torpedoes now feel too cheap, raise the refill (140) first.
 - **Check on a phone:** reach of the torpedo with the firing thumb, and accidental torpedoes when sliding off the wheel between P and B.
+
+## 2026-11-21 (second pass) -- torpedo 120 / 170 / 230 / 300, bosses take half
+- **Why:** Yaniv compared it with the guns: a 2-missile volley (26-34, about three a second) did almost what the 45-damage torpedo did. A 3-missile volley does 48-63 to a boss.
+- **Now:** 120 / 170 / 230 / 300 to ordinary enemies (toughest hull about 80, so the blast kills them all); bosses and parts take 50% = 60 / 85 / 115 / 150.
+- **Scale:** stock torpedo on boss 1 (320 hull) = 19%. Ten level-3 torpedoes on a late boss (about 1,600) = 94%, after roughly 14,000 credits of bays and warheads.
+- **Watch:** boss 1 with two stock torpedoes (38% of it), and whether the 140 refill is now too cheap.

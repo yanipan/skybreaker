@@ -136,12 +136,12 @@ func _ready() -> void:
 	var t0: Node = T.new(); add_child(t0)
 	var t3: Node = T.new(); t3.tier = 3; add_child(t3)
 	await _frames(1)
-	_check(t0.splash_damage == 45 and is_equal_approx(t0.splash_radius, 360.0), "stock torpedo: 45 damage")
+	_check(t0.splash_damage == 120 and is_equal_approx(t0.splash_radius, 360.0), "stock torpedo: 120 damage")
 	var fake_boss := Node.new(); fake_boss.add_to_group(&"bosses"); add_child(fake_boss)
 	var fake_grunt := Node.new(); add_child(fake_grunt)
-	_check(t0.damage_against(fake_grunt) == 45 and t0.damage_against(fake_boss) == 27 and t3.damage_against(fake_boss) == 72, "bosses take 60%% of the blast")
+	_check(t0.damage_against(fake_grunt) == 120 and t0.damage_against(fake_boss) == 60 and t3.damage_against(fake_boss) == 150, "bosses take half of the blast")
 	fake_boss.free(); fake_grunt.free()
-	_check(t3.splash_damage == 120 and is_equal_approx(t3.splash_radius, 360.0 * 1.65) and t3.torpedo_size.x > t0.torpedo_size.x * 1.5, "level 3 warhead: 120 damage, 65%% wider blast, bigger body")
+	_check(t3.splash_damage == 300 and is_equal_approx(t3.splash_radius, 360.0 * 1.65) and t3.torpedo_size.x > t0.torpedo_size.x * 1.5, "level 3 warhead: 300 damage, 65%% wider blast, bigger body")
 	t0.free(); t3.free()
 	p.torpedo_tier = 2
 	p.torpedo_count = 1
