@@ -380,7 +380,7 @@ func on_part_destroyed(p: BossPart) -> void:
 func _crack_shell() -> void:
 	shell_broken = true
 	armor = 1
-	_drift_speed *= 1.6
+	_drift_speed *= 1.3   # 1.6 -> 1.3 (21/11): the hardest moment came when the hull was lowest
 	_fire_timer = 0.6
 	EventBus.screen_shake_requested.emit(14.0, 0.6)
 	var burst: EnemyExplosion = EnemyExplosionScript.new()
@@ -395,8 +395,35 @@ func _crack_shell() -> void:
 	_banner("SHELL CRACKED!")
 
 
+## The core just shrugged off a hit. Tell the player, but not on every bullet:
+## a small "SHIELDED" at once, and the full hint again if they keep at it.
+const BLOCKED_NOTE_GAP: float = 1.6
+const BLOCKED_HINT_EVERY: int = 4
+var _blocked_note_at: float = -100.0
+var _blocked_notes: int = 0
+
+func _note_blocked_hit() -> void:
+	if _time - _blocked_note_at < BLOCKED_NOTE_GAP or not is_inside_tree():
+		return
+	_blocked_note_at = _time
+	_blocked_notes += 1
+	if _blocked_notes % BLOCKED_HINT_EVERY == 0:
+		_banner("BREAK THE SHELL PLATES!", 2.0)
+	else:
+		_banner("SHIELDED", 0.9)
+
+
+## How many core-shielding plates still stand.
+func shell_plates_left() -> int:
+	var n: int = 0
+	for p in _parts:
+		if is_instance_valid(p) and p.alive and p.shields_core:
+			n += 1
+	return n
+
+
 ## Short floating callout over the boss (phase changes).
-func _banner(text: String) -> void:
+func _banner(text: String, life: float = 1.4) -> void:
 	var l := Label.new()
 	l.text = text
 	l.top_level = true
@@ -406,12 +433,12 @@ func _banner(text: String) -> void:
 	l.add_theme_constant_override("outline_size", 6)
 	l.size = Vector2(_viewport_size.x, 40)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.position = Vector2(0.0, global_position.y + boss_size * 0.55 + 40.0)
+	l.position = Vector2(0.0, global_position.y + boss_size * 0.55 + 72.0)
 	l.z_index = 20
 	add_child(l)
 	var tw := l.create_tween()
-	tw.tween_property(l, "position:y", l.position.y - 50.0, 1.4)
-	tw.parallel().tween_property(l, "modulate:a", 0.0, 1.4).set_delay(0.6)
+	tw.tween_property(l, "position:y", l.position.y - 50.0, life)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, life * 0.6).set_delay(life * 0.4)
 	tw.tween_callback(l.queue_free)
 
 
@@ -424,14 +451,15 @@ func _build_tortoise_parts() -> void:
 	hit_half = Vector2(46, 46) * s
 	# Shell plates: two flanks + a front plate that also blocks the beam
 	for spec in [[&"plate_l", Vector2(-74, -6)], [&"plate_r", Vector2(74, -6)], [&"plate_f", Vector2(0, 74)]]:
-		var pl: BossPart = add_part(BossPart.Kind.PLATE, spec[0], spec[1] * s, Vector2(38, 34) * s, 75, 3)
+		var pl: BossPart = add_part(BossPart.Kind.PLATE, spec[0], spec[1] * s, Vector2(38, 34) * s, 55, 3)   # 75 -> 55 hull (21/11)
 		pl.shields_core = true
 		pl.reward_money = 80
-		pl.color = Color(0.36, 0.30, 0.44)
-		pl.glow = Color(0.55, 1.0, 0.35)
+		# 21/11: amber, not the body's purple, so the plates read as targets
+		pl.color = Color(0.82, 0.50, 0.16)
+		pl.glow = Color(1.0, 0.88, 0.35)
 	# Leg turrets: upper pair aimed darts, lower pair shell fans
-	for spec in [[&"turret_ul", Vector2(-118, -104), &"aimed", 2.4], [&"turret_ur", Vector2(118, -104), &"aimed", 2.4],
-			[&"turret_ll", Vector2(-128, 96), &"shell3", 3.2], [&"turret_lr", Vector2(128, 96), &"shell3", 3.2]]:
+	for spec in [[&"turret_ul", Vector2(-118, -104), &"aimed", 3.0], [&"turret_ur", Vector2(118, -104), &"aimed", 3.0],   # 2.4 -> 3.0 (21/11)
+			[&"turret_ll", Vector2(-128, 96), &"shell3", 4.0], [&"turret_lr", Vector2(128, 96), &"shell3", 4.0]]:   # 3.2 -> 4.0
 		var tu: BossPart = add_part(BossPart.Kind.TURRET, spec[0], spec[1] * s, Vector2(30, 30) * s, 55, 2)
 		tu.pattern = spec[2]
 		tu.fire_cd = spec[3]
@@ -500,6 +528,9 @@ func _update_movement(delta: float) -> void:
 		if position.y >= _target_y:
 			position.y = _target_y
 			_entry_done = true
+			# 21/11: say what to shoot. Playtest: "I never knew it had plates".
+			if core_shielded():
+				_banner("BREAK THE SHELL PLATES!", 2.6)
 		return
 	# Drift sideways, bounce off the screen edges
 	position.x += _drift_speed * delta * float(_drift_dir)
@@ -717,6 +748,7 @@ func _apply_core_damage(net: int) -> void:
 		var sliver: float = float(net) * SHIELDED_CORE_MUL
 		net = int(sliver) + (1 if randf() < sliver - floor(sliver) else 0)
 		_shield_ping = 1.0
+		_note_blocked_hit()
 		if net <= 0:
 			return
 	hp -= net
@@ -876,6 +908,15 @@ func _update_hp_bar() -> void:
 		_hp_bar.color = Color(1.0, 0.55, 0.20)
 	else:
 		_hp_bar.color = Color(1.0, 0.85, 0.20)
+	# 21/11: while the shell holds, the bar turns steel blue and the label
+	# counts the plates, so "my shots do nothing" has a visible reason.
+	var plates: int = shell_plates_left()
+	if plates > 0:
+		_hp_bar.color = Color(0.45, 0.62, 0.80)
+	if _hp_label != null:
+		var want: String = boss_name if plates <= 0 else "%s  ·  SHELL %d" % [boss_name, plates]
+		if _hp_label.text != want:
+			_hp_label.text = want
 
 
 # --- Smoke (reuses Enemy's idea but bigger) ---

@@ -144,11 +144,28 @@ func _draw() -> void:
 			_draw_segment(fl)
 		Kind.WEAKPOINT:
 			_draw_weak(fl)
-	if alive and core_transfer <= 0.0 and hp < max_hp:
+	if alive and shields_core:
+		_draw_target_marks()
+	if alive and core_transfer <= 0.0 and (hp < max_hp or shields_core):
 		# Small HP ring so the player sees the part is about to pop
 		var r: float = maxf(hit_half.x, hit_half.y) + 6.0
 		var k: float = float(hp) / float(max_hp)
 		draw_arc(Vector2.ZERO, r, -PI * 0.5, -PI * 0.5 + TAU * k, 28, Color(1.0, 0.85, 0.3, 0.85), 3.0, true)
+
+
+## Pulsing corner brackets: "shoot this". Only on parts that shield the core,
+## which the player must destroy before anything else matters (21/11).
+func _draw_target_marks() -> void:
+	var pulse: float = 0.5 + 0.5 * sin(_t * 5.0)
+	var w: float = hit_half.x + 9.0 + 4.0 * pulse
+	var h: float = hit_half.y + 9.0 + 4.0 * pulse
+	var arm: float = 14.0
+	var col := Color(1.0, 0.9, 0.35, 0.65 + 0.35 * pulse)
+	for sx in [-1.0, 1.0]:
+		for sy in [-1.0, 1.0]:
+			var c := Vector2(w * sx, h * sy)
+			draw_line(c, c - Vector2(arm * sx, 0), col, 3.0)
+			draw_line(c, c - Vector2(0, arm * sy), col, 3.0)
 
 
 func _draw_wreck(r: float) -> void:

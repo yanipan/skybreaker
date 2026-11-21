@@ -19,6 +19,8 @@ func _ready() -> void:
 		b._target_y = b.position.y
 		b._drift_speed = 0.0
 		await get_tree().process_frame
+		if k == 0:
+			b._banner("BREAK THE SHELL PLATES!", 6.0)
 		var parts: Array = b.live_parts()
 		if k == 1:
 			parts[3].take_damage(9999)

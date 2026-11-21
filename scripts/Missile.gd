@@ -49,13 +49,19 @@ func _ready() -> void:
 	queue_redraw()
 
 
+## A boss core behind standing shell plates takes 15%: not worth a missile
+## while a plate or turret can be hit instead (21/11).
+func _shielded(e: Node) -> bool:
+	return e.has_method("core_shielded") and e.core_shielded()
+
+
 ## Pick the closest enemy in our forward hemisphere at launch time.
 func _find_target() -> Node2D:
 	var enemies := get_tree().get_nodes_in_group(&"enemies")
 	var best: Node2D = null
 	var best_score: float = INF
 	for e in enemies:
-		if not is_instance_valid(e):
+		if not is_instance_valid(e) or _shielded(e):
 			continue
 		var to_e: Vector2 = e.global_position - global_position
 		var dot: float = to_e.normalized().dot(direction)
@@ -77,7 +83,7 @@ func _find_nearby_target() -> Node2D:
 	var best: Node2D = null
 	var best_dist: float = reacquire_radius
 	for e in enemies:
-		if not is_instance_valid(e):
+		if not is_instance_valid(e) or _shielded(e):
 			continue
 		var d: float = (e.global_position - global_position).length()
 		if d < best_dist:

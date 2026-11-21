@@ -65,3 +65,10 @@ would make us undo it. Newest first. Numbers live in the files named here, not i
 - **Now:** 120 / 170 / 230 / 300 to ordinary enemies (toughest hull about 80, so the blast kills them all); bosses and parts take 50% = 60 / 85 / 115 / 150.
 - **Scale:** stock torpedo on boss 1 (320 hull) = 19%. Ten level-3 torpedoes on a late boss (about 1,600) = 94%, after roughly 14,000 credits of bays and warheads.
 - **Watch:** boss 1 with two stock torpedoes (38% of it), and whether the 140 refill is now too cheap.
+
+## 2026-11-21 -- Iron Tortoise: readable shell, softer fight
+- **Why:** Yaniv: hardest boss in the game, and "I never knew it had plates, I always shoot it as a single unit, it's very unclear". Stats (his real plays): sector 8 = 15 deaths, 133 s to clear against about 83 s for its neighbours.
+- **Cause:** the three plates were purple-grey on a purple body with no cue, and until all three are gone the core takes 15%. So most of his fire did almost nothing.
+- **Clarity:** plates are amber with pulsing target brackets and an always-on health ring; "BREAK THE SHELL PLATES!" when the boss arrives and again after repeated blocked hits; "SHIELDED" on a blocked hit; the boss bar is steel blue and reads "IRON TORTOISE · SHELL 3" while plates stand; missiles no longer lock onto a shielded core.
+- **Softer:** plates 75 -> 55 hull; turret cooldowns 2.4 -> 3.0 and 3.2 -> 4.0 s; speed-up when the shell cracks x1.6 -> x1.3. Must-destroy hull at sector 8: about 715 -> 645.
+- **Check:** sector 8 clear time and deaths after the change. The mini-boss Tortoise at sector 10 gets the same changes.
