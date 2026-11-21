@@ -69,6 +69,9 @@ func _find_target() -> Node2D:
 			continue
 		var dist: float = to_e.length()
 		var score: float = dist + (1.0 - dot) * 240.0
+		# A shell plate is what must die first: strongly preferred.
+		if "shields_core" in e and e.shields_core:
+			score -= 400.0
 		if score < best_score:
 			best_score = score
 			best = e

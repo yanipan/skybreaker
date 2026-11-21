@@ -395,22 +395,26 @@ func _crack_shell() -> void:
 	_banner("SHELL CRACKED!")
 
 
-## The core just shrugged off a hit. Tell the player, but not on every bullet:
-## a small "SHIELDED" at once, and the full hint again if they keep at it.
-const BLOCKED_NOTE_GAP: float = 1.6
-const BLOCKED_HINT_EVERY: int = 4
-var _blocked_note_at: float = -100.0
-var _blocked_notes: int = 0
+## The standing shell plate with the least hull left: hits that land on the
+## shielded core go here, so plates pop one after another.
+func _weakest_shell_plate() -> BossPart:
+	var best: BossPart = null
+	for p in _parts:
+		if is_instance_valid(p) and p.alive and p.shields_core and (best == null or p.hp < best.hp):
+			best = p
+	return best
 
-func _note_blocked_hit() -> void:
-	if _time - _blocked_note_at < BLOCKED_NOTE_GAP or not is_inside_tree():
-		return
-	_blocked_note_at = _time
-	_blocked_notes += 1
-	if _blocked_notes % BLOCKED_HINT_EVERY == 0:
-		_banner("BREAK THE SHELL PLATES!", 2.0)
-	else:
-		_banner("SHIELDED", 0.9)
+
+## 0..1: how much of the shell is left (hull of the standing plates).
+func shell_fraction() -> float:
+	var have: int = 0
+	var total: int = 0
+	for p in _parts:
+		if is_instance_valid(p) and p.shields_core:
+			total += p.max_hp
+			if p.alive:
+				have += maxi(0, p.hp)
+	return float(have) / float(total) if total > 0 else 0.0
 
 
 ## How many core-shielding plates still stand.
@@ -530,7 +534,7 @@ func _update_movement(delta: float) -> void:
 			_entry_done = true
 			# 21/11: say what to shoot. Playtest: "I never knew it had plates".
 			if core_shielded():
-				_banner("BREAK THE SHELL PLATES!", 2.6)
+				_banner("BREAK THE SHELL!", 2.6)
 		return
 	# Drift sideways, bounce off the screen edges
 	position.x += _drift_speed * delta * float(_drift_dir)
@@ -744,12 +748,20 @@ func _apply_core_damage(net: int) -> void:
 	if hp <= 0:
 		return
 	if core_shielded():
-		# Shell plates up: only a sliver lands (torpedo splash, beam halo)
-		var sliver: float = float(net) * SHIELDED_CORE_MUL
-		net = int(sliver) + (1 if randf() < sliver - floor(sliver) else 0)
+		# 21/11 (second pass): the shell TAKES the hit. A shot that lands on
+		# the core while plates stand goes to the weakest plate in full, so
+		# shooting the boss anywhere breaks the shell, plate by plate. Before,
+		# 85% of it vanished and the player had to find and aim at each plate
+		# ("still no idea how to hit the plates"). The core loses nothing.
+		# What a plate cannot hold spills to the next one, then to the core.
 		_shield_ping = 1.0
-		_note_blocked_hit()
-		if net <= 0:
+		var plate: BossPart = _weakest_shell_plate()
+		while net > 0 and plate != null:
+			var take: int = mini(net, plate.hp)
+			net -= take
+			plate.take_raw(take)
+			plate = _weakest_shell_plate()
+		if net <= 0 or hp <= 0:
 			return
 	hp -= net
 	_hit_flash = 1.0
@@ -912,7 +924,9 @@ func _update_hp_bar() -> void:
 	# counts the plates, so "my shots do nothing" has a visible reason.
 	var plates: int = shell_plates_left()
 	if plates > 0:
+		# The bar shows the SHELL while it holds, so every hit visibly counts.
 		_hp_bar.color = Color(0.45, 0.62, 0.80)
+		_hp_bar.size.x = w * shell_fraction()
 	if _hp_label != null:
 		var want: String = boss_name if plates <= 0 else "%s  ·  SHELL %d" % [boss_name, plates]
 		if _hp_label.text != want:

@@ -72,3 +72,9 @@ would make us undo it. Newest first. Numbers live in the files named here, not i
 - **Clarity:** plates are amber with pulsing target brackets and an always-on health ring; "BREAK THE SHELL PLATES!" when the boss arrives and again after repeated blocked hits; "SHIELDED" on a blocked hit; the boss bar is steel blue and reads "IRON TORTOISE · SHELL 3" while plates stand; missiles no longer lock onto a shielded core.
 - **Softer:** plates 75 -> 55 hull; turret cooldowns 2.4 -> 3.0 and 3.2 -> 4.0 s; speed-up when the shell cracks x1.6 -> x1.3. Must-destroy hull at sector 8: about 715 -> 645.
 - **Check:** sector 8 clear time and deaths after the change. The mini-boss Tortoise at sector 10 gets the same changes.
+
+## 2026-11-21 (second pass) -- Iron Tortoise: the shell takes the hit
+- **Why:** after the readable-plates build Yaniv: "still no idea how to hit the plates directly, with missiles for example". Shots fly straight up, the boss drifts, the side plates sit 74 px off centre and after the front plate dies a centred ship hits the shielded core. Aiming at a plate was a puzzle.
+- **Now:** a hit that lands on the core while plates stand goes, in full, to the weakest plate (leftover spills to the next plate, then the core). Shooting the boss anywhere breaks the shell plate by plate. The 15% sliver rule is gone (`SHIELDED_CORE_MUL` unused).
+- **Also:** missiles strongly prefer a shell plate (-400 on the target score); the blue boss bar shows shell hull while it holds; banner is "BREAK THE SHELL!"; the "SHIELDED" callout is removed.
+- **Effect on difficulty:** all fire is now effective, so the fight is clearly easier than before on top of the softening. If it becomes too easy, raise plate hull (55) first.

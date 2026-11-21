@@ -43,12 +43,26 @@ func _run() -> void:
 	_check(HitCheck.half_extents(boss) == boss.hit_half and boss.hit_half.x < boss.boss_size * 0.3, "core box is small on the tortoise")
 	_check(boss.core_shielded(), "core shielded while plates stand")
 
-	# Shielded core: 100 hits of 20 dmg ~ 15% of (20 - armor 4) each
+	# Shielded core (21/11): a hit on the core goes to the weakest plate in
+	# full (20 - core armor 4 = 16); the core itself loses nothing.
 	var hp0: int = boss.hp
-	for i in 100:
-		boss.take_damage(20)
-	var lost: int = hp0 - boss.hp
-	_check(lost > 150 and lost < 330, "shielded core takes ~15%% (lost %d of %d raw)" % [lost, 1600])
+	var shell0: float = boss.shell_fraction()
+	var plate_hp0: int = 0
+	for pl in plates:
+		plate_hp0 += pl.hp
+	boss.take_damage(20)
+	boss.take_damage(20)
+	var plate_hp1: int = 0
+	for pl in plates:
+		plate_hp1 += pl.hp
+	_check(boss.hp == hp0 and plate_hp0 - plate_hp1 == 32, "core hits go to the shell: plates lost %d, core lost %d" % [plate_hp0 - plate_hp1, hp0 - boss.hp])
+	_check(is_equal_approx(shell0, 1.0) and boss.shell_fraction() < 1.0, "the shell bar moves")
+	var hurt: int = 0
+	for pl in plates:
+		if pl.hp < pl.max_hp:
+			hurt += 1
+	_check(hurt == 1, "one plate at a time takes the absorbed hits (%d hurt)" % hurt)
+
 
 	# Missile + ram multipliers treat parts like the boss
 	var m: Missile = preload("res://scripts/Missile.gd").new()
@@ -76,11 +90,15 @@ func _run() -> void:
 		turrets[0]._process(1.0 / 60.0)
 	_check(_bullets() == tb, "wrecked turret no longer fires")
 
-	# Crack the shell
+	# Crack the shell by shooting ONLY the core (21/11): the plates take it.
 	var armor_before: int = boss.armor
 	var speed_before: float = boss._drift_speed
-	for p in plates:
-		p.take_damage(9999)
+	var core_before: int = boss.hp
+	var shots: int = 0
+	while boss.core_shielded() and shots < 200:
+		boss.take_damage(20)
+		shots += 1
+	_check(shots > 3 and shots < 60 and core_before - boss.hp < 20, "core-only fire breaks the shell in %d hits; only the last hit spills into the core" % shots)
 	_check(boss.shell_broken and not boss.core_shielded(), "all plates down = shell cracked")
 	_check(boss.armor < armor_before and boss._drift_speed > speed_before, "cracked shell: less armor, faster")
 	var hp1: int = boss.hp

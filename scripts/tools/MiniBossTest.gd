@@ -80,6 +80,7 @@ func _run() -> void:
 		_check(not sp.boss_sequence_done(), "sector %d: sector cannot end while the mini lives" % lv)
 		var before: Array = get_tree().get_nodes_in_group(&"pickups")
 		var pk0: int = before.size()
+		var shelled: bool = m.type == Boss.Type.BOSS2
 		m.take_damage(9999999)
 		await get_tree().process_frame
 		await get_tree().process_frame
@@ -91,7 +92,10 @@ func _run() -> void:
 				continue
 			if not (p.type in [Pickup.Type.TORPEDO, Pickup.Type.MONEY, Pickup.Type.HEALTH_MEDIUM]):
 				power += 1
-		_check(pks.size() - pk0 == 3 and power == 0, "sector %d: mini drops torpedo + health + money only (%d drops)" % [lv, pks.size() - pk0])
+		# 21/11: a killing blow on a shelled mini (the Tortoise) now goes through
+		# its plates, and each broken plate pays its own money as it always did.
+		var want: int = 3 + (3 if shelled else 0)
+		_check(pks.size() - pk0 == want and power == 0, "sector %d: mini drops torpedo + health + money only (%d drops, want %d)" % [lv, pks.size() - pk0, want])
 		sp._process(0.05)
 		await get_tree().process_frame
 		_check(_bosses().is_empty(), "sector %d: the mini comes once" % lv)

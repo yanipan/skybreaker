@@ -100,6 +100,16 @@ func take_damage(amount: int) -> void:
 		destroy()
 
 
+## Damage that already had armor taken off (a core hit the shell absorbed).
+func take_raw(amount: int) -> void:
+	if not alive or amount <= 0:
+		return
+	_flash = 1.0
+	hp -= amount
+	if hp <= 0:
+		destroy()
+
+
 ## Break the part: explosion, money pop, wreck stays drawn, collision off.
 func destroy(silent: bool = false) -> void:
 	if not alive:
