@@ -33,6 +33,8 @@ var _game_over: bool = false
 # --- Pause overlay ---
 # Toggled with P. Pauses the tree and shows Resume / Main Menu / Quit.
 var _pause_layer: CanvasLayer = null
+## Solo game over: SCORE with PLAY AGAIN / MAIN MENU (21/11). See _show_game_over.
+var _game_over_layer: CanvasLayer = null
 ## True between a background notification and the deferred overlay build.
 ## add_child() fails inside _notification (the tree is propagating it, so
 ## every parent is "busy setting up children"), so the overlay is built on
@@ -466,7 +468,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Toggle pause overlay with P or Esc. Doesn't fire while dying, warping,
 	# entering, or during a story cutscene so the player can't pause out
 	# of a dramatic transition.
-	if _death_active or _warp_active or _entry_active or _cutscene_active or _resume_countdown_active:
+	if _death_active or _warp_active or _entry_active or _cutscene_active or _resume_countdown_active or _game_over_layer != null:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_P or event.keycode == KEY_ESCAPE:
@@ -1498,8 +1500,103 @@ func _finish_death_sequence() -> void:
 	else:
 		# Game over — the run wipe and 50% money penalty were already applied
 		# and saved in _on_player_died. Visual only: bounce to the start screen.
-		print("GAME OVER — returning to start screen")
 		GameState.reset_mission_stats()
 		if _coop:
+			print("GAME OVER — returning to start screen")
 			Net.leave_coop()   # solo run, money and lives back as they were
-		get_tree().change_scene_to_file("res://scenes/main/StartScreen.tscn")
+			get_tree().change_scene_to_file("res://scenes/main/StartScreen.tscn")
+		else:
+			_show_game_over()
+
+
+## Solo game over (21/11): stay on the wreck and let the player choose. PLAY
+## AGAIN starts a fresh run at once, without the trip through the main menu.
+## The run was already wiped and saved in _on_player_died, so closing the app
+## here loses nothing.
+func _show_game_over() -> void:
+	if _game_over_layer != null:
+		return
+	print("GAME OVER — waiting for PLAY AGAIN or MAIN MENU")
+	if _death_label != null:
+		_death_label.visible = false
+	if _death_subtitle != null:
+		_death_subtitle.visible = false
+	get_tree().paused = true
+	_game_over_layer = CanvasLayer.new()
+	_game_over_layer.layer = 110
+	_game_over_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_game_over_layer)
+
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.72)
+	dim.size = _viewport_size
+	_game_over_layer.add_child(dim)
+
+	var title := Label.new()
+	title.text = "GAME OVER"
+	title.add_theme_font_override("font", Fonts.HEADLINE)
+	title.add_theme_font_size_override("font_size", 72)
+	title.add_theme_color_override("font_color", Color(1.0, 0.30, 0.25))
+	title.add_theme_color_override("font_outline_color", Color.BLACK)
+	title.add_theme_constant_override("outline_size", 8)
+	title.size = Vector2(_viewport_size.x, 90)
+	title.position = Vector2(0, _viewport_size.y * 0.25)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_fit_banner(title, Fonts.HEADLINE, 72, 8)
+	_game_over_layer.add_child(title)
+
+	var score := Label.new()
+	var best: bool = GameState.run_score > 0 and GameState.run_score >= GameState.high_score
+	score.text = ("NEW BEST!  %d" if best else "SCORE  %d") % GameState.run_score
+	score.add_theme_font_size_override("font_size", 40)
+	score.add_theme_color_override("font_color", Color(1.0, 0.85, 0.40))
+	score.add_theme_color_override("font_outline_color", Color.BLACK)
+	score.add_theme_constant_override("outline_size", 5)
+	score.size = Vector2(_viewport_size.x, 54)
+	score.position = Vector2(0, _viewport_size.y * 0.25 + 104)
+	score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_game_over_layer.add_child(score)
+
+	var btn_w: float = 460
+	var btn_h: float = 92
+	var col_x: float = (_viewport_size.x - btn_w) * 0.5
+	var col_y: float = _viewport_size.y * 0.42
+	var again_btn := _make_pause_button("PLAY AGAIN", btn_w, btn_h, Color(0.55, 1.0, 0.65))
+	again_btn.name = "PlayAgainButton"
+	again_btn.position = Vector2(col_x, col_y)
+	again_btn.pressed.connect(_on_play_again)
+	_game_over_layer.add_child(again_btn)
+	var menu_btn := _make_pause_button("MAIN MENU", btn_w, btn_h, Color(0.65, 0.95, 1.0))
+	menu_btn.position = Vector2(col_x, col_y + btn_h + 24)
+	menu_btn.pressed.connect(_on_game_over_menu)
+	_game_over_layer.add_child(menu_btn)
+
+
+## The same fresh start as NEW GAME on the start screen (always an ordinary
+## run, even after a friend challenge), minus the intro cutscene the player
+## has already seen.
+func _on_play_again() -> void:
+	if _game_over_layer == null:
+		return
+	_game_over_layer.queue_free()
+	_game_over_layer = null
+	GameState.begin_run(randi_range(1, 2147483646))
+	Online.start_run()
+	GameState.lives = GameState.STARTING_LIVES
+	GameState.current_level = 1
+	GameState.clear_carry()
+	Telemetry.start_run("again")
+	GameState.clear_respawn()
+	GameState.has_active_run = true
+	GameState.save_run_state()
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+func _on_game_over_menu() -> void:
+	if _game_over_layer == null:
+		return
+	_game_over_layer.queue_free()
+	_game_over_layer = null
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/main/StartScreen.tscn")
