@@ -125,8 +125,13 @@ func kill_feedback(pos: Vector2, size: float, parent: Node, mine: bool = true) -
 		popup(parent, pos + Vector2(0, -size * 0.7), combo_text(c), COMBO_COLORS[tier], 30 + 5 * tier, 1.25)
 		AudioManager.play_combo(tier)
 		shake(4.0 + 2.5 * tier, 0.22)
+		if tier >= 2:
+			AudioManager.haptic_medium()
+		else:
+			AudioManager.haptic_light()
 	if size >= HEAVY_SIZE:
 		hit_stop(HIT_STOP_HEAVY_SECS)
+		AudioManager.haptic_medium()
 
 
 ## Screen shake with a little luck in it, so two identical kills differ.
@@ -195,6 +200,7 @@ func boss_death(pos: Vector2, size: float, color: Color, parent: Node) -> void:
 	flash(Color(1.0, 0.96, 0.85), 0.5, 0.45)
 	shake(16.0, 0.9)
 	hit_stop(HIT_STOP_BOSS_SECS)
+	AudioManager.haptic_heavy()
 	if parent == null or not is_instance_valid(parent):
 		return
 	for i in 7:
@@ -218,6 +224,7 @@ func _delayed_blast(parent: Node, pos: Vector2, size: float, color: Color, delay
 	burst.sound_gain_db = -4.0
 	parent.add_child(burst)
 	shake(randf_range(5.0, 10.0), 0.2)
+	AudioManager.haptic_medium()
 
 
 ## What the ship shows and says when it collects `pickup_type` (a Pickup.Type).
@@ -250,6 +257,9 @@ func pickup_feedback(player: Node2D, pickup_type: int, value: int, color: Color)
 			text = "WINGMAN!"
 			size = 32
 	var big: bool = size >= 28
+	# A bigger kick for the big ones; Player's own light buzz is then dropped.
+	if big:
+		AudioManager.haptic_medium()
 	sparkle(parent, pos, color, 58.0 if big else 40.0, 14 if big else 8)
 	if text != "":
 		popup(parent, pos + Vector2(randf_range(-18, 18), -52), text, color, size, 1.1 if big else 0.8)

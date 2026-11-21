@@ -45,10 +45,10 @@ var _time: float = 0.0
 var _radius: float = 18.0
 var _color: Color = Color.WHITE
 var _accent: Color = Color.WHITE
-## 20/11: pickups are 25% bigger and turn like discs seen in 3D (a visible edge,
+## 20/11: pickups are 37.5% bigger (25%, then 10% more on 21/11) and turn like discs seen in 3D (a visible edge,
 ## a front and a back), with twinkles around them. Each one gets its own spin
 ## speed and starting angle so a scatter of coins does not turn in step.
-const SIZE_SCALE: float = 1.25
+const SIZE_SCALE: float = 1.375
 var _spin_phase: float = 0.0
 var _spin_speed: float = 1.0
 var _twinkle_seed: float = 0.0

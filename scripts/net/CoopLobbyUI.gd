@@ -300,7 +300,7 @@ func _scan_screen() -> void:
 			continue
 		var code: String = QRScan.room_code(QRScan.decode_image(img))
 		if code != "":
-			Input.vibrate_handheld(60)
+			AudioManager.haptic_medium()
 			_join(code)   # opens a new screen, which stops the camera
 			return
 

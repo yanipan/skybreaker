@@ -39,3 +39,15 @@ would make us undo it. Newest first. Numbers live in the files named here, not i
 - **Known limits:** not saved (a continued run restarts at 0); small base damages barely move
   after rounding (3 stays 3 at every level), so fire rate and repairs carry most of the effect
   against weak enemies.
+
+## 2026-11-21 -- pickups another 10% bigger (Pickup.SIZE_SCALE 1.25 -> 1.375)
+- **Why:** Yaniv asked for coins and bonuses 10% bigger again after seeing build 33.
+- **Side effect:** the collect circle grows with the picture, so pickups are a touch easier to grab.
+- **Check:** on a phone, that a scatter of coins does not look crowded. Not in a build yet.
+
+## 2026-11-21 -- vibration everywhere (`AudioManager.haptic`, `GameState.haptics_enabled`)
+- **Before:** vibration only on being hit, pickups, torpedoes, weapon and pause buttons; none in menus, none on kills; no off switch.
+- **Now:** four strengths through one gate: tick 12 ms/0.35 (every Button, wired automatically), light 20/0.5, medium 45/0.75, heavy 95/1.0. New kicks: heavy kill (size >= 108) medium, combo callout light (medium from tier 2), boss death heavy plus a medium per follow-up blast, big pickups (power, full repair, 1UP, wingman) medium. Ordinary kills stay silent on purpose: a buzz per grunt would be constant.
+- **Gate:** a weaker or equal vibration within 70 ms of, or during, another one is dropped.
+- **Setting:** SETTINGS > VIBRATION: ON/OFF, saved in settings.cfg (`feel/haptics`), default on.
+- **Check on a real phone:** that the four strengths feel different on iPhone, and that boss death is a rumble, not a rattle. Test `HapticsTest.tscn` (13).

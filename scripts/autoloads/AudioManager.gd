@@ -156,6 +156,7 @@ var _pending_music: bool = true   ## Music boot is deferred — see _ready
 
 
 func _ready() -> void:
+	get_tree().node_added.connect(_on_node_added_for_haptics)
 	# Music keeps playing under the pause screen and the (tree-paused)
 	# story cutscenes, and narration must run while the tree is paused.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -487,13 +488,61 @@ func narration_for(image_file: String) -> AudioStream:
 	return _get_stream(path)
 
 
+# ── vibration ─────────────────────────────────────────────────────────────────
+# 21/11: every vibration goes through haptic(), which obeys the player's
+# setting (GameState.haptics_enabled) and stops a weak buzz from landing on top
+# of a stronger one. Four strengths: tick (buttons), light, medium, heavy.
+# No-op on desktop.
+
+## A weaker or equal vibration this soon after another one is dropped.
+const HAPTIC_GAP_MS: int = 70
+## Counters for the test, and for a look at how busy the motor gets.
+var haptic_count: int = 0
+var last_haptic_strength: float = 0.0
+var _last_haptic_ms: int = -100000
+var _last_haptic_until_ms: int = -100000
+
+
+## The pure rule behind haptic(): may a vibration of `strength` start now?
+func haptic_allowed(strength: float, now_ms: int) -> bool:
+	if not GameState.haptics_enabled:
+		return false
+	var busy: bool = now_ms - _last_haptic_ms < HAPTIC_GAP_MS or now_ms < _last_haptic_until_ms
+	return not busy or strength > last_haptic_strength
+
+
+## `strength` 0..1 is the motor amplitude where the phone supports it.
+func haptic(duration_ms: int, strength: float, now_ms: int = -1) -> bool:
+	if now_ms < 0:
+		now_ms = Time.get_ticks_msec()
+	if not haptic_allowed(strength, now_ms):
+		return false
+	_last_haptic_ms = now_ms
+	_last_haptic_until_ms = now_ms + duration_ms
+	last_haptic_strength = strength
+	haptic_count += 1
+	Input.vibrate_handheld(duration_ms, strength)
+	return true
+
+
+## Menu and shop buttons.
+func haptic_tick() -> void:
+	haptic(12, 0.35)
+
+
 func haptic_light() -> void:
-	Input.vibrate_handheld(20)
+	haptic(20, 0.5)
 
 
 func haptic_medium() -> void:
-	Input.vibrate_handheld(50)
+	haptic(45, 0.75)
 
 
 func haptic_heavy() -> void:
-	Input.vibrate_handheld(100)
+	haptic(95, 1.0)
+
+
+## Every button in the game ticks when pressed, wherever it is created.
+func _on_node_added_for_haptics(node: Node) -> void:
+	if node is BaseButton and not node.pressed.is_connected(haptic_tick):
+		node.pressed.connect(haptic_tick)

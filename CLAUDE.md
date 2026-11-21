@@ -16,6 +16,7 @@ Solo project by Yaniv. Nearly complete — bug fix + fire-balance pass remaining
 | `AudioManager` | `scripts/autoloads/AudioManager.gd` | SFX + music |
 | `Fonts` | `scripts/autoloads/Fonts.gd` | Font resources |
 | `Juice` | `scripts/autoloads/Juice.gd` | Game feel (20/11): kill combos + callouts, hit-stop, screen flash, floating words, sparkles, staged boss death, coin scatter. Picture and sound only: never changes score, damage or a drop's total |
+| `AudioManager` haptics | `scripts/autoloads/AudioManager.gd` | 21/11: all vibration goes through `haptic(ms, strength)` (obeys `GameState.haptics_enabled`, drops a weaker buzz within 70 ms of or during another). `haptic_tick/light/medium/heavy`. Every `BaseButton` is wired to `haptic_tick` automatically through `node_added`, so never add a per-button call. Setting: SETTINGS > VIBRATION. Test `HapticsTest.tscn` (13) |
 | `Dda` | `scripts/autoloads/Dda.gd` | Adaptive difficulty (20/11): level -3..+3 judged every 5 waves; nudges enemy shot damage (through `GameState.enemy_damage_mul`), fire interval and repair drops (read at enemy spawn). Off in co-op, on the room server and in friend challenges. Never touches `GameRng`, enemy hull or score. Test `DdaTest.tscn` (56) |
 
 ### Scene Tree
@@ -45,7 +46,7 @@ Boot.tscn → StartScreen.tscn → Main.tscn (gameplay)
 | `Torpedo.gd` | Area2D | Player torpedo (secondary). `tier` 0-3 = TORPEDO WARHEAD shop upgrade (`Player.torpedo_tier`, carried and saved): body x1.65, blast radius x1.65, damage 24 -> 60 at level 3, deeper and layered boom |
 | `Missile.gd` | Area2D | Homing missile primary; 90% damage to bosses; small fireball on every impact |
 | `Beam.gd` | Node2D | Continuous beam weapon |
-| `Pickup.gd` | Area2D | Money, health, power-up drops. 20/11: 25% bigger (`SIZE_SCALE`), turn like 3D discs (`_spin_angle`, squeezed with `draw_set_transform`, solid edge bar when edge-on, coin has a `$` front and a star back), twinkles (`_draw_twinkles`); `scatter` throws a coin sideways at spawn. Look check: `PickupShot.tscn` (still, or a clip with `--write-movie` + `--anim=4`; rendering works even with the Mac screen locked) |
+| `Pickup.gd` | Area2D | Money, health, power-up drops. 20/11: 25% bigger, 21/11 another 10% (`SIZE_SCALE` 1.375), turn like 3D discs (`_spin_angle`, squeezed with `draw_set_transform`, solid edge bar when edge-on, coin has a `$` front and a star back), twinkles (`_draw_twinkles`); `scatter` throws a coin sideways at spawn. Look check: `PickupShot.tscn` (still, or a clip with `--write-movie` + `--anim=4`; rendering works even with the Mac screen locked) |
 | `Explosion.gd` / `EnemyExplosion.gd` | Node2D | Particle FX |
 | `WeaponMeters.gd` | Control | HUD weapon charge display |
 | `MobileControls.gd` | Control | Touch input layer. Since 9/11: ONE fire wheel (`MobileFireWheel.gd`, three 120-degree wedges P / B / M, touch or slide to switch without lifting) plus a separate red torpedo button in the corner pocket (a firing thumb can curl onto it: one torpedo per visit, gun keeps firing). A finger that starts on the wheel is tracked in `_input` until it lifts |

@@ -29,6 +29,8 @@ enum ControlsSide { LEFT, RIGHT }
 var controls_side: int = ControlsSide.LEFT
 ## On-screen joystick in the corner opposite the weapon buttons.
 var joystick_enabled: bool = true
+## Vibration on hits, kills, pickups and buttons (21/11). See AudioManager.haptic.
+var haptics_enabled: bool = true
 ## Session counters for PhysicsWatchdog; survive scene reloads, not relaunch.
 var physics_stalls: int = 0
 ## Hits the physics engine missed and HitCheck applied (see HitCheck.gd).
@@ -49,6 +51,7 @@ func load_settings() -> void:
 	fire_mode = FireMode.HOLD
 	controls_side = clampi(int(cfg.get_value("controls", "side", ControlsSide.LEFT)), ControlsSide.LEFT, ControlsSide.RIGHT)
 	joystick_enabled = bool(cfg.get_value("controls", "joystick", true))
+	haptics_enabled = bool(cfg.get_value("feel", "haptics", true))
 
 
 func save_settings() -> void:
@@ -56,6 +59,7 @@ func save_settings() -> void:
 	cfg.set_value("controls", "fire_mode_v2", fire_mode)
 	cfg.set_value("controls", "side", controls_side)
 	cfg.set_value("controls", "joystick", joystick_enabled)
+	cfg.set_value("feel", "haptics", haptics_enabled)
 	var err: int = cfg.save(SETTINGS_PATH)
 	if err != OK:
 		push_warning("GameState: settings save failed (%d)" % err)
@@ -68,6 +72,11 @@ func set_controls_side(side: int) -> void:
 
 func set_joystick_enabled(on: bool) -> void:
 	joystick_enabled = on
+	save_settings()
+
+
+func set_haptics_enabled(on: bool) -> void:
+	haptics_enabled = on
 	save_settings()
 
 

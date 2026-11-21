@@ -39,6 +39,7 @@ var _side_btn: Button
 var _settings_layer: CanvasLayer
 var _stats_btn: Button
 var _joy_btn: Button
+var _haptic_btn: Button
 var _online_ui: CanvasLayer
 var _hero_sprite: Sprite2D
 var _hero_base_pos: Vector2
@@ -522,7 +523,7 @@ func _open_settings() -> void:
 	title.add_theme_constant_override("outline_size", 6)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.size = Vector2(vw, font * 2.2)
-	var top: float = vh * 0.5 - (bh * 4 + gap * 3) * 0.5
+	var top: float = vh * 0.5 - (bh * 5 + gap * 4) * 0.5
 	title.position = Vector2(0, top - font * 3.0)
 	_settings_layer.add_child(title)
 	var x: float = (vw - pw) * 0.5
@@ -534,8 +535,12 @@ func _open_settings() -> void:
 	_joy_btn.position = Vector2(x, top + bh + gap)
 	_joy_btn.pressed.connect(_on_joy)
 	_settings_layer.add_child(_joy_btn)
+	_haptic_btn = _make_button(_haptic_text(), pw, bh, COL_GOLD, font)
+	_haptic_btn.position = Vector2(x, top + (bh + gap) * 2)
+	_haptic_btn.pressed.connect(_on_haptic)
+	_settings_layer.add_child(_haptic_btn)
 	_stats_btn = _make_button(_stats_text(), pw, bh, COL_GOLD, font)
-	_stats_btn.position = Vector2(x, top + (bh + gap) * 2)
+	_stats_btn.position = Vector2(x, top + (bh + gap) * 3)
 	_stats_btn.pressed.connect(_on_stats)
 	_settings_layer.add_child(_stats_btn)
 	var note := Label.new()
@@ -544,12 +549,24 @@ func _open_settings() -> void:
 	note.add_theme_color_override("font_color", Color(0.78, 0.80, 0.92, 0.85))
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.size = Vector2(vw, font * 2.4)
-	note.position = Vector2(0, top + (bh + gap) * 3 - gap * 0.5)
+	note.position = Vector2(0, top + (bh + gap) * 4 - gap * 0.5)
 	_settings_layer.add_child(note)
 	var back := _make_button("BACK", pw, bh, COL_CYAN, font)
-	back.position = Vector2(x, top + (bh + gap) * 3 + font * 2.4)
+	back.position = Vector2(x, top + (bh + gap) * 4 + font * 2.4)
 	back.pressed.connect(_close_settings)
 	_settings_layer.add_child(back)
+
+
+func _haptic_text() -> String:
+	return "VIBRATION: ON" if GameState.haptics_enabled else "VIBRATION: OFF"
+
+
+func _on_haptic() -> void:
+	GameState.set_haptics_enabled(not GameState.haptics_enabled)
+	if _haptic_btn != null:
+		_haptic_btn.text = _haptic_text()
+	# Turning it on answers with a buzz, so the player feels what it does.
+	AudioManager.haptic_medium()
 
 
 func _joy_text() -> String:
@@ -580,7 +597,9 @@ func _close_settings() -> void:
 		Telemetry.track("settings_changed", {
 			"side": "right" if GameState.controls_side == GameState.ControlsSide.RIGHT else "left",
 			"joystick": GameState.joystick_enabled,
+			"haptics": GameState.haptics_enabled,
 		})
+		_haptic_btn = null
 		_stats_btn = null
 		_joy_btn = null
 		_settings_layer.queue_free()
