@@ -1636,95 +1636,143 @@
   "context": ""
  },
  {
+  "key": "Sky on your head, Orbi!\nThe big race begins.",
+  "context": "Story caption i1, said by Kai; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Race to the Skybreaker!\nThe winner's shape shines over every home.",
+  "context": "Story caption i2, said by Orbi; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Captain Vex here, already first!\nMy hat will shine over your home!",
+  "context": "Story caption i3, said by Vex; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Not over my home, Vex.\nOrbi, go, I will get there first!",
+  "context": "Story caption i4, said by Kai; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "My Hornet Queen!\nFine, that was only my practice ship.",
+  "context": "Story caption a1_1, said by Vex; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Vex's hat is in our sky, Kai!\nYou shoot ahead, I shoot behind.",
+  "context": "Story caption a1_2, said by Pepper; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Thanks, Pepper, but I am faster alone.\nWatch me pass his Iron Tortoise.",
+  "context": "Story caption a1_3, said by Kai; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Friend, Vex came through the wormhole first.\nRight into my window!",
+  "context": "Story caption a2_1, said by Zibbo; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "My toaster also shows old races.\nBlue ship, red ship, side by side.",
+  "context": "Story caption a2_2, said by Zibbo; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Blue looks in front, so blue won.\nMe next, through the bug hive!",
+  "context": "Story caption a2_3, said by Kai; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "First in the Hive Mother's honey!\nI got stuck on purpose.",
+  "context": "Story caption a3_1, said by Vex; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Hold still, Kai!\nYou are very fast for someone stuck to a wall.",
+  "context": "Story caption a3_2, said by Pepper; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Fine, you can stay, and do not smile.\nNext, the Crystal Prism!",
+  "context": "Story caption a3_3, said by Kai; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Kai, that is not a moon.\nIt is the Skybreaker, still asleep!",
+  "context": "Story caption a4_1, said by Orbi; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "First!\nWake up, big one, the winner is here!",
+  "context": "Story caption a4_2, said by Vex; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Vex needs one more star!\nStay safe here, I am faster alone.",
+  "context": "Story caption a4_3, said by Kai; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Welcome to first place, Kai.\nNow the giant is falling asleep!",
+  "context": "Story caption a5_1, said by Vex; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Blue pilot, fly home alone.\nOnly your stars will shine, never his.",
+  "context": "Story caption a5_2, said by Null Archon; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Keep your stars.\nVex, fly in with me, and Pepper, tow him!",
+  "context": "Story caption a5_3, said by Kai; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Fine, together.\nBut I shoot the first gold lock!",
+  "context": "Story caption a5_4, said by Vex; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Every lock is open, Skybreakers.\nNow, break the sky!",
+  "context": "Story caption e1, said by Skybreaker; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Friend, a whole new sky!\nAnd still nobody fixed my window.",
+  "context": "Story caption e2, said by Zibbo; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "Fine, we were both first.\nBut next race, I am first!",
+  "context": "Story caption e3, said by Vex; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md"
+ },
+ {
+  "key": "KAI",
+  "context": "Cutscene speaker name tag, SHORT, girl pilot (the player); transliterate the name"
+ },
+ {
+  "key": "ORBI",
+  "context": "Cutscene speaker name tag, SHORT, Kai's little robot, neutral; transliterate the name"
+ },
+ {
+  "key": "PEPPER",
+  "context": "Cutscene speaker name tag, SHORT, girl pilot, Kai's friend; transliterate the name"
+ },
+ {
+  "key": "ZIBBO",
+  "context": "Cutscene speaker name tag, SHORT, alien shop owner, says Friend; transliterate the name"
+ },
+ {
+  "key": "VEX",
+  "context": "Cutscene speaker name tag, SHORT, boy rival pilot, Captain Vex; transliterate the name"
+ },
+ {
+  "key": "SKYBREAKER",
+  "context": "Cutscene speaker name tag, SHORT, the giant; must match the boss name THE SKYBREAKER and the start screen, without THE; transliterate the name"
+ },
+ {
+  "key": "VEX WANTS A REMATCH. BEAT YOUR TIME!",
+  "context": "Victory card line under the bonus (Vex = boy rival pilot)"
+ },
+ {
+  "key": "Pepper flies with you, even if you say no.",
+  "context": "Shop item description of the sidekick ship (Pepper = girl pilot), playful"
+ },
+ {
+  "key": "PEPPER IS HERE!",
+  "context": "Pickup popup when the sidekick joins, SHORT (Pepper = girl pilot)"
+ },
+ {
+  "key": "THE LOCKS FIGHT BACK!",
+  "context": "Boss phase banner of THE SKYBREAKER only (its gold locks fire), SHORT"
+ },
+ {
   "key": "",
   "context": "Sector title banner, keep \"Sector N:\" prefix style"
  },
  {
-  "key": "Earth orbit. 03:47 UTC.\nA signal from a dead colony.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "Forty years of silence.\nAnd one word, repeating.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "SKYBREAKER.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "You're the only pilot close enough.\nLaunch.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "The pirates aren't attacking.\nThey're running.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "One pilot transmits a final word\nbefore her ship cracks apart:",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "It's awake.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "The colony isn't dead.\nIt's been waiting.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "The air smells wrong.\nThe walls aren't metal anymore.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "They were human, once.\nSomething rewrote them.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "The swarm wasn't attacking you.\nIt was guarding.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "The firewall is falling.\nYou helped it fall.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "The weapon was buried for a reason.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "Inside the heart.\nAncient. Listening.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "It knows your name.\nIt was built from hers.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "\"If you're reading this, kill it.\nI'm sorry.\"",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "The heart is empty.\nIt was never asleep.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "It climbed out while you fought.\nTrailing the dead behind it.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "Past the last beacon there is no map.\nFollow it anyway.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "It falls.\nThe stars go quiet.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "You turn for home.\nThe signal is gone.",
-  "context": "Story caption, also spoken by the narrator; keep line breaks"
- },
- {
-  "key": "And then, from deeper out...",
+  "key": "caption",
   "context": "Story caption, also spoken by the narrator; keep line breaks"
  }
 ]

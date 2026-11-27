@@ -267,7 +267,7 @@ Every cutscene shows how full the rings are, so the player's sectors move the ra
 - **Above:** the giant's visor dimming in a big slow yawn, the cracks starting to close. Scoreboard S3.
 - **Bottom:** plain hull floor.
 
-**a5_2** | `cutscene_05_act5_02_archon_offer` | NULL ARCHON | "Blue pilot, fly home alone. Only your stars will shine, never his." | 7.5 s
+**a5_2** | `cutscene_05_act5_02_archon_offer` | NULL ARCHON | "Blue pilot, fly home alone. Only your stars will shine, never his." | 8.0 s
 - **Kai:** popped back into shape, in her ship, looking at the stars, tempted for one second.
 - **The Archon:** huge and square, leaning down toward her alone. Above its hands floats her goggles shape in stars, complete and glowing, while Vex's hat shape fades beside it.
 - **Behind it:** a small round side exit glows open, sized for one blue ship.
@@ -295,7 +295,7 @@ Every cutscene shows how full the rings are, so the player's sectors move the ra
 
 ### ENDING (after sector 24) 3 beats
 
-**e1** | `cutscene_06_ending_01_locks_open` | SKYBREAKER | "Every lock is open, Skybreakers. Now, break the sky!" | 6.0 s
+**e1** | `cutscene_06_ending_01_locks_open` | SKYBREAKER | "Every lock is open, Skybreakers. Now, break the sky!" | 6.5 s
 - **The giant:** free. The gold locks burst into gold confetti, the bars fall away, and its visor lights curve like a smile.
 - **One hand:** palm up, holding the blue ship and the red pod side by side, noses level, with the orange ship just above.
 - **The other hand:** reaches up to the sky shell, where one long bright crack opens.
@@ -466,10 +466,10 @@ Locked for art, voices and the game build, 28/11/2026. 23 beats (4, 3, 3, 3, 3, 
 | a4_2 | cutscene_04_act4_02_vex_snore | VEX | First! Wake up, big one, the winner is here! | 6.0 | no |
 | a4_3 | cutscene_04_act4_03_kai_goes_alone | KAI | Vex needs one more star! Stay safe here, I am faster alone. | 7.5 | no |
 | a5_1 | cutscene_05_act5_01_both_flat | VEX | Welcome to first place, Kai. Now the giant is falling asleep! | 7.0 | no |
-| a5_2 | cutscene_05_act5_02_archon_offer | NULL ARCHON | Blue pilot, fly home alone. Only your stars will shine, never his. | 7.5 | no |
+| a5_2 | cutscene_05_act5_02_archon_offer | NULL ARCHON | Blue pilot, fly home alone. Only your stars will shine, never his. | 8.0 | no |
 | a5_3 | cutscene_05_act5_03_kai_refuses | KAI | Keep your stars. Vex, fly in with me, and Pepper, tow him! | 7.5 | no |
 | a5_4 | cutscene_05_act5_04_locks_fight | VEX | Fine, together. But I shoot the first gold lock! | 6.0 | yes |
-| e1 | cutscene_06_ending_01_locks_open | SKYBREAKER | Every lock is open, Skybreakers. Now, break the sky! | 6.0 | no |
+| e1 | cutscene_06_ending_01_locks_open | SKYBREAKER | Every lock is open, Skybreakers. Now, break the sky! | 6.5 | no |
 | e2 | cutscene_06_ending_02_sky_opens | ZIBBO | Friend, a whole new sky! And still nobody fixed my window. | 7.0 | no |
 | e3 | cutscene_06_ending_03_next_race | VEX | Fine, we were both first. But next race, I am first! | 8.0 | yes |
 

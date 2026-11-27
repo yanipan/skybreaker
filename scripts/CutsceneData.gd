@@ -120,13 +120,13 @@ static func beats_for(key: StringName) -> Array:
 		ACT_5_KEY:
 			return [
 				_beat("cutscene_05_act5_01_both_flat", "Welcome to first place, Kai.\nNow the giant is falling asleep!", 7.0, "VEX"),
-				_beat("cutscene_05_act5_02_archon_offer", "Blue pilot, fly home alone.\nOnly your stars will shine, never his.", 7.5, "NULL ARCHON"),
+				_beat("cutscene_05_act5_02_archon_offer", "Blue pilot, fly home alone.\nOnly your stars will shine, never his.", 8.0, "NULL ARCHON"),
 				_beat("cutscene_05_act5_03_kai_refuses", "Keep your stars.\nVex, fly in with me, and Pepper, tow him!", 7.5, "KAI"),
 				_beat("cutscene_05_act5_04_locks_fight", "Fine, together.\nBut I shoot the first gold lock!", 6.0, "VEX"),
 			]
 		ENDING_KEY:
 			return [
-				_beat("cutscene_06_ending_01_locks_open", "Every lock is open, Skybreakers.\nNow, break the sky!", 6.0, "SKYBREAKER"),
+				_beat("cutscene_06_ending_01_locks_open", "Every lock is open, Skybreakers.\nNow, break the sky!", 6.5, "SKYBREAKER"),
 				_beat("cutscene_06_ending_02_sky_opens", "Friend, a whole new sky!\nAnd still nobody fixed my window.", 7.0, "ZIBBO"),
 				_beat("cutscene_06_ending_03_next_race", "Fine, we were both first.\nBut next race, I am first!", 8.0, "VEX"),
 			]
