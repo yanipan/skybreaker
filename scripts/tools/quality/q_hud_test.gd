@@ -57,7 +57,8 @@ func _run() -> void:
 	Lang.apply("en")
 	for t in ["t_hud_layer", "t_guides_first_run", "t_guides_tips_off", "t_pause_button_once", "t_pause_back_and_x",
 			"t_pause_main_menu", "t_torpedo_once", "t_game_over_play_again", "t_game_over_menu_and_back",
-			"t_victory_continue", "t_coop_continue", "t_shake_cap", "t_popup_cap", "t_quit_button", "t_no_clipping"]:
+			"t_victory_continue", "t_coop_continue", "t_shake_cap", "t_popup_cap", "t_quit_button",
+			"t_fire_pref_once", "t_hud_cached", "t_warp_rumble", "t_game_over_new_best", "t_low_hull_redraws", "t_no_clipping"]:
 		if not _only.is_empty() and not _only.has(t):
 			continue
 		var ok: Variant = await call(t)
@@ -480,6 +481,165 @@ func t_shake_cap() -> bool:
 	EventBus.screen_shake_requested.emit(20.0, 0.4)
 	_check(m._shake_intensity <= 20.0 * m.SHAKE_REDUCED + 0.01, "reduce-motion: a shake keeps a quarter", "%.2f" % m._shake_intensity)
 	SbPrefs.set_reduce_motion(false)
+	return true
+
+
+## Bug pass 27/11: the first shot (real touch on the wheel) writes the fired pref once; holding on writes
+## nothing more (no prefs save from the per-frame HUD tick).
+func t_fire_pref_once() -> bool:
+	SbPrefs.set_tips_on(false)
+	SbPrefs.set_value("hud_fired_once", false)
+	var m := await _start()
+	var mc: MobileControls = m._mobile_controls
+	var p: Node2D = get_tree().get_first_node_in_group(&"player")
+	var w0: int = SbPrefs.writes
+	var c: Vector2 = mc._pad.get_global_rect().get_center() + Vector2(0, -mc._pad.radius * 0.6)
+	_touch(0, c, true)
+	await _frames(4)
+	var fired: bool = bool(p.get("_is_firing"))
+	var w1: int = SbPrefs.writes
+	await _frames(30)
+	var w2: int = SbPrefs.writes
+	_touch(0, c, false)
+	await _frames(2)
+	_check(fired and bool(SbPrefs.get_value("hud_fired_once", false)) and w1 - w0 == 1, "first shot writes the fired pref once", "%d writes" % (w1 - w0))
+	_check(w2 == w1, "30 more frames of firing: no prefs write", "%d writes" % (w2 - w1))
+	SbPrefs.set_tips_on(true)
+	return true
+
+
+## Bug pass 27/11: the HUD tick keeps no per-frame group arrays and writes the score labels only when the
+## number changes; a boss phase step is still felt, and a gone boss is dropped.
+func t_hud_cached() -> bool:
+	SbPrefs.set_tips_on(false)
+	var m := await _start()
+	await _frames(2)
+	_check(m._hud_bosses.is_empty(), "no boss: no boss list kept")
+	var boss := Node2D.new()
+	var gd := GDScript.new()
+	gd.source_code = "extends Node2D\nvar _phase: int = 0\n"
+	gd.reload()
+	boss.set_script(gd)
+	boss.add_to_group(&"bosses")
+	m.add_child(boss)
+	await _frames(2)
+	m._vignette._flash = 0.0
+	boss.set("_phase", 1)
+	await _frames(1)
+	_check(m._hud_bosses.size() == 1 and m._vignette._flash > 0.0, "a boss phase step still flashes the edge (boss looked up once)")
+	boss.queue_free()
+	await _frames(3)
+	_check(m._hud_bosses.is_empty(), "a freed boss is dropped from the list")
+	SbKit.motion_override = 1.0
+	GameState.add_score(5000)
+	var done := await _until(func() -> bool: return m._score_label.text == tr("SCORE  %s") % SbKit.fmt_int(GameState.run_score), 3.0)
+	_check(done, "score counts up to the exact number", m._score_label.text)
+	m._score_label.text = "UNCHANGED"
+	await _frames(3)
+	m._write_score()
+	_check(m._score_label.text == "UNCHANGED", "same number: the score label is not written again")
+	SbKit.motion_override = 0.0
+	SbPrefs.set_tips_on(true)
+	return true
+
+
+## Bug pass 27/11: the warp rumble pins a full-strength shake every frame (pre-27/11 feel), never weaker
+## than a shake already running; reduce-motion keeps a quarter of the ramp.
+func t_warp_rumble() -> bool:
+	SbPrefs.set_tips_on(false)
+	var m := await _start()
+	m._shake_intensity = 18.0		# a boss death shake still running
+	m._shake_time_left = 0.6
+	m._shake_duration = 0.8
+	m._begin_warp_transition()
+	await _frames(2)
+	var amp: float = m._shake_intensity * m._shake_time_left / maxf(m._shake_duration, 0.0001)
+	_check(m._warp_active and m._shake_intensity >= 18.0 and is_equal_approx(m._shake_duration, 0.15) and amp > 15.0,
+		"warp rumble holds the running shake at full strength", "int %.1f left %.3f dur %.3f amp %.1f" % [m._shake_intensity, m._shake_time_left, m._shake_duration, amp])
+	var m2 := await _start()
+	SbPrefs.set_reduce_motion(true)
+	m2._shake_intensity = 0.0
+	m2._shake_time_left = 0.0
+	m2._begin_warp_transition()
+	await _frames(2)
+	_check(m2._shake_intensity > 0.0 and m2._shake_intensity <= 9.0 * m2.SHAKE_REDUCED + 0.01 and is_equal_approx(m2._shake_duration, 0.15),
+		"reduce-motion: the warp rumble keeps a quarter", "%.2f" % m2._shake_intensity)
+	SbPrefs.set_reduce_motion(false)
+	await _start()		# leave the warp before it reloads into the next sector
+	SbPrefs.set_tips_on(true)
+	return true
+
+
+## Bug pass 27/11: a record run says NEW BEST even when the death dwell added survival points after the
+## RUN OVER number was taken (the same rule commit_high_score uses); a run under the best does not.
+func t_game_over_new_best() -> bool:
+	SbPrefs.set_tips_on(false)
+	for rec in [true, false]:
+		var m := await _start(5, 1, 800)
+		GameState.high_score = 4000 if rec else 999999
+		GameState.lives = 1
+		GameState.run_score = 4321
+		m._on_player_died()
+		GameState.run_score += 3		# survival ticks during the dwell
+		m._death_time_left = 0.05
+		await _until(func() -> bool: return m._game_over_layer != null, 5.0)
+		await _frames(3)
+		var sc := m._game_over_layer.find_child("GameOverScore", true, false) as Label
+		var txt: String = sc.text if sc != null else ""
+		if rec:
+			_check(txt.begins_with("NEW BEST") and txt.contains("4,321") and GameState.high_score >= 4324, "record run: NEW BEST with the RUN OVER number", txt)
+		else:
+			_check(txt.begins_with("SCORE") and GameState.high_score == 999999, "run under the best: SCORE, not NEW BEST", txt)
+		m._on_game_over_menu()
+		await _until(_scene_is_start, 3.0)
+	SbPrefs.set_tips_on(true)
+	return true
+
+
+## Bug pass 27/11: low hull. The edge glow pulses through its alpha and is drawn once, not every frame; with
+## reduce-motion the health gauge does not redraw while nothing changes.
+func t_low_hull_redraws() -> bool:
+	SbPrefs.set_tips_on(false)
+	SbKit.motion_override = 1.0
+	var m := await _start()
+	var p: Node2D = get_tree().get_first_node_in_group(&"player")
+	p.set_deferred("monitoring", false)
+	p.hp = p.max_hp * 0.2
+	await _frames(3)
+	var draws := {"v": 0, "g": 0}
+	var cv := func() -> void: draws["v"] += 1
+	var cg := func() -> void: draws["g"] += 1
+	m._vignette._flash = 0.0
+	await _frames(2)
+	m._vignette.draw.connect(cv)
+	m._hull_gauge.draw.connect(cg)
+	var lo := 9.0
+	var hi := -1.0
+	var glo := 9.0
+	var ghi := -1.0
+	for i in 20:
+		await _frames(1)
+		lo = minf(lo, m._vignette.self_modulate.a)
+		hi = maxf(hi, m._vignette.self_modulate.a)
+		glo = minf(glo, m._hull_gauge._pulse.self_modulate.a)
+		ghi = maxf(ghi, m._hull_gauge._pulse.self_modulate.a)
+	_check(m._hud_low and m._vignette.is_low() and draws["v"] == 0 and hi - lo > 0.05,
+		"low hull: the edge glow pulses without a redraw per frame", "%d draws, alpha %.2f..%.2f" % [draws["v"], lo, hi])
+	_check(m._hull_gauge._pulse.visible and draws["g"] == 0 and ghi - glo > 0.05 and ghi <= m._hull_gauge.PULSE_CROSS + 0.001,
+		"low hull: the health gauge pulses without a redraw per frame", "%d draws, alpha %.2f..%.2f" % [draws["g"], glo, ghi])
+	SbKit.motion_override = 0.0
+	await _frames(3)
+	draws["g"] = 0
+	draws["v"] = 0
+	await _frames(20)
+	_check(draws["g"] == 0 and draws["v"] == 0 and is_equal_approx(m._vignette.self_modulate.a * m._vignette.LOW_REF, 0.40) and is_equal_approx(m._hull_gauge._pulse.self_modulate.a, m._hull_gauge.PULSE_CROSS),
+		"reduce-motion low hull: steady, no redraws", "gauge %d, glow %d" % [draws["g"], draws["v"]])
+	m._vignette.draw.disconnect(cv)
+	m._hull_gauge.draw.disconnect(cg)
+	p.hp = p.max_hp
+	await _frames(3)
+	_check(not m._hud_low and not m._hull_gauge._pulse.visible and is_equal_approx(m._vignette.self_modulate.a, 1.0), "hull back up: no pulse, no red edge left")
+	SbPrefs.set_tips_on(true)
 	return true
 
 

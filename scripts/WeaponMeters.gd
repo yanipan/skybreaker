@@ -30,6 +30,10 @@ static func block_size() -> Vector2:
 	return Vector2(CHIP_W * 3.0 + CHIP_GAP * 2.0, CHIP_H)
 
 
+## One chip box, reused for all three chips (each draw copies it at once).
+var _sb: StyleBoxFlat = StyleBoxFlat.new()
+
+
 func _ready() -> void:
 	set_process(true)
 
@@ -61,7 +65,7 @@ func _draw() -> void:
 		var col: Color = MobileFireWheel.COLORS[i]
 		var active: bool = i == _active
 		var r := Rect2(x, 0.0, CHIP_W, CHIP_H)
-		var sb := StyleBoxFlat.new()
+		var sb := _sb
 		sb.bg_color = Color(SbTheme.PANEL, 0.82) if active else Color(SbTheme.BG, 0.70)
 		sb.set_corner_radius_all(14)
 		sb.set_border_width_all(SbTheme.OUTLINE_W if active else 2)

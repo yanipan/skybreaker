@@ -99,6 +99,7 @@ func set_ship_u(u: Vector2) -> void:
 ## a soft pulse until the first touch of the session. Drawing only.
 static var touched_once: bool = false
 var _t: float = 0.0
+var _panel: StyleBoxFlat = StyleBoxFlat.new()
 
 
 func _process(delta: float) -> void:
@@ -114,7 +115,7 @@ func _draw() -> void:
 		touched_once = true
 	var r: Rect2 = map_rect()
 	var active: bool = is_active()
-	var panel := StyleBoxFlat.new()
+	var panel := _panel		# one box, reused: this redraws every frame the ship moves
 	panel.bg_color = Color(SbTheme.PANEL, 0.62 if active else 0.48)
 	panel.set_corner_radius_all(SbTheme.RADIUS)
 	panel.set_border_width_all(SbTheme.OUTLINE_W)

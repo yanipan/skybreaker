@@ -580,12 +580,19 @@ var _shake_starts: Array[int] = []
 ## THE one way to shake the screen (27/11): every shake in Main, and every
 ## EventBus.screen_shake_requested, comes through here. Respects the
 ## reduce-motion preference and a per-second cap. `hold` keeps a steady shake
-## going (death dwell, warp rumble) instead of starting a new one.
-func _shake(intensity: float, duration: float, hold: bool = false) -> void:
+## going (death dwell) instead of starting a new one. `pin` is the warp
+## rumble, called every frame: full strength for `duration` from now, never
+## weaker than the shake already running (the pre-27/11 warp feel).
+func _shake(intensity: float, duration: float, hold: bool = false, pin: bool = false) -> void:
 	if SbPrefs.reduce_motion():
 		intensity *= SHAKE_REDUCED
 	intensity = minf(intensity, SHAKE_CAP)
 	if intensity <= 0.0 or duration <= 0.0:
+		return
+	if pin:
+		_shake_intensity = maxf(_shake_intensity, intensity)
+		_shake_time_left = duration
+		_shake_duration = duration
 		return
 	if hold:
 		if _shake_time_left <= 0.0:
@@ -804,15 +811,31 @@ func _refresh_score(animate: bool) -> void:
 	_write_score()
 
 
+## The two formats, translated once per scene (and again on a language change).
+var _fmt_score: String = ""
+var _fmt_best: String = ""
+## What the labels show now: a label is written only when its number changes.
+var _score_written: int = -1
+var _best_written: int = -1
+
+
 func _write_score() -> void:
 	if _score_label == null:
 		return
-	_score_label.text = tr("SCORE  %s") % SbKit.fmt_int(int(round(_score_shown)))
+	if _fmt_score == "":
+		_fmt_score = tr("SCORE  %s")
+		_fmt_best = tr("BEST %s")
+	var shown: int = int(round(_score_shown))
+	if shown != _score_written:
+		_score_written = shown
+		_score_label.text = _fmt_score % SbKit.fmt_int(shown)
 	if _high_score_label != null:
 		# Show the higher of saved best vs the current run, so a new record
 		# updates live as the player passes their previous best.
 		var best: int = max(GameState.high_score, GameState.run_score)
-		_high_score_label.text = tr("BEST %s") % SbKit.fmt_int(best)
+		if best != _best_written:
+			_best_written = best
+			_high_score_label.text = _fmt_best % SbKit.fmt_int(best)
 
 
 ## Per-frame HUD upkeep: score count-up, health gauge, low-hull warning,
@@ -821,6 +844,18 @@ var _hud_hp_frac: float = 1.0
 var _hud_shield: float = -1.0
 var _hud_low: bool = false
 var _hud_boss_phase: Dictionary = {}
+## The live player and bosses, looked up again only when they change (no
+## group array or tree search per frame). Untyped on purpose: a freed node
+## must never be assigned into a typed variable.
+var _hud_player = null
+var _hud_bosses: Array = []
+
+
+func _hud_player_node() -> Node2D:
+	if not is_instance_valid(_hud_player) or not _hud_player.is_inside_tree() or not _hud_player.is_in_group(&"player"):
+		_hud_player = get_tree().get_first_node_in_group(&"player")
+	return _hud_player as Node2D if is_instance_valid(_hud_player) else null
+
 
 func _update_hud(delta: float) -> void:
 	if _hud_root == null:
@@ -835,8 +870,8 @@ func _update_hud(delta: float) -> void:
 		else:
 			_score_shown = move_toward(_score_shown, target, maxf(30.0, absf(target - _score_shown) * 6.0) * delta)
 		_write_score()
-	var p := get_tree().get_first_node_in_group(&"player")
-	if p != null and is_instance_valid(p) and "hp" in p and "max_hp" in p:
+	var p := _hud_player_node()
+	if p != null and "hp" in p and "max_hp" in p:
 		var frac: float = clampf(float(p.hp) / maxf(1.0, float(p.max_hp)), 0.0, 1.0)
 		var sh: float = float(p.shield) if "shield" in p else 0.0
 		var msh: int = int(p.max_shield) if "max_shield" in p else 0
@@ -854,14 +889,27 @@ func _update_hud(delta: float) -> void:
 		if low != _hud_low:
 			_hud_low = low
 			_feel_low_hull(low)
-	for b in get_tree().get_nodes_in_group(&"bosses"):
-		if not is_instance_valid(b) or not "_phase" in b:
-			continue
-		var ph: int = int(b._phase)
-		var key: int = b.get_instance_id()
-		if _hud_boss_phase.has(key) and ph > int(_hud_boss_phase[key]):
-			_feel_boss_phase()
-		_hud_boss_phase[key] = ph
+	var boss_count: int = get_tree().get_node_count_in_group(&"bosses")
+	if boss_count == 0:
+		if not _hud_bosses.is_empty():
+			_hud_bosses.clear()
+	else:
+		if boss_count != _hud_bosses.size():
+			_hud_bosses = get_tree().get_nodes_in_group(&"bosses")
+		var stale: bool = false
+		for b in _hud_bosses:
+			if not is_instance_valid(b) or not b.is_inside_tree():
+				stale = true
+				continue
+			if not "_phase" in b:
+				continue
+			var ph: int = int(b._phase)
+			var key: int = b.get_instance_id()
+			if _hud_boss_phase.has(key) and ph > int(_hud_boss_phase[key]):
+				_feel_boss_phase()
+			_hud_boss_phase[key] = ph
+		if stale:
+			_hud_bosses.clear()		# looked up again next frame
 	_update_guides(delta)
 
 
@@ -988,6 +1036,14 @@ var _guide_play_secs: float = 0.0
 var _guide_ship_start: Vector2 = Vector2.INF
 var _guide_weapon: int = -1
 var _guide_fire_shown: bool = false
+## PREF_FIRED as last read or written here (-1 = not read yet). The pref is
+## written once, on the first shot, never per frame.
+var _guide_fired: int = -1
+## Offering a guide (tree reads, tr(), the kit's checks) runs a few times a
+## second, not every frame; the facts the guides wait for are still read
+## every frame.
+const GUIDE_CHECK_SECS: float = 0.25
+var _guide_check_in: float = 0.0
 
 
 func _guides_quiet() -> bool:
@@ -997,19 +1053,22 @@ func _guides_quiet() -> bool:
 
 
 func _update_guides(delta: float) -> void:
-	var p := get_tree().get_first_node_in_group(&"player") as Node2D
-	if p == null or not is_instance_valid(p):
+	var p := _hud_player_node()
+	if p == null:
 		return
 	# Facts the guides wait for (display only: read, never written).
+	if _guide_fired < 0:
+		_guide_fired = 1 if bool(SbPrefs.get_value(PREF_FIRED, false)) else 0
 	var firing: bool = bool(p.get("_is_firing")) and not bool(p.get("firing_locked"))
-	if firing and not bool(SbPrefs.get_value(PREF_FIRED, false)):
-		SbPrefs.set_value(PREF_FIRED, true)
-		_guide_first_shot.emit()
-	elif firing:
-		_guide_first_shot.emit()
+	if firing:
+		if _guide_fired != 1:
+			_guide_fired = 1
+			SbPrefs.set_value(PREF_FIRED, true)		# the one write, on the first shot
+		if SbCoach.is_up():
+			_guide_first_shot.emit()
 	if _guide_ship_start == Vector2.INF:
 		_guide_ship_start = p.position
-	elif p.position.distance_to(_guide_ship_start) > 60.0:
+	elif SbCoach.is_up() and p.position.distance_squared_to(_guide_ship_start) > 3600.0:
 		_guide_ship_moved.emit()
 	var wt: int = int(p.get("weapon_type")) if "weapon_type" in p else 0
 	if _guide_weapon >= 0 and wt != _guide_weapon:
@@ -1018,8 +1077,14 @@ func _update_guides(delta: float) -> void:
 	if _guides_quiet() or _guide_root == null:
 		return
 	_guide_play_secs += delta
-	if SbCoach.is_up():
+	_guide_check_in -= delta
+	if _guide_check_in > 0.0:
 		return
+	_guide_check_in = GUIDE_CHECK_SECS
+	if SbCoach.is_up() or not SbPrefs.tips_on():
+		return
+	var fired: bool = bool(SbPrefs.get_value(PREF_FIRED, false))
+	_guide_fired = 1 if fired else 0
 	var mc := _touch_layer()
 	var touch: bool = mc != null and mc.visible
 	# 1. DRAG TO MOVE, on the ship, a second into the first run.
@@ -1027,14 +1092,14 @@ func _update_guides(delta: float) -> void:
 		if _offer(GUIDE_MOVE, tr("DRAG TO MOVE"), p.get_global_transform_with_canvas().origin, {"action": _guide_ship_moved, "side": "above"}) != "budget":
 			return
 	# 2. HOLD HERE TO FIRE, on the wheel, until the first shot.
-	if touch and not bool(SbPrefs.get_value(PREF_FIRED, false)) and _guide_play_secs > 1.5:
+	if touch and not fired and _guide_play_secs > 1.5:
 		_offer_fire_guide(mc)
 		return
 	if not touch:
 		return
 	# 3. Torpedo: the first time one is loaded and the screen is busy or a boss is here.
 	if not SbPrefs.is_seen(GUIDE_TORPEDO) and int(p.get("torpedo_count")) > 0 and _guide_play_secs > 8.0:
-		if not get_tree().get_nodes_in_group(&"bosses").is_empty() or get_tree().get_nodes_in_group(&"enemies").size() >= 6:
+		if get_tree().get_node_count_in_group(&"bosses") > 0 or get_tree().get_node_count_in_group(&"enemies") >= 6:
 			_offer(GUIDE_TORPEDO, tr("TAP TO FIRE A TORPEDO"), mc._torpedo_btn, {})
 			return
 	# 4. Weapon switch: the first time another gun has been powered up.
@@ -1045,7 +1110,7 @@ func _update_guides(delta: float) -> void:
 				_offer(GUIDE_SWITCH, tr("SLIDE TO SWITCH GUNS"), mc._pad, {"action": _guide_weapon_switched})
 				return
 	# 5. The shop beacon, the first time a starbase is on screen.
-	if not SbPrefs.is_seen(GUIDE_SHOP):
+	if not SbPrefs.is_seen(GUIDE_SHOP) and get_tree().get_node_count_in_group(&"starbases") > 0:
 		for sb in get_tree().get_nodes_in_group(&"starbases"):
 			if sb is Node2D and is_instance_valid(sb):
 				var at: Vector2 = (sb as Node2D).get_global_transform_with_canvas().origin
@@ -1250,7 +1315,8 @@ func _check_level_complete() -> void:
 			if _spawner != null:
 				_spawner.set_process(false)
 			get_tree().create_timer(FINALE_HOLD_SECS, false).timeout.connect(func() -> void:
-				_begin_cutscene(trigger_key, true))
+				if is_inside_tree():		# the scene may have gone meanwhile
+					_begin_cutscene(trigger_key, true))
 		return
 	GameState.pending_story_key = trigger_key
 	_begin_warp_transition()
@@ -1413,7 +1479,7 @@ func _update_warp(delta: float) -> void:
 	if _starfield != null:
 		_starfield.warp_factor = eased
 	# Camera shake from the engines straining
-	_shake(3.0 + 6.0 * eased, 0.15, true)
+	_shake(3.0 + 6.0 * eased, 0.15, false, true)
 	# Fly the player upward off the top of the screen
 	var player := get_tree().get_first_node_in_group(&"player")
 	if player != null and is_instance_valid(player):
@@ -1792,6 +1858,13 @@ func _snapshot_and_save() -> void:
 ## overlay, which snapshots + saves. Main only exists during gameplay, so this
 ## never runs on StartScreen.
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_fmt_score = ""
+		_score_written = -1
+		_best_written = -1
+		if _score_label != null and is_inside_tree():
+			_write_score()
+		return
 	if what != NOTIFICATION_APPLICATION_PAUSED and what != NOTIFICATION_APPLICATION_FOCUS_OUT:
 		return
 	if _coop:
@@ -1979,7 +2052,8 @@ func _show_victory(card: Dictionary) -> void:
 	sc.name = "VictoryScore"
 	sc.add_theme_font_override(&"font", SbTheme.strong_font())
 	box.add_child(sc)
-	_count_up(sc, func(v: int) -> String: return (tr("NEW BEST!  %s") if new_best else tr("SCORE  %s")) % SbKit.fmt_int(v), score)
+	var vfmt: String = tr("NEW BEST!  %s") if new_best else tr("SCORE  %s")		# once, not per count-up step
+	_count_up(sc, func(v: int) -> String: return vfmt % SbKit.fmt_int(v), score)
 	var secs: int = int(card.get("secs", 0.0))
 	box.add_child(SbKit.label(tr("TIME  %s") % ("%d:%02d" % [secs / 60, secs % 60]), SbTheme.BODY, SbTheme.TEXT, "center", "line"))
 	box.add_child(SbKit.label(tr("DEATHS  %d") % int(card.get("deaths", 0)), SbTheme.BODY, SbTheme.TEXT, "center", "line"))
@@ -2044,12 +2118,17 @@ func _show_game_over() -> void:
 	box.add_child(SbKit.label(tr("GOOD FLYING, PILOT!"), SbTheme.BUTTON, SbTheme.SECONDARY, "center", "line"))
 	box.add_child(SbKit.label(tr("SECTOR %d REACHED") % _go_sector, SbTheme.BODY, SbTheme.TEXT, "center", "line"))
 	var score: int = _final_score()
-	var best: bool = score > 0 and score >= GameState.high_score
+	# NEW BEST by the high score commit's own rule: commit_high_score (already
+	# run, after the death dwell) keeps run_score when it beats the record, so
+	# this run holds the record when its run_score is the saved best. Not the
+	# shown number: the dwell may have added a few survival points to it.
+	var best: bool = GameState.run_score > 0 and GameState.run_score >= GameState.high_score
 	var sc := SbKit.label("", SbTheme.HEADING, SbTheme.PRIMARY, "center", "line")
 	sc.name = "GameOverScore"
 	sc.add_theme_font_override(&"font", SbTheme.strong_font())
 	box.add_child(sc)
-	_count_up(sc, func(v: int) -> String: return (tr("NEW BEST!  %s") if best else tr("SCORE  %s")) % SbKit.fmt_int(v), score)
+	var gfmt: String = tr("NEW BEST!  %s") if best else tr("SCORE  %s")		# once, not per count-up step
+	_count_up(sc, func(v: int) -> String: return gfmt % SbKit.fmt_int(v), score)
 	if not best and GameState.high_score > 0:
 		box.add_child(SbKit.label(tr("BEST %s") % SbKit.fmt_int(GameState.high_score), SbTheme.SMALL, SbTheme.MUTED, "center", "line"))
 	if Juice.best_combo >= 3:
@@ -2163,21 +2242,54 @@ class HullGauge extends Control:
 	var hp_frac: float = 1.0
 	var shield: float = 0.0
 	var max_shield: int = 1
-	var low: bool = false
+	var low: bool = false:
+		set(v):
+			low = v
+			if _pulse != null:
+				_pulse.visible = v
+				_pulse.self_modulate.a = _pulse_alpha()
 	var _shield_flash: float = 0.0
 	var _t: float = 0.0
 	const W := 236.0
 	const PIP_H := 14.0
 	const BAR_H := 26.0
 	const ICON_W := 40.0
+	## The low-hull pulse: the cross and the red bar drawn once more in the
+	## text colour on a child, whose alpha is the pulse (0.4 / 0.35 of the
+	## old colour lerp, exactly). The gauge itself does not redraw per frame.
+	const PULSE_CROSS := 0.4
+	const PULSE_BAR := 0.35
+	var _pulse: Control = null
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		custom_minimum_size = Vector2(W, PIP_H + 6.0 + BAR_H)
 		process_mode = Node.PROCESS_MODE_ALWAYS
+		_pulse = Control.new()
+		_pulse.name = "LowPulse"
+		_pulse.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_pulse.visible = false
+		add_child(_pulse)
+		_pulse.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_pulse.draw.connect(_draw_pulse)
+		draw.connect(_pulse.queue_redraw)
 
+	func _pulse_alpha() -> float:
+		if not low:
+			return 0.0
+		return PULSE_CROSS * (0.5 + 0.5 * sin(_t * TAU * 1.6)) if SbKit.animating() else PULSE_CROSS
+
+	## One style box for every rounded rect (the draw copies it at once), and
+	## the shield badge built once: nothing is allocated per redraw.
+	var _sb: StyleBoxFlat = StyleBoxFlat.new()
+	const BADGE := [Vector2(-9, -8), Vector2(9, -8), Vector2(9, 0), Vector2(0, 9), Vector2(-9, 0)]
+	var _badge: PackedVector2Array = PackedVector2Array()
+	var _badge_ring: PackedVector2Array = PackedVector2Array()
+
+	## A redraw only when a value changes. The low-hull pulse is the alpha of
+	## _pulse (reduce-motion: steady), never a redraw per frame.
 	func set_values(frac: float, sh: float, msh: int) -> void:
-		if is_equal_approx(frac, hp_frac) and is_equal_approx(sh, shield) and msh == max_shield and not low and _shield_flash <= 0.0:
+		if is_equal_approx(frac, hp_frac) and is_equal_approx(sh, shield) and maxi(0, msh) == max_shield:
 			return
 		hp_frac = frac
 		shield = sh
@@ -2193,26 +2305,45 @@ class HullGauge extends Control:
 		if _shield_flash > 0.0:
 			_shield_flash = maxf(0.0, _shield_flash - delta * 2.5)
 			queue_redraw()
-		elif low:
-			queue_redraw()
+		if low:
+			_pulse.self_modulate.a = _pulse_alpha()
+
+	func _bar_fill(inner2: Rect2) -> Rect2:
+		return Rect2(inner2.position, Vector2(maxf(inner2.size.y, inner2.size.x * hp_frac), inner2.size.y))
+
+	func _inner_bar() -> Rect2:
+		var x0: float = ICON_W + 4.0
+		return Rect2(x0, PIP_H + 6.0, size.x - x0, BAR_H).grow(-3.0)
+
+	## The pulse layer (see _pulse): drawn when the gauge draws, faded by alpha.
+	func _draw_pulse() -> void:
+		if not low:
+			return
+		var ic := Vector2(ICON_W * 0.5, PIP_H + 6.0 + BAR_H * 0.5)
+		SbKit.draw_glyph(_pulse, "plus", ic, BAR_H * 0.62, SbTheme.TEXT)
+		if hp_frac > 0.0 and hp_frac <= 0.3:
+			_sb.bg_color = Color(SbTheme.TEXT, PULSE_BAR / PULSE_CROSS)
+			_sb.set_corner_radius_all(8)
+			_pulse.draw_style_box(_sb, _bar_fill(_inner_bar()))
 
 	func _draw() -> void:
-		var pulse: float = 0.5 + 0.5 * sin(_t * TAU * 1.6) if low and SbKit.animating() else (1.0 if low else 0.0)
-		# Health cross icon on the left, red and pulsing when low.
+		# Health cross icon on the left, red when low (the pulse is _pulse).
 		var ic := Vector2(ICON_W * 0.5, PIP_H + 6.0 + BAR_H * 0.5)
-		var cross_col: Color = SbTheme.DANGER.lerp(SbTheme.TEXT, 0.4 * pulse) if low else SbTheme.GOOD
+		var cross_col: Color = SbTheme.DANGER if low else SbTheme.GOOD
 		SbKit.draw_glyph(self, "plus", ic, BAR_H * 0.62, cross_col)
 		var x0: float = ICON_W + 4.0
 		var bw: float = size.x - x0
 		# Shield pips (one per shield level), lit while charged, with a small
 		# shield badge so blue reads as "shield".
 		if max_shield > 0:
-			var sc := Vector2(ICON_W * 0.5, PIP_H * 0.5)
-			var sh := PackedVector2Array([sc + Vector2(-9, -8), sc + Vector2(9, -8), sc + Vector2(9, 0), sc + Vector2(0, 9), sc + Vector2(-9, 0)])
-			draw_colored_polygon(sh, SbTheme.SECONDARY)
-			var ring := sh.duplicate()
-			ring.append(sh[0])
-			draw_polyline(ring, SbTheme.OUTLINE, 2.5, true)
+			if _badge.is_empty():
+				var sc := Vector2(ICON_W * 0.5, PIP_H * 0.5)
+				for v in BADGE:
+					_badge.append(sc + v)
+				_badge_ring = _badge.duplicate()
+				_badge_ring.append(_badge[0])
+			draw_colored_polygon(_badge, SbTheme.SECONDARY)
+			draw_polyline(_badge_ring, SbTheme.OUTLINE, 2.5, true)
 			var gap: float = 4.0
 			var pw: float = (bw - gap * float(max_shield - 1)) / float(max_shield)
 			for i in max_shield:
@@ -2232,18 +2363,17 @@ class HullGauge extends Control:
 		_round(inner2, SbTheme.BG.lerp(SbTheme.PANEL, 0.4), 8.0)
 		var col: Color = SbTheme.GOOD
 		if hp_frac <= 0.3:
-			col = SbTheme.DANGER.lerp(SbTheme.TEXT, 0.35 * pulse)
+			col = SbTheme.DANGER
 		elif hp_frac <= 0.6:
 			col = SbTheme.WARNING
 		if hp_frac > 0.0:
-			_round(Rect2(inner2.position, Vector2(maxf(inner2.size.y, inner2.size.x * hp_frac), inner2.size.y)), col, 8.0)
+			_round(_bar_fill(inner2), col, 8.0)
 			_round(Rect2(inner2.position + Vector2(4, 3), Vector2(maxf(0.0, inner2.size.x * hp_frac - 8.0), 4.0)), Color(1, 1, 1, 0.3), 2.0)
 
 	func _round(r: Rect2, c: Color, rad: float) -> void:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = c
-		sb.set_corner_radius_all(int(rad))
-		draw_style_box(sb, r)
+		_sb.bg_color = c
+		_sb.set_corner_radius_all(int(rad))
+		draw_style_box(_sb, r)
 
 
 ## Screen-edge glow on the HUD layer: a steady or pulsing red frame while the
@@ -2257,6 +2387,10 @@ class HudVignette extends Control:
 	var _t: float = 0.0
 	const DEPTH := 90.0
 	const STEPS := 12
+	## The low-hull frame is drawn once at this strength; its pulse is the
+	## node's alpha (no redraw, no 48 rects per frame). Flashes still redraw
+	## while they fade, at their real strength.
+	const LOW_REF := 0.55
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2264,7 +2398,14 @@ class HudVignette extends Control:
 
 	func set_low(on: bool) -> void:
 		_low = on
+		_sync_alpha()
 		queue_redraw()
+
+	func _low_alpha() -> float:
+		return (0.30 + 0.25 * (0.5 + 0.5 * sin(_t * TAU * 1.2))) if SbKit.animating() else 0.40
+
+	func _sync_alpha() -> void:
+		self_modulate.a = _low_alpha() / LOW_REF if _low and _flash <= 0.0 else 1.0
 
 	func is_low() -> bool:
 		return _low
@@ -2272,6 +2413,7 @@ class HudVignette extends Control:
 	func flash(c: Color, strength: float) -> void:
 		_flash_col = c
 		_flash = maxf(_flash, strength * (1.0 if SbKit.animating() else 0.5))
+		_sync_alpha()
 		queue_redraw()
 
 	func _process(delta: float) -> void:
@@ -2279,13 +2421,13 @@ class HudVignette extends Control:
 		if _flash > 0.0:
 			_flash = maxf(0.0, _flash - delta * 1.6)
 			queue_redraw()
-		elif _low:
-			queue_redraw()
+		if _low or _flash > 0.0 or self_modulate.a != 1.0:
+			_sync_alpha()
 
 	func _draw() -> void:
 		var a_low: float = 0.0
 		if _low:
-			a_low = (0.30 + 0.25 * (0.5 + 0.5 * sin(_t * TAU * 1.2))) if SbKit.animating() else 0.40
+			a_low = _low_alpha() if _flash > 0.0 else LOW_REF
 		if a_low <= 0.0 and _flash <= 0.0:
 			return
 		for i in STEPS:
