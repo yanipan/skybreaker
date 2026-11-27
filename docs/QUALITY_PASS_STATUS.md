@@ -27,10 +27,15 @@ Last update: 27/11/2026.
 | 3 art direction | round 2 running | Round 1: kids voted C (6/10, 7.5 vs 6.9), art director A (40 vs 23). Working choice A "Arcade Cel" with the kids' requests; Yaniv asked A or C, no answer yet. Round 2 (Opus) makes Kai, Zibbo, key art, icons into game slots; then show Yaniv (Gate 2) |
 | 4 screens | all four committed | menu 8069dac, shop c2c3967, online 24e8f71, hud 86148de. Real-input tests QMenuTest 67, QShopTest 60, QOnlineTest 85, QHudTest 67. Full suite 27/11 evening: 48 green, BossNet + NetClient old failures, LangTest waits for translations |
 | 5 sound | committed 5d3d088 | SfxTest 412. Previews docs/audio_preview (not yet heard by a person) |
-| translations | running, 5 Grok lanes | 90 keys x 19 languages into i18n/tr_patch/<code>.json; then merge into i18n/tr, run i18n_build.py, --import, LangTest |
-| integration | running, Opus | kit fixes requested by screen agents, sound wiring per docs/AUDIO_PASS.md, volume controls, limiter |
-| capture repair | running, Opus | capture_screens.sh + qwalk on the rebuilt game into docs/quality/after_r1 (before/after pair sheets, new TIMELINE) |
-| 6 verification | not started | after-panel (kids + art director on after_r1), iOS simulator pass (recipe ~/FleetDuel/docs/qa/sim_2026_11_27/tools), old-save load test, Codex or Grok review of the full diff, smoke.sh, then TestFlight build (Yaniv: "let's run on TestFlight") |
+| translations | committed d9023c5 | 92 new texts x 19 languages (5 Grok lanes, verified by script), LangTest 0 fails |
+| integration | committed d9023c5 | kit fixes, sound wiring, MUSIC / SOUND rows, master limiter. KitTest now 160 |
+| capture repair | committed a2c9aa9 | capture_screens.sh + qwalk work on the rebuilt game; docs/quality/after_r1 (captured BEFORE translations and review fixes: re-capture as after_r2 once art is in). Walkthrough: naive player first shot never -> 3.6 s |
+| 6a second-model review | done, fixes committed 1042f7e + 264e3c7 | Grok lanes per file (docs/quality/review). Biggest: second finger could buy twice (fixed, tested). Whole-file Main.gd lanes stall: split by 460-line ranges |
+| 6b old saves | committed 370d57b | OldSaveLoadTest 69 checks on a copy of the real save folder; run it with HOME=<scratch>/qa_home_S only |
+| 6c iOS simulator r1 | committed 1578cce | docs/quality/sim_r1/REPORT.md: 6 findings (pause button over score in sector 1, keyboard over challenge buttons, countdown stall, ja ON/OFF, BEST vs SCORE, thin font he/ko/th), launch slow |
+| 6d simulator fixes | running, Opus | fixes the 6 + splash hold shorter + MobileControls per-frame work + thin font in Player/EnemySpawner; re-runs sim into docs/quality/sim_r2 |
+| art round 2 | running, slow | style A. Done so far: kai_portrait_neutral, keeper_idle, 6 icons. Blocked for hours by the Shimmy and Space Bananas sessions holding the image engines |
+| remaining before TestFlight | | commit sim fixes; art into slots + import; capture after_r2 + before/after pair sheets; after-panel (kids A+B, parents, art director) and score table; smoke.sh incl. release stage; Gate 2/3 message to Yaniv; build with scripts/build/release_mac.sh ios upload ONLY after his go (he said "let's run on TestFlight"; internal TestFlight only, App Store submission untouched) |
 
 ## Decisions taken 27/11
 - Audience: design for 8 to 13, readable at 7; store settings unchanged.
