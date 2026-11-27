@@ -1,0 +1,106 @@
+{"node":"Label","run":0,"run_t":0.0,"screen":"splash","t":1.98,"text":"SKYBREAKER"}
+{"node":"Label","run":0,"run_t":0.0,"screen":"splash","t":1.98,"text":"DEEP SPACE CALL SIGN"}
+{"node":"Label","run":0,"run_t":0.0,"screen":"splash","t":1.98,"text":"loading"}
+{"node":"Label","run":0,"run_t":0.0,"screen":"splash","t":1.98,"text":"S"}
+{"node":"Label","run":0,"run_t":0.0,"screen":"splash","t":1.98,"text":"H"}
+{"node":"Label","run":0,"run_t":0.0,"screen":"splash","t":1.98,"text":"I"}
+{"node":"Label","run":0,"run_t":0.0,"screen":"splash","t":1.98,"text":"M"}
+{"node":"Label","run":0,"run_t":0.0,"screen":"splash","t":1.98,"text":"O"}
+{"node":"Label","run":0,"run_t":0.0,"screen":"splash","t":1.98,"text":"N"}
+{"node":"Label","run":0,"run_t":0.0,"screen":"splash","t":1.98,"text":"T"}
+{"node":"Label","run":0,"run_t":0.0,"screen":"splash","t":1.98,"text":"E"}
+{"node":"Label","run":0,"run_t":0.0,"screen":"splash","t":1.98,"text":"R"}
+{"node":"Label","run":0,"run_t":0.0,"screen":"splash","t":1.98,"text":"presents"}
+{"node":"Label","run":0,"run_t":0.0,"screen":"splash","t":2.41,"text":"loading."}
+{"node":"Label","run":0,"run_t":0.0,"screen":"splash","t":2.84,"text":"loading.."}
+{"node":"Label","run":0,"run_t":0.0,"screen":"splash","t":3.27,"text":"loading..."}
+{"node":"Label","run":0,"run_t":0.0,"screen":"start","t":5.86,"text":"24 SECTORS  ·  ONE SHIP  ·  BREAK THE SKY"}
+{"node":"Button","run":0,"run_t":0.0,"screen":"start","t":5.86,"text":"NEW GAME"}
+{"node":"Button","run":0,"run_t":0.0,"screen":"start","t":5.86,"text":"CONTINUE"}
+{"node":"Button","run":0,"run_t":0.0,"screen":"start","t":5.86,"text":"CO-OP"}
+{"node":"Button","run":0,"run_t":0.0,"screen":"start","t":5.86,"text":"EXIT"}
+{"node":"Button","run":0,"run_t":0.0,"screen":"start","t":5.86,"text":"LEADERBOARD"}
+{"node":"Button","run":0,"run_t":0.0,"screen":"start","t":5.86,"text":"SETTINGS"}
+{"node":"Label","run":1,"run_t":0.0,"screen":"cutscene","t":9.91,"text":"$0"}
+{"node":"Label","run":1,"run_t":0.0,"screen":"cutscene","t":9.91,"text":"SCORE 0"}
+{"node":"Label","run":1,"run_t":0.0,"screen":"cutscene","t":9.91,"text":"BEST 0"}
+{"node":"Label","run":1,"run_t":0.0,"screen":"cutscene","t":9.91,"text":"Sector 1: First Contact"}
+{"node":"Label","run":1,"run_t":0.0,"screen":"cutscene","t":9.91,"text":"TORP"}
+{"node":"Label","run":1,"run_t":0.0,"screen":"cutscene","t":9.91,"text":"x1"}
+{"node":"Label","run":1,"run_t":0.0,"screen":"cutscene","t":9.91,"text":"Earth orbit. 03:47 UTC.\nA signal from a dead colony."}
+{"node":"Label","run":1,"run_t":0.0,"screen":"cutscene","t":9.91,"text":"SKIP  >>"}
+{"node":"Label","run":1,"run_t":0.0,"screen":"cutscene","t":17.04,"text":"Forty years of silence.\nAnd one word, repeating."}
+{"node":"Label","run":1,"run_t":0.0,"screen":"cutscene","t":22.46,"text":"SKYBREAKER."}
+{"node":"Label","run":1,"run_t":0.0,"screen":"cutscene","t":26.36,"text":"You're the only pilot close enough.\nLaunch."}
+{"node":"Label","run":1,"run_t":9.5,"screen":"pause","t":46.51,"text":"PAUSED"}
+{"node":"Button","run":1,"run_t":9.5,"screen":"pause","t":46.51,"text":"RESUME"}
+{"node":"Button","run":1,"run_t":9.5,"screen":"pause","t":46.51,"text":"MAIN MENU"}
+{"node":"Button","run":1,"run_t":9.5,"screen":"pause","t":46.51,"text":"QUIT"}
+{"node":"Label","run":1,"run_t":9.5,"screen":"pause","t":46.51,"text":"phys ok  stalls 0  ticks 60/s  ship 1/1"}
+{"node":"Label","run":1,"run_t":9.8,"screen":"play","t":47.59,"text":"+10"}
+{"node":"Label","run":1,"run_t":46.8,"screen":"death","t":84.66,"text":"SHIP DESTROYED"}
+{"node":"Label","run":1,"run_t":46.8,"screen":"death","t":84.66,"text":"2 LIVES REMAINING"}
+{"node":"Label","run":1,"run_t":81.2,"screen":"death","t":121.56,"text":"1 LIFE REMAINING"}
+{"node":"Label","run":1,"run_t":114.3,"screen":"death","t":157.19,"text":"GAME OVER"}
+{"node":"Label","run":1,"run_t":116.5,"screen":"game_over","t":162.19,"text":"NEW BEST!  326"}
+{"node":"Label","run":1,"run_t":116.5,"screen":"game_over","t":162.19,"text":"SECTOR 1 REACHED\nYOU KEEP $13 (HALF YOUR FUNDS)"}
+{"node":"Button","run":1,"run_t":116.5,"screen":"game_over","t":162.19,"text":"PLAY AGAIN"}
+{"node":"Node2D","run":2,"run_t":21.5,"screen":"play","t":187.6,"text":"x3 SWEET!"}
+{"node":"Node2D","run":2,"run_t":58.1,"screen":"play","t":225.08,"text":"JACKPOT! +$11"}
+{"node":"Label","run":2,"run_t":60.2,"screen":"warp","t":227.25,"text":"WARPING TO SECTOR 2"}
+{"node":"Label","run":2,"run_t":61.8,"screen":"entry","t":228.79,"text":"Sector 2: Hornet's Nest"}
+{"node":"Node2D","run":2,"run_t":80.2,"screen":"play","t":247.17,"text":"x3 NICE!"}
+{"node":"Node2D","run":2,"run_t":127.5,"screen":"play","t":300.52,"text":"x3 BOOM!"}
+{"node":"Node2D","run":2,"run_t":129.2,"screen":"play","t":302.26,"text":"REPAIR"}
+{"node":"Node2D","run":2,"run_t":135.1,"screen":"play","t":308.11,"text":"x5 ON FIRE!"}
+{"node":"Label","run":3,"run_t":85.4,"screen":"play","t":413.25,"text":"★ SHOP — TOUCH TO ENTER ★"}
+{"node":"Node2D","run":3,"run_t":86.5,"screen":"play","t":414.34,"text":"POWER UP!"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"★ STARBASE SHOP ★"}
+{"node":"Button","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"✕"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"FUNDS: $189"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"What would you like to buy today?"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"HULL REPAIR"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"Restore the ship to full health."}
+{"node":"Button","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"BUY  $80"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"STRONGER SHIELD  [LVL 1/6]"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"Shield blocks one more hit (+1)."}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"PHASER POWER UP  [LVL 1/30]"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"Boost phaser firepower one tier."}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"BEAM POWER UP  [LVL 2/30]"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"Boost beam firepower one tier."}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"MISSILE POWER UP  [LVL 1/30]"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"Boost missile firepower one tier."}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"TORPEDO REFILL"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"Top up your torpedo bay."}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"TORPEDO BAY  [2/10]"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"Add one torpedo slot (+1 capacity)."}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"TORPEDO WARHEAD  [LVL 0/3]"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"Bigger torpedo: wider blast, more damage. 3 levels."}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"THRUSTER UPGRADE  [TIER 0/3]"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"Move faster — one of three tiers."}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"ENERGY CELL  [0/8]"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"+40% weapon energy and +15% faster recharge. Up to 8 cells."}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"SIDEKICK"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"Hire a wingmate ship. One at a time."}
+{"node":"Button","run":3,"run_t":96.3,"screen":"shop","t":424.31,"text":"✕  LEAVE STARBASE"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":426.91,"text":"You and I, we are going to be great friends."}
+{"node":"Button","run":3,"run_t":96.3,"screen":"shop","t":426.91,"text":"100%"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"shop","t":426.91,"text":"PURCHASED!"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"get_ready","t":429.07,"text":"GET READY"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"get_ready","t":429.07,"text":"3"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"get_ready","t":429.07,"text":"SAFE TRAVELS"}
+{"node":"Label","run":3,"run_t":96.3,"screen":"get_ready","t":431.67,"text":"GO!"}
+{"node":"Label","run":3,"run_t":129.8,"screen":"entry","t":465.54,"text":"Sector 3: Crosswinds"}
+{"node":"Label","run":3,"run_t":159.2,"screen":"play","t":494.98,"text":"RED ALERT"}
+{"node":"Label","run":3,"run_t":159.2,"screen":"play","t":494.98,"text":"METEOR FIELD AHEAD"}
+{"node":"Label","run":3,"run_t":162.2,"screen":"shop","t":498.01,"text":"Step right up — credits in, firepower out!"}
+{"node":"Label","run":3,"run_t":260.5,"screen":"entry","t":612.46,"text":"Sector 4: Carpet Run"}
+{"node":"Label","run":3,"run_t":286.5,"screen":"play","t":638.5,"text":"HORNET QUEEN"}
+{"node":"Node2D","run":3,"run_t":286.5,"screen":"play","t":638.5,"text":"BEAM +2! HOLD IT ON THE BOSS"}
+{"node":"Node2D","run":3,"run_t":309.5,"screen":"play","t":664.09,"text":"+1 TORPEDO"}
+{"node":"Label","run":3,"run_t":318.4,"screen":"start_online","t":678.87,"text":"★ BEST RUN  2127 ★"}
+{"node":"Label","run":3,"run_t":318.4,"screen":"start_online","t":678.87,"text":"RUN OVER"}
+{"node":"Label","run":3,"run_t":318.4,"screen":"start_online","t":678.87,"text":"SCORE  2,075"}
+{"node":"Label","run":3,"run_t":318.4,"screen":"start_online","t":678.87,"text":"Reached sector 4"}
+{"node":"Label","run":3,"run_t":318.4,"screen":"start_online","t":678.87,"text":"Not ranked: this run started offline."}
+{"node":"Button","run":3,"run_t":318.4,"screen":"start_online","t":678.87,"text":"CLOSE"}
