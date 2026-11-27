@@ -645,6 +645,7 @@ func _update_shake(delta: float) -> void:
 		_camera.offset = Vector2(ox, oy)
 	else:
 		_camera.offset = Vector2.ZERO
+	_camera.offset += _feel_boss_shake_tick(delta)   # 27/11 boss show layer
 
 
 ## The HUD layer (27/11 screen pass, Q-010 / Q-017 / Q-045 / Q-056 / Q-083).
@@ -925,13 +926,15 @@ func _update_hud(delta: float) -> void:
 				continue
 			if not "_phase" in b:
 				continue
-			var ph: int = int(b._phase)
+			# 27/11: display phase (co-op puppets compute it from hp; solo = _phase)
+			var ph: int = int(b.display_phase()) if b.has_method(&"display_phase") else int(b._phase)
 			var key: int = b.get_instance_id()
 			if _hud_boss_phase.has(key) and ph > int(_hud_boss_phase[key]):
-				_feel_boss_phase()
+				_feel_boss_phase(b, ph)
 			_hud_boss_phase[key] = ph
 		if stale:
 			_hud_bosses.clear()		# looked up again next frame
+	_feel_boss_warning_poll()
 	_update_guides(delta)
 
 
@@ -992,8 +995,23 @@ func _feel_boss_arrive() -> void:
 		_vignette.flash(SbTheme.DANGER, 0.35)
 
 
-func _feel_boss_phase() -> void:
+func _feel_boss_phase(b: Variant = null, ph: int = 1) -> void:
+	boss_feel_log.append("phase%d" % ph)
+	var music: bool = b != null and is_instance_valid(b) and _boss_is_headliner(b) and AudioManager.boss_music_state != &"main"
+	if ph >= 2:
+		# 27/11: ENRAGED: its own stab with the short roar, the boss track moves
+		# to boss_b on the next bar line, a red flash (the sprite pulses red).
+		AudioManager.event(&"boss_phase_enraged")
+		AudioManager.event(&"boss_roar_short")
+		if music:
+			AudioManager.boss_music_enrage()
+		if _vignette != null:
+			_vignette.flash(SbTheme.DANGER, 0.40)
+		return
 	AudioManager.event(&"boss_phase")
+	if music:
+		# one beat of the boss track drops out under the sting, then comes back
+		AudioManager.duck_music(-14.0, int(AudioManager.MUSIC_BAR_SEC * 250.0))
 	if _vignette != null:
 		_vignette.flash(SbTheme.WARNING, 0.30)
 
@@ -1023,7 +1041,381 @@ func _feel_countdown_tick(n: int) -> void:
 
 
 func _on_hud_boss_spawned(_boss: Node) -> void:
-	_feel_boss_arrive()
+	_feel_boss_warning_end()
+	if _boss == null or not is_instance_valid(_boss):
+		_feel_boss_arrive()
+		return
+	boss_feel_log.append("spawned")
+	# 27/11: the headline boss gets its own music (boss_intro from here, boss_a at
+	# the roar); mini-bosses and escort bosses keep the main track and the sting.
+	var already: bool = "shown_arrived" in _boss and bool(_boss.shown_arrived)
+	var music: bool = _boss_is_headliner(_boss) and AudioManager.boss_music_begin(_boss, already)
+	if music:
+		if _vignette != null:
+			_vignette.flash(SbTheme.DANGER, 0.35)
+	else:
+		_feel_boss_arrive()
+	if _boss.has_signal(&"arrived") and not _boss.arrived.is_connected(_feel_boss_arrived):
+		_boss.arrived.connect(_feel_boss_arrived)
+		_boss.defeated.connect(_feel_boss_defeated)
+	if not EventBus.player_died.is_connected(_feel_boss_abort):
+		EventBus.player_died.connect(_feel_boss_abort)
+
+
+# ================================================================ boss show (27/11)
+# Warning before the boss, arrival roar, name card, defeat card, boss music cues.
+# Display and sound only: reads the spawner's clock and the boss, writes nothing
+# of the game. Shakes here use their own RandomNumberGenerator (never the global
+# one, which drives drops) but the same caps as _shake.
+const BOSS_WARN_SECS: float = 3.0
+const BOSS_STEPS: int = 4
+const BOSS_STEP_FIRST: float = 0.9
+const BOSS_NAME_AT: float = 0.25
+const BOSS_NAME_HOLD: float = 0.75
+const BOSS_LOOT_AT: float = 0.9
+const BOSS_CARD_AT: float = 1.6
+const BOSS_CARD_SECS: float = 1.8
+## What the boss show did, in order (tests read it).
+var boss_feel_log: Array = []
+var _boss_warned: bool = false
+var _boss_warning: Control = null
+var _boss_fx_rng := RandomNumberGenerator.new()
+
+
+## Headline boss of this sector: the level's boss type and not a mini-boss (the
+## finale's escort is another type). Works on a co-op phone too (level data only).
+func _boss_is_headliner(b: Variant) -> bool:
+	if b == null or not is_instance_valid(b) or not (b is Boss) or (b as Boss).mini:
+		return false
+	return bool(_level_data.get("has_boss", false)) and int((b as Boss).type) == int(_level_data.get("boss_type", -1))
+
+
+## About BOSS_WARN_SECS before the spawner's boss time: the warning. Reads the
+## spawner's clock only (co-op phones have no spawner: no warning there yet).
+func _feel_boss_warning_poll() -> void:
+	if _boss_warned or _coop or _spawner == null or not is_instance_valid(_spawner):
+		return
+	if not _spawner._boss_enabled or _spawner._boss_spawned or _death_active or _cutscene_active:
+		return
+	var left: float = _spawner._boss_spawn_time - _spawner.get_mission_time()
+	if left > BOSS_WARN_SECS or left <= 0.25:
+		return
+	_boss_warned = true
+	_feel_boss_warning(left)
+
+
+## The band sits in the upper part of the screen, or lower when the ship is up
+## there; it never covers the ship or the fire controls and never takes a tap.
+func boss_warning_band_y(vp: Vector2, band_h: float) -> float:
+	var y: float = vp.y * 0.27
+	var p := _hud_player_node()
+	if p != null and absf(p.global_position.y - (y + band_h * 0.5)) < band_h * 0.5 + 110.0:
+		y = vp.y * 0.50
+	return y
+
+
+func _feel_boss_warning(secs: float = BOSS_WARN_SECS) -> void:
+	boss_feel_log.append("warning")
+	AudioManager.event(&"boss_warning")
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var ins: Dictionary = SbKit.safe_insets(get_viewport())
+	var root := Control.new()
+	root.name = "BossWarning"
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.size = vp
+	var host: Node = _hud_root if _hud_root != null else self
+	host.add_child(root)
+	if _hud_root != null and _callout_root != null:
+		_hud_root.move_child(root, _callout_root.get_index())
+	_boss_warning = root
+	# A dark shadow grows over the top of the screen: something big is coming.
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0.85))
+	g.set_color(1, Color(0, 0, 0, 0.0))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill_from = Vector2(0.5, 0.0)
+	gt.fill_to = Vector2(0.5, 1.0)
+	gt.width = 8
+	gt.height = 64
+	var shadow := TextureRect.new()
+	shadow.name = "BossShadow"
+	shadow.texture = gt
+	shadow.stretch_mode = TextureRect.STRETCH_SCALE
+	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shadow.position = Vector2.ZERO
+	shadow.size = Vector2(vp.x, vp.y * 0.26)
+	root.add_child(shadow)
+	# Band: WARNING, BOSS AHEAD! and the name of the boss that is coming
+	var who: String = _feel_boss_next_name()
+	var band := ColorRect.new()
+	band.name = "BossWarningBand"
+	band.color = Color(0.22, 0.0, 0.02, 0.80)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(band)
+	var lines: Array = []
+	for i in 2:
+		var line := ColorRect.new()
+		line.color = SbTheme.DANGER
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		band.add_child(line)
+		lines.append(line)
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override(&"separation", 0)
+	var x0: float = float(ins.left) + SbTheme.SPACE_M
+	var cw: float = vp.x - x0 - float(ins.right) - SbTheme.SPACE_M
+	col.position = Vector2(x0, 14)
+	col.custom_minimum_size.x = cw
+	band.add_child(col)
+	var warn := SbKit.label(tr("WARNING"), SbTheme.HEADING, SbTheme.PRIMARY, "center", "line")
+	warn.name = "BossWarningTitle"
+	warn.add_theme_font_override(&"font", SbTheme.strong_font())
+	col.add_child(warn)
+	var sub := SbKit.label(tr("BOSS AHEAD!"), SbTheme.TITLE, SbTheme.TEXT, "center", "line")
+	sub.name = "BossWarningText"
+	sub.add_theme_font_override(&"font", SbTheme.strong_font())
+	col.add_child(sub)
+	var rows: Array = [warn, sub]
+	if who != "":
+		var nm := SbKit.label(who, SbTheme.HEADING, Color(1.0, 0.55, 0.55), "center", "line")
+		nm.name = "BossWarningName"
+		nm.add_theme_font_override(&"font", SbTheme.strong_font())
+		col.add_child(nm)
+		rows.append(nm)
+	for l in rows:
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# The band takes the height of its rows (kit labels measure their real height
+	# only once they know their width), placed clear of the ship.
+	var fit := func() -> void:
+		if not is_instance_valid(col) or not is_instance_valid(band):
+			return
+		col.size = Vector2(cw, 0)
+		var h: float = col.get_combined_minimum_size().y + 28.0
+		band.size = Vector2(vp.x, h)
+		band.position = Vector2(0, boss_warning_band_y(vp, h))
+		(lines[0] as ColorRect).position = Vector2.ZERO
+		(lines[0] as ColorRect).size = Vector2(vp.x, 5)
+		(lines[1] as ColorRect).position = Vector2(0, h - 5.0)
+		(lines[1] as ColorRect).size = Vector2(vp.x, 5)
+	col.minimum_size_changed.connect(fit)
+	fit.call()
+	var tw := SbKit.tween(root)
+	if tw != null:
+		root.modulate.a = 0.0
+		tw.tween_property(root, "modulate:a", 1.0, 0.15)
+		shadow.size.y = 0.0
+		var ts := SbKit.tween(shadow)
+		ts.tween_property(shadow, "size:y", vp.y * 0.26, maxf(0.5, secs)).set_trans(Tween.TRANS_SINE)
+		var tf := SbKit.tween(warn)
+		tf.set_loops(int(ceil(secs / 0.46)))
+		tf.tween_property(warn, "modulate:a", 0.55, 0.23)
+		tf.tween_property(warn, "modulate:a", 1.0, 0.23)
+	# Footsteps on the beat: a thump and a light shake each.
+	for i in BOSS_STEPS:
+		var at: float = BOSS_STEP_FIRST + float(i) * AudioManager.MUSIC_BAR_SEC * 0.25
+		if at < secs - 0.1:
+			get_tree().create_timer(at, false).timeout.connect(_feel_boss_step)
+	get_tree().create_timer(maxf(0.1, secs - 0.05), false).timeout.connect(_feel_boss_warning_end)
+
+
+## Name of the boss the spawner sends next (read only), "" when unknown.
+func _feel_boss_next_name() -> String:
+	if _spawner == null or not is_instance_valid(_spawner) or _spawner._boss_queue.is_empty():
+		return ""
+	var probe := Boss.new()
+	probe.type = clampi(int(_spawner._boss_queue[0].get("type", 0)), 0, Boss.Type.size() - 1)
+	probe._configure()
+	var nm: String = str(_spawner._boss_queue[0].get("name", ""))
+	if nm == "":
+		nm = probe.boss_name
+	probe.free()
+	return tr(nm)
+
+
+func _feel_boss_step() -> void:
+	boss_feel_log.append("step")
+	AudioManager.event(&"boss_step")
+	_feel_boss_shake(4.0, 0.16)
+
+
+func _feel_boss_warning_end() -> void:
+	if _boss_warning == null or not is_instance_valid(_boss_warning):
+		_boss_warning = null
+		return
+	var w: Control = _boss_warning
+	_boss_warning = null
+	var tw := SbKit.tween(w)
+	if tw == null:
+		w.queue_free()
+		return
+	tw.tween_property(w, "modulate:a", 0.0, 0.2)
+	tw.tween_callback(w.queue_free)
+
+
+## The slide is over (Boss.arrived): roar, shockwave, the arena shakes, then the
+## name card. All inside the 1.5 s before the first volley.
+func _feel_boss_arrived(b: Boss) -> void:
+	boss_feel_log.append("arrived")
+	AudioManager.event(&"boss_roar")
+	AudioManager.haptic_medium()
+	if is_instance_valid(b) and b.get_parent() != null:
+		var vp: Vector2 = get_viewport().get_visible_rect().size
+		Juice.boss_ring(b.get_parent(), b.global_position, b.boss_size * 1.25, b.accent_color, 0.65, 12.0)
+		Juice.boss_dust(b.get_parent(), Rect2(0, 90, vp.x, vp.y * 0.42), b.primary_color.lightened(0.35), _boss_fx_rng)
+	_feel_boss_shake(12.0, 0.5)
+	var nm: String = tr(String(b.boss_name)) if is_instance_valid(b) else ""
+	get_tree().create_timer(BOSS_NAME_AT, false).timeout.connect(_feel_boss_name_card.bind(nm, b))
+
+
+## The boss name slams in big under the boss, holds, then shrinks into the bar label.
+func _feel_boss_name_card(text: String, b: Variant = null) -> void:
+	if text == "" or not is_inside_tree():
+		return
+	boss_feel_log.append("name")
+	AudioManager.event(&"boss_name")
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var cy: float = vp.y * 0.40
+	if b != null and is_instance_valid(b):
+		cy = b.global_position.y + b.boss_size * 0.5 + 150.0
+	cy = clampf(cy, vp.y * 0.28, vp.y * 0.52)
+	# _make_banner: kit label that shrinks to one line, then wraps; never clipped
+	var card := _make_banner("BossNameCard", [[text, SbTheme.DISPLAY, SbTheme.PRIMARY, true]], cy / vp.y)
+	if card.get_child_count() > 0:
+		(card.get_child(0) as Control).add_theme_constant_override(&"outline_size", 14)
+	card.pivot_offset = card.size * 0.5
+	var tw := SbKit.tween(card)
+	if tw == null:
+		get_tree().create_timer(BOSS_NAME_HOLD + 0.3, false).timeout.connect(card.queue_free)
+		return
+	card.scale = Vector2(1.6, 1.6)
+	card.modulate.a = 0.0
+	tw.tween_property(card, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(card, "modulate:a", 1.0, 0.08)
+	tw.tween_callback(_feel_boss_shake.bind(6.0, 0.18))
+	tw.tween_interval(BOSS_NAME_HOLD)
+	tw.tween_callback(_feel_boss_card_shrink.bind(card, b))
+
+
+## Second half of the name card: into the bar label, where the label is NOW
+## (the boss drifts while the card holds).
+func _feel_boss_card_shrink(card: Control, b: Variant) -> void:
+	if not is_instance_valid(card):
+		return
+	var to: Vector2 = card.position + Vector2(0, -60)
+	if b != null and is_instance_valid(b) and b._hp_label != null:
+		var lab: Control = b._hp_label
+		to = lab.global_position + lab.size * 0.5 - card.size * 0.5
+	var small: float = float(SbTheme.SMALL) / float(SbTheme.DISPLAY)
+	var tw := SbKit.tween(card)
+	if tw == null:
+		card.queue_free()
+		return
+	tw.tween_property(card, "position", to, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tw.parallel().tween_property(card, "scale", Vector2(small, small), 0.28)
+	tw.parallel().tween_property(card, "modulate:a", 0.0, 0.16).set_delay(0.12)
+	tw.tween_callback(card.queue_free)
+
+
+## Boss.defeated: the headline boss's music is cut at the kill so the big
+## explosion rings alone, then the loot sparkle, the jingle and BOSS DEFEATED!.
+func _feel_boss_defeated(b: Boss) -> void:
+	boss_feel_log.append("defeated")
+	var head: bool = _boss_is_headliner(b) and AudioManager.boss_music_state != &"main"
+	if head:
+		AudioManager.boss_music_defeated()
+		get_tree().create_timer(BOSS_LOOT_AT, false).timeout.connect(_feel_boss_loot)
+		get_tree().create_timer(BOSS_CARD_AT, false).timeout.connect(_feel_boss_defeated_card)
+	else:
+		get_tree().create_timer(0.5, false).timeout.connect(_feel_boss_loot)
+
+
+func _feel_boss_loot() -> void:
+	AudioManager.event(&"boss_loot")
+
+
+func _feel_boss_defeated_card() -> void:
+	if not is_inside_tree() or _death_active:
+		return
+	boss_feel_log.append("defeated_card")
+	var card := _make_banner("BossDefeatedCard", [[tr("BOSS DEFEATED!"), SbTheme.TITLE, SbTheme.PRIMARY, true]], 0.30)
+	# dark backing so pickups and shots behind never mix with the letters
+	var back := ColorRect.new()
+	back.name = "BossDefeatedBack"
+	back.color = Color(0.03, 0.05, 0.16, 0.72)
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.get_parent().add_child(back)
+	card.get_parent().move_child(back, card.get_index())
+	var fit_back := func() -> void:
+		if is_instance_valid(back) and is_instance_valid(card):
+			var r: Rect2 = card.get_rect().grow_individual(SbTheme.SPACE_S, SbTheme.SPACE_S, SbTheme.SPACE_S, SbTheme.SPACE_S)
+			back.position = r.position
+			back.size = r.size
+	fit_back.call()
+	card.resized.connect(fit_back)
+	card.item_rect_changed.connect(fit_back)
+	card.tree_exiting.connect(back.queue_free)
+	if card.get_child_count() > 0:
+		SbKit.bump(card.get_child(0) as Control, 0.3)
+	var tw := SbKit.tween(card)
+	if tw == null:
+		get_tree().create_timer(BOSS_CARD_SECS, false).timeout.connect(card.queue_free)
+		return
+	tw.tween_interval(BOSS_CARD_SECS - 0.3)
+	tw.tween_property(card, "modulate:a", 0.0, 0.3)
+	tw.parallel().tween_property(back, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(card.queue_free)
+
+
+## The player died while a boss was here: the boss music gives way at once
+## (the sector reload or the game over card follow with the main track).
+func _feel_boss_abort() -> void:
+	_feel_boss_warning_end()
+	if AudioManager.boss_music_state != &"main" and AudioManager.boss_music_state != &"defeated":
+		boss_feel_log.append("abort")
+		AudioManager.boss_music_abort()
+
+
+## Shake for the boss show. A layer of its own on top of _shake: it never
+## touches _shake's state or start count and draws from its own random numbers,
+## because _shake's choices decide when the global generator (which drives drops
+## and fire jitter) is used. Same reduce-motion share, effects scale and cap: the
+## two layers together never pass SHAKE_CAP.
+var _boss_shake_amp: float = 0.0
+var _boss_shake_left: float = 0.0
+var _boss_shake_dur: float = 0.0
+var _boss_shake_clock: float = 0.0
+var _boss_shake_phase: Vector2 = Vector2.ZERO
+
+
+func _feel_boss_shake(intensity: float, duration: float) -> void:
+	intensity *= Juice.effects_scale
+	if SbPrefs.reduce_motion():
+		intensity *= SHAKE_REDUCED
+	intensity = minf(intensity, SHAKE_CAP)
+	if intensity <= 0.0 or duration <= 0.0:
+		return
+	var cur: float = _boss_shake_amp * (_boss_shake_left / _boss_shake_dur) if _boss_shake_dur > 0.0 else 0.0
+	if intensity >= cur:
+		_boss_shake_amp = intensity
+		_boss_shake_left = duration
+		_boss_shake_dur = duration
+		_boss_shake_phase = Vector2(_boss_fx_rng.randf() * TAU, _boss_fx_rng.randf() * TAU)
+
+
+## Camera offset of the boss layer this frame (called from _update_shake).
+func _feel_boss_shake_tick(delta: float) -> Vector2:
+	if _boss_shake_left <= 0.0:
+		return Vector2.ZERO
+	_boss_shake_left = maxf(0.0, _boss_shake_left - delta)
+	var k: float = _boss_shake_left / _boss_shake_dur if _boss_shake_dur > 0.0 else 0.0
+	var main_amp: float = _shake_intensity * (_shake_time_left / _shake_duration) if _shake_time_left > 0.0 and _shake_duration > 0.0 else 0.0
+	var amp: float = minf(_boss_shake_amp * k, maxf(0.0, SHAKE_CAP - main_amp))
+	_boss_shake_clock += delta / maxf(Engine.time_scale, 0.0001)
+	var t: float = _boss_shake_clock
+	return Vector2((sin(t * 57.0 + _boss_shake_phase.x) * 0.6 + sin(t * 31.0 + _boss_shake_phase.y) * 0.4) * amp,
+		(sin(t * 49.0 + _boss_shake_phase.y) * 0.6 + sin(t * 27.0 + _boss_shake_phase.x) * 0.4) * amp)
 
 
 ## Android back / Escape with no popup open: the same guarded toggle the P key

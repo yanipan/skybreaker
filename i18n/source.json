@@ -1248,6 +1248,14 @@
   "context": "Co-op connection lost error"
  },
  {
+  "key": "WARNING",
+  "context": ""
+ },
+ {
+  "key": "BOSS DEFEATED!",
+  "context": ""
+ },
+ {
   "key": "REDUCE MOTION: ON",
   "context": "Settings toggle, see VIBRATION: ON"
  },

@@ -334,3 +334,111 @@ func split_coins(value: int, jackpot_roll: float = 1.0) -> Array[int]:
 ## Whether a money drop may scatter here (see _solo_on_screen for why not always).
 func coins_may_scatter() -> bool:
 	return effects_scale > 0.0 and Net.mode == Net.Mode.OFF and not OS.has_feature("dedicated_server")
+
+
+# ── boss feel helpers (27/11, boss feel pass) ─────────────────────────────────
+# Picture only. Every helper takes the caller's own RandomNumberGenerator and never
+# draws from the global generator or GameRng, so a seeded run stays the same.
+# Nothing is made when effects are off or reduce-motion is on (all of it moves).
+
+## True when a moving boss effect may be shown.
+func boss_fx_allowed() -> bool:
+	return effects_scale > 0.0 and SbKit.animating() and not OS.has_feature("dedicated_server")
+
+
+## Shockwave ring growing out of `pos` (world space of `parent`), gone after `secs`.
+func boss_ring(parent: Node, pos: Vector2, radius: float, color: Color, secs: float = 0.6, width: float = 10.0) -> Node2D:
+	if not boss_fx_allowed() or parent == null or not is_instance_valid(parent):
+		return null
+	var fx := BossFx.new()
+	fx.kind = 0
+	fx.position = pos
+	fx.radius = radius
+	fx.width = width
+	fx.color = color
+	fx.life = secs
+	parent.add_child(fx)
+	return fx
+
+
+## "The arena reacts": dust and sparks blown in from both side edges of `area`.
+func boss_dust(parent: Node, area: Rect2, color: Color, rng: RandomNumberGenerator, count: int = 18, secs: float = 0.8) -> Node2D:
+	if not boss_fx_allowed() or parent == null or not is_instance_valid(parent) or rng == null:
+		return null
+	var fx := BossFx.new()
+	fx.kind = 2
+	fx.color = color
+	fx.life = secs
+	for i in count:
+		var left: bool = i % 2 == 0
+		var p := Vector2(area.position.x if left else area.end.x, rng.randf_range(area.position.y, area.end.y))
+		var v := Vector2(rng.randf_range(160.0, 420.0) * (1.0 if left else -1.0), rng.randf_range(-90.0, 40.0))
+		fx.parts.append({"p": p, "v": v, "r": rng.randf_range(4.0, 11.0), "rot": 0.0, "spin": 0.0, "g": -40.0})
+	parent.add_child(fx)
+	return fx
+
+
+## The boss bar breaks: pieces of `rect` (world space of `parent`) fly apart and fall.
+func bar_shatter(parent: Node, rect: Rect2, colors: Array, rng: RandomNumberGenerator, pieces: int = 14, secs: float = 0.9) -> Node2D:
+	if not boss_fx_allowed() or parent == null or not is_instance_valid(parent) or rng == null or colors.is_empty():
+		return null
+	var fx := BossFx.new()
+	fx.kind = 1
+	fx.life = secs
+	var w: float = rect.size.x / float(pieces)
+	for i in pieces:
+		var c: Color = colors[i % colors.size()]
+		var p := Vector2(rect.position.x + w * (float(i) + 0.5), rect.position.y + rect.size.y * 0.5)
+		var out: float = (p.x - rect.get_center().x) / maxf(1.0, rect.size.x * 0.5)
+		var v := Vector2(out * rng.randf_range(120.0, 260.0), rng.randf_range(-260.0, -90.0))
+		fx.parts.append({"p": p, "v": v, "w": w * rng.randf_range(0.6, 0.95), "h": rect.size.y * rng.randf_range(0.7, 1.0),
+				"rot": 0.0, "spin": rng.randf_range(-9.0, 9.0), "g": 900.0, "c": c})
+	parent.add_child(fx)
+	return fx
+
+
+class BossFx extends Node2D:
+	var kind: int = 0          ## 0 ring, 1 shards, 2 dust
+	var life: float = 0.6
+	var age: float = 0.0
+	var color: Color = Color.WHITE
+	var radius: float = 100.0
+	var width: float = 10.0
+	var parts: Array = []
+
+	func _ready() -> void:
+		z_index = 6
+		if kind != 0:
+			top_level = true
+
+	func _process(delta: float) -> void:
+		age += delta
+		if age >= life:
+			queue_free()
+			return
+		for q in parts:
+			q.p += q.v * delta
+			q.v.y += float(q.g) * delta
+			q.v *= 0.985
+			q.rot += float(q.spin) * delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var k: float = clampf(age / life, 0.0, 1.0)
+		var a: float = 1.0 - k
+		if kind == 0:
+			var e: float = 1.0 - pow(1.0 - k, 3.0)
+			var r: float = radius * (0.3 + 0.9 * e)
+			draw_arc(Vector2.ZERO, r, 0.0, TAU, 72, Color(color.r, color.g, color.b, 0.85 * a), maxf(2.0, width * (1.0 - 0.7 * k)), true)
+			draw_arc(Vector2.ZERO, r * 0.82, 0.0, TAU, 72, Color(1, 1, 1, 0.45 * a), maxf(1.5, width * 0.35 * (1.0 - k)), true)
+		elif kind == 1:
+			for q in parts:
+				var c: Color = q.c
+				draw_set_transform(q.p, q.rot, Vector2.ONE)
+				draw_rect(Rect2(-q.w * 0.5, -q.h * 0.5, q.w, q.h), Color(c.r, c.g, c.b, a))
+				draw_rect(Rect2(-q.w * 0.5, -q.h * 0.5, q.w, q.h), Color(0, 0, 0, a * 0.8), false, 2.0)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		else:
+			for q in parts:
+				draw_circle(q.p, float(q.r) * (1.0 + k), Color(color.r, color.g, color.b, 0.55 * a))
+				draw_circle(q.p, float(q.r) * 0.45, Color(1, 0.95, 0.8, 0.8 * a))

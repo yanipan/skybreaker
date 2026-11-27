@@ -1,0 +1,131 @@
+60 score 1 money 0
+120 score 2 money 0
+120 shots boss 0 enemies 0
+~ 120 all enemy shots 0
+180 score 3 money 0
+240 score 4 money 0
+240 shots boss 0 enemies 4
+~ 240 all enemy shots 0
+300 score 5 money 0
+360 score 6 money 0
+360 shots boss 0 enemies 4
+~ 360 all enemy shots 0
+420 score 7 money 0
+480 score 8 money 0
+480 shots boss 0 enemies 9
+~ 480 all enemy shots 9
+540 score 9 money 0
+600 score 10 money 0
+600 shots boss 0 enemies 9
+~ 600 all enemy shots 14
+660 score 11 money 0
+720 score 12 money 0
+720 shots boss 0 enemies 12
+~ 720 all enemy shots 30
+780 score 13 money 0
+840 score 14 money 0
+840 shots boss 0 enemies 16
+~ 840 all enemy shots 40
+900 score 15 money 0
+960 score 16 money 0
+960 shots boss 0 enemies 16
+~ 960 all enemy shots 53
+1020 score 17 money 0
+1063 drop type 9 value 0 at 905.4,-40.0
+1080 score 18 money 0
+1080 shots boss 0 enemies 17
+~ 1080 all enemy shots 61
+1140 score 19 money 0
+1200 score 20 money 0
+1200 shots boss 0 enemies 17
+~ 1200 all enemy shots 78
+1260 score 21 money 0
+1320 score 22 money 0
+1320 shots boss 0 enemies 19
+~ 1320 all enemy shots 90
+1380 score 23 money 0
+1440 score 24 money 0
+1440 shots boss 0 enemies 18
+~ 1440 all enemy shots 114
+1471 boss spawn type 0 hp 863/863 at 726.00,-120.00 mission 24.517
+1500 boss hp 863 phase 0 pos 726.00,-57.17 fire 1.5000 entry 0
+1500 score 25 money 0
+1530 boss hp 863 phase 0 pos 726.00,7.83 fire 1.5000 entry 0
+1560 boss hp 859 phase 0 pos 726.00,72.83 fire 1.5000 entry 0
+1560 score 26 money 0
+1560 shots boss 0 enemies 16
+~ 1560 all enemy shots 131
+1590 boss hp 827 phase 0 pos 726.00,137.83 fire 1.5000 entry 0
+1620 boss hp 799 phase 0 pos 728.33,194.08 fire 1.4667 entry 1
+1620 score 27 money 0
+1650 boss hp 767 phase 0 pos 798.33,184.52 fire 0.9667 entry 1
+1680 boss hp 739 phase 0 pos 868.33,182.24 fire 0.4667 entry 1
+1680 score 28 money 0
+1680 shots boss 0 enemies 13
+~ 1680 all enemy shots 149
+1708 first boss volley
+1710 boss hp 707 phase 0 pos 938.33,188.31 fire 1.4283 entry 1
+1740 boss hp 679 phase 0 pos 1008.33,199.88 fire 0.9283 entry 1
+1740 score 29 money 0
+1770 boss hp 647 phase 0 pos 1078.33,211.51 fire 0.4283 entry 1
+1800 boss hp 619 phase 0 pos 1148.33,217.72 fire 1.3783 entry 1
+1800 score 30 money 0
+1800 shots boss 6 enemies 13
+~ 1800 all enemy shots 164
+1830 boss hp 587 phase 0 pos 1218.33,215.60 fire 0.8783 entry 1
+1860 boss hp 559 phase 1 pos 1255.67,206.14 fire 0.2000 entry 1
+1860 score 31 money 0
+1890 boss hp 527 phase 1 pos 1185.67,193.80 fire 0.6517 entry 1
+1920 boss hp 499 phase 1 pos 1115.66,184.37 fire 0.1517 entry 1
+1920 score 32 money 0
+1920 shots boss 9 enemies 10
+~ 1920 all enemy shots 182
+1950 boss hp 467 phase 1 pos 1045.66,182.29 fire 0.6017 entry 1
+1980 boss hp 439 phase 1 pos 975.66,188.55 fire 0.1017 entry 1
+1980 score 33 money 0
+2010 boss hp 407 phase 1 pos 905.66,200.19 fire 0.5517 entry 1
+2040 boss hp 379 phase 1 pos 835.66,211.74 fire 0.0517 entry 1
+2040 score 34 money 0
+2040 shots boss 15 enemies 10
+~ 2040 all enemy shots 194
+2070 boss hp 347 phase 1 pos 765.66,217.77 fire 0.5017 entry 1
+2100 boss hp 319 phase 1 pos 695.67,215.44 fire 0.0017 entry 1
+2100 score 35 money 0
+2130 boss hp 287 phase 1 pos 625.67,205.85 fire 0.4517 entry 1
+2160 boss hp 259 phase 2 pos 555.67,193.51 fire 0.5450 entry 1
+2160 score 36 money 0
+2160 shots boss 24 enemies 10
+~ 2160 all enemy shots 214
+2190 boss hp 227 phase 2 pos 485.67,184.22 fire 0.0450 entry 1
+2220 boss hp 199 phase 2 pos 415.67,182.35 fire 0.1450 entry 1
+2220 score 37 money 0
+2250 boss hp 167 phase 2 pos 345.67,188.78 fire 0.2450 entry 1
+2280 boss hp 139 phase 2 pos 275.67,200.49 fire 0.3450 entry 1
+2280 score 38 money 0
+2280 shots boss 33 enemies 12
+~ 2280 all enemy shots 226
+2310 boss hp 107 phase 2 pos 205.67,211.96 fire 0.4450 entry 1
+2340 boss hp 79 phase 2 pos 224.33,217.81 fire 0.5450 entry 1
+2340 score 39 money 0
+2370 boss hp 47 phase 2 pos 294.33,215.29 fire 0.0450 entry 1
+2400 boss hp 19 phase 2 pos 364.33,205.57 fire 0.1450 entry 1
+2400 score 40 money 0
+2400 shots boss 42 enemies 11
+~ 2400 all enemy shots 245
+2416 boss killed at 401.67,198.94 mission 40.267
+2416 score 440 money 0
+2417 drop type 2 value 0 at 341.7,221.3
+2417 drop type 9 value 0 at 401.7,221.3
+2417 drop type 4 value 0 at 461.7,221.3
+2417 drop type 5 value 200 at 421.7,241.3
+2417 drop type 5 value 200 at 361.7,241.3
+2417 drop type 5 value 200 at 381.7,191.3
+2460 score 441 money 0
+2520 score 442 money 0
+2520 shots boss 45 enemies 7
+~ 2520 all enemy shots 259
+end frame 2566 shots boss 45 first volley 1708 kill 2416
+~ end all enemy shots 262
+end score 442 money 0
+~ end randf 767992
+end gamerng 457926

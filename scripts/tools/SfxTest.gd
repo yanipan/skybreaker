@@ -121,6 +121,8 @@ func _ready() -> void:
 	_sound_pass_checks()
 	# 22. rock feel pass (27/11): files, notes, the streak ladder, levels, limits
 	_rock_checks()
+	# 23. boss feel pass (27/11): files, tick notes, played levels, limits, music lengths
+	_boss_checks()
 
 	print("SfxTest: %d checks, %d failed" % [_checks, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
@@ -589,3 +591,64 @@ func _rock_checks() -> void:
 	am.play_rock_tick(now + 100)
 	_check(am.voices_dropped == dropped + 1 and not am.voice_holding(am.rock_stream(am.ROCK_TICK_FILES[am._rock_tick_i]), now + 101), "a tick is dropped rather than cut a rock break")
 	am.reset_voices_for_test()
+
+
+## Boss sounds (27/11, boss feel pass, scripts/tools/make_boss_audio.py; docs/audio_preview/boss/README.md).
+const BOSS_HIT_NOTES: Array[int] = [83, 86, 88]    ## B5 D6 E6
+const BOSS_PART_NOTES: Array[int] = [86, 88, 91]   ## D6 E6 G6
+## Played level classes (phone band + volume), README: stings -10, step -12, bar fill -14, loot -11.
+const BOSS_LEVELS: Dictionary = {&"boss_warning": -10.0, &"boss_step": -12.0, &"boss_roar": -10.0, &"boss_roar_short": -10.0,
+	&"boss_name": -10.0, &"boss_bar_fill": -14.0, &"boss_phase_enraged": -10.0, &"boss_loot": -11.0}
+
+
+func _boss_checks() -> void:
+	var am = AudioManager
+	for n in am.boss_event_names():
+		var st: AudioStream = am.named_stream(n)
+		_check(st != null and st.get_length() > 0.05 and st.get_length() < 3.0, "boss sound %s loads" % n)
+		if st != null and BOSS_LEVELS.has(n):
+			var lv: float = _phone_level(_read_wav(String(am.BOSS_SFX[n]["file"]))) + float(am.BOSS_SFX[n]["db"])
+			_check(absf(lv - float(BOSS_LEVELS[n])) <= 3.0, "%s plays at %.1f dB (class %.0f)" % [n, lv, BOSS_LEVELS[n]])
+	for i in am.BOSS_HIT_FILES.size():
+		var path: String = am.BOSS_SFX_DIR + am.BOSS_HIT_FILES[i] + ".wav"
+		_check(am.boss_stream(path) != null, "%s loads" % am.BOSS_HIT_FILES[i])
+		var m: float = _strongest_midi(_read_wav(path))
+		_check(absf(m - BOSS_HIT_NOTES[i]) <= 0.2, "%s on midi %d (%.2f)" % [am.BOSS_HIT_FILES[i], BOSS_HIT_NOTES[i], m])
+		var lv: float = _phone_level(_read_wav(path)) + am.BOSS_HIT_DB[i]
+		_check(absf(lv + 24.0) <= 3.0, "%s plays at %.1f dB (about -24, far under hits)" % [am.BOSS_HIT_FILES[i], lv])
+	for i in am.BOSS_PART_FILES.size():
+		var path: String = am.BOSS_SFX_DIR + am.BOSS_PART_FILES[i] + ".wav"
+		var m: float = _strongest_midi(_read_wav(path))
+		_check(absf(m - BOSS_PART_NOTES[i]) <= 0.2, "%s on midi %d (%.2f)" % [am.BOSS_PART_FILES[i], BOSS_PART_NOTES[i], m])
+		var lv: float = _phone_level(_read_wav(path)) + am.BOSS_PART_DB[i]
+		_check(absf(lv + 20.0) <= 3.0, "%s plays at %.1f dB (about -20)" % [am.BOSS_PART_FILES[i], lv])
+	var bpath: String = am.BOSS_SFX_DIR + "boss_block.wav"
+	var bm: float = _strongest_midi(_read_wav(bpath))
+	_check(absf(bm - 69.0) <= 0.2, "boss_block on A4 (%.2f)" % bm)
+	_check(absf(_phone_level(_read_wav(bpath)) + am.BOSS_BLOCK_DB + 22.0) <= 3.0, "boss_block plays about -22 dB")
+	# limits with a driven clock
+	am.reset_voices_for_test()
+	var now: int = 9000000
+	var h0: int = am.boss_hits_played
+	for i in 30:
+		am.play_boss_hit(now + i * 10)
+	_check(am.boss_hits_played - h0 == 5, "core hit ticks: 5 of 30 calls in 0.3 s (gap %d ms)" % am.BOSS_HIT_GAP_MS)
+	# a tick never steals a voice
+	am.reset_voices_for_test()
+	var boom: AudioStream = load(am.ARCADE_DIR + "explosion_medium_1.wav")
+	for i in am.POOL_SIZES[am.POOL_IMPACT]:
+		am.play_on(boom, -8.0, 1.0, am.POOL_IMPACT, am.PRIO_NORMAL, now)
+	var dropped: int = am.voices_dropped
+	am.play_boss_part_hit(now + 100)
+	_check(am.voices_dropped == dropped + 1, "a part ping is dropped rather than cut an explosion")
+	am.reset_voices_for_test()
+	# music: boss_a / boss_b share the 16-bar grid with 0.25 s pre-roll and 0.45 s tail, intro is 2 bars
+	var a: AudioStream = am.boss_stream(am._PATH_BOSS_A)
+	var b: AudioStream = am.boss_stream(am._PATH_BOSS_B)
+	var intro: AudioStream = am.boss_stream(am._PATH_BOSS_INTRO)
+	var bar: float = am.MUSIC_BAR_SEC
+	_check(a != null and absf(a.get_length() - (0.70 + 16.0 * bar)) < 0.03, "boss_a is 16 bars plus pre-roll and tail (%.3f s)" % (a.get_length() if a != null else 0.0))
+	_check(b != null and absf(b.get_length() - a.get_length()) < 0.01, "boss_b is as long as boss_a")
+	_check(intro != null and absf(intro.get_length() - 2.0 * bar) < 0.01, "boss_intro is 2 bars (%.3f s)" % (intro.get_length() if intro != null else 0.0))
+	_check(am.boss_stream(am._PATH_BOSS_DEFEATED) != null, "boss_defeated jingle loads")
+	_check(absf(am.boss_next_bar_swap(1.0) - (0.25 + bar - 0.15)) < 0.001, "phase 2 swap waits for the next bar line")

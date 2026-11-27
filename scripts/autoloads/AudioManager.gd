@@ -826,6 +826,8 @@ func event(name: StringName) -> bool:
 			return false
 		_start_low_hull(Time.get_ticks_msec())
 		return true
+	if BOSS_SFX.has(name):
+		return boss_event(name, Time.get_ticks_msec())
 	return play_named(EVENT_SFX, name, Time.get_ticks_msec())
 
 
@@ -840,9 +842,11 @@ func event_names() -> Array:
 
 ## The stream behind a ui() or event() name, or null.
 func named_stream(name: StringName) -> AudioStream:
-	var e: Dictionary = UI_SFX.get(name, EVENT_SFX.get(name, {}))
+	var e: Dictionary = UI_SFX.get(name, EVENT_SFX.get(name, BOSS_SFX.get(name, {})))
 	if e.is_empty():
 		return null
+	if BOSS_SFX.has(name):
+		return boss_stream(String(e["file"]))
 	return _get_stream(String(e["file"]))
 
 
@@ -949,6 +953,7 @@ func _process(_delta: float) -> void:
 		_sting_duck_db = 0.0
 		_refresh_music_level(0.6)
 	_music_loop_tick()
+	_boss_music_tick(now)
 	if now >= _low_hull_poll_ms:
 		_low_hull_poll_ms = now + 250
 		if not OS.has_feature("dedicated_server"):
@@ -1188,6 +1193,326 @@ func end_cutscene_music() -> void:
 	var stream: AudioStream = BG_MUSIC
 	_prepare_game_track(stream)
 	crossfade_music(stream, 1.8)
+
+
+# ── boss sounds and boss music (27/11, boss feel pass) ───────────────────────────
+# Files from scripts/tools/make_boss_audio.py (docs/audio_preview/boss/README.md has the
+# measurements and the suggested volumes used below). Display and sound only: nothing
+# here draws a random number or reads the game, so a seeded run is unchanged. Every
+# file is optional: a missing one is skipped without an error (boss_stream).
+const BOSS_SFX_DIR: String = "res://assets/audio/sfx/boss/"
+const _PATH_BOSS_INTRO: String = "res://assets/audio/music/boss_intro.wav"
+const _PATH_BOSS_A: String = "res://assets/audio/music/boss_a.mp3"
+const _PATH_BOSS_B: String = "res://assets/audio/music/boss_b.mp3"
+const _PATH_BOSS_DEFEATED: String = "res://assets/audio/music/boss_defeated.wav"
+## Moments (event(name) plays these too). "db" = the suggested volume of the README.
+const BOSS_SFX: Dictionary = {
+	&"boss_warning": {"file": BOSS_SFX_DIR + "boss_warning.wav", "db": 0.0, "cd": 2500, "pool": POOL_BIG, "prio": PRIO_TOP, "duck": [-6.0, 3000]},
+	&"boss_step": {"file": BOSS_SFX_DIR + "boss_step.wav", "db": 2.3, "cd": 250, "pool": POOL_BIG, "prio": PRIO_HIGH},
+	&"boss_roar": {"file": BOSS_SFX_DIR + "boss_roar.wav", "db": 3.6, "cd": 2000, "pool": POOL_BIG, "prio": PRIO_TOP, "duck": [-3.0, 1400]},
+	&"boss_roar_short": {"file": BOSS_SFX_DIR + "boss_roar_short.wav", "db": 4.9, "cd": 1500, "pool": POOL_BIG, "prio": PRIO_TOP},
+	&"boss_name": {"file": BOSS_SFX_DIR + "boss_name.wav", "db": 0.9, "cd": 1500, "pool": POOL_BIG, "prio": PRIO_TOP},
+	&"boss_bar_fill": {"file": BOSS_SFX_DIR + "boss_bar_fill.wav", "db": -0.5, "cd": 1500, "pool": POOL_UI, "prio": PRIO_HIGH},
+	&"boss_phase_enraged": {"file": BOSS_SFX_DIR + "boss_phase_enraged.wav", "db": 0.0, "cd": 1500, "pool": POOL_BIG, "prio": PRIO_TOP, "duck": [-3.0, 1000]},
+	&"boss_loot": {"file": BOSS_SFX_DIR + "boss_loot.wav", "db": 2.1, "cd": 1200, "pool": POOL_REWARD, "prio": PRIO_HIGH},
+}
+## Hit ticks: quiet, low priority (dropped, never steal a voice), rate limited.
+const BOSS_HIT_FILES: Array[String] = ["boss_hit_1", "boss_hit_2", "boss_hit_3"]
+const BOSS_HIT_DB: Array[float] = [-9.1, -9.4, -9.7]
+const BOSS_HIT_GAP_MS: int = 70
+const BOSS_BLOCK_DB: float = -8.4
+const BOSS_BLOCK_GAP_MS: int = 90
+const BOSS_PART_FILES: Array[String] = ["boss_part_hit_1", "boss_part_hit_2", "boss_part_hit_3"]
+const BOSS_PART_DB: Array[float] = [-8.3, -8.4, -7.0]
+const BOSS_PART_GAP_MS: int = 70
+var _boss_hit_i: int = 0
+var _boss_part_i: int = 0
+## Counters read by the tests: hit sounds the rate limits let through.
+var boss_hits_played: int = 0
+var boss_blocks_played: int = 0
+var boss_part_hits_played: int = 0
+
+
+## A boss file, or null when it is not there (never an error).
+func boss_stream(path: String) -> AudioStream:
+	if _stream_cache.has(path):
+		return _stream_cache[path]
+	if not ResourceLoader.exists(path):
+		return null
+	var s: AudioStream = load(path) as AudioStream
+	_stream_cache[path] = s
+	return s
+
+
+func boss_event_names() -> Array:
+	return BOSS_SFX.keys()
+
+
+func boss_event(name: StringName, now_ms: int = -1) -> bool:
+	if now_ms < 0:
+		now_ms = Time.get_ticks_msec()
+	if not BOSS_SFX.has(name) or boss_stream(String(BOSS_SFX[name]["file"])) == null:
+		return false
+	return play_named(BOSS_SFX, name, now_ms)
+
+
+func play_boss_hit(now_ms: int = -1) -> bool:
+	if now_ms < 0:
+		now_ms = Time.get_ticks_msec()
+	if not cooldown_allows(&"boss_hit", BOSS_HIT_GAP_MS, now_ms):
+		return false
+	boss_hits_played += 1
+	_boss_hit_i = (_boss_hit_i + 1) % BOSS_HIT_FILES.size()
+	play_on(boss_stream(BOSS_SFX_DIR + BOSS_HIT_FILES[_boss_hit_i] + ".wav"), BOSS_HIT_DB[_boss_hit_i], 1.0, POOL_IMPACT, PRIO_LOW, now_ms)
+	return true
+
+
+## A hit the shell (or the shielded core) took: a dull tunk.
+func play_boss_block(now_ms: int = -1) -> bool:
+	if now_ms < 0:
+		now_ms = Time.get_ticks_msec()
+	if not cooldown_allows(&"boss_block", BOSS_BLOCK_GAP_MS, now_ms):
+		return false
+	boss_blocks_played += 1
+	play_on(boss_stream(BOSS_SFX_DIR + "boss_block.wav"), BOSS_BLOCK_DB, 1.0, POOL_IMPACT, PRIO_LOW, now_ms)
+	return true
+
+
+func play_boss_part_hit(now_ms: int = -1) -> bool:
+	if now_ms < 0:
+		now_ms = Time.get_ticks_msec()
+	if not cooldown_allows(&"boss_part", BOSS_PART_GAP_MS, now_ms):
+		return false
+	boss_part_hits_played += 1
+	_boss_part_i = (_boss_part_i + 1) % BOSS_PART_FILES.size()
+	play_on(boss_stream(BOSS_SFX_DIR + BOSS_PART_FILES[_boss_part_i] + ".wav"), BOSS_PART_DB[_boss_part_i], 1.0, POOL_IMPACT, PRIO_LOW, now_ms)
+	return true
+
+
+# Boss music deck. States: main (the game track, boss music not involved), intro
+# (boss_intro.wav, 2 bars, from the boss's spawn), fight (boss_a), enraged (boss_b,
+# swapped in on the next bar line), defeated (boss track cut at the kill, the
+# explosion alone, then the boss_defeated jingle, then the main body at bar 8).
+# The boss that started it is watched: if it leaves the tree any other way (the
+# player died and the sector reloads, restart, quit to menu, scene change) the main
+# track comes back by itself. Main also calls boss_music_abort() at the player's death.
+const BOSS_FIRST_DOWNBEAT_SEC: float = 0.25
+const BOSS_BARS: int = 16
+## Safety net loop point (pre-roll + tail, README): a missed hand-over wraps on the grid.
+const BOSS_LOOP_OFFSET_SEC: float = 0.70
+const BOSS_INTRO_FADE_SEC: float = 0.35
+const BOSS_KILL_FADE_SEC: float = 0.3
+const BOSS_JINGLE_DELAY_MS: int = 1600
+const BOSS_ABORT_FADE_SEC: float = 0.8
+const BOSS_MAIN_FADE_SEC: float = 0.6
+var boss_music_state: StringName = &"main"
+## Every state change, oldest first (tests read it).
+var boss_music_log: Array = []
+var _boss_owner: WeakRef = null
+var _boss_want_b: bool = false
+var _boss_live_b: bool = false
+var _boss_swap_pos: float = -1.0
+var _boss_jingle_at_ms: int = -1
+var _boss_jingle_on: bool = false
+var _boss_main_at_ms: int = -1
+
+
+func boss_bar_end_sec() -> float:
+	return BOSS_FIRST_DOWNBEAT_SEC + BOSS_BARS * MUSIC_BAR_SEC
+
+
+## Position on boss_a / boss_b where the next bar line's hand-over starts, after `pos`.
+func boss_next_bar_swap(pos: float) -> float:
+	var k: int = int(ceil((pos + LOOP_LEAD_SEC - BOSS_FIRST_DOWNBEAT_SEC) / MUSIC_BAR_SEC + 0.0001))
+	return BOSS_FIRST_DOWNBEAT_SEC + float(k) * MUSIC_BAR_SEC - LOOP_LEAD_SEC
+
+
+func _boss_set_state(st: StringName) -> void:
+	if boss_music_state == st:
+		return
+	boss_music_state = st
+	boss_music_log.append(st)
+
+
+func _prepare_boss_loop(stream: AudioStream) -> void:
+	if stream is AudioStreamMP3:
+		(stream as AudioStreamMP3).loop = true
+		(stream as AudioStreamMP3).loop_offset = BOSS_LOOP_OFFSET_SEC
+
+
+## Fresh deck plays `stream` from `from_sec`, in over `fade_in`, the old deck out over
+## `fade_out` (equal power when both are short; the boss hand-overs use it).
+func _boss_deck_to(stream: AudioStream, from_sec: float, fade_in: float, fade_out: float) -> void:
+	if _music_tween != null and _music_tween.is_valid():
+		_music_tween.kill()
+	var old: AudioStreamPlayer = _music_player
+	var fresh: AudioStreamPlayer = _music_player_alt
+	_music_player = fresh
+	_music_player_alt = old
+	fresh.stream = stream
+	fresh.volume_db = MUSIC_SILENT_DB
+	fresh.play(maxf(0.0, from_sec))
+	var top: float = _music_target_db()
+	_music_tween = create_tween()
+	_music_tween.set_parallel(true)
+	_music_tween.tween_method(func(x: float) -> void: fresh.volume_db = top + linear_to_db(maxf(sin(x * PI * 0.5), 0.001)), 0.0, 1.0, maxf(fade_in, 0.01))
+	if old.playing:
+		var from_db: float = old.volume_db
+		_music_tween.tween_method(func(x: float) -> void: old.volume_db = from_db + linear_to_db(maxf(cos(x * PI * 0.5), 0.001)), 0.0, 1.0, maxf(fade_out, 0.01))
+	_music_tween.set_parallel(false)
+	_music_tween.tween_callback(old.stop)
+	_music_tween.tween_callback(_refresh_music_level.bind(0.1))
+
+
+## The headline boss has spawned: main track -> boss_intro -> boss_a. `skip_intro` when
+## the boss is already in place (a co-op phone rebuilding its world mid-fight).
+## Returns false (and the main track stays) when there is no boss track or it is busy.
+func boss_music_begin(owner: Node, skip_intro: bool = false) -> bool:
+	if boss_music_state != &"main" and boss_music_state != &"defeated":
+		if owner != null:
+			_boss_owner = weakref(owner)
+		return false
+	if _cutscene_music_on or owner == null:
+		return false
+	var a: AudioStream = boss_stream(_PATH_BOSS_A)
+	if a == null:
+		return false
+	_prepare_boss_loop(a)
+	_prepare_boss_loop(boss_stream(_PATH_BOSS_B))
+	_boss_owner = weakref(owner)
+	_boss_want_b = false
+	_boss_live_b = false
+	_boss_swap_pos = -1.0
+	_boss_jingle_at_ms = -1
+	_boss_jingle_on = false
+	_boss_main_at_ms = -1
+	_music_section = -1
+	var intro: AudioStream = boss_stream(_PATH_BOSS_INTRO)
+	if intro != null and not skip_intro:
+		_boss_deck_to(intro, 0.0, 0.05, BOSS_INTRO_FADE_SEC)
+		_boss_set_state(&"intro")
+	else:
+		_boss_deck_to(a, BOSS_FIRST_DOWNBEAT_SEC, 0.3, BOSS_INTRO_FADE_SEC)
+		_boss_set_state(&"fight")
+	return true
+
+
+## Phase 2: boss_b takes over on the next bar line (same bar grid).
+func boss_music_enrage() -> void:
+	if boss_music_state != &"intro" and boss_music_state != &"fight":
+		return
+	_boss_want_b = true
+	if boss_music_state == &"fight" and _music_player != null and _music_player.playing:
+		_boss_swap_pos = boss_next_bar_swap(_music_player.get_playback_position())
+	_boss_set_state(&"enraged")
+
+
+## The headline boss died: the boss track goes in BOSS_KILL_FADE_SEC, the explosion
+## rings alone, then the jingle, then the main body.
+func boss_music_defeated(now_ms: int = -1) -> void:
+	if boss_music_state == &"main" or boss_music_state == &"defeated":
+		return
+	if now_ms < 0:
+		now_ms = Time.get_ticks_msec()
+	if _music_tween != null and _music_tween.is_valid():
+		_music_tween.kill()
+	var p: AudioStreamPlayer = _music_player
+	var q: AudioStreamPlayer = _music_player_alt
+	_music_tween = create_tween()
+	_music_tween.set_parallel(true)
+	for d in [p, q]:
+		if d.playing:
+			_music_tween.tween_property(d, "volume_db", MUSIC_SILENT_DB, BOSS_KILL_FADE_SEC)
+	_music_tween.set_parallel(false)
+	_music_tween.tween_callback(p.stop)
+	_music_tween.tween_callback(q.stop)
+	_boss_jingle_at_ms = now_ms + BOSS_JINGLE_DELAY_MS
+	_boss_jingle_on = false
+	_boss_main_at_ms = -1
+	_boss_owner = null
+	_boss_set_state(&"defeated")
+
+
+## Back to the main track now (player died, restart, run over, quit, scene reload).
+func boss_music_abort() -> void:
+	if boss_music_state == &"main":
+		return
+	_boss_owner = null
+	_boss_want_b = false
+	_boss_live_b = false
+	_boss_jingle_at_ms = -1
+	_boss_main_at_ms = -1
+	_boss_set_state(&"main")
+	_boss_main_return(BOSS_ABORT_FADE_SEC)
+
+
+func _boss_main_return(fade: float) -> void:
+	if _cutscene_music_on:
+		return   # the slides own the deck; end_cutscene_music brings the game track back
+	var m: AudioStream = BG_MUSIC
+	if m == null:
+		return
+	_prepare_game_track(m)
+	_music_section = 0
+	# Full level on the downbeat of bar 8 (the body), as the loop hand-overs do.
+	_boss_deck_to(m, bg_loop_start_sec() - minf(fade, LOOP_LEAD_SEC), fade, minf(fade, 0.4))
+
+
+func _boss_owner_gone() -> bool:
+	if _boss_owner == null:
+		return true
+	var o: Object = _boss_owner.get_ref()
+	return o == null or not is_instance_valid(o) or not (o as Node).is_inside_tree() or (o as Node).is_queued_for_deletion()
+
+
+func _boss_music_tick(now_ms: int) -> void:
+	if boss_music_state == &"main":
+		return
+	if boss_music_state == &"defeated":
+		if not _boss_jingle_on and _boss_jingle_at_ms >= 0 and now_ms >= _boss_jingle_at_ms:
+			_boss_jingle_on = true
+			var j: AudioStream = boss_stream(_PATH_BOSS_DEFEATED)
+			if j != null and not _cutscene_music_on:
+				_boss_deck_to(j, 0.0, 0.02, 0.05)
+				_boss_main_at_ms = now_ms + int((j.get_length() - 0.3) * 1000.0)
+			else:
+				_boss_main_at_ms = now_ms
+		elif _boss_jingle_on and now_ms >= _boss_main_at_ms:
+			_boss_set_state(&"main")
+			_boss_main_return(BOSS_MAIN_FADE_SEC)
+		return
+	if _boss_owner_gone():
+		boss_music_abort()
+		return
+	if _music_player == null or not _music_player.playing:
+		return
+	if _music_tween != null and _music_tween.is_valid() and _music_tween.is_running():
+		return
+	var pos: float = _music_player.get_playback_position()
+	if boss_music_state == &"intro":
+		var len: float = _music_player.stream.get_length() if _music_player.stream != null else 0.0
+		if pos >= len - LOOP_LEAD_SEC:
+			var nb: bool = _boss_want_b and boss_stream(_PATH_BOSS_B) != null
+			var s: AudioStream = boss_stream(_PATH_BOSS_B if nb else _PATH_BOSS_A)
+			_boss_live_b = nb
+			_boss_deck_to(s, BOSS_FIRST_DOWNBEAT_SEC - LOOP_LEAD_SEC + clampf(pos - (len - LOOP_LEAD_SEC), 0.0, 0.5), LOOP_LEAD_SEC, LOOP_FADE_OUT_SEC)
+			_boss_set_state(&"enraged" if _boss_want_b else &"fight")
+		return
+	var want_b: bool = _boss_want_b and boss_stream(_PATH_BOSS_B) != null
+	if want_b != _boss_live_b:
+		if _boss_swap_pos < 0.0:
+			_boss_swap_pos = boss_next_bar_swap(pos)
+		if pos >= _boss_swap_pos:
+			# same bar grid: the other file continues at the same position
+			_boss_live_b = want_b
+			_boss_swap_pos = -1.0
+			_boss_deck_to(boss_stream(_PATH_BOSS_B if want_b else _PATH_BOSS_A), pos, LOOP_LEAD_SEC, LOOP_FADE_OUT_SEC)
+			return
+	var end: float = boss_bar_end_sec()
+	if pos >= end - LOOP_LEAD_SEC:
+		var over: float = clampf(pos - (end - LOOP_LEAD_SEC), 0.0, 0.5)
+		_boss_live_b = want_b
+		_boss_deck_to(boss_stream(_PATH_BOSS_B if want_b else _PATH_BOSS_A), BOSS_FIRST_DOWNBEAT_SEC - LOOP_LEAD_SEC + over, LOOP_LEAD_SEC, LOOP_FADE_OUT_SEC)
 
 
 ## Ducking: music sits MUSIC_DUCK_DB lower while a narration line plays.

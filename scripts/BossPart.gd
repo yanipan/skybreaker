@@ -88,6 +88,7 @@ func take_damage(amount: int) -> void:
 	if not alive:
 		return
 	_flash = 1.0
+	AudioManager.play_boss_part_hit()   # 27/11 boss feel: sound only, rate limited
 	if _puppet():
 		Net.report_hit(net_id, amount)
 		return

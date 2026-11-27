@@ -104,6 +104,55 @@ var hit_half: Vector2 = Vector2.ZERO
 var shell_broken: bool = false
 var _shield_ping: float = 0.0   ## Visual: shield shimmer flash on a blocked hit
 
+# --- Boss feel (27/11, display and sound only) ---
+# Entrance, bar and death show. Reads the boss, never writes hp, timers, position,
+# hitboxes, spawns or drops. Cosmetic randomness comes from _fx_rng only.
+## The slide is over and the arrival show started (solo: when _entry_done turns
+## true; co-op puppet: when the server's boss reaches its fighting height).
+signal arrived(boss: Boss)
+## The boss died (either way: _die or net_kill), just before it is freed.
+signal defeated(boss: Boss)
+var shown_arrived: bool = false
+## Seconds since the arrival show started (-1 before).
+var arrive_t: float = -1.0
+var _fx_rng := RandomNumberGenerator.new()
+var _spawn_y: float = -120.0
+var _sprite_base_scale: Vector2 = Vector2.ONE
+var _reveal_mat: ShaderMaterial = null
+## Drawn bar fill 0..1 (the "fills from empty" count); the bar shows min(this, real).
+var bar_fill: float = 0.0
+## White "recent damage" strip: the share the bar showed a moment ago.
+var bar_trail: float = 0.0
+var _bar_trail_hold: float = 0.0
+var _hp_trail: ColorRect = null
+var _hp_frame: ColorRect = null
+## Marks at 66% and 33% (where the boss changes phase).
+var _hp_notches: Array = []
+## Co-op puppets: phase from hp / max_hp, display only (the server runs the real one).
+var _disp_phase: int = 0
+const SLIDE_SCALE: float = 1.15
+## Arrival show timing (s after arrival). The first volley comes 1.5 s after it.
+const BAR_FILL_AT: float = 0.5
+const BAR_FILL_SECS: float = 1.0
+const BAR_LABEL_AT: float = 1.35
+const TRAIL_HOLD: float = 0.4
+const TRAIL_SPEED: float = 2.6
+const ENRAGED_PULSE_HZ: float = 0.9
+const REVEAL_SHADER: String = """
+shader_type canvas_item;
+uniform float reveal : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 rim : source_color = vec4(1.0, 0.45, 0.25, 1.0);
+void fragment() {
+	vec4 t = texture(TEXTURE, UV);
+	float edge = 1.0 - reveal * 1.2;
+	float lit = smoothstep(edge - 0.06, edge + 0.06, UV.y);
+	float line = (1.0 - smoothstep(0.0, 0.05, abs(UV.y - edge))) * step(0.02, reveal) * step(reveal, 0.98);
+	vec3 dark = t.rgb * 0.06 + vec3(0.02, 0.0, 0.04);
+	vec3 c = mix(dark, t.rgb, lit) + rim.rgb * line * 0.9;
+	COLOR = vec4(c, t.a) * COLOR;
+}
+"""
+
 
 func _ready() -> void:
 	_viewport_size = get_viewport_rect().size
@@ -117,6 +166,15 @@ func _ready() -> void:
 	_build_sprite()
 	_build_parts()
 	_build_hp_bar()
+	_spawn_y = position.y
+	if net_puppet and position.y >= _target_y - 4.0:
+		# A co-op phone rebuilding its world mid-fight: no entrance show.
+		shown_arrived = true
+		arrive_t = 99.0
+		bar_fill = 1.0
+		bar_trail = 1.0
+		_set_bar_visible(true)
+	_setup_reveal()
 	add_to_group(&"enemies")
 	add_to_group(&"bosses")
 	z_index = 3
@@ -174,6 +232,7 @@ func _build_sprite() -> void:
 		var max_side: float = max(src.x, src.y)
 		var s: float = boss_size / max_side
 		_sprite.scale = Vector2(s, s)
+	_sprite_base_scale = _sprite.scale
 	add_child(_sprite)
 
 
@@ -470,21 +529,30 @@ func shell_plates_left() -> int:
 
 
 ## Short floating callout over the boss (phase changes).
-func _banner(text: String, life: float = 1.4) -> void:
+func _banner(text: String, life: float = 1.4, col: Color = Color(1.0, 0.92, 0.45), px: int = 30) -> void:
 	var l := Label.new()
 	l.text = text
 	l.top_level = true
-	l.add_theme_font_size_override("font_size", 30)
-	l.add_theme_color_override("font_color", Color(1.0, 0.92, 0.45))
+	l.add_theme_font_size_override("font_size", px)
+	l.add_theme_color_override("font_color", col)
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_constant_override("outline_size", 6 if px <= 30 else 10)
+	if px > 30:
+		l.add_theme_font_override(&"font", SbTheme.strong_font())
 	l.size = Vector2(_viewport_size.x, 40)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.position = Vector2(0.0, global_position.y + boss_size * 0.55 + 72.0)
+	l.position = Vector2(0.0, global_position.y + boss_size * 0.55 + 130.0)   # 72 -> 130 (27/11): under the bigger bar label
 	l.z_index = 20
 	add_child(l)
 	var tw := l.create_tween()
-	tw.tween_property(l, "position:y", l.position.y - 50.0, life)
+	if px > 30 and SbKit.animating():
+		# 27/11: the big banner (ENRAGED!) punches in
+		l.pivot_offset = l.size * 0.5
+		l.scale = Vector2(1.5, 1.5)
+		tw.tween_property(l, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(l, "position:y", l.position.y - 50.0, life)
+	else:
+		tw.tween_property(l, "position:y", l.position.y - 50.0, life)
 	tw.parallel().tween_property(l, "modulate:a", 0.0, life * 0.6).set_delay(life * 0.4)
 	tw.tween_callback(l.queue_free)
 
@@ -516,32 +584,55 @@ func _build_tortoise_parts() -> void:
 
 
 func _build_hp_bar() -> void:
-	# Background
+	# 27/11 boss feel: a framed, thicker bar (frame, dark back, white recent-damage
+	# strip, fill) and the name at SbTheme.SMALL. Hidden until the arrival show.
+	_hp_frame = ColorRect.new()
+	_hp_frame.color = Color(1.0, 1.0, 1.0, 0.85)
+	_hp_frame.top_level = true
+	add_child(_hp_frame)
 	_hp_bar_bg = ColorRect.new()
-	_hp_bar_bg.color = Color(0, 0, 0, 0.75)
-	_hp_bar_bg.size = Vector2(_viewport_size.x * 0.7, 22)
+	_hp_bar_bg.color = Color(0.03, 0.04, 0.12, 0.92)
+	_hp_bar_bg.size = Vector2(_viewport_size.x * 0.7, HP_BAR_H)
 	_hp_bar_bg.position = Vector2(_viewport_size.x * 0.15, 150)
 	_hp_bar_bg.top_level = true
 	add_child(_hp_bar_bg)
+	for i in 2:
+		var n := ColorRect.new()
+		n.color = Color(0.0, 0.0, 0.0, 0.55)
+		n.top_level = true
+		n.z_index = 1
+		_hp_notches.append(n)
+	_hp_trail = ColorRect.new()
+	_hp_trail.color = Color(1.0, 0.86, 0.86, 0.85)
+	_hp_trail.top_level = true
+	add_child(_hp_trail)
 	# Fill
 	_hp_bar = ColorRect.new()
 	_hp_bar.color = Color(0.95, 0.25, 0.25)
-	_hp_bar.size = Vector2(_viewport_size.x * 0.7, 22)
+	_hp_bar.size = Vector2(_viewport_size.x * 0.7, HP_BAR_H)
 	_hp_bar.position = Vector2(_viewport_size.x * 0.15, 150)
 	_hp_bar.top_level = true
 	add_child(_hp_bar)
-	# Label
-	_hp_label = Label.new()
-	_hp_label.text = tr(boss_name)   # boss_name stays English (compared in code/tests)
-	_hp_label.add_theme_font_size_override("font_size", 18)
-	_hp_label.add_theme_color_override("font_color", Color.WHITE)
+	for n in _hp_notches:
+		add_child(n)
+	# Label (kit label: shrinks to fit one line, never under SMALL, never clipped)
+	_hp_label = SbKit.label(tr(boss_name), SbTheme.SMALL, Color.WHITE, "center", "line")   # boss_name stays English (compared in code/tests)
+	_hp_label.add_theme_font_override(&"font", SbTheme.strong_font())
 	_hp_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_hp_label.add_theme_constant_override("outline_size", 4)
-	_hp_label.size = Vector2(_viewport_size.x, 30)
+	_hp_label.add_theme_constant_override("outline_size", 8)
+	_hp_label.size = Vector2(_viewport_size.x, 40)
 	_hp_label.position = Vector2(0, 118)
-	_hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hp_label.top_level = true
 	add_child(_hp_label)
+	_set_bar_visible(false)
+
+
+func _set_bar_visible(on: bool) -> void:
+	for n in [_hp_frame, _hp_bar_bg, _hp_trail, _hp_bar] + _hp_notches:
+		if n != null:
+			n.visible = on
+	if _hp_label != null:
+		_hp_label.visible = on and arrive_t >= BAR_LABEL_AT
 
 
 func _process(delta: float) -> void:
@@ -549,16 +640,112 @@ func _process(delta: float) -> void:
 	_update_hit_flash(delta)
 	if net_puppet:
 		# Position, HP and every shot come from the server.
+		var dp: int = Boss.phase_for(hp, max_hp)
+		if dp >= 2 and _disp_phase < 2 and shown_arrived:
+			_banner(tr("ENRAGED!"), 1.8, SbTheme.DANGER, SbTheme.HEADING)   # display only (the server runs the phase)
+		_disp_phase = dp
+		if not shown_arrived and position.y >= _target_y - 4.0:
+			_on_arrived()
+		_update_feel(delta)
 		_update_smoke(delta)
 		_update_hp_bar()
 		queue_redraw()
 		return
+	_update_feel(delta)
 	_update_movement(delta)
 	_update_smoke(delta)
 	_update_phase()
 	_update_firing(delta)
 	_update_hp_bar()
 	queue_redraw()
+
+
+# --- Boss feel (27/11): entrance reveal, arrival, bar fill, enraged pulse ---
+
+## Dark silhouette that lights up from the bottom of the sprite to the top as the
+## boss slides in (sprite material only; parts dim with it). Not for a boss that is
+## already in place.
+func _setup_reveal() -> void:
+	if shown_arrived or _sprite == null or OS.has_feature("dedicated_server"):
+		return
+	var sh := Shader.new()
+	sh.code = REVEAL_SHADER
+	_reveal_mat = ShaderMaterial.new()
+	_reveal_mat.shader = sh
+	_reveal_mat.set_shader_parameter(&"reveal", 0.0)
+	_reveal_mat.set_shader_parameter(&"rim", accent_color)
+	_sprite.material = _reveal_mat
+
+
+## Slide progress 0..1 (1 once arrived).
+func reveal_progress() -> float:
+	if shown_arrived:
+		return 1.0
+	var span: float = _target_y - _spawn_y
+	if span <= 1.0:
+		return 1.0
+	return clampf((position.y - _spawn_y) / span, 0.0, 1.0)
+
+
+func _on_arrived() -> void:
+	if shown_arrived:
+		return
+	shown_arrived = true
+	arrive_t = 0.0
+	if _sprite != null:
+		_sprite.material = null
+		_sprite.scale = _sprite_base_scale
+	for p in _parts:
+		if is_instance_valid(p):
+			p.modulate = Color.WHITE
+	arrived.emit(self)
+
+
+func _update_feel(delta: float) -> void:
+	if not shown_arrived:
+		var k: float = reveal_progress()
+		if _reveal_mat != null:
+			# the first third of the slide is above the screen: light up over the rest
+			_reveal_mat.set_shader_parameter(&"reveal", clampf((k - 0.35) / 0.65, 0.0, 1.0))
+		if _sprite != null and _parts.is_empty() and SbKit.animating():
+			# sprite only: the hitbox (hit_half, collision) never changes
+			_sprite.scale = _sprite_base_scale * lerpf(SLIDE_SCALE, 1.0, k)
+		var dim: float = lerpf(0.12, 1.0, k * k)
+		for p in _parts:
+			if is_instance_valid(p):
+				p.modulate = Color(dim, dim, dim)
+		return
+	if arrive_t < 99.0:
+		var was: float = arrive_t
+		arrive_t += delta
+		if was < BAR_FILL_AT and arrive_t >= BAR_FILL_AT:
+			_set_bar_visible(true)
+			if SbKit.animating():
+				AudioManager.event(&"boss_bar_fill")
+			else:
+				bar_fill = 1.0
+		if was < BAR_LABEL_AT and arrive_t >= BAR_LABEL_AT and _hp_label != null:
+			_hp_label.visible = true
+			if SbKit.animating():
+				_hp_label.modulate.a = 0.0
+				var tw := SbKit.tween(_hp_label)
+				if tw != null:
+					tw.tween_property(_hp_label, "modulate:a", 1.0, 0.15)
+				else:
+					_hp_label.modulate.a = 1.0
+	if arrive_t >= BAR_FILL_AT and bar_fill < 1.0:
+		bar_fill = 1.0 if not SbKit.animating() else minf(1.0, bar_fill + delta / BAR_FILL_SECS)
+
+
+## Share of the bar the player sees: the fill count, never more than the real value.
+func bar_real_frac() -> float:
+	if shell_plates_left() > 0:
+		return clampf(shell_fraction(), 0.0, 1.0)
+	return clampf(float(hp) / float(maxi(1, max_hp)), 0.0, 1.0)
+
+
+func bar_shown_frac() -> float:
+	return minf(bar_fill, bar_real_frac())
 
 
 func _update_hit_flash(delta: float) -> void:
@@ -575,6 +762,7 @@ func _update_movement(delta: float) -> void:
 		if position.y >= _target_y:
 			position.y = _target_y
 			_entry_done = true
+			_on_arrived()
 			# 21/11: say what to shoot. Playtest: "I never knew it had plates".
 			if core_shielded():
 				_banner(tr("BREAK THE SHELL!"), 2.6)
@@ -608,6 +796,21 @@ func _update_phase() -> void:
 			_on_phase_up(new_phase)
 
 
+## Phase for a share of hp: 0 above 66%, 1 above 33%, 2 under (same rule as _update_phase).
+static func phase_for(cur_hp: int, full_hp: int) -> int:
+	var pct: float = float(cur_hp) / float(maxi(1, full_hp))
+	if pct < 0.33:
+		return 2
+	if pct < 0.66:
+		return 1
+	return 0
+
+
+## The phase the player should see: the real one solo, the hp share on a co-op phone.
+func display_phase() -> int:
+	return _disp_phase if net_puppet else _phase
+
+
 ## 1.0.1 (22/11): boss fights are 3-10x longer now, so the phase changes at
 ## 66% and 33% must be felt: a banner, a shake and escorts called in (the
 ## playtest favourites, kamikaze REAPERs, from sector 8). Main bosses only;
@@ -621,7 +824,7 @@ func _on_phase_up(new_phase: int) -> void:
 	if not mini:
 		types = Boss.escort_types(GameState.current_level, new_phase)
 	if new_phase >= 2:
-		_banner(tr("ENRAGED!"))
+		_banner(tr("ENRAGED!"), 1.8, SbTheme.DANGER, SbTheme.HEADING)
 	elif types.has(Enemy.Type.REAPER):
 		_banner(tr("KAMIKAZES INCOMING!"))
 	else:
@@ -847,8 +1050,10 @@ func take_damage(amount: int) -> void:
 		# The server applies armour and the shell shield; show which it was.
 		if core_shielded():
 			_shield_ping = 1.0
+			AudioManager.play_boss_block()
 		else:
 			_hit_flash = 1.0
+			AudioManager.play_boss_hit()
 		Net.report_hit(net_id, amount)
 		return
 	# Armor reduces incoming damage but minimum 1 still chips through
@@ -866,6 +1071,7 @@ func _apply_core_damage(net: int) -> void:
 		# ("still no idea how to hit the plates"). The core loses nothing.
 		# What a plate cannot hold spills to the next one, then to the core.
 		_shield_ping = 1.0
+		AudioManager.play_boss_block()
 		var plate: BossPart = _weakest_shell_plate()
 		while net > 0 and plate != null:
 			var take: int = mini(net, plate.hp)
@@ -876,6 +1082,8 @@ func _apply_core_damage(net: int) -> void:
 			return
 	hp -= net
 	_hit_flash = 1.0
+	if hp > 0:
+		AudioManager.play_boss_hit()
 	if hp <= 0:
 		_die()
 
@@ -909,9 +1117,7 @@ func net_kill(mine: bool) -> void:
 			popup.position = global_position + Vector2(0, -boss_size * 0.4)
 			host.add_child(popup)
 	EventBus.screen_shake_requested.emit(12.0 if mini else 18.0, 0.6 if mini else 0.8)
-	if _hp_bar != null: _hp_bar.queue_free()
-	if _hp_bar_bg != null: _hp_bar_bg.queue_free()
-	if _hp_label != null: _hp_label.queue_free()
+	_feel_death()
 	queue_free()
 
 
@@ -951,9 +1157,7 @@ func _die() -> void:
 		_drop(Pickup.Type.TORPEDO, Vector2(40, 20))
 		_drop_money(150, Vector2(0, 40))
 		EventBus.screen_shake_requested.emit(12.0, 0.6)
-		if _hp_bar != null: _hp_bar.queue_free()
-		if _hp_bar_bg != null: _hp_bar_bg.queue_free()
-		if _hp_label != null: _hp_label.queue_free()
+		_feel_death()
 		queue_free()
 		return
 	_drop(Pickup.Type.HEALTH_FULL, Vector2(-60, 20))
@@ -968,10 +1172,20 @@ func _die() -> void:
 	_drop_money(200, Vector2(-20, -10))
 	EventBus.screen_shake_requested.emit(18.0, 0.8)
 	# Cleanup HUD bits
-	if _hp_bar != null: _hp_bar.queue_free()
-	if _hp_bar_bg != null: _hp_bar_bg.queue_free()
-	if _hp_label != null: _hp_label.queue_free()
+	_feel_death()
 	queue_free()
+
+
+## Death show (display only): the bar shatters, `defeated` tells the HUD and the
+## music, and the bar pieces are freed.
+func _feel_death() -> void:
+	if _hp_bar_bg != null and _hp_bar_bg.visible and is_inside_tree():
+		var rect := Rect2(_hp_bar_bg.position, _hp_bar_bg.size)
+		Juice.bar_shatter(get_parent(), rect, [Color(1, 1, 1), _hp_bar.color, Color(0.95, 0.25, 0.25), Color(0.2, 0.22, 0.4)], _fx_rng)
+	defeated.emit(self)
+	for n in [_hp_bar, _hp_bar_bg, _hp_label, _hp_trail, _hp_frame] + _hp_notches:
+		if n != null and is_instance_valid(n):
+			n.queue_free()
 
 
 func _drop(t: int, off: Vector2) -> void:
@@ -1003,7 +1217,7 @@ func _on_area_entered(_area: Area2D) -> void:
 
 # --- HUD bar ---
 
-const HP_BAR_H: float = 14.0
+const HP_BAR_H: float = 18.0   ## 14 -> 18 (27/11 boss feel)
 
 func _hp_bar_width() -> float:
 	return clampf(boss_size * 1.15, 240.0, _viewport_size.x * 0.7)
@@ -1018,14 +1232,40 @@ func _update_hp_bar() -> void:
 	var w: float = _hp_bar_width()
 	var x: float = clampf(global_position.x - w * 0.5, 8.0, _viewport_size.x - 8.0 - w)
 	var y: float = clampf(global_position.y + boss_size * 0.5 + 10.0, 70.0, _viewport_size.y * 0.62)
+	var f: float = 3.0   # frame
+	_hp_frame.size = Vector2(w + 2.0 * f + 4.0, HP_BAR_H + 2.0 * f + 4.0)
+	_hp_frame.position = Vector2(x - f - 2.0, y - f - 2.0)
 	_hp_bar_bg.size = Vector2(w + 4.0, HP_BAR_H + 4.0)
 	_hp_bar_bg.position = Vector2(x - 2.0, y - 2.0)
 	_hp_bar.position = Vector2(x, y)
-	_hp_bar.size = Vector2(w * pct, HP_BAR_H)
 	if _hp_label != null:
-		_hp_label.size = Vector2(w + 120.0, 26)
-		_hp_label.position = Vector2(x - 60.0, y + HP_BAR_H + 2.0)
-	_hp_bar.size.x = w * pct
+		_hp_label.size = Vector2(minf(w + 160.0, _viewport_size.x - 16.0), 40)
+		_hp_label.position = Vector2(clampf(x + w * 0.5 - _hp_label.size.x * 0.5, 8.0, _viewport_size.x - 8.0 - _hp_label.size.x), y + HP_BAR_H + f + 4.0)
+	# 27/11: the fill is a DRAWN value: it counts up from empty after the arrival
+	# and always shows the smaller of that count and the real share.
+	var shown: float = bar_shown_frac()
+	_hp_bar.size = Vector2(w * shown, HP_BAR_H)
+	# Recent damage: a white strip holds where the bar was, then catches up.
+	var dt: float = get_process_delta_time()
+	if shown >= bar_trail:
+		bar_trail = shown
+		_bar_trail_hold = 0.0
+	else:
+		_bar_trail_hold += dt
+		if _bar_trail_hold >= TRAIL_HOLD:
+			bar_trail = maxf(shown, bar_trail - TRAIL_SPEED * dt * maxf(0.35, bar_trail - shown + 0.2))
+	_hp_trail.position = Vector2(x, y)
+	_hp_trail.size = Vector2(w * bar_trail, HP_BAR_H)
+	for i in _hp_notches.size():
+		var n: ColorRect = _hp_notches[i]
+		n.position = Vector2(x + w * [0.66, 0.33][i] - 1.5, y)
+		n.size = Vector2(3.0, HP_BAR_H)
+	# phase 2: the frame glows red with the boss's pulse
+	if display_phase() >= 2:
+		var k: float = 0.5 + 0.5 * sin(_time * TAU * ENRAGED_PULSE_HZ) if SbKit.animating() else 0.5
+		_hp_frame.color = Color(1.0, lerpf(0.75, 0.25, k), lerpf(0.75, 0.25, k), 0.95)
+	else:
+		_hp_frame.color = Color(1.0, 1.0, 1.0, 0.85)
 	# Color shifts red→orange as boss is hurt
 	if pct > 0.66:
 		_hp_bar.color = Color(0.95, 0.25, 0.25)
@@ -1039,11 +1279,10 @@ func _update_hp_bar() -> void:
 	if plates > 0:
 		# The bar shows the SHELL while it holds, so every hit visibly counts.
 		_hp_bar.color = Color(0.45, 0.62, 0.80)
-		_hp_bar.size.x = w * shell_fraction()
 	if _hp_label != null:
 		var want: String = tr(boss_name) if plates <= 0 else tr("%s  ·  SHELL %d") % [tr(boss_name), plates]
 		if _hp_label.text != want:
-			_hp_label.text = want
+			SbKit.set_text(_hp_label, want)
 
 
 # --- Smoke (reuses Enemy's idea but bigger) ---
@@ -1077,11 +1316,22 @@ func _update_smoke(delta: float) -> void:
 
 # --- Drawing ---
 
+## Sprite tint with the enraged look (phase 2): a slow red pulse, a steady red
+## tint with reduce-motion.
+func _feel_tint() -> Color:
+	if display_phase() < 2 or not shown_arrived:
+		return _sprite_tint
+	var k: float = 0.5
+	if SbKit.animating():
+		k = 0.5 + 0.5 * sin(_time * TAU * ENRAGED_PULSE_HZ)
+	return _sprite_tint * Color(1.0, lerpf(0.7, 0.38, k), lerpf(0.64, 0.32, k))
+
+
 func _draw() -> void:
 	var body_color: Color = primary_color.lerp(Color(1, 1, 1), _hit_flash)
 	if _sprite != null:
 		# Sprite handles the body — just keep hit flash + smoke overlay alive.
-		_sprite.modulate = _sprite_tint.lerp(Color(2.5, 2.5, 2.5), _hit_flash)
+		_sprite.modulate = _feel_tint().lerp(Color(2.5, 2.5, 2.5), _hit_flash)
 	else:
 		match type:
 			Type.BOSS1:
