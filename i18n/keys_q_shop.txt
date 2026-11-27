@@ -1,0 +1,29 @@
+Fixes all damage on your ship.
+Your shield blocks one more hit.
+Your phaser hits harder.
+Your beam hits harder.
+Your missiles hit harder.
+Fills your torpedoes back up.
+Carry one more torpedo.
+Bigger torpedo blasts.
+Your ship flies faster.
+Your weapons fire for longer.
+A helper ship flies with you.
+Welcome, pilot! New parts just landed.
+Good to see you, pilot! Want to upgrade?
+Your ship looks stronger already!
+Great pick, pilot!
+Your ship is getting tough!
+Your hull thanks you!
+Your ship is shining!
+The enemies will not know what hit them!
+This ship is ready for anything now!
+Fly one more sector to earn more coins!
+Collect coins out there, then come back!
+Not enough coins yet. Keep flying!
+Earn coins by flying. Never real money.
+GOOD PICK
+FULL
+LEVEL %d
+NEED %s MORE
+TAP BUY TO UPGRADE YOUR SHIP

@@ -1,0 +1,641 @@
+extends Node
+## Shop screens test (quality pass 27/11, agent "shop"): scenes/tools/QShopTest.tscn.
+## Every button is pressed with REAL events through Input.parse_input_event (touch with the engine's emulated mouse,
+## a second finger, the OS back notification, Escape); handlers are never called directly.
+## Checks the same outcome the old buttons had (money, Player fields, save written, closed once), that nothing fires
+## twice, that a swipe never buys, that back never leaves, the suggestion, the first-visit guide, reduce-motion, the
+## co-op shop flow (LEAVE -> wait -> BACK TO SHOP -> close) and that no text is clipped in en / de / he / ja at
+## 750x1334, 1290x2796 and 2048x2732 (canvas 816x1451, 816x1769, 1089x1452) with faked safe insets.
+## Own prefs file; the run save is backed up and restored; telemetry is switched off in memory.
+## Output: PASS / FAIL lines, then "N passed, M failed"; exit code = failures.
+## Run: godot --headless --path . res://scenes/tools/QShopTest.tscn
+
+const PREFS := "user://q_shop_test_prefs.cfg"
+const SHOP := preload("res://scripts/StarbaseShop.gd")
+const COOP := preload("res://scripts/net/CoopShop.gd")
+const CANVASES := {"small": Vector2i(816, 1451), "tall": Vector2i(816, 1769), "tablet": Vector2i(1089, 1452)}
+const INSETS := {"small": {"top": 43.0, "bottom": 0.0, "left": 0.0, "right": 0.0},
+	"tall": {"top": 122.0, "bottom": 70.0, "left": 0.0, "right": 0.0},
+	"tablet": {"top": 25.0, "bottom": 21.0, "left": 0.0, "right": 0.0}}
+const UPGRADES: Array[StringName] = [&"shield", &"power_phaser", &"power_beam", &"power_missile", &"torp_bay",
+	&"torp_power", &"speed", &"charge", &"sidekick"]
+
+var passed := 0
+var failed := 0
+var player: Player = null
+var _backups: Dictionary = {}
+
+
+class FakeClient extends Node:
+	signal shop_opened(base_id: int, docker: int)
+	signal shop_state(peer: int, ready: bool)
+	signal shop_bought(peer: int, item: String)
+	signal shop_timer(seconds: float)
+	signal shop_closed
+	var puppets: Dictionary = {}
+
+
+class FakePartner extends Node:
+	var pilot_name := "VIPER"
+
+
+class FakeMain extends Node:
+	var _partners: Dictionary = {}
+	var countdowns := 0
+
+	func begin_resume_countdown() -> void:
+		countdowns += 1
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_run.call_deferred()
+
+
+func _run() -> void:
+	for f in ["user://savegame.dat", "user://savegame.bak"]:
+		if FileAccess.file_exists(f):
+			_backups[f] = FileAccess.get_file_as_bytes(f)
+	var tel := get_node_or_null("/root/Telemetry")
+	if tel != null:
+		tel.set("enabled", false)
+	SbPrefs.file_path = PREFS
+	_wipe_prefs()
+	SbPrefs.reread()
+	SbKit.motion_override = 1.0
+	SbKit.fake_insets = null
+	player = load("res://scripts/Player.gd").new() as Player
+	player.position = Vector2(-600, -600)
+	add_child(player)
+	await _frames(3)
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	get_tree().paused = true		# as in the game: the starbase pauses the world
+	for t in ["t_buy_suggested", "t_buy_picture", "t_second_finger", "t_cannot_afford", "t_full_and_maxed",
+			"t_swipe_never_buys", "t_back_never_leaves", "t_close_and_leave", "t_suggestion", "t_coach",
+			"t_reduce_motion", "t_coop_flow", "t_beacon", "t_layout"]:
+		SbKit.motion_override = 1.0
+		SbCoach.reset_session()
+		SbPrefs.set_tips_on(false)		# the guide only in t_coach
+		var ok: Variant = await call(t)
+		if ok != true:
+			_check(false, "%s finished (runtime error?)" % t)
+		for c in get_children():
+			if c is StarbaseShop:
+				c.queue_free()
+		await _frames(2)
+	get_tree().paused = false
+	SbKit.motion_override = -1.0
+	SbKit.fake_insets = null
+	var lang := get_node_or_null("/root/Lang")
+	if lang != null:
+		lang.call("apply", "en")
+	_wipe_prefs()
+	SbPrefs.file_path = SbPrefs.DEFAULT_PATH
+	SbPrefs.reread()
+	for f in _backups:
+		var w := FileAccess.open(f, FileAccess.WRITE)
+		w.store_buffer(_backups[f])
+		w.close()
+	print("QShopTest: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(failed)
+
+
+func _check(ok: bool, what: String, detail: String = "") -> void:
+	if ok:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what, ("  (" + detail + ")") if detail != "" else "")
+
+
+# ---------------------------------------------------------------- real input
+
+func _pt(canvas: Vector2) -> Vector2:
+	return get_viewport().get_final_transform() * canvas
+
+
+func _send(e: InputEvent) -> void:
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
+func _touch(idx: int, at: Vector2, down: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = idx
+	e.position = _pt(at)
+	e.pressed = down
+	_send(e)
+
+
+func _drag(idx: int, at: Vector2, rel: Vector2) -> void:
+	var e := InputEventScreenDrag.new()
+	e.index = idx
+	e.position = _pt(at)
+	e.relative = get_viewport().get_final_transform().basis_xform(rel)
+	_send(e)
+
+
+func _tap(c: Control) -> void:
+	var p := c.get_global_rect().get_center()
+	_touch(0, p, true)
+	await _frames(2)
+	_touch(0, p, false)
+	await _frames(2)
+
+
+func _tap2(c: Control) -> void:
+	var far := Vector2(4, get_viewport().get_visible_rect().size.y - 4)
+	_touch(0, far, true)
+	await _frames(1)
+	_touch(1, c.get_global_rect().get_center(), true)
+	await _frames(2)
+	_touch(1, c.get_global_rect().get_center(), false)
+	await _frames(1)
+	_touch(0, far, false)
+	await _frames(2)
+
+
+func _escape() -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_ESCAPE
+		e.physical_keycode = KEY_ESCAPE
+		e.pressed = down
+		_send(e)
+		await _frames(1)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _secs(s: float) -> void:
+	await get_tree().create_timer(s, true, false, true).timeout
+
+
+func _wipe_prefs() -> void:
+	for p in [PREFS, PREFS + ".tmp", PREFS + ".corrupt"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+
+# ---------------------------------------------------------------- setup helpers
+
+func _setup(money: int, hp_frac: float) -> void:
+	GameState.money = money
+	player.max_shield = 2
+	player.shield = 2.0
+	player.weapon_levels = {0: 3, 1: 2, 2: 1}
+	player.max_torpedoes = 3
+	player.torpedo_count = 1
+	player.torpedo_tier = 0
+	player.speed_tier = 1
+	player.energy_cells_bought = 0
+	player.hp = int(round(float(player.max_hp) * hp_frac))
+
+
+func _open(host: Node = self) -> StarbaseShop:
+	var shop: StarbaseShop = SHOP.new()
+	shop.player_ref = player
+	host.add_child(shop)
+	await _frames(4)
+	await _secs(0.25)		# past any buy-block window and the arrive pops
+	return shop
+
+
+func _n(shop: Node, node_name: String) -> Control:
+	return shop.find_child(node_name, true, false) as Control
+
+
+## Brings a card's control into the visible part of the list (test setup, not a tap).
+func _reveal(shop: StarbaseShop, c: Control) -> void:
+	var list := shop._scroll.get_global_rect()
+	for i in 40:
+		var r := c.get_global_rect()
+		if list.encloses(r):
+			return
+		shop._scroll.scroll_vertical += int(r.position.y - list.position.y - 20.0)
+		shop._scroll_pos = float(shop._scroll.scroll_vertical)
+		await _frames(1)
+
+
+func _closed_counter(shop: StarbaseShop) -> Array:
+	var n := [0]
+	shop.closed.connect(func() -> void: n[0] += 1)
+	return n
+
+
+func _save_bytes() -> PackedByteArray:
+	if FileAccess.file_exists("user://savegame.dat"):
+		return FileAccess.get_file_as_bytes("user://savegame.dat")
+	return PackedByteArray()
+
+
+# ---------------------------------------------------------------- checks
+
+func t_buy_suggested() -> bool:
+	_setup(18450, 0.5)
+	var shop := await _open()
+	_check(shop._suggested == &"repair", "hull damaged: HULL REPAIR is the suggested card", str(shop._suggested))
+	var first := shop._items_root.get_child(0) as Control
+	_check(first.name == "ShopCard_repair", "the suggested card comes first in the list", first.name)
+	var buy := _n(shop, "ShopBuy_repair")
+	var price: int = shop._price_for(&"repair")
+	var money0 := GameState.money
+	var save0 := _save_bytes()
+	var closed := _closed_counter(shop)
+	await _reveal(shop, buy)
+	await _tap(buy)
+	_check(GameState.money == money0 - price and price == 80, "one tap on BUY charges the old price once (%d)" % price, "money %d -> %d" % [money0, GameState.money])
+	_check(player.hp == player.max_hp, "HULL REPAIR restores the hull, as before")
+	_check(_save_bytes() != save0 and _save_bytes().size() > 0, "the purchase was saved")
+	_check(closed[0] == 0 and is_instance_valid(shop) and shop.is_inside_tree(), "buying does not close the shop")
+	var counter: SbKit.SbCounter = shop._money
+	_check(counter.shown_value() != GameState.money, "the coin counter counts down (not there at once)", "shown %d" % counter.shown_value())
+	await _secs(0.8)
+	_check(counter.shown_value() == GameState.money, "the counter lands exactly on the new money", "%d vs %d" % [counter.shown_value(), GameState.money])
+	_check(_n(shop, "ShopState_repair").visible and not buy.visible, "after the repair the card reads FULL, not a button")
+	shop.queue_free()
+	return true
+
+
+func t_buy_picture() -> bool:
+	_setup(18450, 1.0)
+	var shop := await _open()
+	var pic := _n(shop, "ShopPic_shield")
+	await _reveal(shop, pic)
+	var price: int = shop._price_for(&"shield")
+	var money0 := GameState.money
+	await _tap(pic)
+	_check(GameState.money == money0 - price and player.max_shield == 3, "tapping the picture buys once, as before (shield 2 -> 3)", "money %d -> %d, shield %d" % [money0, GameState.money, player.max_shield])
+	var pips: Variant = shop._row(&"shield")["pips"]
+	_check(int(pips.get("have")) == 3 and int(pips.get("cap")) == 6, "the shield pips show 3 of 6")
+	shop.queue_free()
+	return true
+
+
+func t_second_finger() -> bool:
+	_setup(18450, 1.0)
+	var shop := await _open()
+	var buy := _n(shop, "ShopBuy_power_beam")
+	await _reveal(shop, buy)
+	var price: int = shop._price_for(&"power_beam")
+	var money0 := GameState.money
+	await _tap2(buy)
+	_check(GameState.money == money0 - price and int(player.weapon_levels[1]) == 3, "a second-finger tap on BUY buys exactly once", "money %d -> %d" % [money0, GameState.money])
+	var lvl := _n(shop._row(&"power_beam")["card"], "Level") as Label
+	_check(lvl.text == tr("LEVEL %d") % 3, "weapon level reads LEVEL 3 (no fraction)", lvl.text)
+	shop.queue_free()
+	return true
+
+
+func t_cannot_afford() -> bool:
+	_setup(35, 1.0)
+	var shop := await _open()
+	var buy := _n(shop, "ShopBuy_shield")
+	await _reveal(shop, buy)
+	var price: int = shop._price_for(&"shield")
+	var word := _n(buy, "Word") as Label
+	_check(buy.visible and word.visible and word.text == tr("NEED %s MORE") % SbKit.fmt_int(price - 35), "not affordable: the button stays and says how many coins are missing", word.text)
+	var amount := _n(buy, "Amount") as Label
+	_check(amount.text == SbKit.fmt_int(price) and not amount.text.contains("$"), "the price shows with the coin icon, never $", amount.text)
+	await _tap(buy)
+	_check(GameState.money == 35 and player.max_shield == 2, "tapping it buys nothing")
+	var said: String = shop._bubble_label.text
+	var broke: Array = []
+	for l in StarbaseShop.ALIEN_LINES_BROKE:
+		broke.append(tr(l))
+	_check(broke.has(said), "the keeper says how to get more coins", said)
+	shop.queue_free()
+	return true
+
+
+func t_full_and_maxed() -> bool:
+	_setup(18450, 1.0)
+	player.speed_tier = 3
+	var shop := await _open()
+	var chip := _n(shop, "ShopState_repair")
+	_check(chip.visible and not _n(shop, "ShopBuy_repair").visible and (_n(chip, "StateWord") as Label).text == tr("FULL"), "full hull reads FULL with a tick, not a button")
+	var speed := _n(shop, "ShopState_speed")
+	_check(speed.visible and (_n(speed, "StateWord") as Label).text == tr("MAXED"), "a maxed upgrade reads MAXED")
+	var last := shop._items_root.get_child(shop._items_root.get_child_count() - 1) as Control
+	_check(last.name == "ShopCard_repair" or last.name == "ShopCard_speed", "full and maxed cards are listed last", last.name)
+	var pic := _n(shop, "ShopPic_speed")
+	await _reveal(shop, pic)
+	var money0 := GameState.money
+	await _tap(pic)
+	_check(GameState.money == money0 and player.speed_tier == 3, "tapping a maxed picture buys nothing")
+	shop.queue_free()
+	return true
+
+
+func t_swipe_never_buys() -> bool:
+	_setup(50000, 1.0)
+	var shop := await _open()
+	var buy := _n(shop, "ShopBuy_shield")
+	await _reveal(shop, buy)
+	shop._scroll.scroll_vertical = 0
+	shop._scroll_pos = 0.0
+	await _frames(2)
+	buy = shop._row(shop._items_root.get_child(0).name.trim_prefix("ShopCard_"))["button"]
+	var start := buy.get_global_rect().get_center()
+	var money0 := GameState.money
+	_touch(0, start, true)
+	await _frames(1)
+	var p := start
+	for i in 16:
+		p += Vector2(0, -20)
+		_drag(0, p, Vector2(0, -20))
+		await _frames(1)
+	_touch(0, p, false)
+	await _frames(3)
+	_check(shop._scroll.scroll_vertical > 150, "a finger-0 swipe that starts on BUY scrolls the list", str(shop._scroll.scroll_vertical))
+	_check(GameState.money == money0, "the swipe bought nothing", "%d -> %d" % [money0, GameState.money])
+	shop.queue_free()
+	return true
+
+
+func t_back_never_leaves() -> bool:
+	_setup(18450, 1.0)
+	var shop := await _open()
+	var closed := _closed_counter(shop)
+	var money0 := GameState.money
+	get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _frames(3)
+	_check(closed[0] == 0 and is_instance_valid(shop) and shop.is_inside_tree() and GameState.money == money0, "Android back does not leave the shop or buy")
+	await _escape()
+	await _frames(2)
+	_check(closed[0] == 0 and is_instance_valid(shop) and shop.is_inside_tree(), "Escape does not leave the shop")
+	shop.queue_free()
+	return true
+
+
+func t_close_and_leave() -> bool:
+	_setup(18450, 1.0)
+	var shop := await _open()
+	var closed := _closed_counter(shop)
+	var x := _n(shop, "CloseButton")
+	_check(x.size.x >= SbTheme.ICON_BUTTON.x and x.size.y >= SbTheme.ICON_BUTTON.y, "close X is at least 96x96", str(x.size))
+	await _tap(x)
+	await _frames(2)
+	_check(closed[0] == 1 and not is_instance_valid(shop), "the X closes the shop and emits closed once", "closed=%d" % closed[0])
+	shop = await _open()
+	closed = _closed_counter(shop)
+	var leave := _n(shop, "LeaveButton")
+	await _tap(leave)
+	await _frames(2)
+	_check(closed[0] == 1 and not is_instance_valid(shop), "LEAVE closes the shop and emits closed once", "closed=%d" % closed[0])
+	return true
+
+
+func t_suggestion() -> bool:
+	_setup(1000, 1.0)
+	var shop := await _open()
+	var best: StringName = &""
+	var bp := 1 << 30
+	for k in UPGRADES:
+		var pr: int = shop._price_for(k)
+		if pr >= 0 and pr <= 1000 and pr < bp:
+			bp = pr
+			best = k
+	_check(shop._suggested == best, "full hull: the cheapest affordable upgrade is suggested (%s)" % best, str(shop._suggested))
+	var tags := 0
+	for row in shop._item_rows:
+		if (row["tag"] as Control).visible:
+			tags += 1
+	_check(tags == 1 and (shop._row(best)["tag"] as Control).visible, "exactly one GOOD PICK tag, on that card")
+	_check((shop._row(best)["button"] as SbKit.SbButton).kind == "primary", "its BUY is the one yellow button")
+	_check(shop._item_rows.size() == 11 and shop._items_root.get_child_count() == 11, "all 11 items are shown")
+	shop.queue_free()
+	return true
+
+
+func t_coach() -> bool:
+	_wipe_prefs()
+	SbPrefs.reread()
+	SbPrefs.set_tips_on(true)
+	_setup(18450, 0.5)
+	var shop := await _open()
+	await _secs(1.0)
+	var c := SbCoach.current()
+	_check(c != null and c.text() == tr("TAP BUY TO UPGRADE YOUR SHIP") and c.target == _n(shop, "ShopBuy_repair"), "first shop: the guide points at the suggested BUY", "up=%s" % (c != null))
+	var money0 := GameState.money
+	if c != null:
+		await _tap(c.target)
+	await _frames(2)
+	_check(not SbCoach.is_up() and SbPrefs.is_seen(StarbaseShop.COACH_ID), "tapping BUY closes the guide and it is remembered")
+	_check(GameState.money == money0 - 80, "the tap under the guide still bought once", "%d -> %d" % [money0, GameState.money])
+	shop.queue_free()
+	await _frames(2)
+	SbCoach.reset_session()
+	_setup(18450, 0.5)
+	shop = await _open()
+	await _secs(1.0)
+	_check(not SbCoach.is_up(), "second shop: no guide")
+	shop.queue_free()
+	return true
+
+
+func t_reduce_motion() -> bool:
+	SbKit.motion_override = 0.0
+	_setup(18450, 0.5)
+	var shop := await _open()
+	var buy := _n(shop, "ShopBuy_repair")
+	await _reveal(shop, buy)
+	await _tap(buy)
+	_check(shop._money.shown_value() == GameState.money, "reduce motion: the counter shows the new money at once")
+	_check(shop._alien_sprite.scale == Vector2.ONE and shop._alien_sprite.rotation == 0.0, "reduce motion: the keeper does not move")
+	shop.queue_free()
+	return true
+
+
+func t_coop_flow() -> bool:
+	_setup(2400, 1.0)
+	player.add_to_group(&"player")
+	var main := FakeMain.new()
+	add_child(main)
+	var partner := FakePartner.new()
+	main.add_child(partner)
+	main._partners = {2: partner}
+	var client := FakeClient.new()
+	add_child(client)
+	var cs: Node = COOP.new()
+	main.add_child(cs)
+	cs.setup(main, client)
+	client.shop_opened.emit(7, 2)
+	await _frames(4)
+	await _secs(0.25)
+	var shop: StarbaseShop = cs._shop
+	_check(shop != null and is_instance_valid(shop) and shop.top_reserve >= COOP.STRIP_H, "co-op: the same shop opens, with room for the partner strip")
+	var strip: Control = cs._strip.find_child("PartnerStrip", true, false)
+	var title: Control = shop.find_child("ShopTitle", true, false)
+	_check(strip.get_global_rect().end.y <= title.get_global_rect().position.y, "co-op: the partner strip does not cover the shop title")
+	client.shop_bought.emit(2, "power_beam")
+	await _frames(2)
+	_check(cs._strip_buy_label.text == tr("%s bought %s") % ["VIPER", tr("BEAM POWER UP")], "partner line uses the translated item name", cs._strip_buy_label.text)
+	await _tap(_n(shop, "LeaveButton"))
+	await _frames(3)
+	_check(cs.ready_sent and cs._wait != null and is_instance_valid(cs._wait), "co-op LEAVE: ready sent and the wait screen is up")
+	var back := cs._wait.find_child("BackToShop", true, false) as Control
+	_check(back != null and back.size.y >= SbTheme.MIN_TOUCH.y, "BACK TO SHOP is a kit button at least 88 tall")
+	get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _frames(2)
+	_check(cs.ready_sent and is_instance_valid(cs._wait), "Android back on the wait screen changes nothing")
+	await _tap(back)
+	await _frames(3)
+	_check(not cs.ready_sent and cs._shop != null and is_instance_valid(cs._shop), "BACK TO SHOP reopens the shop")
+	client.shop_closed.emit()
+	await _frames(3)
+	_check(not cs.open and main.countdowns == 1 and cs._strip == null, "shop close: overlays gone, the countdown starts once")
+	get_tree().paused = true
+	main.queue_free()
+	client.queue_free()
+	player.remove_from_group(&"player")
+	await _frames(2)
+	return true
+
+
+func t_beacon() -> bool:
+	var vs := get_viewport().get_visible_rect().size
+	var w := Node2D.new()
+	add_child(w)
+	var sb: Node = load("res://scripts/Starbase.gd").new()
+	sb.position = Vector2(60, vs.y * 0.5)
+	w.add_child(sb)
+	await _frames(2)
+	sb._place_beacon()
+	var panel := sb.find_child("BeaconPanel", true, false) as Control
+	var text := sb.find_child("BeaconText", true, false) as Label
+	var r := panel.get_global_rect()
+	_check(r.position.x >= 0.0 and r.end.x <= vs.x, "the beacon stays on screen when the station is near the edge", str(r))
+	_check(text.text == tr("★ SHOP — TOUCH TO ENTER ★").replace("★", "").replace(" — ", ": ").strip_edges() and text.get_theme_font_size(&"font_size") >= SbTheme.SMALL, "beacon reads SHOP: TOUCH TO ENTER at a readable size", text.text)
+	w.queue_free()
+	return true
+
+
+## Every text on the shop, co-op strip and wait screen fits, at the three canvases and four languages.
+func t_layout() -> bool:
+	SbKit.motion_override = 0.0
+	var lang := get_node_or_null("/root/Lang")
+	for size_name in CANVASES.keys():
+		var vp := SubViewport.new()
+		vp.size = CANVASES[size_name]
+		vp.gui_disable_input = true
+		add_child(vp)
+		SbKit.fake_insets = INSETS[size_name]
+		var ins: Dictionary = INSETS[size_name]
+		for code in ["en", "de", "he", "ja"]:
+			if lang != null:
+				lang.call("apply", code)
+			var bad: Array[String] = []
+			var seen := 0
+			for money in [18450, 35]:
+				_setup(money, 0.5 if money > 100 else 1.0)
+				if money < 100:
+					player.speed_tier = 3
+				var shop: StarbaseShop = SHOP.new()
+				shop.player_ref = player
+				vp.add_child(shop)
+				await _frames(4)
+				var list_rect: Rect2 = shop._scroll.get_global_rect()
+				# header and footer
+				for n in ["ShopTitle", "CloseButton", "Coins", "CoinsNote", "SpeechText", "LeaveButton"]:
+					var c := _n(shop, n)
+					seen += 1
+					var why := SbKit.overflow_reason(c) if (c is Label or c is Button) else ""
+					if c.get_global_rect().position.y < float(ins.top) or c.get_global_rect().end.y > float(vp.size.y) - float(ins.bottom):
+						why = "outside the safe area"
+					if why != "":
+						bad.append("%s %s: %s" % [money, n, why])
+				var leave := _n(shop, "LeaveButton")
+				if leave.get_global_rect().position.y - list_rect.end.y < SbTheme.SPACE_M:
+					bad.append("LEAVE too close to the list")
+				# every card, scrolled into view one after the other
+				for row in shop._item_rows:
+					var card: Control = row["card"]
+					shop._scroll.scroll_vertical = int(card.position.y)
+					await _frames(2)
+					list_rect = shop._scroll.get_global_rect()
+					for c in card.find_children("*", "Control", true, false):
+						var cc := c as Control
+						if not cc.is_visible_in_tree() or not (cc is Label or cc is Button):
+							continue
+						seen += 1
+						var why2 := ""
+						if list_rect.grow(2.0).encloses(cc.get_global_rect()):		# else: past the list edge at this scroll
+							why2 = SbKit.overflow_reason(cc)
+						if cc is Label and (cc as Label).get_theme_font_size(&"font_size") < SbTheme.SMALL:
+							why2 = "font %d below SMALL" % (cc as Label).get_theme_font_size(&"font_size")
+						if cc is Button and (cc.size.x < SbTheme.MIN_TOUCH.x or cc.size.y < SbTheme.MIN_TOUCH.y):
+							why2 = "button smaller than 96x88 %s" % cc.size
+						if why2 != "":
+							bad.append("%s %s/%s '%s': %s" % [money, card.name, cc.name, str(cc.get("text")).left(20), why2])
+					# the BUY line (BUY + coin + price) fits inside its button
+					var b: Control = row["button"]
+					if b.visible:
+						var face := _n(b, "Face")
+						if face.get_combined_minimum_size().x > b.size.x + 1.0:
+							bad.append("%s %s: BUY line wider than the button" % [money, card.name])
+				shop.queue_free()
+				await _frames(2)
+			# co-op strip and wait screen in this canvas
+			_setup(2400, 1.0)
+			player.add_to_group(&"player")
+			var main := FakeMain.new()
+			vp.add_child(main)
+			var partner := FakePartner.new()
+			partner.pilot_name = "MAXIMILIAN_1234"
+			main.add_child(partner)
+			main._partners = {2: partner}
+			var client := FakeClient.new()
+			vp.add_child(client)
+			var cs: Node = COOP.new()
+			main.add_child(cs)
+			cs.setup(main, client)
+			client.shop_opened.emit(7, 2)
+			await _frames(2)
+			for layer in [cs._strip, cs._shop]:
+				layer.get_parent().remove_child(layer)
+				vp.add_child(layer)
+			client.shop_bought.emit(2, "torp_power")
+			client.shop_timer.emit(24.0)
+			await _frames(4)
+			for n in ["PartnerState", "PartnerBought"]:
+				var c := cs._strip.find_child(n, true, false) as Control
+				seen += 1
+				var why := SbKit.overflow_reason(c)
+				if c.get_global_rect().position.y < float(ins.top):
+					why = "under the status bar"
+				if why != "":
+					bad.append("strip %s '%s': %s" % [n, str(c.get("text")).left(24), why])
+			var strip_end: float = (cs._strip.find_child("PartnerStrip", true, false) as Control).get_global_rect().end.y
+			if strip_end > _n(cs._shop, "ShopTitle").get_global_rect().position.y:
+				bad.append("strip covers the shop title (strip end %.0f, title %s)" % [strip_end, _n(cs._shop, "ShopTitle").get_global_rect()])
+			var cshop: Node = cs._shop
+			cshop.closed.emit()		# what LEAVE emits, so the wait screen is built here
+			cshop.queue_free()
+			await _frames(2)
+			cs._wait.get_parent().remove_child(cs._wait)
+			vp.add_child(cs._wait)
+			await _frames(3)
+			for n in ["WaitText", "BackToShop"]:
+				var c := cs._wait.find_child(n, true, false) as Control
+				seen += 1
+				var why := SbKit.overflow_reason(c)
+				if why != "":
+					bad.append("wait %s: %s" % [n, why])
+			client.shop_closed.emit()
+			await _frames(2)
+			main.queue_free()
+			client.queue_free()
+			player.remove_from_group(&"player")
+			await _frames(2)
+			_check(bad.is_empty() and seen > 120, "nothing clipped, under SMALL or outside the safe area: %s %s (%d texts)" % [size_name, code, seen], "; ".join(PackedStringArray(bad.slice(0, 4))))
+		vp.queue_free()
+		await _frames(1)
+	SbKit.fake_insets = null
+	if lang != null:
+		lang.call("apply", "en")
+	return true

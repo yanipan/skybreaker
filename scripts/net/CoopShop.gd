@@ -12,7 +12,9 @@ class_name CoopShop
 ## the countdown when a matched game puts the slower player on the clock.
 
 const StarbaseShopScript := preload("res://scripts/StarbaseShop.gd")
-const ITEM_NAMES: Dictionary = {}   ## kind -> nicer text (falls back to the kind itself)
+const ITEM_NAMES: Dictionary = {}   ## kind -> nicer text; empty: the shop's own translated titles are used (_item_title)
+## Height of the partner strip; the shop keeps this much free under its safe top (StarbaseShop.top_reserve).
+const STRIP_H: float = 120.0
 
 var main: Node = null
 var client: Node = null
@@ -23,6 +25,7 @@ var _shop: CanvasLayer = null
 var _wait: CanvasLayer = null
 var _strip: CanvasLayer = null
 var _strip_label: Label = null
+var _strip_buy_label: Label = null
 var _wait_label: Label = null
 var _last_buy: String = ""
 var _timer_left: float = -1.0
@@ -62,6 +65,17 @@ func _partner_name() -> String:
 			if is_instance_valid(p) and str(p.pilot_name) != "":
 				return str(p.pilot_name)
 	return tr("PARTNER")
+
+
+## The bought item's name in the player's language (the shop's own title keys), QUALITY_AUDIT Q-110.
+func _item_title(item: String) -> String:
+	if ITEM_NAMES.has(item):
+		return str(ITEM_NAMES[item])
+	var titles: Dictionary = StarbaseShopScript.ITEM_TITLES
+	var key := StringName(item)
+	if titles.has(key):
+		return tr(str(titles[key]))
+	return item.to_upper().replace("_", " ")
 
 
 func _player() -> Node:
@@ -104,7 +118,7 @@ func _on_state(peer: int, ready: bool) -> void:
 func _on_bought(peer: int, item: String) -> void:
 	if peer == Net.my_peer:
 		return
-	_last_buy = tr("%s bought %s") % [_partner_name(), str(ITEM_NAMES.get(item, item)).to_upper().replace("_", " ")]
+	_last_buy = tr("%s bought %s") % [_partner_name(), _item_title(item)]
 	_refresh_text()
 
 
@@ -145,6 +159,7 @@ func _open_shop() -> void:
 	_wait = null
 	_shop = StarbaseShopScript.new()
 	_shop.player_ref = _player()
+	_shop.top_reserve = _strip_room()
 	_shop.process_mode = Node.PROCESS_MODE_ALWAYS
 	_shop.closed.connect(_leave)
 	get_tree().root.add_child(_shop)
@@ -170,64 +185,105 @@ func _back_to_shop() -> void:
 	_refresh_text()
 
 
-# --- Overlays ---
+# --- Overlays (kit view, 27/11) ---
 
-func _label(text: String, size: int, col: Color) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_override("font", Fonts.HEADLINE)
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", col)
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 6)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return l
-
-
+## Partner strip at the top of the safe area, above the shop (layer 110): "<name>: SHOPPING / READY" with the
+## clock, and the last thing the partner bought. Never takes taps.
 func _build_strip() -> void:
 	_strip = CanvasLayer.new()
 	_strip.layer = 110   # above the shop (100)
 	_strip.process_mode = Node.PROCESS_MODE_ALWAYS
-	var size: Vector2 = get_viewport().get_visible_rect().size
-	var bg := ColorRect.new()
-	bg.color = Color(0.02, 0.05, 0.10, 0.85)
-	bg.size = Vector2(size.x, 58)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_strip.add_child(bg)
-	_strip_label = _label("", 20, Color(0.65, 0.95, 1.0))
-	_strip_label.size = Vector2(size.x, 58)
-	_strip_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_strip.add_child(_strip_label)
+	var root := Control.new()
+	root.name = "StripRoot"
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_strip.add_child(root)
+	var frame := SbKit.safe_frame(SbTheme.SPACE_XS)
+	root.add_child(frame)
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(col)
+	var panel := SbKit.panel("panel")
+	panel.name = "PartnerStrip"
+	var st := SbKit.panel_style("panel")
+	st.border_color = SbTheme.SECONDARY
+	st.set_content_margin_all(SbTheme.SPACE_XS)
+	st.content_margin_left = SbTheme.SPACE_M
+	st.content_margin_right = SbTheme.SPACE_M
+	panel.add_theme_stylebox_override(&"panel", st)
+	panel.custom_minimum_size.y = STRIP_H - SbTheme.SPACE_XS
+	col.add_child(panel)
+	var lines := VBoxContainer.new()
+	lines.alignment = BoxContainer.ALIGNMENT_CENTER
+	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lines.add_theme_constant_override(&"separation", 0)
+	panel.add_child(lines)
+	_strip_label = SbKit.label("", SbTheme.SMALL, SbTheme.SECONDARY.lightened(0.35), "center", "line")
+	_strip_label.name = "PartnerState"
+	_strip_label.add_theme_font_override(&"font", SbTheme.strong_font())
+	lines.add_child(_strip_label)
+	_strip_buy_label = SbKit.label("", SbTheme.SMALL, SbTheme.TEXT, "center", "line")
+	_strip_buy_label.name = "PartnerBought"
+	lines.add_child(_strip_buy_label)
 	get_tree().root.add_child(_strip)
 
 
+## Height the shop keeps free for the strip: its real height (a long name or language can make it taller).
+func _strip_room() -> float:
+	var room: float = STRIP_H
+	if _strip != null and is_instance_valid(_strip):
+		var panel := _strip.find_child("PartnerStrip", true, false) as Control
+		if panel != null:
+			room = maxf(room, panel.get_combined_minimum_size().y + SbTheme.SPACE_XS)
+	return room
+
+
+## After LEAVE: "WAITING FOR <name>..." (or GET READY...) with BACK TO SHOP. Android back does nothing here
+## (leaving the wait would be the same as going back to the shop, which needs a real tap).
 func _build_wait() -> void:
 	if _wait != null and is_instance_valid(_wait):
 		return
 	_wait = CanvasLayer.new()
 	_wait.layer = 105
 	_wait.process_mode = Node.PROCESS_MODE_ALWAYS
-	var size: Vector2 = get_viewport().get_visible_rect().size
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.72)
-	dim.size = size
-	_wait.add_child(dim)
-	_wait_label = _label("", 40, Color(1, 1, 1))
-	_wait_label.size = Vector2(size.x, 120)
-	_wait_label.position = Vector2(0, size.y * 0.36)
-	_wait.add_child(_wait_label)
+	var root := Control.new()
+	root.name = "WaitRoot"
+	root.theme = SbTheme.make_theme()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	_wait.add_child(root)
+	var veil := ColorRect.new()
+	veil.color = Color(SbTheme.BG, 0.88)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(veil)
+	var frame := SbKit.safe_frame(SbTheme.SPACE_M)
+	root.add_child(frame)
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(center)
+	var panel := SbKit.panel("panel")
+	panel.name = "WaitPanel"
+	panel.custom_minimum_size.x = minf(680.0, get_viewport().get_visible_rect().size.x - 2.0 * SbTheme.SPACE_L)
+	center.add_child(panel)
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override(&"separation", SbTheme.SPACE_L)
+	panel.add_child(col)
+	_wait_label = SbKit.label("", SbTheme.HEADING, SbTheme.TEXT, "center", "para")
+	_wait_label.name = "WaitText"
+	_wait_label.add_theme_font_override(&"font", SbTheme.strong_font())
+	col.add_child(_wait_label)
 	if _player() != null:
-		var b := Button.new()
+		var b := SbKit.button(tr("BACK TO SHOP"), "secondary")
 		b.name = "BackToShop"
-		b.text = tr("BACK TO SHOP")
-		b.add_theme_font_override("font", Fonts.HEADLINE)
-		b.add_theme_font_size_override("font_size", 28)
-		b.size = Vector2(360, 84)
-		b.position = Vector2((size.x - 360) * 0.5, size.y * 0.52)
 		b.pressed.connect(_back_to_shop)
-		_wait.add_child(b)
+		col.add_child(b)
+	var back := SbKit.back_catcher()
+	back.back_unhandled.connect(func() -> void: pass)
+	_wait.add_child(back)
 	get_tree().root.add_child(_wait)
+	SbKit.pop_in(panel)
 
 
 func _refresh_text() -> void:
@@ -235,7 +291,10 @@ func _refresh_text() -> void:
 	var clock: String = "   %d" % int(ceil(_timer_left)) if _timer_left >= 0.0 else ""
 	if _strip_label != null and is_instance_valid(_strip_label):
 		var state: String = tr("%s: READY") % who if partner_ready else tr("%s: SHOPPING") % who
-		var extra: String = ("\n" + _last_buy) if _last_buy != "" else ""
-		_strip_label.text = state + clock + extra
+		SbKit.set_text(_strip_label, state + clock)
+		_strip_label.add_theme_color_override(&"font_color", SbTheme.GOOD if partner_ready else SbTheme.SECONDARY.lightened(0.35))
+	if _strip_buy_label != null and is_instance_valid(_strip_buy_label):
+		SbKit.set_text(_strip_buy_label, _last_buy)
+		_strip_buy_label.visible = _last_buy != ""
 	if _wait_label != null and is_instance_valid(_wait_label):
-		_wait_label.text = (tr("GET READY...") if partner_ready else tr("WAITING FOR %s...") % who) + clock
+		SbKit.set_text(_wait_label, (tr("GET READY...") if partner_ready else tr("WAITING FOR %s...") % who) + clock)

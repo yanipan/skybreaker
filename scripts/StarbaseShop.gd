@@ -1,85 +1,25 @@
 extends CanvasLayer
 class_name StarbaseShop
-## Modal shop overlay opened by Starbase.gd. The player browses and buys multiple
-## items in one visit, then hits LEAVE which closes the shop and emits `closed`.
-## Each Starbase visit is one shopping session — once leaved, that station drifts
-## off and the player must wait for the next one to spawn.
+## Modal shop overlay opened by Starbase.gd (solo) and scripts/net/CoopShop.gd (co-op). The player browses and
+## buys several items in one visit, then LEAVE (or the X) closes the shop and emits `closed`. Each starbase is one
+## shopping session.
 ##
-## Money comes from GameState.money. Items have escalating costs (esp. weapon
-## power-up) and hard caps where appropriate (shield/torpedo capacity/speed/power).
+## MONEY RULE: the money code is unchanged by the 27/11 view rebuild: PRICE_SCALE, _price_for, _base_price_for,
+## _power_price_for_weapon, _weapon_level, _on_buy (checks, Player change, money, telemetry, net, sound, save) and
+## _apply_purchase, plus the scroll guard (_input, _buy_blocked) that stops a swipe from buying. Everything else in
+## this file is the VIEW around them and only reads GameState and the Player.
 ##
-## Items:
-##   - Hull Repair        — refill HP                  flat 30
-##   - Stronger Shield    — +1 max_shield, max 6       220 .. 1400
-##   - Weapon Power Up    — +1 power_level             80 → 140 → 220 → 320 → 450 → ...
-##   - Torpedo Refill     — refill torpedoes to max    flat 60
-##   - Torpedo Bay        — +1 max_torpedoes, max 10   320 .. 2900
-##   - Speed Boost        — +1 speed_tier, max 3       180 / 280 / 420
-##   - Energy Cell        — +20 max_charge             120 (repeatable, raises ceiling)
-##   - Switch Weapon      — cycle Phaser/Beam/Missile  40
+## VIEW (docs/UI_KIT.md): a fixed header (title, close X, the keeper with his speech bubble, the coin counter and a
+## line saying coins are earned by flying), a scrolling grid of item cards (picture, name, one short line, level
+## pips or "LEVEL 3", a BUY button with the coin icon and price), and a fixed footer with LEAVE well below the list.
+## One card is suggested (hull damaged -> repair, else the cheapest affordable upgrade). A purchase is a small
+## ceremony that never blocks a tap: coins fly from the counter to the card, the counter counts down, the pips
+## fill with a pop and the keeper hops. Everything moves through SbKit, so reduce-motion turns it off.
+## Sound hooks (another agent): _feel_purchase, _feel_cannot_afford, _feel_maxed, _feel_shop_open,
+## _feel_shop_leave do the visual part only; the purchase sound is still played by _on_buy.
 
 signal closed
 
-## Cached Orbitron font, looked up at runtime via the Fonts autoload. Going
-## through get_node_or_null instead of the direct `Fonts.HEADLINE` identifier
-## sidesteps a Godot parse-time issue where StarbaseShop.gd was occasionally
-## reporting "Identifier not found: Fonts" before the autoload registry had
-## a chance to wire itself up. Falls back to ThemeDB's default font so the
-## script always loads even if the autoload (or the .ttf) is missing.
-var _headline_font: Font = null
-
-
-func _headline() -> Font:
-	if _headline_font != null:
-		return _headline_font
-	var fonts_node: Node = get_node_or_null("/root/Fonts")
-	if fonts_node != null and "HEADLINE" in fonts_node:
-		_headline_font = fonts_node.HEADLINE
-	else:
-		_headline_font = ThemeDB.fallback_font
-	return _headline_font
-
-
-## Apply consistent dark-cyan chrome to a shop Button across every state.
-## Without this, Godot's default theme renders disabled buttons with a flat
-## gray panel while normal buttons get a different default — the result is
-## the "some buttons gray, some not" mismatch the player saw on MAXED/100%
-## rows. Each state gets its own StyleBoxFlat tinted slightly differently
-## so hover/pressed still feel responsive, but they all share the same
-## border + corner radius so the cards look like one consistent button set.
-func _style_shop_button(b: Button) -> void:
-	var border_col := Color(0.40, 0.85, 1.00, 0.85)
-	var make := func(bg: Color, border: Color) -> StyleBoxFlat:
-		var s := StyleBoxFlat.new()
-		s.bg_color = bg
-		s.border_color = border
-		s.set_border_width_all(2)
-		s.set_corner_radius_all(8)
-		s.content_margin_left = 14
-		s.content_margin_right = 14
-		s.content_margin_top = 8
-		s.content_margin_bottom = 8
-		return s
-	var normal: StyleBoxFlat = make.call(Color(0.06, 0.14, 0.22, 0.92), border_col)
-	var hover: StyleBoxFlat = make.call(Color(0.10, 0.22, 0.32, 0.95), Color(0.55, 0.95, 1.0, 1.0))
-	var pressed: StyleBoxFlat = make.call(Color(0.04, 0.10, 0.16, 0.95), Color(0.30, 0.75, 0.95, 1.0))
-	var disabled: StyleBoxFlat = make.call(Color(0.06, 0.14, 0.22, 0.65), Color(0.40, 0.85, 1.00, 0.45))
-	var focus: StyleBoxFlat = make.call(Color(0, 0, 0, 0), Color(0.70, 1.0, 1.0, 0.9))
-	b.add_theme_stylebox_override("normal", normal)
-	b.add_theme_stylebox_override("hover", hover)
-	b.add_theme_stylebox_override("pressed", pressed)
-	b.add_theme_stylebox_override("disabled", disabled)
-	b.add_theme_stylebox_override("focus", focus)
-	b.add_theme_color_override("font_color", Color(0.90, 0.98, 1.00, 1.0))
-	b.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
-	b.add_theme_color_override("font_pressed_color", Color(0.80, 0.95, 1.0, 1.0))
-	b.add_theme_color_override("font_disabled_color", Color(0.65, 0.78, 0.85, 0.85))
-
-
-# Shop icons. The 8 PNGs live under assets/sprites/shop/ with backgrounds
-# already stripped. NOTE: buymissleweapon.png is missing from Downloads —
-# the weapon_switch row falls back to using the beam icon as a generic
-# "change weapon" visual until the missile asset is provided.
 const TEX_REPAIR := preload("res://assets/sprites/shop/buyhullrepair.png")
 const TEX_SHIELD := preload("res://assets/sprites/shop/buyshieldupgrade.png")
 const TEX_MISSILE := preload("res://assets/sprites/shop/buymissiles.png")
@@ -92,113 +32,131 @@ const TEX_BEAM := preload("res://assets/sprites/shop/buybeamweapons.png")
 const TEX_SIDEKICK := preload("res://assets/sprites/shop/buysidekick.png")
 const TEX_ENERGY := preload("res://assets/sprites/shop/buyenergycell.png")
 
-# Alien trader portraits — cycles through alien1..alien4 as the player buys.
-# The progression makes the trader feel reactive: idle pose → progressively
-# more excited as more credits change hands. Resets when the shop closes.
-const ALIEN_TEXTURES_RAW: Array = [
-	preload("res://assets/sprites/shop/alien1.png"),
-	preload("res://assets/sprites/shop/alien2.png"),
-	preload("res://assets/sprites/shop/alien3.png"),
-	preload("res://assets/sprites/shop/alien4.png"),
+## The keeper. alien1 is the only existing portrait without banknotes or cash piles (alien2..4 throw money and
+## were dropped: parent panel, QUALITY_AUDIT Q-068). keeper_<mood>.png (idle, happy, sorry) replace it when they
+## exist; until then every mood uses alien1 and the mood shows through motion only.
+const KEEPER_FALLBACK := preload("res://assets/sprites/shop/alien1.png")
+const KEEPER_PATH := "res://assets/sprites/shop/keeper_%s.png"
+
+## English title key of every item (also used by CoopShop for the partner line).
+const ITEM_TITLES: Dictionary = {
+	&"repair": "HULL REPAIR", &"shield": "STRONGER SHIELD", &"power_phaser": "PHASER POWER UP",
+	&"power_beam": "BEAM POWER UP", &"power_missile": "MISSILE POWER UP", &"torp_refill": "TORPEDO REFILL",
+	&"torp_bay": "TORPEDO BAY", &"torp_power": "TORPEDO WARHEAD", &"speed": "THRUSTER UPGRADE",
+	&"charge": "ENERGY CELL", &"sidekick": "SIDEKICK",
+}
+## Items in their original order: [kind, one short line a child understands, picture].
+const ITEMS: Array = [
+	[&"repair", "Fixes all damage on your ship.", TEX_REPAIR],
+	[&"shield", "Your shield blocks one more hit.", TEX_SHIELD],
+	[&"power_phaser", "Your phaser hits harder.", TEX_PHASER],
+	[&"power_beam", "Your beam hits harder.", TEX_BEAM],
+	[&"power_missile", "Your missiles hit harder.", TEX_MISSILE],
+	[&"torp_refill", "Fills your torpedoes back up.", TEX_TORP],
+	[&"torp_bay", "Carry one more torpedo.", TEX_TORP_BAY],
+	[&"torp_power", "Bigger torpedo blasts.", TEX_WARHEAD],
+	[&"speed", "Your ship flies faster.", TEX_SPEED],
+	[&"charge", "Your weapons fire for longer.", TEX_ENERGY],
+	[&"sidekick", "A helper ship flies with you.", TEX_SIDEKICK],
 ]
+## Never the suggested item: they are not upgrades.
+const NOT_SUGGESTED: Array[StringName] = [&"repair", &"torp_refill"]
+const COACH_ID := "shop_buy"
+const PIC_H := 150.0
+const BUY_H := 96.0
+const MIN_CARD_W := 320.0
+const MOOD_SEC := 1.4
 
-var player_ref: Node = null
-
-var _root: ColorRect
-var _money_label: Label
-var _msg_label: Label
-var _msg_time_left: float = 0.0
-var _items_root: Container
-
-# Alien trader — sits at the top of the shop panel above the title. Each
-# successful purchase advances the portrait by one (clamped to the last frame).
-var _alien_sprite: TextureRect = null
-var _alien_stage: int = 0
-
-# --- Trader speech bubble ---
-# A small panel anchored to the upper-right of the trader portrait that shows
-# a randomly-picked line of dialog. The line refreshes when the shop opens
-# (greeting), after each successful purchase (thank-you, scaling with how
-# excited the trader is), and when the player tries to buy something they
-# can't afford (broke jab). Bubble + tail are drawn via _SpeechBubble below.
-var _bubble: Control = null
-var _bubble_label: Label = null
-
-# Greetings shown when the shop first opens. One picked at random.
+# Greetings shown when the shop opens. One picked at random.
 const ALIEN_LINES_GREET: Array = [
 	"My favorite customer is back!",
 	"What would you like to buy today?",
-	"Welcome, welcome — fresh stock just landed!",
+	"Welcome, pilot! New parts just landed.",
 	"Ahhh, a discerning pilot. I have just the thing.",
-	"Step right up — credits in, firepower out!",
+	"Good to see you, pilot! Want to upgrade?",
 ]
 
-# Post-purchase lines, one array per trader excitement stage (0..3). The
-# trader gets progressively more thrilled as the credits flow.
+# Post-purchase lines, one array per keeper excitement stage (0..3): ship talk, never wallet or cash talk
+# (parent panel, Q-067).
 const ALIEN_LINES_BUY: Array = [
-	# Stage 0 — first sale, polite
 	[
-		"Yes, of course — only the best prices for you!",
 		"Excellent choice. You won't regret it.",
-		"A wise investment, my friend.",
 		"Pleasure doing business.",
 		"That one's a classic. Tested in three nebulas.",
+		"Your ship looks stronger already!",
+		"Great pick, pilot!",
 	],
-	# Stage 1 — getting interested
 	[
 		"Now THAT is a serious upgrade!",
 		"Ohhh, you have good taste, pilot.",
-		"Two for two — keep them coming!",
-		"My quarterly bonus thanks you.",
+		"Your ship is getting tough!",
+		"Your hull thanks you!",
 		"You and I, we are going to be great friends.",
 	],
-	# Stage 2 — visibly excited
 	[
 		"YES! This is what I'm talking about!",
 		"You're really going for it today, aren't you?",
-		"Three sales! My ancestors are smiling.",
-		"At this rate I can finally retire to Tau Ceti.",
-		"Take it, take it — barely a scratch on it!",
+		"Your ship is shining!",
+		"The enemies will not know what hit them!",
 	],
-	# Stage 3 — over the moon (capped portrait)
 	[
 		"BEST. CUSTOMER. EVER.",
 		"I'm naming my next child after you!",
 		"Stop, stop, you're making me cry happy tears!",
 		"Forget the war, you and I should open a chain!",
-		"I would marry your wallet if it were legal.",
+		"This ship is ready for anything now!",
 	],
 ]
 
-# Lines shown when the player clicks BUY but can't afford it.
+# Not enough coins: say how to get more (Q-029).
 const ALIEN_LINES_BROKE: Array = [
-	"Eh-eh — credits first, friend.",
-	"Come back when the wallet is heavier!",
-	"I take cash, not promises.",
+	"Fly one more sector to earn more coins!",
+	"Collect coins out there, then come back!",
 	"Window shopping is free, my friend.",
-	"That's a 'no' from accounting.",
+	"Not enough coins yet. Keep flying!",
 ]
 
-# Lines shown when the player clicks an item that's already maxed out.
+# The item is already at its top level.
 const ALIEN_LINES_MAXED: Array = [
 	"You already have the best of that one!",
-	"No more upgrades on that — sorry!",
 	"That slot is full, pilot. Try another.",
 	"Even I cannot sell you what you already own!",
 ]
 
-# Cached item buttons so we can refresh prices/labels after each purchase
-## Width of one grid card (half the scroll area minus separation + scrollbar).
-## Item titles are shrunk to fit it on one line — see _fit_item_name.
-var _card_w: float = 0.0
-var _item_rows: Array = []   ## Each: { row, name_label, desc_label, button, kind, get_price, get_label, can_buy }
+var player_ref: Node = null
+## Co-op: room kept free at the top for CoopShop's partner strip. Set before the shop enters the tree.
+var top_reserve: float = 0.0
+
+var _root: Control
+var _money: SbKit.SbCounter
+var _items_root: GridContainer
+var _leave_btn: Button
+var _close_btn: Button
+var _fade: Control
+var _list_box: Control
+
+# The keeper and his speech bubble.
+var _alien_sprite: TextureRect = null
+var _alien_stage: int = 0
+var _bubble: PanelContainer = null
+var _bubble_label: Label = null
+var _keeper_cache: Dictionary = {}
+var _mood_gen: int = 0
+
+var _item_rows: Array = []   ## original item order; each a Dictionary of the card's nodes (see _add_item)
+var _suggested: StringName = &""
+var _pending_msg: String = ""
+var _first_refresh: bool = true
 
 
 func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_ui()
+	_order_cards()
 	_refresh_all()
+	_feel_shop_open()
+	_offer_coach()
 
 
 ## Touch scroll (6/11). Most of the scroll area is buttons (icons + BUY), and a
@@ -272,310 +230,508 @@ func _process(delta: float) -> void:
 	if _scroll != null and _drag_idx == -1 and absf(_fling_v) > 20.0:
 		_scroll_by(_fling_v * delta)
 		_fling_v *= pow(0.04, delta)
-	if _msg_time_left > 0.0:
-		_msg_time_left = max(0.0, _msg_time_left - delta)
-		if _msg_label != null:
-			_msg_label.modulate.a = clamp(_msg_time_left, 0.0, 1.0)
+	if _fade != null and _scroll != null:
+		var vbar: VScrollBar = _scroll.get_v_scroll_bar()
+		_fade.visible = vbar.max_value - vbar.page > float(_scroll.scroll_vertical) + 4.0
 
 
-# --- UI build ---
+# ================================================================ view: build
 
 func _build_ui() -> void:
-	var vp: Vector2 = get_viewport().get_visible_rect().size
-	# Dim background
-	_root = ColorRect.new()
-	# Opaque enough that the gameplay HUD (score / funds / hearts on the
-	# world layer underneath) no longer bleeds through the shop panel.
-	_root.color = Color(0, 0, 0, 0.94)
-	_root.size = vp
+	_root = Control.new()
+	_root.name = "ShopRoot"
+	_root.theme = SbTheme.make_theme()
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_root)
-
-	# Panel — almost full screen so all 8 items have room and the bottom row
-	# isn't clipped on tall mobile viewports.
-	var panel := Panel.new()
-	var panel_w: float = vp.x * 0.94
-	var panel_h: float = vp.y * 0.94
-	panel.size = Vector2(panel_w, panel_h)
-	panel.position = Vector2((vp.x - panel_w) * 0.5, (vp.y - panel_h) * 0.5)
-	panel.process_mode = Node.PROCESS_MODE_ALWAYS
-	_root.add_child(panel)
-
-	# --- Header: title + close button + funds pinned above the banner ---
-	# Title — centered across the full panel width, no longer squeezed by a
-	# corner portrait.
-	var title := Label.new()
-	title.text = tr("★ STARBASE SHOP ★")
-	title.add_theme_font_override("font", _headline())
-	title.add_theme_font_size_override("font_size", 32)
-	title.add_theme_color_override("font_color", Color(0.55, 0.95, 1.0))
-	title.add_theme_color_override("font_outline_color", Color.BLACK)
-	title.add_theme_constant_override("outline_size", 4)
-	title.size = Vector2(panel_w - 120, 44)
-	title.position = Vector2(60, 16)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	panel.add_child(title)
-
-	# Top-right close button — universal "X" so the player always has a visible
-	# escape hatch, even if they can't scroll to the bottom LEAVE button.
-	var close_btn := Button.new()
-	close_btn.text = "✕"
-	close_btn.add_theme_font_size_override("font_size", 32)
-	close_btn.add_theme_color_override("font_color", Color(1.0, 0.55, 0.55))
-	close_btn.size = Vector2(56, 56)
-	close_btn.position = Vector2(panel_w - 68, 12)
-	close_btn.process_mode = Node.PROCESS_MODE_ALWAYS
-	close_btn.pressed.connect(_on_leave)
-	panel.add_child(close_btn)
-
-	# Money display — centered under the title.
-	_money_label = Label.new()
-	_money_label.add_theme_font_override("font", _headline())
-	_money_label.add_theme_font_size_override("font_size", 24)
-	_money_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.10))
-	_money_label.size = Vector2(panel_w - 120, 32)
-	_money_label.position = Vector2(60, 62)
-	_money_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	panel.add_child(_money_label)
-
-	# --- Alien trader banner: full-width hero strip above the products ---
-	# Runs almost edge-to-edge across the panel and stands 280px tall so the
-	# trader has presence instead of hiding in a corner. The banner is a
-	# dark-tinted ColorRect frame with the portrait rendered inside it
-	# centered on the horizon line — gives the shop a proper "you're standing
-	# in front of the alien" vibe. Items scroll starts below it.
-	var banner_y: float = 104.0
-	var banner_h: float = 280.0
-	var banner_frame := ColorRect.new()
-	banner_frame.color = Color(0.03, 0.06, 0.12, 0.85)
-	banner_frame.size = Vector2(panel_w - 60, banner_h)
-	banner_frame.position = Vector2(30, banner_y)
-	panel.add_child(banner_frame)
-	# Subtle neon top/bottom rules to frame the strip.
-	var rule_top := ColorRect.new()
-	rule_top.color = Color(0.55, 0.95, 1.0, 0.55)
-	rule_top.size = Vector2(panel_w - 60, 2)
-	rule_top.position = Vector2(30, banner_y)
-	panel.add_child(rule_top)
-	var rule_bot := ColorRect.new()
-	rule_bot.color = Color(0.55, 0.95, 1.0, 0.55)
-	rule_bot.size = Vector2(panel_w - 60, 2)
-	rule_bot.position = Vector2(30, banner_y + banner_h - 2)
-	panel.add_child(rule_bot)
-
-	_alien_sprite = TextureRect.new()
-	_alien_sprite.texture = _get_alien_texture(0)
-	_alien_sprite.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
-	_alien_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_alien_sprite.size = Vector2(panel_w - 80, banner_h - 16)
-	_alien_sprite.position = Vector2(40, banner_y + 8)
-	_alien_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Force trilinear filtering (the .import generates mipmaps) so the 1024x1024
-	# portrait downscales smoothly into the ~450px banner. Without this the
-	# CanvasLayer's default filter applies and the alien reads as pixelated.
-	_alien_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	panel.add_child(_alien_sprite)
-
-	# --- Trader speech bubble (top-right of the banner) ---
-	# Sits to the upper-right of the trader portrait so it reads like a
-	# comic-book speech balloon. PanelContainer + Label keeps it auto-sized
-	# to the line length, and the bubble itself fades in when it has text.
-	var bubble_w: float = min(360.0, (panel_w - 60) * 0.45)
-	_bubble = PanelContainer.new()
-	_bubble.custom_minimum_size = Vector2(bubble_w, 0)
-	_bubble.position = Vector2(panel_w - bubble_w - 50, banner_y + 20)
-	_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Soft dark-blue bubble with cyan border to match the shop palette
-	var bubble_style := StyleBoxFlat.new()
-	bubble_style.bg_color = Color(0.04, 0.10, 0.18, 0.92)
-	bubble_style.border_color = Color(0.55, 0.95, 1.0, 0.85)
-	bubble_style.set_border_width_all(2)
-	bubble_style.set_corner_radius_all(14)
-	bubble_style.content_margin_left = 14
-	bubble_style.content_margin_right = 14
-	bubble_style.content_margin_top = 10
-	bubble_style.content_margin_bottom = 10
-	bubble_style.shadow_color = Color(0, 0, 0, 0.45)
-	bubble_style.shadow_size = 6
-	_bubble.add_theme_stylebox_override("panel", bubble_style)
-	_bubble_label = Label.new()
-	_bubble_label.add_theme_font_size_override("font_size", 18)
-	_bubble_label.add_theme_color_override("font_color", Color(0.95, 1.0, 1.0))
-	_bubble_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-	_bubble_label.add_theme_constant_override("outline_size", 2)
-	_bubble_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_bubble_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_bubble.add_child(_bubble_label)
-	panel.add_child(_bubble)
-	# Greet the player on shop open with a random welcome line
+	var veil := ColorRect.new()
+	veil.name = "Veil"
+	veil.color = Color(SbTheme.BG, 1.0 - SbTheme.VEIL_SEE_THROUGH)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_STOP
+	_root.add_child(veil)
+	var frame := SbKit.safe_frame(SbTheme.SPACE_M)
+	_root.add_child(frame)
+	var col := VBoxContainer.new()
+	col.name = "Column"
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
+	frame.add_child(col)
+	if top_reserve > 0.0:
+		var keep := Control.new()
+		keep.name = "PartnerStripRoom"
+		keep.custom_minimum_size = Vector2(0, top_reserve)
+		keep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(keep)
+	col.add_child(_build_title_row())
+	col.add_child(_build_keeper_row())
+	col.add_child(_build_list())
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, SbTheme.SPACE_M)
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(gap)
+	var foot := HBoxContainer.new()
+	foot.name = "Footer"
+	foot.alignment = BoxContainer.ALIGNMENT_CENTER
+	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(foot)
+	_leave_btn = SbKit.button(tr("✕  LEAVE STARBASE").replace("✕", "").strip_edges(), "danger")
+	_leave_btn.name = "LeaveButton"
+	_leave_btn.custom_minimum_size.x = 440.0
+	_leave_btn.process_mode = Node.PROCESS_MODE_ALWAYS
+	_leave_btn.pressed.connect(_on_leave)
+	foot.add_child(_leave_btn)
+	for it in ITEMS:
+		_add_item(ITEM_TITLES[it[0]], it[1], it[0], it[2])
+	var back := SbKit.back_catcher()
+	back.back_unhandled.connect(_on_back)
+	add_child(back)
+	_list_box.resized.connect(_relayout)
+	_relayout()
+	# Greet the player with a random welcome line.
 	_say_line(ALIEN_LINES_GREET[randi() % ALIEN_LINES_GREET.size()])
 
-	# Items scroll — starts below the banner. Adds some scroll (expected — the
-	# user wanted the banner to be worth the trade-off) but every row is now
-	# fully visible and nothing overlaps the trader.
-	var items_top: float = banner_y + banner_h + 18.0
-	var items_bot_reserve: float = 180.0
-	# ScrollContainer so all 8 rows are reachable even when the panel can't
-	# fit them all on shorter viewports — the player can flick to scroll.
+
+func _build_title_row() -> Control:
+	var head := HBoxContainer.new()
+	head.name = "TitleRow"
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
+	var pad := Control.new()		# keeps the title centred against the X
+	pad.custom_minimum_size = SbTheme.ICON_BUTTON
+	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_child(pad)
+	var title := SbKit.title(tr("★ STARBASE SHOP ★").replace("★", "").strip_edges(), SbTheme.TITLE)
+	title.name = "ShopTitle"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	_close_btn = SbKit.icon_button("close", "CloseButton")
+	_close_btn.process_mode = Node.PROCESS_MODE_ALWAYS
+	_close_btn.pressed.connect(_on_leave)
+	head.add_child(_close_btn)
+	return head
+
+
+func _build_keeper_row() -> Control:
+	var row := HBoxContainer.new()
+	row.name = "KeeperRow"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
+	_alien_sprite = TextureRect.new()
+	_alien_sprite.name = "Keeper"
+	_alien_sprite.texture = _keeper_tex("idle")
+	_alien_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_alien_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_alien_sprite.custom_minimum_size = Vector2(220, 220)
+	_alien_sprite.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_alien_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# 1024 px portrait drawn at about 190: trilinear (the .import makes mipmaps) so it does not alias.
+	_alien_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	row.add_child(_alien_sprite)
+	var info := VBoxContainer.new()
+	info.name = "Info"
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.add_theme_constant_override(&"separation", 0)
+	row.add_child(info)
+	var money_row := HBoxContainer.new()
+	money_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	money_row.alignment = BoxContainer.ALIGNMENT_END if SbTheme.is_rtl() else BoxContainer.ALIGNMENT_BEGIN
+	info.add_child(money_row)
+	_money = SbKit.counter(GameState.money, "money", SbTheme.HEADING)
+	_money.name = "Coins"
+	money_row.add_child(_money)
+	var note := SbKit.label(tr("Earn coins by flying. Never real money."), SbTheme.SMALL, SbTheme.MUTED, "start", "para")
+	note.name = "CoinsNote"
+	info.add_child(note)
+	_bubble = PanelContainer.new()
+	_bubble.name = "Speech"
+	_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bs := SbKit.panel_style("inset")
+	bs.border_color = SbTheme.SECONDARY
+	bs.set_content_margin_all(SbTheme.SPACE_XS)
+	bs.content_margin_left = SbTheme.SPACE_S
+	bs.content_margin_right = SbTheme.SPACE_S
+	_bubble.add_theme_stylebox_override(&"panel", bs)
+	_bubble_label = SbKit.label("", SbTheme.SMALL, SbTheme.TEXT, "center", "para")
+	_bubble_label.name = "SpeechText"
+	_bubble.add_child(_bubble_label)
+	info.add_child(_bubble)
+	return row
+
+
+func _build_list() -> Control:
+	# The list sits in a plain box so a fade can lie over its bottom edge ("there is more below").
+	_list_box = Control.new()
+	_list_box.name = "ListBox"
+	_list_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_list_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(30, items_top)
-	scroll.size = Vector2(panel_w - 60, panel_h - items_top - items_bot_reserve)
+	scroll.name = "ShopList"
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_card_w = (scroll.size.x - 16.0 - 12.0) * 0.5
+	scroll.follow_focus = false
 	scroll.process_mode = Node.PROCESS_MODE_ALWAYS
 	# Scrolling is done by _input; the container's own drag (emulated mouse)
 	# would double it, so it ignores pointer events. Children still get them.
 	scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(scroll)
+	_style_scrollbar(scroll.get_v_scroll_bar())
+	_list_box.add_child(scroll)
 	_scroll = scroll
-
-	# 2-column GridContainer of "card" tiles. Each tile is a tall column with
-	# a big image at the top and the name + description + buy button stacked
-	# below — much more readable than the old side-by-side icon+text rows.
+	var pad := MarginContainer.new()		# room for card outlines and the press squash
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in [&"margin_left", &"margin_right", &"margin_top", &"margin_bottom"]:
+		pad.add_theme_constant_override(side, SbTheme.SPACE_XS)
+	scroll.add_child(pad)
 	_items_root = GridContainer.new()
+	_items_root.name = "Cards"
 	_items_root.columns = 2
 	_items_root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_items_root.add_theme_constant_override("h_separation", 16)
-	_items_root.add_theme_constant_override("v_separation", 18)
-	scroll.add_child(_items_root)
+	_items_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_items_root.add_theme_constant_override(&"h_separation", SbTheme.SPACE_S)
+	_items_root.add_theme_constant_override(&"v_separation", SbTheme.SPACE_M)
+	pad.add_child(_items_root)
+	var fade := TextureRect.new()
+	fade.name = "MoreBelow"
+	var grad := Gradient.new()
+	grad.set_color(0, Color(SbTheme.BG, 0.0))
+	grad.set_color(1, Color(SbTheme.BG, 1.0 - SbTheme.VEIL_SEE_THROUGH))
+	var gt := GradientTexture2D.new()
+	gt.gradient = grad
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(0, 1)
+	gt.width = 8
+	gt.height = 64
+	fade.texture = gt
+	fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fade.stretch_mode = TextureRect.STRETCH_SCALE
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade.anchor_left = 0.0
+	fade.anchor_right = 1.0
+	fade.anchor_top = 1.0
+	fade.anchor_bottom = 1.0
+	fade.offset_top = -float(SbTheme.SPACE_XL)
+	fade.offset_right = -16.0		# keep the scrollbar clear
+	_list_box.add_child(fade)
+	_fade = fade
+	return _list_box
 
-	_add_item("HULL REPAIR", "Restore the ship to full health.", &"repair", TEX_REPAIR)
-	_add_item("STRONGER SHIELD", "Shield blocks one more hit (+1).", &"shield", TEX_SHIELD)
-	# One power-up button per weapon type. The "switch weapon" button is gone
-	# now that the player can cycle weapons in-flight with middle mouse button.
-	_add_item("PHASER POWER UP", "Boost phaser firepower one tier.", &"power_phaser", TEX_PHASER)
-	_add_item("BEAM POWER UP", "Boost beam firepower one tier.", &"power_beam", TEX_BEAM)
-	_add_item("MISSILE POWER UP", "Boost missile firepower one tier.", &"power_missile", TEX_MISSILE)
-	_add_item("TORPEDO REFILL", "Top up your torpedo bay.", &"torp_refill", TEX_TORP)
-	_add_item("TORPEDO BAY", "Add one torpedo slot (+1 capacity).", &"torp_bay", TEX_TORP_BAY)
-	_add_item("TORPEDO WARHEAD", "Bigger torpedo: wider blast, more damage. 3 levels.", &"torp_power", TEX_WARHEAD)
-	_add_item("THRUSTER UPGRADE", "Move faster — one of three tiers.", &"speed", TEX_SPEED)
-	_add_item("ENERGY CELL", "+40% weapon energy and +15% faster recharge. Up to 8 cells.", &"charge", TEX_ENERGY)
-	_add_item("SIDEKICK", "Hire a wingmate ship. One at a time.", &"sidekick", TEX_SIDEKICK)
 
-	# Status / message line
-	_msg_label = Label.new()
-	_msg_label.add_theme_font_size_override("font_size", 26)
-	_msg_label.add_theme_color_override("font_color", Color(1.0, 0.95, 0.40))
-	_msg_label.size = Vector2(panel_w - 60, 36)
-	_msg_label.position = Vector2(30, panel_h - 130)
-	_msg_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_msg_label.modulate.a = 0.0
-	panel.add_child(_msg_label)
+func _style_scrollbar(vb: VScrollBar) -> void:
+	vb.custom_minimum_size.x = 12.0
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(SbTheme.PANEL, 0.6)
+	track.set_corner_radius_all(6)
+	var grab := StyleBoxFlat.new()
+	grab.bg_color = SbTheme.MUTED
+	grab.set_corner_radius_all(6)
+	vb.add_theme_stylebox_override(&"scroll", track)
+	for st in [&"grabber", &"grabber_highlight", &"grabber_pressed"]:
+		vb.add_theme_stylebox_override(st, grab)
 
-	# Leave button — large, high-contrast, pinned to the bottom of the panel
-	# but not so close to the edge that it could get clipped.
-	var leave := Button.new()
-	leave.text = tr("✕  LEAVE STARBASE")
-	leave.add_theme_font_size_override("font_size", 28)
-	leave.add_theme_color_override("font_color", Color(1.0, 0.95, 0.55))
-	leave.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 0.85))
-	leave.size = Vector2(360, 76)
-	leave.position = Vector2((panel_w - 360) * 0.5, panel_h - 110)
-	leave.process_mode = Node.PROCESS_MODE_ALWAYS
-	leave.pressed.connect(_on_leave)
-	panel.add_child(leave)
+
+## Two cards a row on phones, three when the list is wide enough (tablets).
+func _relayout() -> void:
+	if _items_root == null or _list_box == null:
+		return
+	var w: float = _list_box.size.x
+	var cols: int = 3 if w >= 3.0 * MIN_CARD_W + 2.0 * SbTheme.SPACE_S + 40.0 else 2
+	if _items_root.columns != cols:
+		_items_root.columns = cols
 
 
 func _add_item(item_name: String, item_desc: String, kind: StringName, icon: Texture2D) -> void:
-	# Each item is a vertical "card": big image on top, then name, then desc,
-	# then the BUY button. The whole card sits inside the 2-column grid so two
-	# items appear side-by-side per row instead of one wide row each.
-	var card := VBoxContainer.new()
-	card.add_theme_constant_override("separation", 6)
-	card.process_mode = Node.PROCESS_MODE_ALWAYS
+	var card := SbKit.panel("card")
+	card.name = "ShopCard_%s" % kind
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.alignment = BoxContainer.ALIGNMENT_BEGIN
+	card.process_mode = Node.PROCESS_MODE_ALWAYS
+	var card_style := card.get_theme_stylebox(&"panel") as StyleBoxFlat
+	card_style.set_content_margin_all(SbTheme.SPACE_S)
 	_items_root.add_child(card)
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override(&"separation", SbTheme.SPACE_XS)
+	card.add_child(box)
 
-	# --- Big icon area ---
-	# Holder forces a tall slot so every card lines up regardless of icon
-	# aspect ratio. The TextureButton fills it so the entire image is tappable.
-	var icon_holder := Control.new()
-	# Bumped from 140 → 210. Source PNGs are 1024x1024 so a bigger slot just
-	# pulls more detail out — no resolution loss, the GPU samples a higher
-	# mipmap level. The ScrollContainer below absorbs the extra row height.
-	icon_holder.custom_minimum_size = Vector2(0, 210)
-	icon_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_child(icon_holder)
-
+	# Picture on a flat plate. Tapping it still buys, exactly like before (QUALITY_AUDIT Q-058 is an owner
+	# decision); it squashes while pressed so the tap reads as a button press.
+	var pic := Control.new()
+	pic.name = "Picture"
+	pic.custom_minimum_size = Vector2(0, PIC_H)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(pic)
+	var plate := SbKit.panel("inset")
+	plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pic.add_child(plate)
 	var icon_btn: TextureButton = null
 	if icon != null:
 		icon_btn = TextureButton.new()
+		icon_btn.name = "ShopPic_%s" % kind
 		icon_btn.texture_normal = icon
 		icon_btn.ignore_texture_size = true
 		icon_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		icon_btn.set_anchors_preset(Control.PRESET_FULL_RECT)
+		icon_btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		for side in [SIDE_LEFT, SIDE_TOP]:
+			icon_btn.set_offset(side, SbTheme.SPACE_XS)
+		for side in [SIDE_RIGHT, SIDE_BOTTOM]:
+			icon_btn.set_offset(side, -SbTheme.SPACE_XS)
 		icon_btn.process_mode = Node.PROCESS_MODE_ALWAYS
-		icon_btn.pressed.connect(_on_buy.bind(kind))
-		# Pivot is set to icon_holder center each frame via _refresh_pivots,
-		# but a sane default at build time keeps the bounce centered until then.
-		icon_btn.pivot_offset = Vector2(180, 105)
-		# Trilinear filtering — the source PNGs are 1024x1024 but the holder
-		# is only ~140px tall, so without mipmaps + linear filtering they
-		# alias hard and read as pixelated. Mipmaps are enabled in the
-		# matching .png.import files so the GPU has the smaller LODs to sample.
+		icon_btn.focus_mode = Control.FOCUS_NONE
 		icon_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		icon_holder.add_child(icon_btn)
+		icon_btn.pressed.connect(_on_card_pressed.bind(kind))
+		icon_btn.button_down.connect(_pic_squash.bind(icon_btn, true))
+		icon_btn.button_up.connect(_pic_squash.bind(icon_btn, false))
+		pic.add_child(icon_btn)
+	var tag := _make_tag(tr("GOOD PICK"))
+	tag.name = "GoodPick"
+	tag.visible = false
+	pic.add_child(tag)
 
-	# --- Name (centered, big) ---
-	# Wrap is essential — card width is roughly half the panel and titles
-	# like "STRONGER SHIELD (LVL 2/5)" or "MISSILE POWER UP (LVL 20/20)"
-	# would otherwise overflow off the right edge of the card.
-	var name_label := Label.new()
-	name_label.text = tr(item_name)
-	name_label.add_theme_font_override("font", _headline())
-	name_label.add_theme_font_size_override("font_size", 19)
-	name_label.add_theme_color_override("font_color", Color.WHITE)
-	name_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	name_label.add_theme_constant_override("outline_size", 3)
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# Single line, font shrunk to the card width in _fit_item_name (the old
-	# wrap + clip_text cut "PHASER POWER UP  [LVL 12/25]" off after "[LVL").
-	name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	name_label.custom_minimum_size = Vector2(0, 52)
-	card.add_child(name_label)
+	var name_label := SbKit.label(tr(item_name), SbTheme.BODY, SbTheme.TEXT, "center", "line")
+	name_label.name = "Name"
+	name_label.add_theme_font_override(&"font", SbTheme.strong_font())
+	box.add_child(name_label)
+	var desc_label := SbKit.label(tr(item_desc), SbTheme.SMALL, SbTheme.MUTED, "center", "para")
+	desc_label.name = "Line"
+	box.add_child(desc_label)
 
-	# --- Description (centered, smaller, wraps) ---
-	var desc_label := Label.new()
-	desc_label.text = tr(item_desc)
-	desc_label.add_theme_font_size_override("font_size", 15)
-	desc_label.add_theme_color_override("font_color", Color(0.75, 0.85, 0.95))
-	desc_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	desc_label.custom_minimum_size = Vector2(0, 40)
-	card.add_child(desc_label)
+	var level_row := HBoxContainer.new()
+	level_row.name = "LevelRow"
+	level_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	level_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	level_row.custom_minimum_size.y = 40.0
+	box.add_child(level_row)
+	var pips := _Pips.new()
+	pips.name = "Pips"
+	pips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	level_row.add_child(pips)
+	var level_label := SbKit.label("", SbTheme.SMALL, SbTheme.PRIMARY, "center", "line")
+	level_label.name = "Level"
+	level_label.add_theme_font_override(&"font", SbTheme.strong_font())
+	level_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	level_row.add_child(level_label)
 
-	# --- BUY button below the description ---
-	var button := Button.new()
-	button.text = tr("BUY")
-	button.add_theme_font_override("font", _headline())
-	button.add_theme_font_size_override("font_size", 22)
-	button.custom_minimum_size = Vector2(0, 56)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var push := Control.new()		# BUY sits on the bottom edge of every card in a row
+	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	push.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(push)
+
+	var button: SbKit.SbButton = SbKit.button("", "secondary")
+	button.name = "ShopBuy_%s" % kind
+	button.custom_minimum_size = Vector2(SbTheme.MIN_TOUCH.x, BUY_H)
 	button.process_mode = Node.PROCESS_MODE_ALWAYS
-	# Force a uniform stylebox across normal / hover / pressed / disabled / focus
-	# so MAXED and 100% buttons don't fall back to Godot's gray default disabled
-	# panel — every card button reads with the same dark cyan chrome regardless
-	# of state, only the text/modulate change when unbuyable.
-	_style_shop_button(button)
-	button.pressed.connect(_on_buy.bind(kind))
-	card.add_child(button)
+	button.pressed.connect(_on_card_pressed.bind(kind))
+	box.add_child(button)
+	var inner := VBoxContainer.new()
+	inner.name = "Face"
+	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.alignment = BoxContainer.ALIGNMENT_CENTER
+	inner.add_theme_constant_override(&"separation", 0)
+	inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	inner.offset_left = SbTheme.SPACE_S
+	inner.offset_right = -SbTheme.SPACE_S
+	inner.offset_top = SbTheme.SPACE_XS
+	inner.offset_bottom = -(SbTheme.SPACE_XS + 6)
+	button.add_child(inner)
+	# "NEED 120 MORE" sits on its own line above the price; BUY sits in the price line ("BUY (coin) 255").
+	var word := SbKit.label("", SbTheme.SMALL, SbTheme.WARNING, "center", "line")
+	word.name = "Word"
+	word.add_theme_font_override(&"font", SbTheme.strong_font())
+	inner.add_child(word)
+	var price_row := HBoxContainer.new()
+	price_row.name = "Price"
+	price_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	price_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	price_row.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
+	inner.add_child(price_row)
+	var buy_word := Label.new()
+	buy_word.name = "BuyWord"
+	buy_word.text = tr("BUY")
+	buy_word.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	buy_word.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	buy_word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	buy_word.add_theme_font_override(&"font", SbTheme.strong_font())
+	buy_word.add_theme_font_size_override(&"font_size", SbTheme.BUTTON)
+	price_row.add_child(buy_word)
+	var coin_box := HBoxContainer.new()
+	coin_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	coin_box.add_theme_constant_override(&"separation", SbTheme.SPACE_XS)
+	price_row.add_child(coin_box)
+	coin_box.add_child(SbKit.icon("coin", 34.0))
+	var price_label := Label.new()
+	price_label.name = "Amount"
+	price_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	price_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	price_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	price_label.add_theme_font_override(&"font", SbTheme.strong_font())
+	price_label.add_theme_font_size_override(&"font_size", SbTheme.BODY)
+	coin_box.add_child(price_label)
+	inner.minimum_size_changed.connect(_fit_button.bind(button, inner))
+	button.resized.connect(_on_buy_resized.bind(kind))
+
+	# MAX / FULL / HIRED: a flat status, not a button.
+	var chip := PanelContainer.new()
+	chip.name = "ShopState_%s" % kind
+	chip.custom_minimum_size = Vector2(0, SbTheme.MIN_TOUCH.y)
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cs := SbKit.panel_style("inset")
+	cs.border_color = SbTheme.GOOD
+	cs.set_content_margin_all(SbTheme.SPACE_XS)
+	chip.add_theme_stylebox_override(&"panel", cs)
+	var chip_row := HBoxContainer.new()
+	chip_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	chip_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip_row.add_theme_constant_override(&"separation", SbTheme.SPACE_XS)
+	chip.add_child(chip_row)
+	chip_row.add_child(SbKit.icon("check", 40.0, SbTheme.GOOD))
+	var chip_label := SbKit.label("", SbTheme.BUTTON, SbTheme.GOOD, "center", "line")
+	chip_label.name = "StateWord"
+	chip_label.add_theme_font_override(&"font", SbTheme.strong_font())
+	chip_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chip_row.add_child(chip_label)
+	chip.visible = false
+	box.add_child(chip)
 
 	_item_rows.append({
 		"kind": kind,
+		"card": card,
+		"card_style": card_style,
+		"pic": pic,
+		"tag": tag,
 		"name_label": name_label,
 		"base_name": tr(item_name),
 		"desc_label": desc_label,
+		"pips": pips,
+		"level_label": level_label,
 		"button": button,
+		"word": word,
+		"buy_word": buy_word,
+		"price_label": price_label,
+		"chip": chip,
+		"chip_label": chip_label,
 		"icon_btn": icon_btn,
+		"look": "",
+		"shown": -1,
 	})
 
 
-# --- Pricing / availability ---
+## A small rounded "GOOD PICK" tag in the picture's corner (inside the list, so it scrolls and clips with it).
+func _make_tag(text: String) -> PanelContainer:
+	var tag := PanelContainer.new()
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var s := StyleBoxFlat.new()
+	s.bg_color = SbTheme.GOOD
+	s.set_corner_radius_all(SbTheme.RADIUS)
+	s.set_border_width_all(SbTheme.OUTLINE_W)
+	s.border_color = SbTheme.OUTLINE
+	s.content_margin_left = SbTheme.SPACE_S
+	s.content_margin_right = SbTheme.SPACE_S
+	s.content_margin_top = 2
+	s.content_margin_bottom = 4
+	tag.add_theme_stylebox_override(&"panel", s)
+	var l := SbKit.label(text, SbTheme.SMALL, SbTheme.OUTLINE, "center", "line")
+	l.add_theme_font_override(&"font", SbTheme.strong_font())
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	tag.add_child(l)
+	tag.position = Vector2(SbTheme.SPACE_XS, SbTheme.SPACE_XS)
+	tag.resized.connect(func() -> void: tag.size = tag.get_combined_minimum_size())
+	return tag
+
+
+func _on_buy_resized(kind: StringName) -> void:
+	var row: Dictionary = _row(kind)
+	if not row.is_empty() and row["look"] != "need" and row["look"] != "max" and row["look"] != "":
+		_fit_buy_row(row, _price_for(kind))
+
+
+func _fit_button(button: Button, inner: Control) -> void:
+	if not is_instance_valid(button) or not is_instance_valid(inner):
+		return
+	button.custom_minimum_size.y = maxf(BUY_H, inner.get_combined_minimum_size().y + SbTheme.SPACE_XS * 2.0 + 6.0)
+
+
+## Order once when the shop opens (never after, so nothing moves under a finger): the suggested card, then what
+## the player can buy, then what costs too much, then what is already full. Nothing is hidden.
+func _order_cards() -> void:
+	_suggested = _suggest_kind()
+	var order: Array = []
+	for i in _item_rows.size():
+		var row: Dictionary = _item_rows[i]
+		var price: int = _price_for(row["kind"])
+		var group: int = 1
+		if row["kind"] == _suggested:
+			group = 0
+		elif price < 0:
+			group = 3
+		elif GameState.money < price:
+			group = 2
+		order.append([group, i, row["card"]])
+	order.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	for j in order.size():
+		_items_root.move_child(order[j][2] as Node, j)
+
+
+## Safe Player read (a freed ship would make a typed assignment fail).
+func _player() -> Player:
+	if player_ref == null or not is_instance_valid(player_ref):
+		return null
+	return player_ref as Player
+
+
+## One suggested item from simple facts: hull damaged -> repair (when affordable); else the cheapest affordable
+## upgrade. &"" when nothing can be bought.
+func _suggest_kind() -> StringName:
+	var p: Player = _player()
+	if p != null and p.hp < p.max_hp:
+		var rp: int = _price_for(&"repair")
+		if rp >= 0 and GameState.money >= rp:
+			return &"repair"
+	var best: StringName = &""
+	var best_price: int = 1 << 30
+	for row in _item_rows:
+		var kind: StringName = row["kind"]
+		if NOT_SUGGESTED.has(kind):
+			continue
+		var price: int = _price_for(kind)
+		if price >= 0 and GameState.money >= price and price < best_price:
+			best = kind
+			best_price = price
+	return best
+
+
+## What the level row shows for `kind`: {mode: "pips" | "level" | "bar" | "none", have, cap}.
+func _level_info(kind: StringName) -> Dictionary:
+	var p: Player = _player()
+	if p == null:
+		return {"mode": "none", "have": 0, "cap": 0}
+	match kind:
+		&"repair":
+			return {"mode": "bar", "have": p.hp, "cap": maxi(1, p.max_hp)}
+		&"shield":
+			return {"mode": "pips", "have": p.max_shield, "cap": 6}
+		&"power_phaser":
+			return {"mode": "level", "have": _weapon_level(p, 0), "cap": p.max_power_level}
+		&"power_beam":
+			return {"mode": "level", "have": _weapon_level(p, 1), "cap": p.max_power_level}
+		&"power_missile":
+			return {"mode": "level", "have": _weapon_level(p, 2), "cap": p.max_power_level}
+		&"torp_refill":
+			return {"mode": "pips", "have": p.torpedo_count, "cap": p.max_torpedoes}
+		&"torp_bay":
+			return {"mode": "pips", "have": p.max_torpedoes, "cap": Player.TORPEDO_CAP}
+		&"torp_power":
+			return {"mode": "pips", "have": p.torpedo_tier, "cap": Player.TORPEDO_TIER_MAX}
+		&"speed":
+			return {"mode": "pips", "have": p.speed_tier, "cap": 3}
+		&"charge":
+			return {"mode": "pips", "have": p.energy_cells_bought, "cap": Player.ENERGY_CELL_MAX}
+	return {"mode": "none", "have": 0, "cap": 0}
+
+
+# ================================================================ pricing (unchanged money code)
 
 ## 20/11: every upgrade costs 15% more (rounded to 5). Yaniv's playtest: buying
 ## felt too easy, and recorded runs end sectors 16 to 20 with 14,000 to 38,000
@@ -690,74 +846,136 @@ func _power_price_for_weapon(p: Player, weapon: int) -> int:
 	return 1035 + (pl - 5) * 415
 
 
-# --- Refresh button labels/colors after each purchase ---
 
+# ================================================================ view: refresh
+
+## Brings every card, the coin counter and the suggestion up to date. Called on open and after every purchase.
 func _refresh_all() -> void:
-	_money_label.text = tr("FUNDS: $%d") % GameState.money
+	if _money != null:
+		_money.set_value(GameState.money, not _first_refresh)
+	_suggested = _suggest_kind()
 	for row in _item_rows:
 		var kind: StringName = row["kind"]
 		var price: int = _price_for(kind)
-		var btn: Button = row["button"]
-		var name_label: Label = row["name_label"]
-		var icon_btn: TextureButton = row.get("icon_btn")
-		# Append a "level x/y" suffix where it makes sense
-		var p: Player = player_ref as Player
-		var suffix: String = ""
-		if p != null:
-			match kind:
-				&"shield":
-					suffix = "  " + tr("[LVL %d/%d]") % [p.max_shield, 6]
-				&"power_phaser":
-					suffix = "  " + tr("[LVL %d/%d]") % [_weapon_level(p, 0), p.max_power_level]
-				&"power_beam":
-					suffix = "  " + tr("[LVL %d/%d]") % [_weapon_level(p, 1), p.max_power_level]
-				&"power_missile":
-					suffix = "  " + tr("[LVL %d/%d]") % [_weapon_level(p, 2), p.max_power_level]
-				&"torp_bay":
-					suffix = "  [%d/%d]" % [p.max_torpedoes, Player.TORPEDO_CAP]
-				&"torp_power":
-					suffix = "  " + tr("[LVL %d/%d]") % [p.torpedo_tier, Player.TORPEDO_TIER_MAX]
-				&"speed":
-					suffix = "  " + tr("[TIER %d/%d]") % [p.speed_tier, 3]
-				&"charge":
-					suffix = "  [%d/%d]" % [p.energy_cells_bought, Player.ENERGY_CELL_MAX]
-		var base_text: String = row.get("base_name", name_label.text.split("  [")[0])
-		name_label.text = base_text + suffix
-		_fit_item_name(name_label)
+		var look: String = "buy"
 		if price < 0:
-			# Friendlier per-row labels instead of the generic MAXED
-			if kind == &"repair":
-				btn.text = "100%"
-			elif kind == &"sidekick":
-				btn.text = tr("HIRED")
-			else:
-				btn.text = tr("MAXED")
-			btn.disabled = true
+			look = "max"
 		elif GameState.money < price:
-			btn.text = "$%d" % price
-			btn.disabled = true
-		else:
-			btn.text = tr("BUY  $%d") % price
-			btn.disabled = false
-		# Mirror enabled state on the icon button + dim the icon when locked
+			look = "need"
+		elif kind == _suggested:
+			look = "suggest"
+		_set_look(row, look, price)
+		_set_level(row)
+		var picked: bool = kind == _suggested
+		(row["tag"] as Control).visible = picked
+		var cs: StyleBoxFlat = row["card_style"]
+		cs.border_color = SbTheme.PRIMARY if picked else SbTheme.OUTLINE
+		var icon_btn: TextureButton = row.get("icon_btn")
 		if icon_btn != null:
-			icon_btn.disabled = btn.disabled
-			icon_btn.modulate = Color(0.45, 0.45, 0.5, 0.7) if btn.disabled else Color(1, 1, 1, 1)
+			icon_btn.modulate = Color(1, 1, 1, 0.75) if look == "max" else Color.WHITE
+	_first_refresh = false
 
 
-## Shrink an item title's font (base 19, floor 11) so the whole string,
-## level suffix included, fits on one line inside its card.
-func _fit_item_name(label: Label) -> void:
-	var base_size: int = 19
-	var font_size: int = base_size
-	if _card_w > 0.0:
-		var w: float = _headline().get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, base_size).x + 6.0
-		if w > _card_w * 0.96:
-			font_size = max(11, int(floor(base_size * _card_w * 0.96 / w)))
-	label.add_theme_font_size_override("font_size", font_size)
+## The BUY button (or the status chip) of one card. look: "suggest" (the one yellow BUY), "buy", "need"
+## (stays readable and says how many coins are missing), "max" (FULL / HIRED / MAXED status, not a button).
+func _set_look(row: Dictionary, look: String, price: int) -> void:
+	var btn: SbKit.SbButton = row["button"]
+	var chip: Control = row["chip"]
+	row["look"] = look
+	btn.visible = look != "max"
+	chip.visible = look == "max"
+	if look == "max":
+		var kind: StringName = row["kind"]
+		var word: String = tr("MAXED")
+		if kind == &"repair":
+			word = tr("FULL")
+		elif kind == &"sidekick":
+			word = tr("HIRED")
+		SbKit.set_text(row["chip_label"], word)
+		return
+	var bkind: String = "secondary"
+	if look == "suggest":
+		bkind = "primary"
+	elif look == "need":
+		bkind = "quiet"
+	if btn.kind != bkind:
+		btn.kind = bkind
+		for state in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+			btn.add_theme_stylebox_override(StringName(state), SbKit.button_style(bkind, state))
+		btn.queue_redraw()
+	var fg: Color = SbTheme.OUTLINE if bkind == "primary" else SbTheme.TEXT
+	var word_label: Label = row["word"]
+	var buy_word: Label = row["buy_word"]
+	var price_label: Label = row["price_label"]
+	word_label.visible = look == "need"
+	buy_word.visible = look != "need"
+	if look == "need":
+		SbKit.set_text(word_label, tr("NEED %s MORE") % SbKit.fmt_int(price - GameState.money))
+		_color(price_label, SbTheme.MONEY, true)
+	else:
+		_color(buy_word, fg, bkind != "primary")
+		_color(price_label, fg, bkind != "primary")
+		_fit_buy_row(row, price)
+	price_label.text = SbKit.fmt_int(price)
 
 
-# --- Purchase handling ---
+## "BUY (coin) 1,035" on one line: the words shrink together down to SMALL if a language makes them too wide.
+func _fit_buy_row(row: Dictionary, price: int) -> void:
+	var btn: Control = row["button"]
+	var buy_word: Label = row["buy_word"]
+	var price_label: Label = row["price_label"]
+	var room: float = btn.size.x - 2.0 * SbTheme.SPACE_S - 34.0 - SbTheme.SPACE_S - SbTheme.SPACE_XS - 2.0 * SbTheme.TEXT_OUTLINE
+	var f: Font = SbTheme.strong_font()
+	var px: int = SbTheme.BUTTON
+	while px > SbTheme.SMALL and room > 0.0 and f.get_string_size(buy_word.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x \
+			+ f.get_string_size(SbKit.fmt_int(price), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+		px = SbTheme.smaller(px)
+	buy_word.add_theme_font_size_override(&"font_size", px)
+	price_label.add_theme_font_size_override(&"font_size", px)
+
+
+func _color(l: Label, c: Color, outlined: bool) -> void:
+	l.add_theme_color_override(&"font_color", c)
+	l.add_theme_constant_override(&"outline_size", SbTheme.TEXT_OUTLINE if outlined else 0)
+
+
+func _set_level(row: Dictionary) -> void:
+	var info: Dictionary = _level_info(row["kind"])
+	var pips: _Pips = row["pips"]
+	var level_label: Label = row["level_label"]
+	var mode: String = info["mode"]
+	var have: int = int(info["have"])
+	pips.visible = mode == "pips" or mode == "bar"
+	level_label.visible = mode == "level"
+	if pips.visible:
+		pips.set_state(mode, have, int(info["cap"]))
+	if level_label.visible:
+		SbKit.set_text(level_label, tr("LEVEL %d") % have)
+	var before: int = int(row["shown"])
+	row["shown"] = have
+	if before >= 0 and have > before and not _first_refresh:
+		if mode == "pips":
+			pips.pop_at(have - 1)
+		elif mode == "level":
+			SbKit.bump(level_label, 0.35)
+		elif mode == "bar":
+			SbKit.bump(pips, 0.1)
+
+
+# ================================================================ purchase handling (unchanged money code)
+
+## BUY and the picture both come here. The money path is _on_buy, untouched; this only adds the visual answer.
+func _on_card_pressed(kind: StringName) -> void:
+	if _buy_blocked():
+		return
+	var price: int = _price_for(kind)
+	var money_before: int = GameState.money
+	_on_buy(kind)
+	if price < 0:
+		_feel_maxed(kind)
+	elif money_before < price:
+		_feel_cannot_afford(kind)
+
 
 func _on_buy(kind: StringName) -> void:
 	# A swipe that started on a card is a scroll, not a purchase.
@@ -796,9 +1014,7 @@ func _on_buy(kind: StringName) -> void:
 	_refresh_all()
 
 
-## Set the trader's speech bubble text. Hides the bubble entirely if line
-## is empty. A tiny pop-tween makes the bubble feel like fresh dialog instead
-## of a static label.
+## The keeper's speech bubble. An empty line hides it.
 func _say_line(line: String) -> void:
 	if _bubble == null or _bubble_label == null:
 		return
@@ -806,60 +1022,19 @@ func _say_line(line: String) -> void:
 		_bubble.visible = false
 		return
 	_bubble.visible = true
-	_bubble_label.text = tr(line)
-	_bubble.pivot_offset = _bubble.size * 0.5
-	_bubble.scale = Vector2(0.85, 0.85)
-	_bubble.modulate.a = 0.0
-	var tw := create_tween()
-	tw.set_parallel(true)
-	tw.set_ease(Tween.EASE_OUT)
-	tw.set_trans(Tween.TRANS_BACK)
-	tw.tween_property(_bubble, "scale", Vector2.ONE, 0.20)
-	tw.tween_property(_bubble, "modulate:a", 1.0, 0.18)
+	SbKit.set_text(_bubble_label, tr(line))
+	SbKit.pop_in(_bubble, 0.0, 0.92, 0.18)
 
 
-## Returns the Nth alien portrait. The PNGs ship with the background already
-## keyed out to alpha (scripts/tools/strip_backgrounds.gd) and their .import
-## files generate mipmaps for the downscaled banner.
-func _get_alien_texture(stage: int) -> Texture2D:
-	if stage < 0 or stage >= ALIEN_TEXTURES_RAW.size():
-		return null
-	return ALIEN_TEXTURES_RAW[stage]
-
-## Advance the trader portrait one frame, capped at the last image. Each
-## purchase makes the alien progressively more excited about your business.
+## One step more excited per purchase (the line pool in _on_buy), and the keeper hops.
 func _advance_alien() -> void:
-	if _alien_sprite == null:
-		return
-	_alien_stage = min(ALIEN_TEXTURES_RAW.size() - 1, _alien_stage + 1)
-	_alien_sprite.texture = _get_alien_texture(_alien_stage)
-	# Tiny pop animation so the change reads as a reaction.
-	_alien_sprite.pivot_offset = _alien_sprite.size * 0.5
-	_alien_sprite.scale = Vector2.ONE
-	var tw := create_tween()
-	tw.set_ease(Tween.EASE_OUT)
-	tw.set_trans(Tween.TRANS_BACK)
-	tw.tween_property(_alien_sprite, "scale", Vector2(1.15, 1.15), 0.10)
-	tw.tween_property(_alien_sprite, "scale", Vector2(1.0, 1.0), 0.18)
+	_alien_stage = mini(ALIEN_LINES_BUY.size() - 1, _alien_stage + 1)
+	_set_keeper_mood("happy")
 
 
-## Tween scale-bounce on the row's icon so the click reads as a satisfying
-## confirmation. Uses pivot_offset set in _add_item so it scales around center.
+## Called by _on_buy right after a purchase: the visual ceremony.
 func _bounce_icon(kind: StringName) -> void:
-	for row in _item_rows:
-		if row["kind"] != kind:
-			continue
-		var icon_btn: TextureButton = row.get("icon_btn")
-		if icon_btn == null:
-			return
-		icon_btn.pivot_offset = icon_btn.size * 0.5
-		icon_btn.scale = Vector2.ONE
-		var tw := create_tween()
-		tw.set_ease(Tween.EASE_OUT)
-		tw.set_trans(Tween.TRANS_BACK)
-		tw.tween_property(icon_btn, "scale", Vector2(1.25, 1.25), 0.10)
-		tw.tween_property(icon_btn, "scale", Vector2(1.0, 1.0), 0.18)
-		return
+	_feel_purchase(kind)
 
 
 func _apply_purchase(kind: StringName) -> bool:
@@ -916,15 +1091,321 @@ func _apply_purchase(kind: StringName) -> bool:
 	return true
 
 
-func _show_message(text: String, color: Color) -> void:
-	if _msg_label == null:
-		return
-	_msg_label.text = text
-	_msg_label.add_theme_color_override("font_color", color)
-	_msg_label.modulate.a = 1.0
-	_msg_time_left = 1.6
+## _on_buy announces the purchase here; the word is shown on the bought card by _feel_purchase.
+func _show_message(text: String, _color_unused: Color) -> void:
+	_pending_msg = text
 
 
 func _on_leave() -> void:
+	_feel_shop_leave()
 	closed.emit()
 	queue_free()
+
+
+## Android back / Escape: never leaves (leaving starts the countdown). It closes the guide if one is up,
+## else points at LEAVE.
+func _on_back() -> void:
+	if SbCoach.is_up():
+		SbCoach.dismiss_all()
+		return
+	SbKit.bump(_leave_btn, 0.12)
+
+
+# ================================================================ feel (visual part; sound hooks for the audio pass)
+
+func _feel_shop_open() -> void:
+	var first: Array = [_alien_sprite, _bubble]
+	for i in mini(6, _items_root.get_child_count()):
+		first.append(_items_root.get_child(i))
+	SbKit.arrive(first)
+
+
+## The shop frees itself in the same frame, so there is nothing left to animate: hook for the leave sound.
+func _feel_shop_leave() -> void:
+	pass
+
+
+func _feel_purchase(kind: StringName) -> void:
+	var row: Dictionary = _row(kind)
+	if row.is_empty():
+		return
+	var pic: Control = row["pic"]
+	if _money != null and is_instance_valid(_money):
+		SbKit.fly_to(_money.get_global_rect().get_center(), pic, "coin", 5)
+	SbKit.bump(row["card"], 0.05)
+	_pop_word(row, _pending_msg if _pending_msg != "" else tr("PURCHASED!"))
+	_pending_msg = ""
+
+
+func _feel_cannot_afford(kind: StringName = &"") -> void:
+	var row: Dictionary = _row(kind)
+	if not row.is_empty():
+		SbKit.wiggle(row["button"])
+	if _money != null:
+		SbKit.wiggle(_money)
+		_tint(_money, SbTheme.WARNING)
+	_set_keeper_mood("sorry")
+
+
+func _feel_maxed(kind: StringName = &"") -> void:
+	var row: Dictionary = _row(kind)
+	if not row.is_empty():
+		SbKit.bump(row["chip"], 0.08)
+	_set_keeper_mood("sorry")
+
+
+func _row(kind: StringName) -> Dictionary:
+	for row in _item_rows:
+		if row["kind"] == kind:
+			return row
+	return {}
+
+
+## "PURCHASED!" pops up on the bought card's picture and fades. Never takes taps.
+func _pop_word(row: Dictionary, text: String) -> void:
+	var pic: Control = row["pic"]
+	if pic.has_meta(&"_word"):
+		var old: Variant = pic.get_meta(&"_word")
+		if is_instance_valid(old):
+			(old as Node).queue_free()
+	# A green ribbon with dark text across the picture: readable on any icon art.
+	var l := PanelContainer.new()
+	l.name = "Bought"
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var st := StyleBoxFlat.new()
+	st.bg_color = SbTheme.GOOD
+	st.set_corner_radius_all(SbTheme.RADIUS)
+	st.set_border_width_all(SbTheme.OUTLINE_W)
+	st.border_color = SbTheme.OUTLINE
+	st.set_content_margin_all(SbTheme.SPACE_XS)
+	l.add_theme_stylebox_override(&"panel", st)
+	var word := SbKit.label(text, SbTheme.BUTTON, SbTheme.OUTLINE, "center", "line")
+	word.add_theme_font_override(&"font", SbTheme.strong_font())
+	l.add_child(word)
+	l.anchor_left = 0.0
+	l.anchor_right = 1.0
+	l.anchor_top = 0.5
+	l.anchor_bottom = 0.5
+	l.offset_left = SbTheme.SPACE_XS
+	l.offset_right = -SbTheme.SPACE_XS
+	l.offset_top = -32.0
+	l.offset_bottom = 32.0
+	pic.add_child(l)
+	pic.set_meta(&"_word", l)
+	SbKit.pop_in(l, 0.0, 0.5, SbTheme.POP_SEC)
+	var tw := SbKit.tween(l)
+	if tw == null:
+		get_tree().create_timer(SbTheme.TOAST_SEC * 0.6, true, false, true).timeout.connect(l.queue_free)
+		return
+	tw.tween_interval(0.9)
+	tw.tween_property(l, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(l.queue_free)
+
+
+## A short colour flash on a control (not motion: kept with reduce-motion, ends by timer).
+func _tint(c: CanvasItem, col: Color) -> void:
+	c.modulate = col.lightened(0.3)
+	var tw := SbKit.tween(c)
+	if tw == null:
+		get_tree().create_timer(0.35, true, false, true).timeout.connect(_untint.bind(weakref(c)))
+		return
+	tw.tween_property(c, "modulate", Color.WHITE, 0.35)
+
+
+func _untint(ref: WeakRef) -> void:
+	var c: Variant = ref.get_ref()
+	if c != null and is_instance_valid(c):
+		(c as CanvasItem).modulate = Color.WHITE
+
+
+func _pic_squash(b: Control, down: bool) -> void:
+	if not is_instance_valid(b):
+		return
+	SbKit._stop(b, &"_sb_press")
+	b.pivot_offset = b.size * 0.5
+	var tw := SbKit.tween(b)
+	if tw == null:
+		b.scale = Vector2.ONE
+		return
+	b.set_meta(&"_sb_press", tw)
+	if down:
+		tw.tween_property(b, "scale", Vector2.ONE * SbTheme.PRESS_SQUASH, SbTheme.PRESS_SEC)
+	else:
+		tw.tween_property(b, "scale", Vector2.ONE, SbTheme.RELEASE_SEC).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+# ================================================================ the keeper
+
+func _keeper_tex(mood: String) -> Texture2D:
+	if _keeper_cache.has(mood):
+		return _keeper_cache[mood]
+	var tex: Texture2D = KEEPER_FALLBACK
+	var path: String = KEEPER_PATH % mood
+	if ResourceLoader.exists(path):
+		var t: Variant = load(path)
+		if t is Texture2D:
+			tex = t
+	_keeper_cache[mood] = tex
+	return tex
+
+
+func _mood_over(gen: int) -> void:
+	if gen == _mood_gen and _alien_sprite != null and is_instance_valid(_alien_sprite):
+		_alien_sprite.texture = _keeper_tex("idle")
+
+
+## idle, happy (a hop) or sorry (a head shake). happy and sorry fall back to idle after MOOD_SEC.
+func _set_keeper_mood(mood: String) -> void:
+	if _alien_sprite == null or not is_instance_valid(_alien_sprite):
+		return
+	_alien_sprite.texture = _keeper_tex(mood)
+	_mood_gen += 1
+	var gen: int = _mood_gen
+	if mood != "idle" and is_inside_tree():
+		get_tree().create_timer(MOOD_SEC, true, false, true).timeout.connect(_mood_over.bind(gen))
+	var k := _alien_sprite
+	SbKit._stop(k, &"_mood")
+	k.scale = Vector2.ONE
+	k.rotation = 0.0
+	var tw := SbKit.tween(k)
+	if tw == null:
+		return
+	k.set_meta(&"_mood", tw)
+	k.pivot_offset = Vector2(k.size.x * 0.5, k.size.y)
+	if mood == "happy":
+		tw.tween_property(k, "scale", Vector2(1.1, 0.9), 0.07)
+		tw.tween_property(k, "scale", Vector2(0.94, 1.12), 0.1)
+		tw.tween_property(k, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	elif mood == "sorry":
+		for r in [-0.07, 0.06, -0.035, 0.0]:
+			tw.tween_property(k, "rotation", r, 0.07)
+
+
+# ================================================================ first-visit guide
+
+func _offer_coach() -> void:
+	if not is_inside_tree():
+		return
+	get_tree().create_timer(0.9, true, false, true).timeout.connect(_try_coach)
+
+
+## "TAP BUY TO UPGRADE YOUR SHIP" once, on the BUY of the suggested card. SbCoach itself refuses to show while the
+## tree is paused and the shop always pauses it, so this uses _ShopCoach (same bubble, same rules otherwise:
+## Tips switch, seen once, one at a time, the session budget).
+func _try_coach() -> void:
+	if not is_inside_tree() or _root == null:
+		return
+	if not SbPrefs.tips_on() or SbPrefs.is_seen(COACH_ID) or SbCoach.is_up():
+		return
+	if SbCoach.session_new >= SbCoach.MAX_NEW_PER_SESSION or SbCoach.modal_up(get_tree()):
+		return
+	var target: Control = null
+	var list_rect: Rect2 = _scroll.get_global_rect()
+	for row in _item_rows:
+		var b: Control = row["button"]
+		var look: String = row["look"]
+		if (look == "suggest" or (target == null and look == "buy")) and b.is_visible_in_tree() \
+				and list_rect.encloses(b.get_global_rect()):
+			target = b
+			if look == "suggest":
+				break
+	if target == null or not SbCoach._target_ok(target):
+		return
+	var c := _ShopCoach.new()
+	c.target = target
+	c.guide_id = COACH_ID
+	c._text = tr("TAP BUY TO UPGRADE YOUR SHIP")
+	c.opts = {"action": (target as BaseButton).pressed}
+	SbCoach.session_new += 1
+	SbCoach._current = c
+	_root.add_child(c)
+
+
+## SbCoach that keeps showing while the shop holds the pause (everything else as SbCoach).
+class _ShopCoach extends SbCoach:
+	func _process(delta: float) -> void:
+		if _closing:
+			return
+		_age += delta
+		if target != null and not SbCoach._target_ok(target):
+			close("target_gone")
+			return
+		if SbCoach.in_cutscene(get_tree()) or SbCoach.modal_up(get_tree()):
+			close("interrupted")
+			return
+		if _age >= float(opts.get("timeout", TIMEOUT_SEC)):
+			close("timeout")
+			return
+		_layout()
+		queue_redraw()
+
+
+# ================================================================ level pips
+
+## Filled / empty dots for a level out of a small cap (pips), or a hull bar (bar). Fills from the start side
+## (right in Hebrew / Arabic). pop_at(i) makes one dot pop when it fills.
+class _Pips extends Control:
+	var mode := "pips"
+	var have := 0
+	var cap := 0
+	var _pop_i := -1
+	var _pop := 0.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		custom_minimum_size = Vector2(0, 40)
+
+	func set_state(m: String, h: int, c: int) -> void:
+		mode = m
+		have = h
+		cap = maxi(1, c)
+		queue_redraw()
+
+	func pop_at(i: int) -> void:
+		_pop_i = i
+		var tw := SbKit.tween(self)
+		if tw == null:
+			_pop = 0.0
+			return
+		tw.tween_method(_set_pop, 1.0, 0.0, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+	func _set_pop(v: float) -> void:
+		_pop = v
+		queue_redraw()
+
+	func _draw() -> void:
+		var rtl := SbTheme.is_rtl()
+		if mode == "bar":
+			var w := minf(size.x, 260.0)
+			var r := Rect2(Vector2((size.x - w) * 0.5, size.y * 0.5 - 11.0), Vector2(w, 22.0))
+			var back := StyleBoxFlat.new()
+			back.bg_color = SbTheme.BG
+			back.set_corner_radius_all(11)
+			back.set_border_width_all(3)
+			back.border_color = SbTheme.OUTLINE
+			draw_style_box(back, r)
+			var f := clampf(float(have) / float(cap), 0.0, 1.0)
+			if f > 0.0:
+				var fill := StyleBoxFlat.new()
+				fill.bg_color = SbTheme.GOOD if f >= 0.5 else (SbTheme.WARNING if f >= 0.25 else SbTheme.DANGER)
+				fill.set_corner_radius_all(8)
+				var fw := (w - 6.0) * f
+				var fx := r.position.x + 3.0 + ((w - 6.0 - fw) if rtl else 0.0)
+				draw_style_box(fill, Rect2(Vector2(fx, r.position.y + 3.0), Vector2(fw, 16.0)))
+			return
+		var gap := 8.0
+		var d := minf(26.0, (size.x - gap * float(cap - 1)) / float(cap))
+		var total := d * float(cap) + gap * float(cap - 1)
+		var x0 := (size.x - total) * 0.5 + d * 0.5
+		for i in cap:
+			var slot := (cap - 1 - i) if rtl else i
+			var c := Vector2(x0 + float(slot) * (d + gap), size.y * 0.5)
+			var rad := d * 0.5
+			if i == _pop_i and _pop > 0.0:
+				rad *= 1.0 + 0.6 * _pop
+			draw_circle(c, rad + 2.0, SbTheme.OUTLINE)
+			if i < have:
+				draw_circle(c, rad - 1.0, SbTheme.GOOD)
+				draw_circle(c + Vector2(-rad * 0.25, -rad * 0.3), rad * 0.28, SbTheme.GOOD.lightened(0.45))
+			else:
+				draw_circle(c, rad - 1.0, SbTheme.BG.lerp(SbTheme.PANEL, 0.5))
