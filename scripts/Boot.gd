@@ -29,8 +29,16 @@ class_name Boot
 ## The loader UI lives under _loader_root (alpha 0 during the splash) and
 ## fades in as the splash fades out.
 ## The scene switch waits for both the load AND the end of the splash.
+##
+## Title splash (27/11/2026, docs/SPLASH.md): when the publisher splash starts to fade, SplashTitle
+## (scripts/SplashTitle.gd, loaded on a worker thread with its art and sting from the first frame) is put on the
+## root above Boot. It plays the full, short or calm version, ends on the start screen's key art and stays on
+## top while Boot switches to the start screen underneath, then glides to the menu and frees itself. The menu
+## music starts at that hand-over (it is stopped at boot so it never plays under the sting). If the title
+## splash cannot load, Boot falls back to the loader as before.
 
 const START_SCENE_PATH: String = "res://scenes/main/StartScreen.tscn"
+const TITLE_SCRIPT_PATH: String = "res://scripts/SplashTitle.gd"
 const LOGO_PATH: String = "res://assets/sprites/ui/gamelogo.png"
 ## The emblem sits in the middle band of its 1024x1024 image: only that band is drawn.
 const LOGO_REGION := Rect2(0, 176, 1024, 672)
@@ -78,6 +86,9 @@ var _hold_skipped: bool = false
 ## 1.0, or 0.0 with reduce motion (SbPrefs).
 var _motion: float = 1.0
 var _presents_y: float = 0.0
+## Title splash: wanted until its script fails to load; the node once it is on the root.
+var _title_wanted: bool = true
+var _title: Node = null
 
 
 func _ready() -> void:
@@ -99,6 +110,7 @@ func _ready() -> void:
 				return
 	_viewport_size = get_viewport_rect().size
 	_motion = 0.0 if SbPrefs.reduce_motion() else 1.0
+	_hush_boot_music.call_deferred()
 	_build_bg()
 	_spawn_stars()
 	_build_splash()
@@ -111,6 +123,8 @@ func _ready() -> void:
 func _start_load() -> void:
 	_load_started = true
 	ResourceLoader.load_threaded_request(START_SCENE_PATH)
+	if ResourceLoader.load_threaded_request(TITLE_SCRIPT_PATH) != OK:
+		_title_wanted = false
 	# Warm the audio cache in the background while the threaded scene load
 	# is running. AudioManager defers all its MP3 decodes now, so this is
 	# the right place to pay that cost: loader is already on screen, the
@@ -371,6 +385,8 @@ func _end_splash(fade: float) -> void:
 	if _splash_ending:
 		return
 	_splash_ending = true
+	if _try_start_title():
+		_loader_root.visible = false		# the title splash covers it; its fade-in would only flicker
 	var t: Tween = create_tween() if _motion > 0.0 else null
 	if t == null:
 		if _splash_root != null:
@@ -466,7 +482,14 @@ func _process(delta: float) -> void:
 
 	# Also wait for the publisher splash to finish (or be skipped), and the title hold (or a tap).
 	var held: bool = _hold_skipped or _time - _splash_done_at >= TITLE_HOLD_SECONDS
+	if _title_wanted:
+		# the title splash, not the hold, decides when the menu opens: when its end frame is on screen
+		if _title == null and _splash_ending:
+			_try_start_title()
+		held = _title != null and bool(_title.get("is_done"))
 	if status == ResourceLoader.THREAD_LOAD_LOADED and _time >= MIN_HOLD_SECONDS and _splash_done and held:
+		if not _title_wanted:
+			_restart_music()
 		var packed: PackedScene = ResourceLoader.load_threaded_get(START_SCENE_PATH) as PackedScene
 		if packed != null:
 			_switched = true
@@ -475,4 +498,43 @@ func _process(delta: float) -> void:
 		# Fall back to the path-based loader so the player still gets to
 		# the menu even if the threaded request hit a snag.
 		_switched = true
+		if _title == null:
+			_restart_music()
 		get_tree().change_scene_to_file(START_SCENE_PATH)
+
+
+# --- Title splash hand-over ---
+
+## Puts SplashTitle on the root once its script (and the art and sting it preloads) is loaded. False while it is
+## still loading; a failed load turns the title splash off for this launch (the loader then works as before).
+func _try_start_title() -> bool:
+	if _title != null:
+		return true
+	if not _title_wanted or not _load_started:
+		return false
+	var status: int = ResourceLoader.load_threaded_get_status(TITLE_SCRIPT_PATH)
+	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return false
+	var script: Script = ResourceLoader.load_threaded_get(TITLE_SCRIPT_PATH) as Script \
+		if status == ResourceLoader.THREAD_LOAD_LOADED else null
+	if script == null:
+		_title_wanted = false
+		return false
+	_title = script.new()
+	get_tree().root.add_child(_title)
+	return true
+
+
+## The menu music would start under the publisher splash and then fight the sting: stop it at once (it is at
+## -60 dB, two frames into its fade-in). SplashTitle starts it again at the hand-over; the fallback does too.
+func _hush_boot_music() -> void:
+	await get_tree().process_frame
+	var am: Node = get_node_or_null("/root/AudioManager")
+	if am != null and am.has_method("stop_music") and _title_wanted:
+		am.call("stop_music", 0.05)
+
+
+func _restart_music() -> void:
+	var am: Node = get_node_or_null("/root/AudioManager")
+	if am != null and am.has_method("play_music"):
+		am.call("play_music", am.get("BG_MUSIC"), 2.0)
