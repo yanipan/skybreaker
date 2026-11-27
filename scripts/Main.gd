@@ -1449,25 +1449,25 @@ func _open_pause() -> void:
 	var col_y: float = _viewport_size.y * 0.42
 	var gap: float = 24
 
-	var resume_btn := _make_pause_button(tr("RESUME"), btn_w, btn_h, Color(0.55, 1.0, 0.65))
+	var resume_btn := _make_pause_button(tr("RESUME"), btn_w, btn_h, _BTN_MAIN)
 	resume_btn.position = Vector2(col_x, col_y)
 	resume_btn.pressed.connect(_close_pause)
 	_pause_layer.add_child(resume_btn)
 
-	var menu_btn := _make_pause_button(tr("MAIN MENU"), btn_w, btn_h, Color(0.65, 0.95, 1.0))
+	var menu_btn := _make_pause_button(tr("MAIN MENU"), btn_w, btn_h, _BTN_NEUTRAL)
 	menu_btn.position = Vector2(col_x, col_y + (btn_h + gap))
 	menu_btn.pressed.connect(_on_main_menu)
 	_pause_layer.add_child(menu_btn)
 
 	if GameState.app_can_quit:
-		var quit_btn := _make_pause_button(tr("QUIT"), btn_w, btn_h, Color(1.0, 0.55, 0.55))
+		var quit_btn := _make_pause_button(tr("QUIT"), btn_w, btn_h, _BTN_NEUTRAL)
 		quit_btn.name = "QuitButton"
 		quit_btn.position = Vector2(col_x, col_y + (btn_h + gap) * 2)
 		quit_btn.pressed.connect(_on_quit_app)
 		_pause_layer.add_child(quit_btn)
 
 	# Small status line: tells a device bug report whether collisions are alive.
-	if _physics_watchdog != null:
+	if _physics_watchdog != null and OS.is_debug_build():
 		var diag := Label.new()
 		var ship := get_tree().get_first_node_in_group(&"player") as Area2D
 		var ship_state: String = "ship %d/%d" % [int(ship.monitoring), int(ship.monitorable)] if ship != null else "no ship"
@@ -1480,15 +1480,58 @@ func _open_pause() -> void:
 		_pause_layer.add_child(diag)
 
 
+## Overlay button colours (QW1, 27/11): the start screen's COL_GREEN for the
+## main action, its COL_CYAN for everything else.
+const _BTN_MAIN := Color(0.55, 1.0, 0.65)
+const _BTN_NEUTRAL := Color(0.55, 0.95, 1.0)
+## Start-screen buttons are never shorter than this (canvas px).
+const _BTN_MIN_H: float = 88.0
+
+
+## Pause / game over / victory button in the start screen's look (same font,
+## outline, neon border and fills as StartScreen._make_button, copied here so
+## StartScreen stays untouched). A long translation shrinks the font so the
+## button keeps its width and stays centred where the caller puts it.
 func _make_pause_button(text: String, w: float, h: float, color: Color) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_font_size_override("font_size", 36)
+	h = maxf(h, _BTN_MIN_H)
+	var fs: int = 36
+	var font: Font = Fonts.HEADLINE
+	while fs > 20 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 36.0 + 10.0 > w:
+		fs -= 2
+	b.add_theme_font_override("font", font)
+	b.add_theme_font_size_override("font_size", fs)
 	b.add_theme_color_override("font_color", color)
 	b.add_theme_color_override("font_hover_color", Color(1, 1, 1))
+	b.add_theme_color_override("font_pressed_color", Color(1, 1, 1))
+	b.add_theme_color_override("font_focus_color", Color(1, 1, 1))
+	b.add_theme_color_override("font_outline_color", Color.BLACK)
+	b.add_theme_constant_override("outline_size", 5)
+	b.add_theme_stylebox_override("normal", _pause_btn_style(color, 0.18))
+	b.add_theme_stylebox_override("hover", _pause_btn_style(color, 0.32))
+	b.add_theme_stylebox_override("pressed", _pause_btn_style(color, 0.46))
+	b.add_theme_stylebox_override("disabled", _pause_btn_style(Color(0.5, 0.5, 0.55), 0.10))
+	b.add_theme_stylebox_override("focus", _pause_btn_style(color, 0.32))
+	b.custom_minimum_size = Vector2(w, h)
 	b.size = Vector2(w, h)
 	b.process_mode = Node.PROCESS_MODE_ALWAYS
 	return b
+
+
+func _pause_btn_style(color: Color, fill_alpha: float) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(color.r * 0.25, color.g * 0.25, color.b * 0.25, fill_alpha + 0.35)
+	s.border_color = color
+	s.set_border_width_all(3)
+	s.set_corner_radius_all(14)
+	s.shadow_color = Color(color.r, color.g, color.b, 0.45)
+	s.shadow_size = 8
+	s.content_margin_left = 18
+	s.content_margin_right = 18
+	s.content_margin_top = 8
+	s.content_margin_bottom = 8
+	return s
 
 
 func _close_pause() -> void:
@@ -1569,6 +1612,10 @@ func _show_victory(card: Dictionary) -> void:
 	dim.color = Color(0.02, 0.03, 0.08, 0.94)
 	dim.size = _viewport_size
 	layer.add_child(dim)
+	# The sector banner may still be fading in on the root canvas: keep it from
+	# showing through the card (display only; it still frees itself as before).
+	if _level_banner != null and is_instance_valid(_level_banner):
+		_level_banner.visible = false
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.position = Vector2(_viewport_size.x * 0.05, 0)
@@ -1603,8 +1650,7 @@ func _show_victory(card: Dictionary) -> void:
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 24)
 	box.add_child(spacer)
-	var btn := _make_pause_button(tr("CONTINUE"), 460, 92, Color(0.55, 1.0, 0.65))
-	btn.custom_minimum_size = Vector2(460, 92)
+	var btn := _make_pause_button(tr("CONTINUE"), 460, 92, _BTN_MAIN)
 	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn.pressed.connect(func() -> void:
 		get_tree().paused = false
@@ -1632,6 +1678,19 @@ func _show_game_over() -> void:
 	dim.size = _viewport_size
 	_game_over_layer.add_child(dim)
 
+	# QW1 (27/11): one column (title, score, sector + kept funds, buttons) so a
+	# long or wrapped line pushes the buttons down instead of sitting under them.
+	var box := VBoxContainer.new()
+	box.name = "GameOverCard"
+	# Centred in the band above the thumb controls (fire wheel, torpedo) so the
+	# buttons never sit on them on short screens (tablet).
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.position = Vector2(0, _viewport_size.y * 0.10)
+	box.size = Vector2(_viewport_size.x, _viewport_size.y * 0.65)
+	box.add_theme_constant_override("separation", 10)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_game_over_layer.add_child(box)
+
 	var title := Label.new()
 	title.text = tr("GAME OVER")
 	title.add_theme_font_override("font", Fonts.HEADLINE)
@@ -1640,10 +1699,11 @@ func _show_game_over() -> void:
 	title.add_theme_color_override("font_outline_color", Color.BLACK)
 	title.add_theme_constant_override("outline_size", 8)
 	title.size = Vector2(_viewport_size.x, 90)
-	title.position = Vector2(0, _viewport_size.y * 0.25)
+	title.custom_minimum_size = Vector2(_viewport_size.x, 90)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_fit_banner(title, Fonts.HEADLINE, 72, 8)
-	_game_over_layer.add_child(title)
+	box.add_child(title)
 
 	var score := Label.new()
 	var best: bool = GameState.run_score > 0 and GameState.run_score >= GameState.high_score
@@ -1652,10 +1712,9 @@ func _show_game_over() -> void:
 	score.add_theme_color_override("font_color", Color(1.0, 0.85, 0.40))
 	score.add_theme_color_override("font_outline_color", Color.BLACK)
 	score.add_theme_constant_override("outline_size", 5)
-	score.size = Vector2(_viewport_size.x, 54)
-	score.position = Vector2(0, _viewport_size.y * 0.25 + 104)
+	score.custom_minimum_size = Vector2(_viewport_size.x, 54)
 	score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_game_over_layer.add_child(score)
+	box.add_child(score)
 	# 22/11 audit: a near miss, not a blank wipe: how far you got and what you keep.
 	var info := Label.new()
 	info.text = tr("SECTOR %d REACHED") % _go_sector + "\n" + tr("YOU KEEP $%d (HALF YOUR FUNDS)") % _go_kept
@@ -1663,24 +1722,33 @@ func _show_game_over() -> void:
 	info.add_theme_color_override("font_color", Color(0.85, 0.92, 1.0))
 	info.add_theme_color_override("font_outline_color", Color.BLACK)
 	info.add_theme_constant_override("outline_size", 4)
-	info.size = Vector2(_viewport_size.x, 70)
-	info.position = Vector2(0, _viewport_size.y * 0.25 + 162)
+	info.add_theme_constant_override("line_spacing", 6)
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.custom_minimum_size = Vector2(_viewport_size.x * 0.9, 0)
+	info.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_game_over_layer.add_child(info)
+	box.add_child(info)
+
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(0, 30)
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(spacer)
 
 	var btn_w: float = 460
 	var btn_h: float = 92
-	var col_x: float = (_viewport_size.x - btn_w) * 0.5
-	var col_y: float = _viewport_size.y * 0.42
-	var again_btn := _make_pause_button(tr("PLAY AGAIN"), btn_w, btn_h, Color(0.55, 1.0, 0.65))
+	var again_btn := _make_pause_button(tr("PLAY AGAIN"), btn_w, btn_h, _BTN_MAIN)
 	again_btn.name = "PlayAgainButton"
-	again_btn.position = Vector2(col_x, col_y)
+	again_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	again_btn.pressed.connect(_on_play_again)
-	_game_over_layer.add_child(again_btn)
-	var menu_btn := _make_pause_button(tr("MAIN MENU"), btn_w, btn_h, Color(0.65, 0.95, 1.0))
-	menu_btn.position = Vector2(col_x, col_y + btn_h + 24)
+	box.add_child(again_btn)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 14)
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(gap)
+	var menu_btn := _make_pause_button(tr("MAIN MENU"), btn_w, btn_h, _BTN_NEUTRAL)
+	menu_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	menu_btn.pressed.connect(_on_game_over_menu)
-	_game_over_layer.add_child(menu_btn)
+	box.add_child(menu_btn)
 
 
 ## The same fresh start as NEW GAME on the start screen (always an ordinary

@@ -229,6 +229,7 @@ func _confirm_report(who: String) -> void:
 			if not is_instance_valid(msg):
 				return
 			msg.text = tr("Thanks, we'll review it.") if ok else tr("No connection. Try again later.")
+			msg.add_theme_color_override("font_color", COL_GREEN if ok else COL_RED)
 			if ok:
 				for c in holder.get_children():
 					c.queue_free()
