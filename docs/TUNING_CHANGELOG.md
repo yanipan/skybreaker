@@ -3,6 +3,76 @@
 One entry per balance change: what changed, why, what we expect, when to look again and what
 would make us undo it. Newest first. Numbers live in the files named here, not in this log.
 
+## 2026-11-22 (evening): fixes from the design audits (docs/audits/, 13 design skills)
+- **Win** (`Main`): the final kill holds 2.8 s (`FINALE_HOLD_SECS`, ship untouchable, bullets
+  cleared) before the ending; then a VICTORY card (score/new best, time, deaths, veteran bonus,
+  "harder challenges are coming"). `commit_high_score()` now runs on the ending path (sector 24
+  never reached BEST RUN). Next run starts with `GameState.VETERAN_BONUS` ($2,000) instead of
+  the whole bank (the son started his replay with $24k and maxed weapons in sector 2).
+- **Game over card:** "SECTOR N REACHED" and "YOU KEEP $X (HALF YOUR FUNDS)".
+- **Bosses:** `SECTOR_HP_POINTS` softened: 8 x4 -> x2.5, 12 x4.5 -> x3.5, 16 x5.5, 19 x7,
+  22 x8, 24 x9. Mercy: each death on the sector takes 15% off the boss (max 45%), shown as
+  "BOSS WEAKENED -N%" (`Boss.mercy_cut`, `GameState.sector_deaths`, solo only).
+- **Escorts:** spawn beside the boss after a 1 s warning ring (`EscortMarker`), skip the 1.0.1
+  pace/tough hull (`Enemy.escort`), banner "KAMIKAZES INCOMING!" when kamikazes come. Any single
+  ram takes at most 75% of a full hull (`Player.RAM_CAP`).
+- **Adaptive difficulty:** a window with more than 1 shield pip lost is no longer "clean"
+  (shields hid every hit; shielded players climbed to the top in minutes). Repairs never below
+  x1.0 while the hull is under 50%.
+- **Drops:** power-ups roll only among uncapped weapons. Jackpot coins (4%) have a rainbow halo,
+  are never merged, and pop "JACKPOT! +$N" with the extra-life sound.
+- **Teach the boss weapon:** the run's first boss (sector 4) gives Beam +2 with "BEAM +2! HOLD IT
+  ON THE BOSS" (once per run, `GameState.beam_gift_given`).
+- **Friend challenges** start everyone on $400 (`CHALLENGE_START_MONEY`); before, one friend
+  could start with $0 and the other with $24k.
+- Tests: `AuditFixesTest` (14), `BossPhaseTest` (13), look checks `VictoryShot`, `GameOverShot`.
+- **Look again:** boss sector `t` and deaths per boss in telemetry (mercy should end long walls),
+  `dd` spread now that shields count, how often `run_start` follows a win.
+
+## 2026-11-22: 1.0.1 balance pass, calmer screen, tougher enemies and bosses
+Source: Yaniv's son's full win on iPhone (telemetry player 5a9d1e94, run acf8e67c, 21-22/11):
+24 sectors in ~50 min, 2 deaths, never below 4 lives, DDA pinned at +3 from sector 3, bosses
+dead in 3-7 s (analytic, his loadout), fps 25-36 in sectors 18-22. He said: "very fun", but
+too many coins and shots, a little lag, enemies too weak, bosses very easy; shop prices fine.
+- **Coins** (`Enemy._drop_money`, `Pickup`): one coin per drop again (the 20/11
+  `Juice.split_coins` scatter is no longer used for enemy drops); max 10 coins on screen, a
+  drop over that joins the nearest coin (`Pickup.merge_into_existing`, solo only). Coin looks:
+  silver < 15, gold 15-59, sapphire gem 60+. Money totals unchanged (CoinMergeTest).
+  Luck kept (Yaniv: "coins must have some randomness"): value x0.7-1.3, 4% jackpot = x3 gem,
+  base scaled by 1/1.08 so the average is the same (`Pickup.roll_coin_value`); each coin pops
+  sideways at a random angle.
+- **Later the same day (Yaniv):** coin cap 10 -> 16; phaser max 5 -> 7 bullets (6 at L13-14,
+  7 from L15, arc to 0.44 rad): the spray is the phaser's edge over the timed missiles. PerfProbe
+  sector 20 L28: 4.7 ms avg, p99 7.1 ms, 83 player shots.
+- **Player volleys** (`Player`): phaser max 5 bullets (from L11) and 12 volleys/s; missile
+  salvo max 4. Lost bullets and rate go into per-bullet damage (stochastic rounding), so DPS
+  per level is unchanged (FinaleTest checks L27). PerfProbe sector 20, weapons L28, windowed
+  on the Mac: frame 13.9 -> 5.7 ms avg, p99 42.8 -> 11.6 ms; player shots 171 -> 58.
+- **Pacing** (`Levels.PACE_TARGET`, `pace_for`, `tough_for`): sectors 1-5 untouched; from 6 on
+  the enemy count per sector climbs to ~190 (was up to 428). Waves shrink by sqrt(pace) and are
+  spaced to hit the target. Each enemy gets pace x hull and pace x money (HP and money per
+  sector unchanged), plus `tough` hull: 1.0 to sector 4, 1.35 at 12, 1.6 at 24.
+- **Late favourites:** from sector 18 REAPER (kamikaze) and SHADE (cloaker) weigh double.
+- **Bosses** (`Boss.SECTOR_HP_POINTS`): extra hull x2.5 at sector 4, x4 at 8, x4.5 at 12,
+  x6.5 at 16, x8 at 19, x9 at 22, x10 at 24 (minis and parts too). Target with the son's
+  loadout: ~10 s at 4, 25-35 s from 8 on; a weaker loadout about twice that.
+- **Boss phases** (`Boss._on_phase_up`, `escort_types`): the existing speed-ups at 66% / 33%
+  now show a banner ("ESCORTS INCOMING!", "ENRAGED!"), shake, and call 2 / 3 escorts: grunt +
+  dodger before sector 8, a kamikaze + dodgers 8-15, kamikazes 16-21, kamikazes + a cloaker
+  22-24. Minis only get the banner. Escorts use randf (challenge waves stay seeded). Test
+  `BossPhaseTest`.
+- **DDA** (`Dda.LEVEL_MAX`): +5 (was +3); repair drops floored at x0.2.
+- **Expected:** fewer, chunkier fights; no frame drops late; bosses are a real fight; money per
+  sector and shop progress about the same as before.
+- **Look again:** first full runs on 1.0.1 (telemetry now has the build number, a final-win
+  event and real `dmg`): deaths per sector (should cluster at bosses), boss sectors' `t`,
+  `dd` spread (mostly -1..+3), fps late.
+- **Undo or change if:** new players die at the sector 4/8 bosses (lower the early points),
+  money falls short of the shop by sector 16 (raise pace money), or sectors feel empty
+  (raise PACE_TARGET from 9 on).
+- **Not changed:** co-op room server has the same Levels/Enemy code, so it gets this too once
+  the server build is pushed; the AI partner was not re-tuned.
+
 ## 2026-11-20: shop prices +15% (`StarbaseShop.PRICE_SCALE`, commit after 4cb6cf4)
 - **Changed:** every upgrade price x1.15, rounded to 5 (shield 220 -> 255, first power level
   180 -> 205, first energy cell 300 -> 345, sidekick 1500 -> 1725). Repair (80) and torpedo

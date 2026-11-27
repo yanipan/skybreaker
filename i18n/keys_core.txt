@@ -1,0 +1,153 @@
+%d SECTORS  ·  ONE SHIP  ·  BREAK THE SKY	Main menu tagline under logo
+NEW GAME	Main menu button
+CONTINUE	Main menu / co-op result button
+CO-OP	Main menu button, SHORT
+EXIT	Main menu button, SHORT
+LEADERBOARD	Main menu half-width button, SHORT
+SETTINGS	Main menu button and settings title, SHORT
+★ BEST RUN  %d ★	Main menu footer high score
+Could not start the challenge. Check your connection.	Friend challenge start error message
+Anonymous play stats help balance the game.\nNo name, no account, no ads.  ID %s	Settings privacy note, two lines
+BACK	Settings close button
+VIBRATION: ON	Settings toggle button
+VIBRATION: OFF	Settings toggle button
+JOYSTICK: ON	Settings toggle button
+JOYSTICK: OFF  (DRAG ONLY)	Settings toggle button
+PLAY STATS: ON	Settings toggle button
+PLAY STATS: OFF	Settings toggle button
+WEAPONS LEFT  ·  STICK RIGHT	Settings controls-side toggle button
+WEAPONS RIGHT  ·  STICK LEFT	Settings controls-side toggle button
+★ SHOP — TOUCH TO ENTER ★	Floating hint above starbase in flight
+SAFE TRAVELS	Farewell popup leaving starbase
+★ STARBASE SHOP ★	Shop screen title
+✕  LEAVE STARBASE	Shop exit button
+BUY	Shop item buy button, SHORT
+BUY  $%d	Shop buy button with price, SHORT
+HIRED	Shop sidekick sold-out button, SHORT
+MAXED	Shop item maxed-out button, SHORT
+FUNDS: $%d	Shop money display
+[LVL %d/%d]	Shop item level suffix, SHORT
+[TIER %d/%d]	Shop thruster tier suffix, SHORT
+PURCHASED!	Shop purchase confirmation flash
+HULL REPAIR	Shop item name, one line, SHORT
+Restore the ship to full health.	Shop item description, wraps
+STRONGER SHIELD	Shop item name, one line, SHORT
+Shield blocks one more hit (+1).	Shop item description, wraps
+PHASER POWER UP	Shop item name, one line, SHORT
+Boost phaser firepower one tier.	Shop item description, wraps
+BEAM POWER UP	Shop item name, one line, SHORT
+Boost beam firepower one tier.	Shop item description, wraps
+MISSILE POWER UP	Shop item name, one line, SHORT
+Boost missile firepower one tier.	Shop item description, wraps
+TORPEDO REFILL	Shop item name, one line, SHORT
+Top up your torpedo bay.	Shop item description, wraps
+TORPEDO BAY	Shop item name, one line, SHORT
+Add one torpedo slot (+1 capacity).	Shop item description, wraps
+TORPEDO WARHEAD	Shop item name, one line, SHORT
+Bigger torpedo: wider blast, more damage. 3 levels.	Shop item description, wraps
+THRUSTER UPGRADE	Shop item name, one line, SHORT
+Move faster — one of three tiers.	Shop item description, wraps
+ENERGY CELL	Shop item name, one line, SHORT
++40% weapon energy and +15% faster recharge. Up to 8 cells.	Shop item description, wraps
+SIDEKICK	Shop item name, one line, SHORT
+Hire a wingmate ship. One at a time.	Shop item description, wraps
+My favorite customer is back!	Shop trader greeting speech bubble
+What would you like to buy today?	Shop trader greeting speech bubble
+Welcome, welcome — fresh stock just landed!	Shop trader greeting speech bubble
+Ahhh, a discerning pilot. I have just the thing.	Shop trader greeting speech bubble
+Step right up — credits in, firepower out!	Shop trader greeting speech bubble
+Yes, of course — only the best prices for you!	Shop trader thanks after purchase
+Excellent choice. You won't regret it.	Shop trader thanks after purchase
+A wise investment, my friend.	Shop trader thanks after purchase
+Pleasure doing business.	Shop trader thanks after purchase
+That one's a classic. Tested in three nebulas.	Shop trader thanks after purchase
+Now THAT is a serious upgrade!	Shop trader thanks after purchase
+Ohhh, you have good taste, pilot.	Shop trader thanks after purchase
+Two for two — keep them coming!	Shop trader thanks after purchase
+My quarterly bonus thanks you.	Shop trader thanks after purchase
+You and I, we are going to be great friends.	Shop trader thanks after purchase
+YES! This is what I'm talking about!	Shop trader thanks after purchase
+You're really going for it today, aren't you?	Shop trader thanks after purchase
+Three sales! My ancestors are smiling.	Shop trader thanks after purchase
+At this rate I can finally retire to Tau Ceti.	Shop trader thanks after purchase
+Take it, take it — barely a scratch on it!	Shop trader thanks after purchase
+BEST. CUSTOMER. EVER.	Shop trader thanks after purchase
+I'm naming my next child after you!	Shop trader thanks after purchase
+Stop, stop, you're making me cry happy tears!	Shop trader thanks after purchase
+Forget the war, you and I should open a chain!	Shop trader thanks after purchase
+I would marry your wallet if it were legal.	Shop trader thanks after purchase
+Eh-eh — credits first, friend.	Shop trader: player cannot afford
+Come back when the wallet is heavier!	Shop trader: player cannot afford
+I take cash, not promises.	Shop trader: player cannot afford
+Window shopping is free, my friend.	Shop trader: player cannot afford
+That's a 'no' from accounting.	Shop trader: player cannot afford
+You already have the best of that one!	Shop trader: item already maxed
+No more upgrades on that — sorry!	Shop trader: item already maxed
+That slot is full, pilot. Try another.	Shop trader: item already maxed
+Even I cannot sell you what you already own!	Shop trader: item already maxed
+RECONNECTING...	Co-op connection lost notice
+PARTNER RECONNECTING...	Co-op partner connection notice
+PARTNER LEFT THE RUN	Co-op partner left notice
+SHIP DOWN	Co-op own ship down banner
+YOUR PARTNER CAN RESCUE YOU\nYOU RETURN IN THE NEXT SECTOR	Co-op ship down hint, two lines
+RUN COMPLETE	Co-op result title, won
+RUN OVER	Co-op result title, lost
+CONNECTION LOST	Co-op result title, disconnected
+SECTOR %d REACHED	Co-op result sector line
+PILOT	Co-op result fallback pilot name
+%s   %s   (YOU)	Co-op result row: name, score, you
+TEAM   %s	Co-op result team total score
+BEAT %s  %d	HUD challenge target: rival name, score
+SCORE %d	HUD score, top right
+BEST %d	HUD best score, top right
+WARPING TO SECTOR %d	Warp transition banner between sectors
+SHIP DESTROYED	Death banner, big
+%d LIFE REMAINING	Death subtitle, exactly one life
+%d LIVES REMAINING	Death subtitle, several lives
+GAME OVER	Death subtitle and game over title
+GET READY	Resume countdown heading
+GO!	Resume countdown last step, SHORT
+PAUSED	Pause menu title
+RESUME	Pause menu button
+MAIN MENU	Pause and game over button
+QUIT	Pause menu button
+NEW BEST!  %d	Game over score line, new record
+SCORE  %d	Game over score line
+PLAY AGAIN	Game over button
+Sector	Level banner fallback name
+Sector 1: First Contact	Sector title banner, from Levels.gd
+Sector 2: Hornet's Nest	Sector title banner, from Levels.gd
+Sector 3: Crosswinds	Sector title banner, from Levels.gd
+Sector 4: Carpet Run	Sector title banner, from Levels.gd
+Sector 5: The Gauntlet	Sector title banner, from Levels.gd
+Sector 6: Pirate Skies	Sector title banner, from Levels.gd
+Sector 7: Asteroid Drift	Sector title banner, from Levels.gd
+Sector 8: Bulwark Patrol	Sector title banner, from Levels.gd
+Sector 9: Ion Storm	Sector title banner, from Levels.gd
+Sector 10: Colony Fall	Sector title banner, from Levels.gd
+Sector 11: First Swarm	Sector title banner, from Levels.gd
+Sector 12: Hive Mind	Sector title banner, from Levels.gd
+Sector 13: Spore Field	Sector title banner, from Levels.gd
+Sector 14: Brood Mother	Sector title banner, from Levels.gd
+Sector 15: The Spire	Sector title banner, from Levels.gd
+Sector 16: Crystal Frontier	Sector title banner, from Levels.gd
+Sector 17: Prism Storm	Sector title banner, from Levels.gd
+Sector 18: Shardfall	Sector title banner, from Levels.gd
+Sector 19: Heart of Glass	Sector title banner, from Levels.gd
+Sector 20: Heart Chamber	Sector title banner, from Levels.gd
+Sector 21: Pulse Conduit	Sector title banner, from Levels.gd
+Sector 22: The Null Gate	Sector title banner, from Levels.gd
+Sector 23: Null Reach	Sector title banner, from Levels.gd
+Sector 24: The Skybreaker	Sector title banner, from Levels.gd
+LANGUAGE: %s	Settings language button
+AUTO (%s)	Language follows the phone, %s = language name
+ALL %d SECTORS CLEARED	Victory card subtitle
+BEAM +2! HOLD IT ON THE BOSS	Popup at the first boss: Beam weapon +2 levels
+BOSS WEAKENED -%d%%	Banner when a boss returns weaker after deaths
+DEATHS  %d	Victory card: deaths this run
+HARDER CHALLENGES ARE COMING. STAY SHARP, PILOT.	Victory card teaser line
+JACKPOT! +$%d	Popup on a jackpot coin
+KAMIKAZES INCOMING!	Boss banner when kamikaze escorts arrive
+TIME  %s	Victory card run time m:ss
+VETERAN BONUS: $%d FOR YOUR NEXT RUN	Victory card reward line
+YOU KEEP $%d (HALF YOUR FUNDS)	Game over card: money kept after losing half

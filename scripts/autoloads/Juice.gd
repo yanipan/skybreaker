@@ -17,7 +17,7 @@ const COMBO_WINDOW_MS: int = 1700
 ## A callout appears when the combo reaches one of these, then every 10 kills.
 const COMBO_MILESTONES: Array[int] = [3, 5, 8, 12, 16, 20]
 ## Callout words by tier; one is picked at random so the same combo does not
-## always say the same thing.
+## always say the same thing. English keys: translated at use (combo_text).
 const COMBO_WORDS: Array = [
 	["NICE!", "SWEET!", "BOOM!"],
 	["GREAT!", "ON FIRE!", "SMASH!"],
@@ -109,7 +109,7 @@ func combo_tier(c: int) -> int:
 
 func combo_text(c: int) -> String:
 	var words: Array = COMBO_WORDS[combo_tier(c)]
-	return "x%d %s" % [c, words[randi() % words.size()]]
+	return tr("x%d %s") % [c, tr(String(words[randi() % words.size()]))]
 
 
 # ── reactions ─────────────────────────────────────────────────────────────────
@@ -205,7 +205,7 @@ func boss_death(pos: Vector2, size: float, color: Color, parent: Node) -> void:
 		return
 	for i in 7:
 		_delayed_blast(parent, pos, size, color, 0.12 + 0.13 * i + randf_range(0.0, 0.07))
-	popup(parent, pos + Vector2(0, -size * 0.75), "DESTROYED!", Color(1.0, 0.85, 0.3), 44, 1.6)
+	popup(parent, pos + Vector2(0, -size * 0.75), tr("DESTROYED!"), Color(1.0, 0.85, 0.3), 44, 1.6)
 
 
 func _delayed_blast(parent: Node, pos: Vector2, size: float, color: Color, delay: float) -> void:
@@ -241,20 +241,20 @@ func pickup_feedback(player: Node2D, pickup_type: int, value: int, color: Color)
 			color = Color(1.0, 0.86, 0.3)
 			size = 22 if value < AudioManager.COIN_BIG_VALUE else 30
 		Pickup.Type.POWER, Pickup.Type.POWER_PHASER, Pickup.Type.POWER_BEAM, Pickup.Type.POWER_MISSILE:
-			text = "POWER UP!"
+			text = tr("POWER UP!")
 			size = 28
 		Pickup.Type.HEALTH_SMALL, Pickup.Type.HEALTH_MEDIUM:
-			text = "REPAIR"
+			text = tr("REPAIR")
 		Pickup.Type.HEALTH_FULL:
-			text = "FULL REPAIR!"
+			text = tr("FULL REPAIR!")
 			size = 28
 		Pickup.Type.TORPEDO:
-			text = "+1 TORPEDO"
+			text = tr("+1 TORPEDO")
 		Pickup.Type.LIFE:
-			text = "1UP!"
+			text = tr("1UP!")
 			size = 34
 		Pickup.Type.SIDEKICK:
-			text = "WINGMAN!"
+			text = tr("WINGMAN!")
 			size = 32
 	var big: bool = size >= 28
 	# A bigger kick for the big ones; Player's own light buzz is then dropped.

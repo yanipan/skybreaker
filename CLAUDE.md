@@ -19,7 +19,7 @@ Solo project by Yaniv. Nearly complete — bug fix + fire-balance pass remaining
 | `AudioManager` haptics | `scripts/autoloads/AudioManager.gd` | 21/11: all vibration goes through `haptic(ms, strength)` (obeys `GameState.haptics_enabled`, drops a weaker buzz within 70 ms of or during another). `haptic_tick/light/medium/heavy`. Every `BaseButton` is wired to `haptic_tick` automatically through `node_added`, so never add a per-button call. Setting: SETTINGS > VIBRATION. Test `HapticsTest.tscn` (13) |
 | Game over screen | `scripts/Main.gd` `_show_game_over` | 21/11: a solo game over no longer bounces to the start screen. The tree pauses under GAME OVER + score with PLAY AGAIN (`_on_play_again`: same fresh start as NEW GAME, ordinary run even after a challenge, intro not replayed, `run_start` kind `again`) and MAIN MENU. Co-op is unchanged. Test `DeathReloadTest.tscn` (3 paths), look check `GameOverShot.tscn` |
 | Shielded boss cores | `Boss.gd`, `BossPart.gd` | A part with `shields_core` must READ as a target: amber colour, `_draw_target_marks` brackets, always-on health ring, entry banner, bar label `SHELL n` and shell hull on the bar (21/11, Iron Tortoise: the player never noticed the plates, then could not aim at them). Rule: a hit on a shielded core is passed to the weakest plate in full (`Boss._apply_core_damage`, `BossPart.take_raw`), so no aiming at parts is ever required. `Missile` skips a shielded core and prefers shell plates. Reuse all of this for any new multi-part boss. Look check `BossShot.tscn` |
-| `Dda` | `scripts/autoloads/Dda.gd` | Adaptive difficulty (20/11): level -3..+3 judged every 5 waves; nudges enemy shot damage (through `GameState.enemy_damage_mul`), fire interval and repair drops (read at enemy spawn). Off in co-op, on the room server and in friend challenges. Never touches `GameRng`, enemy hull or score. Test `DdaTest.tscn` (56) |
+| `Dda` | `scripts/autoloads/Dda.gd` | Adaptive difficulty (20/11): level -3..+5 (+5 since 22/11; shield pips lost count since 22/11, repairs >= x1.0 under half hull) judged every 5 waves; nudges enemy shot damage (through `GameState.enemy_damage_mul`), fire interval and repair drops (read at enemy spawn). Off in co-op, on the room server and in friend challenges. Never touches `GameRng`, enemy hull or score. Test `DdaTest.tscn` (56) |
 
 ### Scene Tree
 ```
@@ -121,6 +121,8 @@ assets/fonts/
 
 ## Weapons (Player)
 
+**Volley caps (22/11):** phaser max 7 bullets (was 5 for an hour on 22/11) / 12 volleys per second, missile salvo max 4; the old counts (`Player.legacy_phaser_volley`, `legacy_missile_salvo`) go into per-bullet damage so DPS per level is unchanged. **Pacing (22/11):** `Levels.get_level()` returns a COPY with fewer, bigger enemies from sector 6 (`PACE_TARGET`, `pace_for`, `tough_for`); bosses get `Boss.sector_hp_mul` + `Boss.mercy_cut` (-15% per death on the sector, max 45%), and at 66% / 33% a banner + escorts (beside the boss after a 1 s `EscortMarker`, `Enemy.escort` skips pace hull) (`Boss._on_phase_up`, test `BossPhaseTest`). See docs/TUNING_CHANGELOG.md 22/11.
+
 **Primary** — auto-fire, power levels 1–30 per weapon (26-30 added 9/11: 9-bullet phaser and 6-missile salvo at L27+, violet VOID tier dmg 4 at L28+), charge drain/recharge system. Three types, cycled in flight (`Player.WeaponType`):
 - Phaser (`PHASER`) — bullets, baseline rate (6.9 base shots/sec, +0.49/level)
 - Plasma Beam (`BEAM`) — continuous laser, drains charge ~3x faster, boss killer
@@ -139,8 +141,15 @@ assets/fonts/
 - Fire rate bonus per level: 0.49/level (dropped from 0.62 to make L25 ≈ old L20)
 - Max power level: 30 (20 → 25 → 30; levels 26-30 are real growth for the 24-sector ladder)
 - Max charge: 100 base, +40% per energy cell, max 8 cells; shield max 6, torpedo bay max 10
-- Death penalty: lose a life and restart the sector; weapons and gear are kept
+- Death penalty: lose a life and restart the sector; weapons and gear are kept. Game over: run wiped, 50% money kept (card says so). Win (22/11): 2.8 s finale hold, ending, VICTORY card (`Main._show_victory`), next run starts with `GameState.VETERAN_BONUS` $2,000. Friend challenges start on $400. First boss gives Beam +2 once per run. Rams capped at 75% hull.
 - Enemy fire damage (10/11): base values 3-10 per attack (grunt 3, aimed 4, tank/hunter/mine/mortar 6, beamer 8, lancer 9, boss beam 10), scaled by `GameState.enemy_damage_mul()` = x1.0 sector 1 -> x1.35 sector 24, applied once in `EnemyBullet._ready` / `EnemyBeam._ready` (burst pellets carry `damage_scaled`). HEAVY hits (base >= 8, `GameState.is_heavy_hit`) cost 2 shield pips; with 1 pip left half the hit reaches the hull. `GameState.difficulty_damage_mul` is the hook for future difficulty levels (not saved yet). Test `EnemyDamageTest.tscn`
+
+## Languages (22/11)
+- 20 languages: English + es, pt_BR, fr, de, it, ru, tr, pl, nl, ja, ko, zh_CN, zh_TW, ar, he, hi, id, th, vi. Autoload `Lang` (after GameState): `GameState.language` ("" = phone), `Lang.detect()`, picker in SETTINGS > LANGUAGE (reloads the start screen). English text is the key: always `tr("...")` (static code: `TranslationServer.translate`), one key per sentence, placeholders in order (GDScript cannot reorder).
+- Pipeline: wrap text -> add the key to `i18n/keys_*.txt` -> `python3 scripts/tools/i18n_build.py --check` (lists keys found in code but not listed) -> translations in `i18n/tr/<code>.json` -> rebuild -> `~/.venvs/fonttools/bin/python scripts/tools/i18n_fonts.py` (trims Noto fallbacks to used letters, `assets/fonts/noto/`, ~1.2 MB; full fonts in `i18n/fonts_src/`, ignored by Godot) -> `godot --headless --import`. Test `LangTest` (66).
+- Layout stays left-to-right in Arabic/Hebrew (`internationalization/rendering/root_node_layout_direction=1`): Godot would mirror our hand-placed menus off screen; text itself still shapes right-to-left.
+- Narration per language: `node scripts/tools/narration_tts.mjs --lang <code>|all` (Inworld voice Eldrin, reads `i18n/tr/<code>.json`, 48 kbps mono) -> `assets/audio/narration/<code>/`; `Lang.narration_path` falls back to English.
+- Look checks take `-- --lang=<code>` (not saved): SettingsShot, VictoryShot.
 
 ## Story clips
 - A cutscene beat plays `assets/cutscenes/<image_file>.ogv` when it exists (one per cutscene: intro launch 10 s, acts 1-5 6 s each, ending 10 s). Godot plays only Ogg Theora: convert with `scripts/tools/clip_to_ogv.sh clip.mp4 out.ogv 5` (720 wide, quality 5, no audio, about 2 MB per 10 s).
@@ -150,11 +159,16 @@ assets/fonts/
 ## Game feel (20/11, `Juice` autoload; test `JuiceTest.tscn` 112 checks)
 - Route reactions through `Juice`: `kill_feedback(pos, size, parent, mine)` on every enemy death (shake with some luck in it, combo count, callout at 3 / 5 / 8 / 12 / 16 / 20 then every 10, a 45 ms freeze for enemies of size 108+), `boss_death(...)` (flash, 120 ms freeze, seven delayed blasts, DESTROYED!), `pickup_feedback(...)` (sparkle + words on the ship), `popup`, `sparkle`, `shake`, `flash`.
 - Combos pay NOTHING (no score, no money): the leaderboard server caps score per sector, so anything that adds score would flag honest runs.
-- Money drops of 10+ scatter into 2 to 4 coins (15% chance of two more) that sum to the same value: `Juice.split_coins`. Solo only; co-op and the room server keep one coin because the server owns drops.
+- Coins (22/11): ONE coin per drop. `Juice.split_coins` (2-6 scattered coins) is no longer used for enemy drops: it crowded the screen. Max `Pickup.MAX_COINS_ON_SCREEN` (16) coins; a drop over that joins the nearest coin (`Pickup.merge_into_existing`, solo only). Silver < 15, gold 15-59, sapphire gem 60+ (`Pickup.coin_metal`, `_mc`). Luck: value x0.7-1.3 + 4% x3 jackpot, same average (`Pickup.roll_coin_value`), small random sideways pop. Test `CoinMergeTest`.
 - `hit_stop` only ever changes a time scale of exactly 1.0, and is off in co-op, in headless runs and on the dedicated server. Do not call `Engine.time_scale` for feel anywhere else.
 - `EnemyExplosion` rolls extras per burst (10% white-blue critical, double ring, rays, follow-up pops); `ScorePopup` takes `text` / `font_size`, tilts, drifts and overshoots; Main's shake is two sines per axis and adds up over a chain of kills (capped at 22).
 - `Juice.effects_scale` (1.0) is the hook for a "reduce effects" setting; it is not in the settings screen yet.
 - Known before this work, not caused by it: `NetClientTest` 19 of 21 and `BossNetTest` 14 of 15 on a clean checkout of 0084e93.
+
+## Smoke check + Godot MCP (25/11)
+- `scripts/tools/smoke.sh` = run before every build. Stage 1: every `scenes/tools/*Test.tscn` headless in the editor (skips window-only `CutsceneTapTest`, `QRScanTest`). Stage 2: exports a .pck with the gitignored preset "macOS Smoke (local)" (feature `smoke`) and re-runs the crash-prone flows (`RELEASE_TESTS`) on the RELEASE export template, where null-tree bugs SIGSEGV instead of printing an error (the build-5 crash). `--release-only` / `--debug-only` / test names as args; logs in `builds/smoke/logs/`.
+- Release templates refuse `--main-pack` and a scene path: `Boot.gd` opens `-- --smoke=<TestName>` when `OS.has_feature("smoke")`; the pck is copied next to the template binary (`builds/smoke/tpl/`, unzipped from the 4.6.3 `macos.zip`).
+- Godot MCP `@coding-solo/godot-mcp@0.1.1` (pinned) is added for THIS project only (`claude mcp add -s local`): run the project, read debug output, stop it. Editor/debug runs only: always finish with `smoke.sh` for the release stage.
 
 ## Performance (measure, do not guess)
 - `godot --headless --fixed-fps 60 --path . res://scenes/tools/PerfProbe.tscn` prints CPU ms per frame on a busy sector 24 (ship untouchable, firing). 9/11: 4.30 ms -> 2.26 ms on the M-series Mac after the shot pass.

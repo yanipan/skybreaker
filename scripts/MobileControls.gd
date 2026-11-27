@@ -388,7 +388,7 @@ func _build_torpedo_button() -> void:
 
 	# Center label — large "T" icon
 	_torpedo_label = Label.new()
-	_torpedo_label.text = "TORP"
+	_torpedo_label.text = tr("TORP")
 	_torpedo_label.add_theme_font_size_override("font_size", int(size * 0.20))
 	_torpedo_label.add_theme_color_override("font_color", COL_GOLD)
 	_torpedo_label.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -401,7 +401,7 @@ func _build_torpedo_button() -> void:
 
 	# Ammo count label below the icon
 	_torpedo_count_label = Label.new()
-	_torpedo_count_label.text = "x0"
+	_torpedo_count_label.text = tr("x%d") % 0
 	_torpedo_count_label.add_theme_font_size_override("font_size", int(size * 0.32))
 	_torpedo_count_label.add_theme_color_override("font_color", Color.WHITE)
 	_torpedo_count_label.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -542,7 +542,7 @@ func _build_weapon_buttons() -> void:
 		var col: Color = _color_for_weapon(wt)
 		b.set_meta("col_glow", col)
 		var letter := Label.new()
-		letter.text = WEAPON_LETTERS[wt]
+		letter.text = tr(String(WEAPON_LETTERS[wt]))
 		letter.add_theme_font_size_override("font_size", int(size * 0.40))
 		letter.add_theme_color_override("font_color", col)
 		letter.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -554,7 +554,7 @@ func _build_weapon_buttons() -> void:
 		letter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(letter)
 		var lvl := Label.new()
-		lvl.text = "L1"
+		lvl.text = tr("L%d") % 1
 		lvl.add_theme_font_size_override("font_size", int(size * 0.20))
 		lvl.add_theme_color_override("font_color", Color.WHITE)
 		lvl.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -724,17 +724,17 @@ func _process(delta: float) -> void:
 			_last_torpedo_count = tc
 			if _torpedo_label != null:
 				if in_flight:
-					_torpedo_label.text = "BOOM"
+					_torpedo_label.text = tr("BOOM")
 					_torpedo_label.add_theme_color_override("font_color", COL_RED)
 				else:
-					_torpedo_label.text = "TORP"
+					_torpedo_label.text = tr("TORP")
 					_torpedo_label.add_theme_color_override("font_color", COL_GOLD)
 			if _torpedo_count_label != null:
 				if in_flight:
-					_torpedo_count_label.text = "TAP!"
+					_torpedo_count_label.text = tr("TAP!")
 					_torpedo_count_label.add_theme_color_override("font_color", COL_RED)
 				else:
-					_torpedo_count_label.text = "x%d" % tc
+					_torpedo_count_label.text = tr("x%d") % tc
 					_torpedo_count_label.add_theme_color_override(
 						"font_color",
 						Color.WHITE if tc > 0 else COL_RED
@@ -750,7 +750,7 @@ func _process(delta: float) -> void:
 			wb.set_meta("pulse", 1.0 if _weapon_held.has(i) else (_ring_pulse if active else 0.0))
 			wb.modulate = Color(1, 1, 1, 1.0) if active else Color(1, 1, 1, 0.62)
 			wb.queue_redraw()
-			_weapon_lvl_labels[i].text = "L%d" % int(levels.get(i, 1))
+			_weapon_lvl_labels[i].text = tr("L%d") % int(levels.get(i, 1))
 
 		# Pulse + glow color depends on mode:
 		#  * DETONATE — fast red pulse, always "ready"

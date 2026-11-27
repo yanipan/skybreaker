@@ -482,7 +482,8 @@ func _on_voice_finished() -> void:
 
 ## Narration clip for a cutscene beat, or null when none was generated.
 func narration_for(image_file: String) -> AudioStream:
-	var path: String = NARRATION_DIR + image_file + ".mp3"
+	# 22/11: per-language narration (narration/<code>/), English fallback.
+	var path: String = Lang.narration_path(NARRATION_DIR, image_file)
 	if not ResourceLoader.exists(path):
 		return null
 	return _get_stream(path)

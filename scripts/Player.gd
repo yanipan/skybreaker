@@ -224,6 +224,8 @@ func _on_area_entered(area: Area2D) -> void:
 		return
 	if area.is_in_group(&"enemies"):
 		var dmg2: int = area.contact_damage if "contact_damage" in area else 1
+		# 22/11 audit: no single ram takes more than RAM_CAP of a full hull.
+		dmg2 = mini(dmg2, maxi(1, int(ceil(float(max_hp) * RAM_CAP))))
 		_take_damage(dmg2)
 		# Enemy also takes a chunk of damage from the collision. Bosses only
 		# take a fixed ram hit, otherwise one touch (shield up = 0 hull
@@ -258,6 +260,8 @@ func _take_damage(amount: int) -> void:
 		shield = maxf(0.0, shield - 1.0)
 		remaining = int(ceil(float(amount) * 0.5)) if heavy else 0
 	if remaining < amount:
+		Dda.note_shield_loss(2 if (heavy and remaining == 0) else 1)
+	if remaining < amount:
 		if shield < 1.0:
 			_shield_break_flicker = 1.0
 		if AudioManager.SFX_SHIELD_HIT != null:
@@ -271,6 +275,7 @@ func _take_damage(amount: int) -> void:
 	# Anything left bleeds into the hull
 	if remaining > 0:
 		hp -= remaining
+		GameState.mission_damage_taken += remaining
 		Dda.note_hull_damage(remaining)
 		AudioManager.play_sfx(AudioManager.SFX_TAKING_IMPACT, -3.0)
 		AudioManager.haptic_medium()
@@ -402,7 +407,11 @@ func _consume_pickup(pickup: Area2D) -> void:
 		Pickup.Type.MONEY:
 			var coins: int = pickup.money_value if "money_value" in pickup else 1
 			GameState.add_money(coins)
-			AudioManager.play_pickup(&"coin", coins)
+			if "jackpot" in pickup and pickup.jackpot:
+				AudioManager.play_pickup(&"extra_life")
+				Juice.popup(get_parent(), global_position + Vector2(0, -70), tr("JACKPOT! +$%d") % coins, Color(1.0, 0.85, 0.3), 34, 1.3)
+			else:
+				AudioManager.play_pickup(&"coin", coins)
 			if OS.is_debug_build():
 				print("Picked up MONEY +", coins, " (total=", GameState.money, ")")
 		Pickup.Type.WEAPON_CHANGE:
@@ -598,8 +607,9 @@ func _draw_weapon_marker() -> void:
 	draw_arc(c, r, 0.0, TAU, 32, col, 2.5, true)
 	var fs: int = int(r * 1.25)
 	var font: Font = Fonts.HEADLINE
-	var tw: Vector2 = font.get_string_size(WEAPON_MARK_LETTERS[wt], HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
-	draw_string(font, c + Vector2(-tw.x * 0.5, fs * 0.36), WEAPON_MARK_LETTERS[wt], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+	var mark: String = tr(String(WEAPON_MARK_LETTERS[wt]))
+	var tw: Vector2 = font.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+	draw_string(font, c + Vector2(-tw.x * 0.5, fs * 0.36), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 
 func _draw_torpedo_indicator() -> void:
@@ -1019,6 +1029,13 @@ func _handle_firing(delta: float) -> void:
 			rate = missile_fast if has_charge else (slow_fire_rate * 0.45)
 		else:
 			var effective_fast_rate: float = fast_fire_rate + (power_level - 1) * fire_rate_bonus_per_level
+			# 22/11: volleys capped at PHASER_RATE_CAP per second; the rate above
+			# the cap goes into bullet damage instead (_phaser_rate_mul), so DPS is
+			# unchanged with far fewer bullets on screen.
+			_phaser_rate_mul = 1.0
+			if effective_fast_rate > PHASER_RATE_CAP:
+				_phaser_rate_mul = effective_fast_rate / PHASER_RATE_CAP
+				effective_fast_rate = PHASER_RATE_CAP
 			rate = effective_fast_rate if has_charge else slow_fire_rate
 
 		if _fire_cooldown <= 0.0:
@@ -1193,37 +1210,35 @@ func _fire_missile_pattern() -> void:
 	# Old: 5 + round(power*1.5) + tier*2  →  L16 = 35
 	# New: 5 + round(power*1.2) + tier*2  →  L20 ≈ 35
 	var dmg: int = missile_damage()
-	# Missile count ramp — stretched to 5 tiers across the new 25-level
-	# ladder. The 5-missile barrage now shows up at L21+ (was L17+),
-	# preserving the "feels maxed" moment at the top of the climb.
-	if power_level <= 3:
-		_spawn_missile(Vector2(0, -36), Vector2.UP, dmg)
-	elif power_level <= 8:
-		_spawn_missile(Vector2(-10, -34), Vector2.UP, dmg)
-		_spawn_missile(Vector2(10, -34), Vector2.UP, dmg)
-	elif power_level <= 14:
-		_spawn_missile(Vector2(0, -40), Vector2.UP, dmg)
-		_spawn_missile(Vector2(-12, -32), Vector2.UP, dmg)
-		_spawn_missile(Vector2(12, -32), Vector2.UP, dmg)
-	elif power_level <= 20:
-		_spawn_missile(Vector2(-6, -40), Vector2.UP, dmg)
-		_spawn_missile(Vector2(6, -40), Vector2.UP, dmg)
-		_spawn_missile(Vector2(-18, -30), Vector2.UP, dmg)
-		_spawn_missile(Vector2(18, -30), Vector2.UP, dmg)
-	elif power_level <= 26:
-		_spawn_missile(Vector2(0, -42), Vector2.UP, dmg)
-		_spawn_missile(Vector2(-12, -36), Vector2.UP, dmg)
-		_spawn_missile(Vector2(12, -36), Vector2.UP, dmg)
-		_spawn_missile(Vector2(-22, -28), Vector2.UP, dmg)
-		_spawn_missile(Vector2(22, -28), Vector2.UP, dmg)
+	# 22/11: salvo capped at MISSILE_MAX_SALVO; the old 5/6-missile tiers keep
+	# their DPS through damage (legacy count / new count), see legacy_missile_salvo.
+	var n_old: int = legacy_missile_salvo(power_level)
+	var n_new: int = mini(n_old, MISSILE_MAX_SALVO)
+	var fdmg: float = float(dmg) * float(n_old) / float(n_new)
+	if n_new == 1:
+		_spawn_missile(Vector2(0, -36), Vector2.UP, Player.round_random(fdmg))
+	elif n_new == 2:
+		_spawn_missile(Vector2(-10, -34), Vector2.UP, Player.round_random(fdmg))
+		_spawn_missile(Vector2(10, -34), Vector2.UP, Player.round_random(fdmg))
+	elif n_new == 3:
+		_spawn_missile(Vector2(0, -40), Vector2.UP, Player.round_random(fdmg))
+		_spawn_missile(Vector2(-12, -32), Vector2.UP, Player.round_random(fdmg))
+		_spawn_missile(Vector2(12, -32), Vector2.UP, Player.round_random(fdmg))
 	else:
-		# L27+ (9/11 expansion) — six-missile salvo
-		_spawn_missile(Vector2(-6, -44), Vector2.UP, dmg)
-		_spawn_missile(Vector2(6, -44), Vector2.UP, dmg)
-		_spawn_missile(Vector2(-14, -36), Vector2.UP, dmg)
-		_spawn_missile(Vector2(14, -36), Vector2.UP, dmg)
-		_spawn_missile(Vector2(-24, -28), Vector2.UP, dmg)
-		_spawn_missile(Vector2(24, -28), Vector2.UP, dmg)
+		_spawn_missile(Vector2(-6, -40), Vector2.UP, Player.round_random(fdmg))
+		_spawn_missile(Vector2(6, -40), Vector2.UP, Player.round_random(fdmg))
+		_spawn_missile(Vector2(-18, -30), Vector2.UP, Player.round_random(fdmg))
+		_spawn_missile(Vector2(18, -30), Vector2.UP, Player.round_random(fdmg))
+
+
+## Missiles per salvo on the pre-22/11 ladder (1..6). Used only to keep DPS.
+static func legacy_missile_salvo(level: int) -> int:
+	if level <= 3: return 1
+	if level <= 8: return 2
+	if level <= 14: return 3
+	if level <= 20: return 4
+	if level <= 26: return 5
+	return 6
 
 
 func _spawn_missile(local_offset: Vector2, dir: Vector2, dmg: int) -> void:
@@ -1334,94 +1349,107 @@ func _load_weapon_levels(saved: Dictionary, fallback_level: int) -> void:
 			weapon_levels[wt] = fallback
 
 
+## 22/11 (playtest: "shots too fast", lag late game): the phaser volley never
+## grows past PHASER_MAX_BULLETS (from level 11) and the rate stops at
+## PHASER_RATE_CAP. Whatever the old ladder gave in bullet count and rate goes
+## into per-bullet damage, so DPS per level is exactly what it was
+## (legacy_phaser_volley keeps the old counts for that sum).
+## 5 -> 7 (Yaniv 22/11): the spray is the phaser's edge over the timed missiles.
+const PHASER_MAX_BULLETS: int = 7
+## Largest share of a full hull one ram can take (22/11 audit, fairness).
+const RAM_CAP: float = 0.75
+const PHASER_RATE_CAP: float = 12.0
+const MISSILE_MAX_SALVO: int = 4
+var _phaser_rate_mul: float = 1.0
+
+
+## Bullets per volley on the pre-22/11 ladder (1..9). Used only to keep DPS.
+## Integer damage whose average is exactly `x` (2.6 -> 3 sixty percent of the time).
+static func round_random(x: float) -> int:
+	var f: float = floorf(x)
+	return int(f) + (1 if randf() < x - f else 0)
+
+
+static func legacy_phaser_volley(level: int) -> int:
+	if level <= 1: return 1
+	if level <= 3: return 2
+	if level <= 5: return 3
+	if level <= 10: return 4
+	if level <= 12: return 5
+	if level <= 14: return 6
+	if level <= 16: return 7
+	if level <= 26: return 8
+	return 9
+
+
+## Damage multiplier on every phaser bullet: lost bullets x capped rate.
+func phaser_damage_mul() -> float:
+	var n_old: int = legacy_phaser_volley(power_level)
+	var n_new: int = mini(n_old, PHASER_MAX_BULLETS)
+	return float(n_old) / float(n_new) * _phaser_rate_mul
+
+
 func _fire_bullet() -> void:
-	# Multi-shot pattern based on power_level. Stretched across 20 levels so
-	# the climb to max feels gradual — most tiers now span 2 levels each and
-	# the maximum 8-bullet fan doesn't unlock until L17+.
+	# Multi-shot pattern based on power_level, up to PHASER_MAX_BULLETS.
+	var m: float = phaser_damage_mul()
 	if power_level <= 1:
-		_spawn_bullet(Vector2(0, -36), Vector2.UP)
+		_spawn_bullet(Vector2(0, -36), Vector2.UP, m)
 	elif power_level <= 3:
-		# L2-3 — two parallel
-		_spawn_bullet(Vector2(-14, -32), Vector2.UP)
-		_spawn_bullet(Vector2(14, -32), Vector2.UP)
+		_spawn_bullet(Vector2(-14, -32), Vector2.UP, m)
+		_spawn_bullet(Vector2(14, -32), Vector2.UP, m)
 	elif power_level <= 5:
-		# L4-5 — pure forward triple
-		_spawn_bullet(Vector2(0, -36), Vector2.UP)
-		_spawn_bullet(Vector2(-16, -32), Vector2.UP)
-		_spawn_bullet(Vector2(16, -32), Vector2.UP)
+		_spawn_bullet(Vector2(0, -36), Vector2.UP, m)
+		_spawn_bullet(Vector2(-16, -32), Vector2.UP, m)
+		_spawn_bullet(Vector2(16, -32), Vector2.UP, m)
 	elif power_level <= 7:
-		# L6-7 — pure forward quad, last "all-forward" tier
-		_spawn_bullet(Vector2(-6, -36), Vector2.UP)
-		_spawn_bullet(Vector2(6, -36), Vector2.UP)
-		_spawn_bullet(Vector2(-20, -32), Vector2.UP)
-		_spawn_bullet(Vector2(20, -32), Vector2.UP)
+		_spawn_bullet(Vector2(-6, -36), Vector2.UP, m)
+		_spawn_bullet(Vector2(6, -36), Vector2.UP, m)
+		_spawn_bullet(Vector2(-20, -32), Vector2.UP, m)
+		_spawn_bullet(Vector2(20, -32), Vector2.UP, m)
 	elif power_level <= 8:
-		# L8 — forward pair + angled pair introduces side coverage. Was 3
-		# bullets, which dropped volley damage below L6-7's 4.
-		_spawn_bullet(Vector2(-6, -36), Vector2.UP)
-		_spawn_bullet(Vector2(6, -36), Vector2.UP)
-		_spawn_bullet(Vector2(-18, -30), Vector2.UP.rotated(-0.18))
-		_spawn_bullet(Vector2(18, -30), Vector2.UP.rotated(0.18))
+		_spawn_bullet(Vector2(-6, -36), Vector2.UP, m)
+		_spawn_bullet(Vector2(6, -36), Vector2.UP, m)
+		_spawn_bullet(Vector2(-18, -30), Vector2.UP.rotated(-0.18), m)
+		_spawn_bullet(Vector2(18, -30), Vector2.UP.rotated(0.18), m)
 	elif power_level <= 10:
-		# L9-10 — 4-bullet spread
-		_spawn_bullet(Vector2(-10, -36), Vector2.UP)
-		_spawn_bullet(Vector2(10, -36), Vector2.UP)
-		_spawn_bullet(Vector2(-22, -28), Vector2.UP.rotated(-0.22))
-		_spawn_bullet(Vector2(22, -28), Vector2.UP.rotated(0.22))
+		_spawn_bullet(Vector2(-10, -36), Vector2.UP, m)
+		_spawn_bullet(Vector2(10, -36), Vector2.UP, m)
+		_spawn_bullet(Vector2(-22, -28), Vector2.UP.rotated(-0.22), m)
+		_spawn_bullet(Vector2(22, -28), Vector2.UP.rotated(0.22), m)
 	elif power_level <= 12:
-		# L11-12 — 5-bullet spread
-		_spawn_bullet(Vector2(0, -36), Vector2.UP)
-		_spawn_bullet(Vector2(-14, -34), Vector2.UP.rotated(-0.12))
-		_spawn_bullet(Vector2(14, -34), Vector2.UP.rotated(0.12))
-		_spawn_bullet(Vector2(-26, -28), Vector2.UP.rotated(-0.28))
-		_spawn_bullet(Vector2(26, -28), Vector2.UP.rotated(0.28))
+		# L11-12: 5-bullet spread
+		_spawn_bullet(Vector2(0, -36), Vector2.UP, m)
+		_spawn_bullet(Vector2(-14, -34), Vector2.UP.rotated(-0.12), m)
+		_spawn_bullet(Vector2(14, -34), Vector2.UP.rotated(0.12), m)
+		_spawn_bullet(Vector2(-26, -28), Vector2.UP.rotated(-0.28), m)
+		_spawn_bullet(Vector2(26, -28), Vector2.UP.rotated(0.28), m)
 	elif power_level <= 14:
-		# L13-14 — 6-bullet spread
-		_spawn_bullet(Vector2(-8, -36), Vector2.UP)
-		_spawn_bullet(Vector2(8, -36), Vector2.UP)
-		_spawn_bullet(Vector2(-18, -32), Vector2.UP.rotated(-0.16))
-		_spawn_bullet(Vector2(18, -32), Vector2.UP.rotated(0.16))
-		_spawn_bullet(Vector2(-28, -26), Vector2.UP.rotated(-0.32))
-		_spawn_bullet(Vector2(28, -26), Vector2.UP.rotated(0.32))
-	elif power_level <= 16:
-		# L15-16 — 7-bullet spread
-		_spawn_bullet(Vector2(0, -38), Vector2.UP)
-		_spawn_bullet(Vector2(-12, -34), Vector2.UP.rotated(-0.10))
-		_spawn_bullet(Vector2(12, -34), Vector2.UP.rotated(0.10))
-		_spawn_bullet(Vector2(-22, -30), Vector2.UP.rotated(-0.22))
-		_spawn_bullet(Vector2(22, -30), Vector2.UP.rotated(0.22))
-		_spawn_bullet(Vector2(-30, -24), Vector2.UP.rotated(-0.38))
-		_spawn_bullet(Vector2(30, -24), Vector2.UP.rotated(0.38))
-	elif power_level <= 26:
-		# L17-26 — 8 bullets across a wide arc
-		_spawn_bullet(Vector2(-6, -38), Vector2.UP)
-		_spawn_bullet(Vector2(6, -38), Vector2.UP)
-		_spawn_bullet(Vector2(-16, -34), Vector2.UP.rotated(-0.12))
-		_spawn_bullet(Vector2(16, -34), Vector2.UP.rotated(0.12))
-		_spawn_bullet(Vector2(-26, -30), Vector2.UP.rotated(-0.26))
-		_spawn_bullet(Vector2(26, -30), Vector2.UP.rotated(0.26))
-		_spawn_bullet(Vector2(-32, -24), Vector2.UP.rotated(-0.42))
-		_spawn_bullet(Vector2(32, -24), Vector2.UP.rotated(0.42))
+		# L13-14: 6-bullet spread
+		_spawn_bullet(Vector2(-8, -36), Vector2.UP, m)
+		_spawn_bullet(Vector2(8, -36), Vector2.UP, m)
+		_spawn_bullet(Vector2(-18, -32), Vector2.UP.rotated(-0.16), m)
+		_spawn_bullet(Vector2(18, -32), Vector2.UP.rotated(0.16), m)
+		_spawn_bullet(Vector2(-28, -26), Vector2.UP.rotated(-0.32), m)
+		_spawn_bullet(Vector2(28, -26), Vector2.UP.rotated(0.32), m)
 	else:
-		# L27+ (9/11 expansion) — 9 bullets: the 8-arc plus a center lance
-		_spawn_bullet(Vector2(0, -44), Vector2.UP)
-		_spawn_bullet(Vector2(-8, -38), Vector2.UP.rotated(-0.04))
-		_spawn_bullet(Vector2(8, -38), Vector2.UP.rotated(0.04))
-		_spawn_bullet(Vector2(-16, -34), Vector2.UP.rotated(-0.12))
-		_spawn_bullet(Vector2(16, -34), Vector2.UP.rotated(0.12))
-		_spawn_bullet(Vector2(-26, -30), Vector2.UP.rotated(-0.26))
-		_spawn_bullet(Vector2(26, -30), Vector2.UP.rotated(0.26))
-		_spawn_bullet(Vector2(-32, -24), Vector2.UP.rotated(-0.42))
-		_spawn_bullet(Vector2(32, -24), Vector2.UP.rotated(0.42))
+		# L15+: 7-bullet spread whose arc widens to the old 8/9-bullet coverage.
+		var a: float = lerpf(0.38, 0.44, clampf(float(power_level - 15) / 12.0, 0.0, 1.0))
+		_spawn_bullet(Vector2(0, -38), Vector2.UP, m)
+		_spawn_bullet(Vector2(-12, -34), Vector2.UP.rotated(-a * 0.26), m)
+		_spawn_bullet(Vector2(12, -34), Vector2.UP.rotated(a * 0.26), m)
+		_spawn_bullet(Vector2(-22, -30), Vector2.UP.rotated(-a * 0.58), m)
+		_spawn_bullet(Vector2(22, -30), Vector2.UP.rotated(a * 0.58), m)
+		_spawn_bullet(Vector2(-30, -24), Vector2.UP.rotated(-a), m)
+		_spawn_bullet(Vector2(30, -24), Vector2.UP.rotated(a), m)
 
 
-func _spawn_bullet(local_offset: Vector2, dir: Vector2) -> void:
+func _spawn_bullet(local_offset: Vector2, dir: Vector2, dmg_mul: float = 1.0) -> void:
 	var tier := _bullet_tier_for_level(power_level)
 	var bullet: Area2D = BulletScript.new()
 	bullet.position = global_position + local_offset
 	bullet.direction = dir
 	bullet.bullet_color = tier["color"]
-	bullet.damage = int(tier["damage"])
+	bullet.damage = Player.round_random(float(tier["damage"]) * dmg_mul)
 	# Add to parent (the Main scene), not to self — bullets must not move with the ship
 	get_parent().add_child(bullet)
 

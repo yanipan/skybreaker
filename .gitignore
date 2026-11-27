@@ -59,3 +59,10 @@ __pycache__/
 # Online API keys (server copies in skybreaker/api/_common.php)
 config/online_keys.gd
 config/online_keys.gd.uid
+
+# Quality pass: raw frames stay local, sheets are committed
+/docs/quality/**/screens/
+/docs/quality/**/frames/
+/docs/quality/after_*/
+# Full source fonts for the i18n pipeline (51 MB), kept local
+/i18n/fonts_src/

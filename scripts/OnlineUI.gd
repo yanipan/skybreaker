@@ -128,15 +128,15 @@ static func fmt(n: int) -> String:
 # --- Leaderboard ---
 
 func open_leaderboard() -> void:
-	var box := _open("LEADERBOARD")
-	var all_b: Button = host._make_button("ALL TIME", 10, _btn_h(), COL_GOLD, _font())
-	var week_b: Button = host._make_button("THIS WEEK", 10, _btn_h(), COL_GOLD, _font())
+	var box := _open(tr("LEADERBOARD"))
+	var all_b: Button = host._make_button(tr("ALL TIME"), 10, _btn_h(), COL_GOLD, _font())
+	var week_b: Button = host._make_button(tr("THIS WEEK"), 10, _btn_h(), COL_GOLD, _font())
 	all_b.pressed.connect(func() -> void: _load_board("all"))
 	week_b.pressed.connect(func() -> void: _load_board("week"))
 	box.add_child(_row([all_b, week_b]))
 	_status = _label("", _font(), COL_MUTED)
 	box.add_child(_status)
-	box.add_child(_label("Tap a name to report it.", _font() * 0.75, Color(COL_MUTED, 0.6)))
+	box.add_child(_label(tr("Tap a name to report it."), _font() * 0.75, Color(COL_MUTED, 0.6)))
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(_vw * 0.86, _vh * 0.42)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -144,10 +144,10 @@ func open_leaderboard() -> void:
 	_list = VBoxContainer.new()
 	_list.custom_minimum_size = Vector2(_vw * 0.84, 0)
 	scroll.add_child(_list)
-	box.add_child(_button("ENTER CHALLENGE CODE", COL_GREEN, open_code_entry))
+	box.add_child(_button(tr("ENTER CHALLENGE CODE"), COL_GREEN, open_code_entry))
 	box.add_child(_row([
-		_button("PILOT NAME", COL_GOLD, func() -> void: open_name_prompt(open_leaderboard)),
-		_button("BACK", COL_CYAN, close),
+		_button(tr("PILOT NAME"), COL_GOLD, func() -> void: open_name_prompt(open_leaderboard)),
+		_button(tr("BACK"), COL_CYAN, close),
 	]))
 	_load_board(_board_kind)
 
@@ -156,23 +156,23 @@ func _load_board(kind: String) -> void:
 	_board_kind = kind
 	if _status == null or not is_instance_valid(_status):
 		return
-	_status.text = "Loading %s..." % ("this week" if kind == "week" else "all time")
+	_status.text = tr("Loading this week...") if kind == "week" else tr("Loading all time...")
 	for c in _list.get_children():
 		c.queue_free()
 	var r: Dictionary = await Online.board(kind)
 	if _status == null or not is_instance_valid(_status) or _board_kind != kind:
 		return
 	if not r.get("success", false):
-		_status.text = "Leaderboard unavailable right now. Check your connection."
+		_status.text = tr("Leaderboard unavailable right now. Check your connection.")
 		return
 	var rows: Array = r.get("rows", [])
 	var me: Variant = r.get("me")
 	if rows.is_empty():
-		_status.text = "No scores yet. Finish a run to take #1!"
+		_status.text = tr("No scores yet. Finish a run to take #1!")
 	else:
-		var head: String = "ALL TIME" if kind == "all" else "THIS WEEK"
+		var head: String = tr("ALL TIME") if kind == "all" else tr("THIS WEEK")
 		if me is Dictionary:
-			head += "  ·  YOU: #%d  %s" % [int(me["rank"]), fmt(int(me["score"]))]
+			head = tr("%s  ·  YOU: #%d  %s") % [head, int(me["rank"]), fmt(int(me["score"]))]
 		_status.text = head
 	for row in rows:
 		_list.add_child(_board_row(row))
@@ -199,7 +199,7 @@ func _board_row(row: Dictionary) -> Control:
 		["#%d" % int(row["rank"]), 0.14, HORIZONTAL_ALIGNMENT_LEFT],
 		[str(row["name"]), 0.46, HORIZONTAL_ALIGNMENT_LEFT],
 		[fmt(int(row["score"])), 0.26, HORIZONTAL_ALIGNMENT_RIGHT],
-		["S%d" % int(row["sector"]) if int(row.get("sector", 0)) > 0 else "", 0.12, HORIZONTAL_ALIGNMENT_RIGHT],
+		[tr("S%d") % int(row["sector"]) if int(row.get("sector", 0)) > 0 else "", 0.12, HORIZONTAL_ALIGNMENT_RIGHT],
 	]
 	for p in parts:
 		var l := Label.new()
@@ -215,25 +215,25 @@ func _board_row(row: Dictionary) -> Control:
 
 
 func _confirm_report(who: String) -> void:
-	var box := _open("REPORT NAME")
-	box.add_child(_label("Report the pilot name \"%s\" as offensive or inappropriate?" % who, _font() * 1.1, Color.WHITE))
-	box.add_child(_label("We review every report. Names reported by several players are removed automatically.", _font() * 0.9, COL_MUTED))
+	var box := _open(tr("REPORT NAME"))
+	box.add_child(_label(tr("Report the pilot name \"%s\" as offensive or inappropriate?") % who, _font() * 1.1, Color.WHITE))
+	box.add_child(_label(tr("We review every report. Names reported by several players are removed automatically."), _font() * 0.9, COL_MUTED))
 	var msg := _label("", _font(), COL_GREEN)
 	box.add_child(msg)
 	var holder := VBoxContainer.new()
 	box.add_child(holder)
 	holder.add_child(_row([
-		_button("REPORT", COL_RED, func() -> void:
-			msg.text = "Sending..."
+		_button(tr("REPORT"), COL_RED, func() -> void:
+			msg.text = tr("Sending...")
 			var ok: bool = await Online.report_name(who)
 			if not is_instance_valid(msg):
 				return
-			msg.text = "Thanks, we'll review it." if ok else "No connection. Try again later."
+			msg.text = tr("Thanks, we'll review it.") if ok else tr("No connection. Try again later.")
 			if ok:
 				for c in holder.get_children():
 					c.queue_free()
-				holder.add_child(_button("BACK", COL_CYAN, open_leaderboard))),
-		_button("CANCEL", COL_CYAN, open_leaderboard),
+				holder.add_child(_button(tr("BACK"), COL_CYAN, open_leaderboard))),
+		_button(tr("CANCEL"), COL_CYAN, open_leaderboard),
 	]))
 
 
@@ -245,12 +245,12 @@ func _confirm_report(who: String) -> void:
 func open_name_prompt(after: Callable = Callable(), first_time: bool = false) -> void:
 	if first_time:
 		Online.mark_name_asked()
-	var box := _open("WELCOME, PILOT" if first_time else "PILOT NAME")
+	var box := _open(tr("WELCOME, PILOT") if first_time else tr("PILOT NAME"))
 	if first_time:
-		box.add_child(_label("What should we call you? This is your name on the\nleaderboard. 3-16 letters, numbers or _", _font(), COL_MUTED))
+		box.add_child(_label(tr("What should we call you? This is your name on the\nleaderboard. 3-16 letters, numbers or _"), _font(), COL_MUTED))
 	else:
-		box.add_child(_label("Your name on the leaderboard. 3-16 letters, numbers or _", _font(), COL_MUTED))
-	var edit := _line_edit(Online.pilot_name if Online.has_custom_name() else "Your pilot name", 16)
+		box.add_child(_label(tr("Your name on the leaderboard. 3-16 letters, numbers or _"), _font(), COL_MUTED))
+	var edit := _line_edit(Online.pilot_name if Online.has_custom_name() else tr("Your pilot name"), 16)
 	box.add_child(edit)
 	var msg := _label("", _font(), COL_RED)
 	box.add_child(msg)
@@ -266,7 +266,7 @@ func open_name_prompt(after: Callable = Callable(), first_time: bool = false) ->
 			msg.text = local
 			return
 		msg.add_theme_color_override("font_color", COL_MUTED)
-		msg.text = "Saving..."
+		msg.text = tr("Saving...")
 		var r: Dictionary = await Online.set_pilot_name(n)
 		if not is_instance_valid(msg):
 			return
@@ -274,39 +274,39 @@ func open_name_prompt(after: Callable = Callable(), first_time: bool = false) ->
 		if r.get("ok", false):
 			back.call()
 		elif r.is_empty():
-			msg.text = "No connection. Try again later."
+			msg.text = tr("No connection. Try again later.")
 		else:
 			msg.text = reason_text(str(r.get("reason", "")))
 	edit.text_submitted.connect(func(_t: String) -> void: save.call())
-	box.add_child(_row([_button("SAVE", COL_GREEN, save), _button("LATER" if first_time else "CANCEL", COL_CYAN, back)]))
+	box.add_child(_row([_button(tr("SAVE"), COL_GREEN, save), _button(tr("LATER") if first_time else tr("CANCEL"), COL_CYAN, back)]))
 	edit.call_deferred("grab_focus")
 
 
 static func name_problem_local(n: String) -> String:
 	if n.length() < 3 or n.length() > 16:
-		return "Use 3 to 16 characters."
+		return TranslationServer.translate("Use 3 to 16 characters.")
 	var re := RegEx.new()
 	re.compile("^[A-Za-z0-9_]+$")
 	if re.search(n) == null:
-		return "Letters, numbers and _ only."
+		return TranslationServer.translate("Letters, numbers and _ only.")
 	return ""
 
 
 static func reason_text(reason: String) -> String:
 	match reason:
-		"length": return "Use 3 to 16 characters."
-		"chars": return "Letters, numbers and _ only."
-		"taken": return "That name is taken. Try another."
-		"reserved": return "That name is reserved. Try another."
-		"blocked": return "Please pick a different name."
-	return "Could not save the name. Try again."
+		"length": return TranslationServer.translate("Use 3 to 16 characters.")
+		"chars": return TranslationServer.translate("Letters, numbers and _ only.")
+		"taken": return TranslationServer.translate("That name is taken. Try another.")
+		"reserved": return TranslationServer.translate("That name is reserved. Try another.")
+		"blocked": return TranslationServer.translate("Please pick a different name.")
+	return TranslationServer.translate("Could not save the name. Try again.")
 
 
 # --- Challenge code ---
 
 func open_code_entry() -> void:
-	var box := _open("CHALLENGE CODE")
-	box.add_child(_label("Got a code from a friend? Same waves, beat their score.", _font(), COL_MUTED))
+	var box := _open(tr("CHALLENGE CODE"))
+	box.add_child(_label(tr("Got a code from a friend? Same waves, beat their score."), _font(), COL_MUTED))
 	var edit := _line_edit("ABC123", 6)
 	box.add_child(edit)
 	var msg := _label("", _font() * 1.05, COL_MUTED)
@@ -316,23 +316,23 @@ func open_code_entry() -> void:
 	var find := func() -> void:
 		var code: String = edit.text.strip_edges().to_upper()
 		if code.length() != 6:
-			msg.text = "Codes have 6 characters."
+			msg.text = tr("Codes have 6 characters.")
 			return
-		msg.text = "Looking up %s..." % code
+		msg.text = tr("Looking up %s...") % code
 		for c in start_holder.get_children():
 			c.queue_free()
 		var r: Dictionary = await Online.get_challenge(code)
 		if not is_instance_valid(msg):
 			return
 		if r.is_empty():
-			msg.text = "No connection. Try again later."
+			msg.text = tr("No connection. Try again later.")
 			return
 		if not r.get("success", false):
-			msg.text = "No challenge with that code."
+			msg.text = tr("No challenge with that code.")
 			return
-		msg.text = "%s scored %s (reached sector %d).\nSame waves. Can you beat it?" % [r["name"], fmt(int(r["score"])), int(r["sector"])]
-		start_holder.add_child(_button("START CHALLENGE", COL_GREEN, func() -> void:
-			msg.text = "Starting..."
+		msg.text = tr("%s scored %s (reached sector %d).\nSame waves. Can you beat it?") % [r["name"], fmt(int(r["score"])), int(r["sector"])]
+		start_holder.add_child(_button(tr("START CHALLENGE"), COL_GREEN, func() -> void:
+			msg.text = tr("Starting...")
 			host.start_challenge(code, int(r["score"]), str(r["name"]), msg)))
 	edit.text_submitted.connect(func(_t: String) -> void: find.call())
 	edit.text_changed.connect(func(t: String) -> void:
@@ -341,7 +341,7 @@ func open_code_entry() -> void:
 			var caret: int = edit.caret_column
 			edit.text = up
 			edit.caret_column = caret)
-	box.add_child(_row([_button("FIND", COL_GOLD, find), _button("BACK", COL_CYAN, open_leaderboard)]))
+	box.add_child(_row([_button(tr("FIND"), COL_GOLD, find), _button(tr("BACK"), COL_CYAN, open_leaderboard)]))
 	edit.call_deferred("grab_focus")
 
 
@@ -351,9 +351,9 @@ func open_last_run() -> void:
 	var lr: Dictionary = GameState.last_run
 	if lr.is_empty():
 		return
-	var box := _open("VICTORY!" if lr.get("won", false) else "RUN OVER")
-	box.add_child(_label("SCORE  %s" % fmt(int(lr["score"])), _font() * 1.6, COL_GOLD, Fonts.HEADLINE))
-	box.add_child(_label("Reached sector %d" % int(lr["sector"]), _font(), COL_MUTED))
+	var box := _open(tr("VICTORY!") if lr.get("won", false) else tr("RUN OVER"))
+	box.add_child(_label(tr("SCORE  %s") % fmt(int(lr["score"])), _font() * 1.6, COL_GOLD, Fonts.HEADLINE))
+	box.add_child(_label(tr("Reached sector %d") % int(lr["sector"]), _font(), COL_MUTED))
 	var rank := _label("", _font() * 1.1, Color.WHITE)
 	box.add_child(rank)
 	var ch := _label("", _font() * 1.1, COL_GREEN)
@@ -368,41 +368,41 @@ func open_last_run() -> void:
 			return
 		var r: Dictionary = GameState.last_run
 		if str(r.get("token", "")) == "":
-			rank.text = "Not ranked: this run started offline."
+			rank.text = tr("Not ranked: this run started offline.")
 		elif r.get("ranked", false):
-			rank.text = "Rank #%d all time  ·  #%d this week" % [int(r.get("rank_all", 0)), int(r.get("rank_week", 0))]
+			rank.text = tr("Rank #%d all time  ·  #%d this week") % [int(r.get("rank_all", 0)), int(r.get("rank_week", 0))]
 		elif r.get("queued", false):
-			rank.text = "Offline: score saved, it will be sent when you're back online."
+			rank.text = tr("Offline: score saved, it will be sent when you're back online.")
 		elif r.get("refused", false) or r.has("rank_all") or r.has("challenge_beat"):
-			rank.text = "Not ranked."
+			rank.text = tr("Not ranked.")
 		else:
-			rank.text = "Sending your score..."
+			rank.text = tr("Sending your score...")
 		if str(r.get("challenge_name", "")) != "":
 			var target: int = int(r.get("challenge_target", 0))
 			var diff: int = int(r["score"]) - target
-			ch.text = ("You beat %s by %s!" % [r["challenge_name"], fmt(diff)]) if diff > 0 else ("%s short of %s's %s." % [fmt(-diff), r["challenge_name"], fmt(target)])
+			ch.text = (tr("You beat %s by %s!") % [r["challenge_name"], fmt(diff)]) if diff > 0 else (tr("%s short of %s's %s.") % [fmt(-diff), r["challenge_name"], fmt(target)])
 			ch.add_theme_color_override("font_color", COL_GREEN if diff > 0 else COL_RED)
 		for c in actions.get_children():
 			c.queue_free()
 		if r.get("ranked", false):
 			if not Online.has_custom_name():
-				actions.add_child(_button("PICK PILOT NAME", COL_GOLD, func() -> void: open_name_prompt(open_last_run)))
-			actions.add_child(_button("CHALLENGE A FRIEND", COL_GREEN, func() -> void:
+				actions.add_child(_button(tr("PICK PILOT NAME"), COL_GOLD, func() -> void: open_name_prompt(open_last_run)))
+			actions.add_child(_button(tr("CHALLENGE A FRIEND"), COL_GREEN, func() -> void:
 				code_lbl.text = "..."
 				var code: String = await Online.create_challenge(str(GameState.last_run.get("token", "")))
 				if not is_instance_valid(code_lbl):
 					return
 				if code == "":
 					code_lbl.text = ""
-					rank.text = "Could not create a code. Try again."
+					rank.text = tr("Could not create a code. Try again.")
 					return
-				DisplayServer.clipboard_set("Beat my Skybreaker score of %s! Challenge code: %s" % [fmt(int(GameState.last_run["score"])), code])
+				DisplayServer.clipboard_set(tr("Beat my Skybreaker score of %s! Challenge code: %s") % [fmt(int(GameState.last_run["score"])), code])
 				code_lbl.text = code
-				rank.text = "Code copied. Send it to a friend!"))
-		actions.add_child(_button("LEADERBOARD", COL_GOLD, func() -> void:
+				rank.text = tr("Code copied. Send it to a friend!")))
+		actions.add_child(_button(tr("LEADERBOARD"), COL_GOLD, func() -> void:
 			GameState.last_run = {}
 			open_leaderboard()))
-		actions.add_child(_button("CLOSE", COL_CYAN, func() -> void:
+		actions.add_child(_button(tr("CLOSE"), COL_CYAN, func() -> void:
 			GameState.last_run = {}
 			close()))
 	refresh.call()

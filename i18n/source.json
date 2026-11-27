@@ -1,0 +1,1342 @@
+[
+ {
+  "key": "%d SECTORS  ·  ONE SHIP  ·  BREAK THE SKY",
+  "context": "Main menu tagline under logo"
+ },
+ {
+  "key": "NEW GAME",
+  "context": "Main menu button"
+ },
+ {
+  "key": "CONTINUE",
+  "context": "Main menu / co-op result button"
+ },
+ {
+  "key": "CO-OP",
+  "context": "Main menu button, SHORT"
+ },
+ {
+  "key": "EXIT",
+  "context": "Main menu button, SHORT"
+ },
+ {
+  "key": "LEADERBOARD",
+  "context": "Main menu half-width button, SHORT"
+ },
+ {
+  "key": "SETTINGS",
+  "context": "Main menu button and settings title, SHORT"
+ },
+ {
+  "key": "★ BEST RUN  %d ★",
+  "context": "Main menu footer high score"
+ },
+ {
+  "key": "Could not start the challenge. Check your connection.",
+  "context": "Friend challenge start error message"
+ },
+ {
+  "key": "Anonymous play stats help balance the game.\nNo name, no account, no ads.  ID %s",
+  "context": "Settings privacy note, two lines"
+ },
+ {
+  "key": "BACK",
+  "context": "Settings close button"
+ },
+ {
+  "key": "VIBRATION: ON",
+  "context": "Settings toggle button"
+ },
+ {
+  "key": "VIBRATION: OFF",
+  "context": "Settings toggle button"
+ },
+ {
+  "key": "JOYSTICK: ON",
+  "context": "Settings toggle button"
+ },
+ {
+  "key": "JOYSTICK: OFF  (DRAG ONLY)",
+  "context": "Settings toggle button"
+ },
+ {
+  "key": "PLAY STATS: ON",
+  "context": "Settings toggle button"
+ },
+ {
+  "key": "PLAY STATS: OFF",
+  "context": "Settings toggle button"
+ },
+ {
+  "key": "WEAPONS LEFT  ·  STICK RIGHT",
+  "context": "Settings controls-side toggle button"
+ },
+ {
+  "key": "WEAPONS RIGHT  ·  STICK LEFT",
+  "context": "Settings controls-side toggle button"
+ },
+ {
+  "key": "★ SHOP — TOUCH TO ENTER ★",
+  "context": "Floating hint above starbase in flight"
+ },
+ {
+  "key": "SAFE TRAVELS",
+  "context": "Farewell popup leaving starbase"
+ },
+ {
+  "key": "★ STARBASE SHOP ★",
+  "context": "Shop screen title"
+ },
+ {
+  "key": "✕  LEAVE STARBASE",
+  "context": "Shop exit button"
+ },
+ {
+  "key": "BUY",
+  "context": "Shop item buy button, SHORT"
+ },
+ {
+  "key": "BUY  $%d",
+  "context": "Shop buy button with price, SHORT"
+ },
+ {
+  "key": "HIRED",
+  "context": "Shop sidekick sold-out button, SHORT"
+ },
+ {
+  "key": "MAXED",
+  "context": "Shop item maxed-out button, SHORT"
+ },
+ {
+  "key": "FUNDS: $%d",
+  "context": "Shop money display"
+ },
+ {
+  "key": "[LVL %d/%d]",
+  "context": "Shop item level suffix, SHORT"
+ },
+ {
+  "key": "[TIER %d/%d]",
+  "context": "Shop thruster tier suffix, SHORT"
+ },
+ {
+  "key": "PURCHASED!",
+  "context": "Shop purchase confirmation flash"
+ },
+ {
+  "key": "HULL REPAIR",
+  "context": "Shop item name, one line, SHORT"
+ },
+ {
+  "key": "Restore the ship to full health.",
+  "context": "Shop item description, wraps"
+ },
+ {
+  "key": "STRONGER SHIELD",
+  "context": "Shop item name, one line, SHORT"
+ },
+ {
+  "key": "Shield blocks one more hit (+1).",
+  "context": "Shop item description, wraps"
+ },
+ {
+  "key": "PHASER POWER UP",
+  "context": "Shop item name, one line, SHORT"
+ },
+ {
+  "key": "Boost phaser firepower one tier.",
+  "context": "Shop item description, wraps"
+ },
+ {
+  "key": "BEAM POWER UP",
+  "context": "Shop item name, one line, SHORT"
+ },
+ {
+  "key": "Boost beam firepower one tier.",
+  "context": "Shop item description, wraps"
+ },
+ {
+  "key": "MISSILE POWER UP",
+  "context": "Shop item name, one line, SHORT"
+ },
+ {
+  "key": "Boost missile firepower one tier.",
+  "context": "Shop item description, wraps"
+ },
+ {
+  "key": "TORPEDO REFILL",
+  "context": "Shop item name, one line, SHORT"
+ },
+ {
+  "key": "Top up your torpedo bay.",
+  "context": "Shop item description, wraps"
+ },
+ {
+  "key": "TORPEDO BAY",
+  "context": "Shop item name, one line, SHORT"
+ },
+ {
+  "key": "Add one torpedo slot (+1 capacity).",
+  "context": "Shop item description, wraps"
+ },
+ {
+  "key": "TORPEDO WARHEAD",
+  "context": "Shop item name, one line, SHORT"
+ },
+ {
+  "key": "Bigger torpedo: wider blast, more damage. 3 levels.",
+  "context": "Shop item description, wraps"
+ },
+ {
+  "key": "THRUSTER UPGRADE",
+  "context": "Shop item name, one line, SHORT"
+ },
+ {
+  "key": "Move faster — one of three tiers.",
+  "context": "Shop item description, wraps"
+ },
+ {
+  "key": "ENERGY CELL",
+  "context": "Shop item name, one line, SHORT"
+ },
+ {
+  "key": "+40% weapon energy and +15% faster recharge. Up to 8 cells.",
+  "context": "Shop item description, wraps"
+ },
+ {
+  "key": "SIDEKICK",
+  "context": "Shop item name, one line, SHORT"
+ },
+ {
+  "key": "Hire a wingmate ship. One at a time.",
+  "context": "Shop item description, wraps"
+ },
+ {
+  "key": "My favorite customer is back!",
+  "context": "Shop trader greeting speech bubble"
+ },
+ {
+  "key": "What would you like to buy today?",
+  "context": "Shop trader greeting speech bubble"
+ },
+ {
+  "key": "Welcome, welcome — fresh stock just landed!",
+  "context": "Shop trader greeting speech bubble"
+ },
+ {
+  "key": "Ahhh, a discerning pilot. I have just the thing.",
+  "context": "Shop trader greeting speech bubble"
+ },
+ {
+  "key": "Step right up — credits in, firepower out!",
+  "context": "Shop trader greeting speech bubble"
+ },
+ {
+  "key": "Yes, of course — only the best prices for you!",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "Excellent choice. You won't regret it.",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "A wise investment, my friend.",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "Pleasure doing business.",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "That one's a classic. Tested in three nebulas.",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "Now THAT is a serious upgrade!",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "Ohhh, you have good taste, pilot.",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "Two for two — keep them coming!",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "My quarterly bonus thanks you.",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "You and I, we are going to be great friends.",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "YES! This is what I'm talking about!",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "You're really going for it today, aren't you?",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "Three sales! My ancestors are smiling.",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "At this rate I can finally retire to Tau Ceti.",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "Take it, take it — barely a scratch on it!",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "BEST. CUSTOMER. EVER.",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "I'm naming my next child after you!",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "Stop, stop, you're making me cry happy tears!",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "Forget the war, you and I should open a chain!",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "I would marry your wallet if it were legal.",
+  "context": "Shop trader thanks after purchase"
+ },
+ {
+  "key": "Eh-eh — credits first, friend.",
+  "context": "Shop trader: player cannot afford"
+ },
+ {
+  "key": "Come back when the wallet is heavier!",
+  "context": "Shop trader: player cannot afford"
+ },
+ {
+  "key": "I take cash, not promises.",
+  "context": "Shop trader: player cannot afford"
+ },
+ {
+  "key": "Window shopping is free, my friend.",
+  "context": "Shop trader: player cannot afford"
+ },
+ {
+  "key": "That's a 'no' from accounting.",
+  "context": "Shop trader: player cannot afford"
+ },
+ {
+  "key": "You already have the best of that one!",
+  "context": "Shop trader: item already maxed"
+ },
+ {
+  "key": "No more upgrades on that — sorry!",
+  "context": "Shop trader: item already maxed"
+ },
+ {
+  "key": "That slot is full, pilot. Try another.",
+  "context": "Shop trader: item already maxed"
+ },
+ {
+  "key": "Even I cannot sell you what you already own!",
+  "context": "Shop trader: item already maxed"
+ },
+ {
+  "key": "RECONNECTING...",
+  "context": "Co-op connection lost notice"
+ },
+ {
+  "key": "PARTNER RECONNECTING...",
+  "context": "Co-op partner connection notice"
+ },
+ {
+  "key": "PARTNER LEFT THE RUN",
+  "context": "Co-op partner left notice"
+ },
+ {
+  "key": "SHIP DOWN",
+  "context": "Co-op own ship down banner"
+ },
+ {
+  "key": "YOUR PARTNER CAN RESCUE YOU\nYOU RETURN IN THE NEXT SECTOR",
+  "context": "Co-op ship down hint, two lines"
+ },
+ {
+  "key": "RUN COMPLETE",
+  "context": "Co-op result title, won"
+ },
+ {
+  "key": "RUN OVER",
+  "context": "Co-op result title, lost"
+ },
+ {
+  "key": "CONNECTION LOST",
+  "context": "Co-op result title, disconnected"
+ },
+ {
+  "key": "SECTOR %d REACHED",
+  "context": "Co-op result sector line"
+ },
+ {
+  "key": "PILOT",
+  "context": "Co-op result fallback pilot name"
+ },
+ {
+  "key": "%s   %s   (YOU)",
+  "context": "Co-op result row: name, score, you"
+ },
+ {
+  "key": "TEAM   %s",
+  "context": "Co-op result team total score"
+ },
+ {
+  "key": "BEAT %s  %d",
+  "context": "HUD challenge target: rival name, score"
+ },
+ {
+  "key": "SCORE %d",
+  "context": "HUD score, top right"
+ },
+ {
+  "key": "BEST %d",
+  "context": "HUD best score, top right"
+ },
+ {
+  "key": "WARPING TO SECTOR %d",
+  "context": "Warp transition banner between sectors"
+ },
+ {
+  "key": "SHIP DESTROYED",
+  "context": "Death banner, big"
+ },
+ {
+  "key": "%d LIFE REMAINING",
+  "context": "Death subtitle, exactly one life"
+ },
+ {
+  "key": "%d LIVES REMAINING",
+  "context": "Death subtitle, several lives"
+ },
+ {
+  "key": "GAME OVER",
+  "context": "Death subtitle and game over title"
+ },
+ {
+  "key": "GET READY",
+  "context": "Resume countdown heading"
+ },
+ {
+  "key": "GO!",
+  "context": "Resume countdown last step, SHORT"
+ },
+ {
+  "key": "PAUSED",
+  "context": "Pause menu title"
+ },
+ {
+  "key": "RESUME",
+  "context": "Pause menu button"
+ },
+ {
+  "key": "MAIN MENU",
+  "context": "Pause and game over button"
+ },
+ {
+  "key": "QUIT",
+  "context": "Pause menu button"
+ },
+ {
+  "key": "NEW BEST!  %d",
+  "context": "Game over score line, new record"
+ },
+ {
+  "key": "SCORE  %d",
+  "context": "Game over score line"
+ },
+ {
+  "key": "PLAY AGAIN",
+  "context": "Game over button"
+ },
+ {
+  "key": "Sector",
+  "context": "Level banner fallback name"
+ },
+ {
+  "key": "Sector 1: First Contact",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 2: Hornet's Nest",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 3: Crosswinds",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 4: Carpet Run",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 5: The Gauntlet",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 6: Pirate Skies",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 7: Asteroid Drift",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 8: Bulwark Patrol",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 9: Ion Storm",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 10: Colony Fall",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 11: First Swarm",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 12: Hive Mind",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 13: Spore Field",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 14: Brood Mother",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 15: The Spire",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 16: Crystal Frontier",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 17: Prism Storm",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 18: Shardfall",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 19: Heart of Glass",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 20: Heart Chamber",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 21: Pulse Conduit",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 22: The Null Gate",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 23: Null Reach",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "Sector 24: The Skybreaker",
+  "context": "Sector title banner, from Levels.gd"
+ },
+ {
+  "key": "LANGUAGE: %s",
+  "context": "Settings language button"
+ },
+ {
+  "key": "AUTO (%s)",
+  "context": "Language follows the phone, %s = language name"
+ },
+ {
+  "key": "ALL %d SECTORS CLEARED",
+  "context": "Victory card subtitle"
+ },
+ {
+  "key": "BEAM +2! HOLD IT ON THE BOSS",
+  "context": "Popup at the first boss: Beam weapon +2 levels"
+ },
+ {
+  "key": "BOSS WEAKENED -%d%%",
+  "context": "Banner when a boss returns weaker after deaths"
+ },
+ {
+  "key": "DEATHS  %d",
+  "context": "Victory card: deaths this run"
+ },
+ {
+  "key": "HARDER CHALLENGES ARE COMING. STAY SHARP, PILOT.",
+  "context": "Victory card teaser line"
+ },
+ {
+  "key": "JACKPOT! +$%d",
+  "context": "Popup on a jackpot coin"
+ },
+ {
+  "key": "KAMIKAZES INCOMING!",
+  "context": "Boss banner when kamikaze escorts arrive"
+ },
+ {
+  "key": "TIME  %s",
+  "context": "Victory card run time m:ss"
+ },
+ {
+  "key": "VETERAN BONUS: $%d FOR YOUR NEXT RUN",
+  "context": "Victory card reward line"
+ },
+ {
+  "key": "YOU KEEP $%d (HALF YOUR FUNDS)",
+  "context": "Game over card: money kept after losing half"
+ },
+ {
+  "key": "x%d %s",
+  "context": "Combo callout: kill count + word"
+ },
+ {
+  "key": "NICE!",
+  "context": "Combo callout word, tier 1"
+ },
+ {
+  "key": "SWEET!",
+  "context": "Combo callout word, tier 1"
+ },
+ {
+  "key": "BOOM!",
+  "context": "Combo callout word, tier 1"
+ },
+ {
+  "key": "GREAT!",
+  "context": "Combo callout word, tier 2"
+ },
+ {
+  "key": "ON FIRE!",
+  "context": "Combo callout word, tier 2"
+ },
+ {
+  "key": "SMASH!",
+  "context": "Combo callout word, tier 2"
+ },
+ {
+  "key": "AWESOME!",
+  "context": "Combo callout word, tier 3"
+ },
+ {
+  "key": "WILD!",
+  "context": "Combo callout word, tier 3"
+ },
+ {
+  "key": "SAVAGE!",
+  "context": "Combo callout word, tier 3"
+ },
+ {
+  "key": "UNSTOPPABLE!",
+  "context": "Combo callout word, top tier"
+ },
+ {
+  "key": "RAMPAGE!",
+  "context": "Combo callout word, top tier"
+ },
+ {
+  "key": "LEGEND!",
+  "context": "Combo callout word, top tier"
+ },
+ {
+  "key": "DESTROYED!",
+  "context": "Floating word when a boss dies"
+ },
+ {
+  "key": "POWER UP!",
+  "context": "Pickup collected: weapon power up"
+ },
+ {
+  "key": "REPAIR",
+  "context": "Pickup collected: hull partly repaired"
+ },
+ {
+  "key": "FULL REPAIR!",
+  "context": "Pickup collected: hull fully repaired"
+ },
+ {
+  "key": "+1 TORPEDO",
+  "context": "Pickup collected: one extra torpedo"
+ },
+ {
+  "key": "1UP!",
+  "context": "Pickup collected: extra life, SHORT"
+ },
+ {
+  "key": "WINGMAN!",
+  "context": "Pickup collected: companion ship joins"
+ },
+ {
+  "key": "SHELL CRACKED!",
+  "context": "Boss banner: armour shell destroyed"
+ },
+ {
+  "key": "BREAK THE SHELL!",
+  "context": "Boss banner: shoot the armour plates"
+ },
+ {
+  "key": "ENRAGED!",
+  "context": "Boss banner: boss gets angrier (phase)"
+ },
+ {
+  "key": "ESCORTS INCOMING!",
+  "context": "Boss banner: boss calls helper enemies"
+ },
+ {
+  "key": "%s  ·  SHELL %d",
+  "context": "Boss bar label: name + plates left"
+ },
+ {
+  "key": "Boss",
+  "context": "Fallback boss name on health bar"
+ },
+ {
+  "key": "HORNET QUEEN",
+  "context": "Boss name on health bar"
+ },
+ {
+  "key": "IRON TORTOISE",
+  "context": "Boss name on health bar"
+ },
+ {
+  "key": "HIVE MOTHER",
+  "context": "Boss name on health bar"
+ },
+ {
+  "key": "CRYSTAL PRISM",
+  "context": "Boss name on health bar"
+ },
+ {
+  "key": "VOID REAPER",
+  "context": "Boss name on health bar"
+ },
+ {
+  "key": "THE SKYBREAKER",
+  "context": "Final boss name (game title pun)"
+ },
+ {
+  "key": "NULL ARCHON",
+  "context": "Boss name on health bar"
+ },
+ {
+  "key": "THE HERALD",
+  "context": "Boss name on health bar"
+ },
+ {
+  "key": "RED ALERT",
+  "context": "Hazard alert headline, SHORT"
+ },
+ {
+  "key": "MEGA ASTEROID INBOUND",
+  "context": "Hazard alert: giant asteroid coming"
+ },
+ {
+  "key": "METEOR FIELD AHEAD",
+  "context": "Hazard alert: meteor shower coming"
+ },
+ {
+  "key": "TORP",
+  "context": "Torpedo button label, SHORT (4 chars)"
+ },
+ {
+  "key": "BOOM",
+  "context": "Torpedo button while firing, SHORT"
+ },
+ {
+  "key": "TAP!",
+  "context": "Torpedo button prompt, SHORT"
+ },
+ {
+  "key": "x%d",
+  "context": "Torpedo count on button, SHORT"
+ },
+ {
+  "key": "L%d",
+  "context": "Weapon level under letter, SHORT"
+ },
+ {
+  "key": "P",
+  "context": "Weapon letter: Phaser, ONE character"
+ },
+ {
+  "key": "B",
+  "context": "Weapon letter: Beam, ONE character"
+ },
+ {
+  "key": "M",
+  "context": "Weapon letter: Missile, ONE character"
+ },
+ {
+  "key": "DEEP SPACE CALL SIGN",
+  "context": "Loading screen tagline under title"
+ },
+ {
+  "key": "loading",
+  "context": "Loading screen word, dots follow"
+ },
+ {
+  "key": "presents",
+  "context": "Splash: studio presents the game"
+ },
+ {
+  "key": "SKIP  >>",
+  "context": "Cutscene skip button, SHORT"
+ },
+ {
+  "key": "RESCUE",
+  "context": "Rescue pod label, no name, short"
+ },
+ {
+  "key": "RESCUE %s",
+  "context": "Rescue pod label, %s = partner name"
+ },
+ {
+  "key": "PARTNER",
+  "context": "Fallback partner name in co-op shop"
+ },
+ {
+  "key": "%s docked at the starbase",
+  "context": "Co-op shop strip, %s = partner name"
+ },
+ {
+  "key": "%s bought %s",
+  "context": "Co-op shop strip, partner name, item name"
+ },
+ {
+  "key": "BACK TO SHOP",
+  "context": "Co-op shop wait screen button, short"
+ },
+ {
+  "key": "%s: READY",
+  "context": "Co-op shop strip, partner finished shopping"
+ },
+ {
+  "key": "%s: SHOPPING",
+  "context": "Co-op shop strip, partner still shopping"
+ },
+ {
+  "key": "GET READY...",
+  "context": "Co-op shop wait, countdown follows"
+ },
+ {
+  "key": "WAITING FOR %s...",
+  "context": "Co-op shop wait, %s = partner name"
+ },
+ {
+  "key": "ALL TIME",
+  "context": "Leaderboard tab button, short"
+ },
+ {
+  "key": "THIS WEEK",
+  "context": "Leaderboard tab button, short"
+ },
+ {
+  "key": "Tap a name to report it.",
+  "context": "Leaderboard hint under list"
+ },
+ {
+  "key": "ENTER CHALLENGE CODE",
+  "context": "Leaderboard button, wide"
+ },
+ {
+  "key": "PILOT NAME",
+  "context": "Leaderboard and name screen button/title"
+ },
+ {
+  "key": "Loading this week...",
+  "context": "Leaderboard loading status"
+ },
+ {
+  "key": "Loading all time...",
+  "context": "Leaderboard loading status"
+ },
+ {
+  "key": "Leaderboard unavailable right now. Check your connection.",
+  "context": "Leaderboard error status"
+ },
+ {
+  "key": "No scores yet. Finish a run to take #1!",
+  "context": "Leaderboard empty status"
+ },
+ {
+  "key": "%s  ·  YOU: #%d  %s",
+  "context": "Board header: tab name, your rank, score"
+ },
+ {
+  "key": "S%d",
+  "context": "Leaderboard row sector, S = sector, 3 chars"
+ },
+ {
+  "key": "REPORT NAME",
+  "context": "Report-name dialog title"
+ },
+ {
+  "key": "Report the pilot name \"%s\" as offensive or inappropriate?",
+  "context": "Report dialog question, %s = pilot name"
+ },
+ {
+  "key": "We review every report. Names reported by several players are removed automatically.",
+  "context": "Report dialog explanation text"
+ },
+ {
+  "key": "REPORT",
+  "context": "Report dialog confirm button, short"
+ },
+ {
+  "key": "Sending...",
+  "context": "Report dialog sending status"
+ },
+ {
+  "key": "Thanks, we'll review it.",
+  "context": "Report dialog success message"
+ },
+ {
+  "key": "No connection. Try again later.",
+  "context": "Generic offline error message"
+ },
+ {
+  "key": "CANCEL",
+  "context": "Cancel button, short"
+ },
+ {
+  "key": "WELCOME, PILOT",
+  "context": "First-time pilot name screen title"
+ },
+ {
+  "key": "What should we call you? This is your name on the\nleaderboard. 3-16 letters, numbers or _",
+  "context": "First-time name prompt hint, two lines"
+ },
+ {
+  "key": "Your name on the leaderboard. 3-16 letters, numbers or _",
+  "context": "Name screen hint text"
+ },
+ {
+  "key": "Your pilot name",
+  "context": "Name input placeholder text"
+ },
+ {
+  "key": "Saving...",
+  "context": "Name save status"
+ },
+ {
+  "key": "SAVE",
+  "context": "Name screen save button, short"
+ },
+ {
+  "key": "LATER",
+  "context": "Name screen skip button, short"
+ },
+ {
+  "key": "Use 3 to 16 characters.",
+  "context": "Name validation error"
+ },
+ {
+  "key": "Letters, numbers and _ only.",
+  "context": "Name validation error"
+ },
+ {
+  "key": "That name is taken. Try another.",
+  "context": "Name rejected by server: taken"
+ },
+ {
+  "key": "That name is reserved. Try another.",
+  "context": "Name rejected by server: reserved"
+ },
+ {
+  "key": "Please pick a different name.",
+  "context": "Name rejected by server: blocked"
+ },
+ {
+  "key": "Could not save the name. Try again.",
+  "context": "Name save generic error"
+ },
+ {
+  "key": "CHALLENGE CODE",
+  "context": "Challenge code screen title"
+ },
+ {
+  "key": "Got a code from a friend? Same waves, beat their score.",
+  "context": "Challenge code screen hint"
+ },
+ {
+  "key": "Codes have 6 characters.",
+  "context": "Challenge code length error"
+ },
+ {
+  "key": "Looking up %s...",
+  "context": "Challenge lookup status, %s = code"
+ },
+ {
+  "key": "No challenge with that code.",
+  "context": "Challenge lookup not found"
+ },
+ {
+  "key": "%s scored %s (reached sector %d).\nSame waves. Can you beat it?",
+  "context": "Challenge found: name, score, sector; two lines"
+ },
+ {
+  "key": "START CHALLENGE",
+  "context": "Challenge start button"
+ },
+ {
+  "key": "Starting...",
+  "context": "Challenge starting status"
+ },
+ {
+  "key": "FIND",
+  "context": "Challenge code search button, short"
+ },
+ {
+  "key": "VICTORY!",
+  "context": "End-of-run title when game won"
+ },
+ {
+  "key": "SCORE  %s",
+  "context": "End-of-run score line, %s = score"
+ },
+ {
+  "key": "Reached sector %d",
+  "context": "End-of-run sector line"
+ },
+ {
+  "key": "Not ranked: this run started offline.",
+  "context": "End-of-run ranking: offline run"
+ },
+ {
+  "key": "Rank #%d all time  ·  #%d this week",
+  "context": "End-of-run ranking: all time, week ranks"
+ },
+ {
+  "key": "Offline: score saved, it will be sent when you're back online.",
+  "context": "End-of-run ranking: queued offline"
+ },
+ {
+  "key": "Not ranked.",
+  "context": "End-of-run ranking: not ranked"
+ },
+ {
+  "key": "Sending your score...",
+  "context": "End-of-run ranking: sending"
+ },
+ {
+  "key": "You beat %s by %s!",
+  "context": "Challenge beaten: friend name, margin"
+ },
+ {
+  "key": "%s short of %s's %s.",
+  "context": "Challenge lost: margin, friend name, target"
+ },
+ {
+  "key": "PICK PILOT NAME",
+  "context": "End-of-run button to set name"
+ },
+ {
+  "key": "CHALLENGE A FRIEND",
+  "context": "End-of-run button to make challenge"
+ },
+ {
+  "key": "Could not create a code. Try again.",
+  "context": "Challenge code creation error"
+ },
+ {
+  "key": "Beat my Skybreaker score of %s! Challenge code: %s",
+  "context": "Clipboard share text: score, code"
+ },
+ {
+  "key": "Code copied. Send it to a friend!",
+  "context": "Challenge code copied confirmation"
+ },
+ {
+  "key": "CLOSE",
+  "context": "Close button, short"
+ },
+ {
+  "key": "Fly the whole run with a partner.\nYour solo run is kept as it is.",
+  "context": "Co-op menu intro, two lines"
+ },
+ {
+  "key": "PLAY NOW",
+  "context": "Co-op quick match button / title"
+ },
+ {
+  "key": "PLAY WITH A FRIEND",
+  "context": "Co-op invite-a-friend button / title"
+ },
+ {
+  "key": "JOIN WITH CODE",
+  "context": "Co-op join-by-code button / title"
+ },
+ {
+  "key": "Could not reach the co-op service.\nCheck your connection.",
+  "context": "Co-op lobby error, two lines"
+ },
+ {
+  "key": "No room with that code.",
+  "context": "Co-op join error"
+ },
+ {
+  "key": "That run has already started.",
+  "context": "Co-op join error"
+ },
+ {
+  "key": "Update the game to play co-op\nwith this pilot.",
+  "context": "Co-op version mismatch error, two lines"
+ },
+ {
+  "key": "The co-op servers are full right now.\nTry again in a minute.",
+  "context": "Co-op servers full error, two lines"
+ },
+ {
+  "key": "Too many tries. Wait a minute.",
+  "context": "Co-op rate-limit error"
+ },
+ {
+  "key": "Something went wrong. Try again.",
+  "context": "Co-op generic error"
+ },
+ {
+  "key": "CREATING YOUR ROOM...",
+  "context": "Co-op creating room status"
+ },
+ {
+  "key": "YOUR ROOM CODE",
+  "context": "Co-op room code caption"
+ },
+ {
+  "key": "SKYBREAKER CO-OP",
+  "context": "Invite card caption and scanner overlay"
+ },
+ {
+  "key": "Your friend scans this with the phone camera,\nor opens CO-OP > JOIN WITH CODE and types the code.",
+  "context": "Co-op invite instructions, two lines"
+ },
+ {
+  "key": "WAITING FOR YOUR FRIEND...",
+  "context": "Co-op lobby waiting status"
+ },
+ {
+  "key": "COPY INVITE",
+  "context": "Co-op copy-invite button"
+ },
+ {
+  "key": "Join my Skybreaker co-op run! Room code: %s  %s%s",
+  "context": "Clipboard invite: code, URL, code (keep %s%s together)"
+ },
+ {
+  "key": "INVITE COPIED. SEND IT TO YOUR FRIEND!",
+  "context": "Co-op invite copied confirmation"
+ },
+ {
+  "key": "Type the 6-character code\nyour friend sees on their screen.",
+  "context": "Join screen instructions, two lines"
+ },
+ {
+  "key": "ROOM CODE",
+  "context": "Room code input placeholder, short"
+ },
+ {
+  "key": "The code has 6 characters.",
+  "context": "Join code length error"
+ },
+ {
+  "key": "JOIN",
+  "context": "Join room button, short"
+ },
+ {
+  "key": "SCAN QR CODE",
+  "context": "QR scan button / title"
+ },
+ {
+  "key": "Point the camera at the QR code\non your friend's screen.",
+  "context": "QR scan instructions, two lines"
+ },
+ {
+  "key": "STARTING THE CAMERA...",
+  "context": "QR scanner starting status"
+ },
+ {
+  "key": "TYPE THE CODE INSTEAD",
+  "context": "QR scanner fallback button"
+ },
+ {
+  "key": "NO CAMERA. TYPE THE CODE INSTEAD.",
+  "context": "QR scanner no camera error"
+ },
+ {
+  "key": "LOOKING FOR A CODE...",
+  "context": "QR scanner searching status"
+ },
+ {
+  "key": "JOINING ROOM",
+  "context": "Co-op joining screen title"
+ },
+ {
+  "key": "FINDING ROOM %s...",
+  "context": "Co-op joining status, %s = room code"
+ },
+ {
+  "key": "SEARCHING FOR A PILOT",
+  "context": "Quick match status, dots appended after"
+ },
+ {
+  "key": "PILOT FOUND",
+  "context": "Quick match found title"
+ },
+ {
+  "key": "JOINING...",
+  "context": "Quick match joining status"
+ },
+ {
+  "key": "NO PILOT FOUND RIGHT NOW",
+  "context": "Quick match no partner title"
+ },
+ {
+  "key": "Nobody else is looking for a partner at the moment.",
+  "context": "Quick match no partner hint"
+ },
+ {
+  "key": "KEEP SEARCHING",
+  "context": "Quick match retry button"
+ },
+ {
+  "key": "Could not reach the room.",
+  "context": "Co-op connection error"
+ },
+ {
+  "key": "%s  (YOU)",
+  "context": "Lobby list: your own name marker"
+ },
+ {
+  "key": "YOUR PARTNER IS HERE",
+  "context": "Lobby status: partner joined"
+ },
+ {
+  "key": "WAITING FOR YOUR PARTNER...",
+  "context": "Lobby status: waiting quick-match partner"
+ },
+ {
+  "key": "STARTING IN %d",
+  "context": "Lobby countdown, %d = seconds"
+ },
+ {
+  "key": "Lost the connection to the room.",
+  "context": "Co-op connection lost error"
+ },
+ {
+  "key": "",
+  "context": "Sector title banner, keep \"Sector N:\" prefix style"
+ },
+ {
+  "key": "Earth orbit. 03:47 UTC.\nA signal from a dead colony.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "Forty years of silence.\nAnd one word, repeating.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "SKYBREAKER.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "You're the only pilot close enough.\nLaunch.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "The pirates aren't attacking.\nThey're running.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "One pilot transmits a final word\nbefore her ship cracks apart:",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "It's awake.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "The colony isn't dead.\nIt's been waiting.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "The air smells wrong.\nThe walls aren't metal anymore.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "They were human, once.\nSomething rewrote them.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "The swarm wasn't attacking you.\nIt was guarding.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "The firewall is falling.\nYou helped it fall.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "The weapon was buried for a reason.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "Inside the heart.\nAncient. Listening.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "It knows your name.\nIt was built from hers.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "\"If you're reading this, kill it.\nI'm sorry.\"",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "The heart is empty.\nIt was never asleep.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "It climbed out while you fought.\nTrailing the dead behind it.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "Past the last beacon there is no map.\nFollow it anyway.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "It falls.\nThe stars go quiet.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "You turn for home.\nThe signal is gone.",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ },
+ {
+  "key": "And then, from deeper out...",
+  "context": "Story caption, also spoken by the narrator; keep line breaks"
+ }
+]

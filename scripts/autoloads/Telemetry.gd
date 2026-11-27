@@ -142,7 +142,7 @@ func snapshot(player: Node) -> Dictionary:
 		"fb": GameState.hit_fallbacks,
 		"stalls": GameState.physics_stalls,
 		"fps": Engine.get_frames_per_second(),
-		"dd": Dda.effective_level(),      # adaptive difficulty level, -3 .. 3
+		"dd": Dda.effective_level(),      # adaptive difficulty level, -3 .. 5
 		"cb": Juice.best_combo,            # best kill combo so far
 	}
 	if player != null and is_instance_valid(player):
@@ -178,15 +178,15 @@ func flush() -> void:
 		return
 	if OS.is_debug_build() and not allow_debug_send:
 		return
-	if OS.has_feature("dedicated_server"):
-		return   # a room server is not an install: it sends no telemetry
+	if OS.has_feature("dedicated_server") or OS.has_feature("smoke"):
+		return   # a room server / local smoke build is not an install: it sends no telemetry
 	if _http.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
 		return
 	var batch: Array = _queue.slice(0, MAX_BATCH)
 	var body: Dictionary = {
 		"player_id": player_id,
 		"platform": OS.get_name(),
-		"app_version": str(ProjectSettings.get_setting("application/config/version", "")),
+		"app_version": app_version_string(),
 		"os_version": OS.get_version(),
 		"model": OS.get_model_name(),
 		"locale": OS.get_locale_language(),
@@ -196,6 +196,15 @@ func flush() -> void:
 		HTTPClient.METHOD_POST, JSON.stringify(body))
 	if err == OK:
 		_in_flight = batch.size()
+
+
+## "1.0.1+39": version plus the store build number, so builds can be told
+## apart in telemetry. scripts/build/release_mac.sh writes
+## application/config/build before each export; dev runs send the bare version.
+static func app_version_string() -> String:
+	var v: String = str(ProjectSettings.get_setting("application/config/version", ""))
+	var b: String = str(ProjectSettings.get_setting("application/config/build", ""))
+	return v if b == "" else "%s+%s" % [v, b]
 
 
 func _on_done(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:

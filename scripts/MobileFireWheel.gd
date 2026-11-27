@@ -170,8 +170,8 @@ func _draw() -> void:
 		var txt_col: Color = Color(1, 1, 1, 1.0) if (held or selected) else Color(col.r, col.g, col.b, 0.95)
 		var big: int = int(radius * 0.30)
 		var small: int = int(radius * 0.14)
-		_text(font, at + Vector2(0, -small * 0.5), LETTERS[s], big, txt_col)
-		_text(font, at + Vector2(0, big * 0.60), "L%d" % int(_levels[s]), small, Color(1, 1, 1, 0.9))
+		_text(font, at + Vector2(0, -small * 0.5), tr(String(LETTERS[s])), big, txt_col)
+		_text(font, at + Vector2(0, big * 0.60), tr("L%d") % int(_levels[s]), small, Color(1, 1, 1, 0.9))
 	# Hub: dark core, ring in the active weapon's colour, hot dot while firing.
 	var wc: Color = COLORS[clampi(_weapon, 0, 2)]
 	draw_circle(c, r_in, Color(0.02, 0.05, 0.09, 0.92))

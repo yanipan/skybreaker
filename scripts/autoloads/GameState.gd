@@ -42,6 +42,25 @@ func _ready() -> void:
 	load_settings()
 
 
+## --- 22/11 audits (docs/audits/) ---
+## A win no longer carries the whole bank into the next run (it made the replay
+## trivial); the next run starts with this veteran bonus instead.
+const VETERAN_BONUS: int = 2000
+## Friend challenges start everyone on the same money (was: whatever each had).
+const CHALLENGE_START_MONEY: int = 400
+## Deaths this run (victory card) and on the current sector (boss mercy).
+var run_deaths: int = 0
+var sector_deaths: int = 0
+## Run time in seconds of real play (victory card), kept in the run save.
+var run_secs: float = 0.0
+## The first boss of a run hands over a Beam boost once (teaches the boss weapon).
+var beam_gift_given: bool = false
+
+
+## Game language code from Lang.SUPPORTED, or "" to follow the phone (22/11).
+var language: String = ""
+
+
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) != OK:
@@ -52,6 +71,7 @@ func load_settings() -> void:
 	controls_side = clampi(int(cfg.get_value("controls", "side", ControlsSide.LEFT)), ControlsSide.LEFT, ControlsSide.RIGHT)
 	joystick_enabled = bool(cfg.get_value("controls", "joystick", true))
 	haptics_enabled = bool(cfg.get_value("feel", "haptics", true))
+	language = String(cfg.get_value("ui", "language", ""))
 
 
 func save_settings() -> void:
@@ -60,6 +80,7 @@ func save_settings() -> void:
 	cfg.set_value("controls", "side", controls_side)
 	cfg.set_value("controls", "joystick", joystick_enabled)
 	cfg.set_value("feel", "haptics", haptics_enabled)
+	cfg.set_value("ui", "language", language)
 	var err: int = cfg.save(SETTINGS_PATH)
 	if err != OK:
 		push_warning("GameState: settings save failed (%d)" % err)
@@ -97,6 +118,9 @@ var pending_story_key: StringName = &""
 ## Persisted so a returning player doesn't re-watch the 4-beat cold open
 ## every time they hit New Game on a fresh install. See Cutscene.gd.
 var intro_seen: bool = false
+## True once the player has beaten the finale. Persisted. 1.1 tiers read it
+## to unlock the second tier for players who already won (docs/PLAN_1_1.md).
+var won_once: bool = false
 
 # Player progression
 var money: int = 0
@@ -314,6 +338,12 @@ func begin_run(seed: int, code: String = "", target: int = 0, who: String = "") 
 	challenge_code = code
 	challenge_target = target
 	challenge_name = who
+	run_deaths = 0
+	sector_deaths = 0
+	run_secs = 0.0
+	beam_gift_given = false
+	if code != "":
+		money = CHALLENGE_START_MONEY
 	Dda.reset_run()
 	Juice.reset_combo()
 

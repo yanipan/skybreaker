@@ -53,14 +53,14 @@ func _screen(title: String) -> VBoxContainer:
 
 func open_menu() -> void:
 	_leave_room()
-	var box := _screen("CO-OP")
-	box.add_child(_label("Fly the whole run with a partner.\nYour solo run is kept as it is.", _font(), COL_MUTED))
+	var box := _screen(tr("CO-OP"))
+	box.add_child(_label(tr("Fly the whole run with a partner.\nYour solo run is kept as it is."), _font(), COL_MUTED))
 	box.add_child(_spacer(_vh * 0.02))
-	box.add_child(_button("PLAY NOW", COL_GREEN, _play_now))
-	box.add_child(_button("PLAY WITH A FRIEND", COL_CYAN, _play_friend))
-	box.add_child(_button("JOIN WITH CODE", COL_GOLD, _join_screen))
+	box.add_child(_button(tr("PLAY NOW"), COL_GREEN, _play_now))
+	box.add_child(_button(tr("PLAY WITH A FRIEND"), COL_CYAN, _play_friend))
+	box.add_child(_button(tr("JOIN WITH CODE"), COL_GOLD, _join_screen))
 	box.add_child(_spacer(_vh * 0.02))
-	box.add_child(_button("BACK", COL_RED, close_lobby))
+	box.add_child(_button(tr("BACK"), COL_RED, close_lobby))
 
 
 func close_lobby() -> void:
@@ -80,35 +80,35 @@ func _leave_room() -> void:
 
 func _error(text: String) -> void:
 	_leave_room()
-	var box := _screen("CO-OP")
+	var box := _screen(tr("CO-OP"))
 	box.add_child(_spacer(_vh * 0.04))
 	box.add_child(_label(text, _font() * 1.2, COL_RED))
 	box.add_child(_spacer(_vh * 0.04))
-	box.add_child(_button("BACK", COL_CYAN, open_menu))
+	box.add_child(_button(tr("BACK"), COL_CYAN, open_menu))
 
 
 static func _api_error(r: Dictionary) -> String:
 	if r.is_empty():
-		return "Could not reach the co-op service.\nCheck your connection."
+		return TranslationServer.translate("Could not reach the co-op service.\nCheck your connection.")
 	match str(r.get("error", "")):
-		"not_found": return "No room with that code."
-		"started": return "That run has already started."
-		"version": return "Update the game to play co-op\nwith this pilot."
-		"busy": return "The co-op servers are full right now.\nTry again in a minute."
-		"rate_limited": return "Too many tries. Wait a minute."
-	return "Something went wrong. Try again."
+		"not_found": return TranslationServer.translate("No room with that code.")
+		"started": return TranslationServer.translate("That run has already started.")
+		"version": return TranslationServer.translate("Update the game to play co-op\nwith this pilot.")
+		"busy": return TranslationServer.translate("The co-op servers are full right now.\nTry again in a minute.")
+		"rate_limited": return TranslationServer.translate("Too many tries. Wait a minute.")
+	return TranslationServer.translate("Something went wrong. Try again.")
 
 
 # --- Play with a friend ---
 
 func _play_friend() -> void:
 	_leave_room()
-	var box := _screen("PLAY WITH A FRIEND")
+	var box := _screen(tr("PLAY WITH A FRIEND"))
 	var gen: int = _gen
 	box.add_child(_spacer(_vh * 0.05))
-	box.add_child(_label("CREATING YOUR ROOM...", _font() * 1.2, COL_MUTED))
+	box.add_child(_label(tr("CREATING YOUR ROOM..."), _font() * 1.2, COL_MUTED))
 	box.add_child(_spacer(_vh * 0.05))
-	box.add_child(_button("CANCEL", COL_RED, open_menu))
+	box.add_child(_button(tr("CANCEL"), COL_RED, open_menu))
 	var r: Dictionary = await api.call_api("/v1/room/create", {})
 	if gen != _gen:
 		return
@@ -122,8 +122,8 @@ func _play_friend() -> void:
 
 func _friend_screen() -> void:
 	var code: String = _code
-	var box := _screen("PLAY WITH A FRIEND")
-	box.add_child(_label("YOUR ROOM CODE", _font(), COL_MUTED))
+	var box := _screen(tr("PLAY WITH A FRIEND"))
+	box.add_child(_label(tr("YOUR ROOM CODE"), _font(), COL_MUTED))
 	var code_label := _label(code.left(3) + " " + code.substr(3), _font() * 3.0, COL_GOLD, Fonts.HEADLINE)
 	code_label.name = "RoomCode"
 	box.add_child(code_label)
@@ -152,20 +152,20 @@ func _friend_screen() -> void:
 		var inner := VBoxContainer.new()
 		inner.add_theme_constant_override("separation", 0)
 		inner.add_child(tex)
-		var cap := _label("SKYBREAKER CO-OP", _font() * 0.75, Color(0.10, 0.12, 0.20), Fonts.HEADLINE)
+		var cap := _label(tr("SKYBREAKER CO-OP"), _font() * 0.75, Color(0.10, 0.12, 0.20), Fonts.HEADLINE)
 		inner.add_child(cap)
 		card.add_child(inner)
 		box.add_child(card)
-	box.add_child(_label("Your friend scans this with the phone camera,\nor opens CO-OP > JOIN WITH CODE and types the code.", _font() * 0.9, COL_MUTED))
+	box.add_child(_label(tr("Your friend scans this with the phone camera,\nor opens CO-OP > JOIN WITH CODE and types the code."), _font() * 0.9, COL_MUTED))
 	_names = _label("", _font() * 1.2, COL_CYAN)
 	box.add_child(_names)
-	_status = _label("WAITING FOR YOUR FRIEND...", _font(), COL_GREEN)
+	_status = _label(tr("WAITING FOR YOUR FRIEND..."), _font(), COL_GREEN)
 	box.add_child(_status)
-	var copy := _button("COPY INVITE", COL_GOLD, func() -> void:
-		DisplayServer.clipboard_set("Join my Skybreaker co-op run! Room code: %s  %s%s" % [code, INVITE_URL, code])
+	var copy := _button(tr("COPY INVITE"), COL_GOLD, func() -> void:
+		DisplayServer.clipboard_set(tr("Join my Skybreaker co-op run! Room code: %s  %s%s") % [code, INVITE_URL, code])
 		if _status != null and is_instance_valid(_status) and not _starting:
-			_status.text = "INVITE COPIED. SEND IT TO YOUR FRIEND!")
-	var cancel := _button("CANCEL", COL_RED, open_menu)
+			_status.text = tr("INVITE COPIED. SEND IT TO YOUR FRIEND!"))
+	var cancel := _button(tr("CANCEL"), COL_RED, open_menu)
 	box.add_child(_row([copy, cancel]))
 	if dev_auto_action == "friend":
 		var f := FileAccess.open("user://coop_dev_code.txt", FileAccess.WRITE)
@@ -177,9 +177,9 @@ func _friend_screen() -> void:
 
 func _join_screen() -> void:
 	_leave_room()
-	var box := _screen("JOIN WITH CODE")
-	box.add_child(_label("Type the 6-character code\nyour friend sees on their screen.", _font(), COL_MUTED))
-	var edit := _line_edit("ROOM CODE", 7)
+	var box := _screen(tr("JOIN WITH CODE"))
+	box.add_child(_label(tr("Type the 6-character code\nyour friend sees on their screen."), _font(), COL_MUTED))
+	var edit := _line_edit(tr("ROOM CODE"), 7)
 	edit.name = "CodeEdit"
 	box.add_child(edit)
 	var msg := _label("", _font(), COL_RED)
@@ -187,14 +187,14 @@ func _join_screen() -> void:
 	var go_join := func() -> void:
 		var code: String = edit.text.to_upper().replace(" ", "").replace("-", "")
 		if code.length() != 6:
-			msg.text = "The code has 6 characters."
+			msg.text = tr("The code has 6 characters.")
 			return
 		_join(code)
 	edit.text_submitted.connect(func(_t: String) -> void: go_join.call())
-	box.add_child(_button("JOIN", COL_GREEN, go_join))
+	box.add_child(_button(tr("JOIN"), COL_GREEN, go_join))
 	if camera_available():
-		box.add_child(_button("SCAN QR CODE", COL_CYAN, _scan_screen))
-	box.add_child(_button("BACK", COL_RED, open_menu))
+		box.add_child(_button(tr("SCAN QR CODE"), COL_CYAN, _scan_screen))
+	box.add_child(_button(tr("BACK"), COL_RED, open_menu))
 	if not camera_available():
 		edit.grab_focus.call_deferred()   # on a phone the keyboard would cover SCAN
 
@@ -222,9 +222,9 @@ func _stop_camera() -> void:
 
 func _scan_screen() -> void:
 	_leave_room()
-	var box := _screen("SCAN QR CODE")
+	var box := _screen(tr("SCAN QR CODE"))
 	var gen: int = _gen
-	box.add_child(_label("Point the camera at the QR code\non your friend's screen.", _font(), COL_MUTED))
+	box.add_child(_label(tr("Point the camera at the QR code\non your friend's screen."), _font(), COL_MUTED))
 	var side: float = minf(_vw * 0.78, _vh * 0.42)
 	var view := TextureRect.new()
 	view.name = "ScanView"
@@ -244,10 +244,10 @@ func _scan_screen() -> void:
 	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
 	view.add_child(frame)
 	box.add_child(view)
-	_status = _label("STARTING THE CAMERA...", _font(), COL_GREEN)
+	_status = _label(tr("STARTING THE CAMERA..."), _font(), COL_GREEN)
 	box.add_child(_status)
-	box.add_child(_button("TYPE THE CODE INSTEAD", COL_GOLD, _join_screen))
-	box.add_child(_button("BACK", COL_RED, open_menu))
+	box.add_child(_button(tr("TYPE THE CODE INSTEAD"), COL_GOLD, _join_screen))
+	box.add_child(_button(tr("BACK"), COL_RED, open_menu))
 	if OS.get_name() == "Android" and not ("android.permission.CAMERA" in OS.get_granted_permissions()):
 		OS.request_permission("android.permission.CAMERA")
 		var waited: float = 0.0
@@ -266,7 +266,7 @@ func _scan_screen() -> void:
 		if feed == null or (f as CameraFeed).get_position() == CameraFeed.FEED_BACK:
 			feed = f
 	if feed == null:
-		_status.text = "NO CAMERA. TYPE THE CODE INSTEAD."
+		_status.text = tr("NO CAMERA. TYPE THE CODE INSTEAD.")
 		_status.add_theme_color_override("font_color", COL_RED)
 		return
 	# Android lists formats and needs one chosen; take the one nearest 640x480.
@@ -290,7 +290,7 @@ func _scan_screen() -> void:
 	tex.which_feed = CameraServer.FEED_Y_IMAGE if y_only else CameraServer.FEED_RGBA_IMAGE
 	mat.set_shader_parameter("y_only", y_only)
 	view.texture = tex
-	_status.text = "LOOKING FOR A CODE..."
+	_status.text = tr("LOOKING FOR A CODE...")
 	while gen == _gen:
 		await get_tree().create_timer(SCAN_EVERY).timeout
 		if gen != _gen:
@@ -322,11 +322,11 @@ class ScanFrame extends Control:
 			draw_line(c, c + Vector2(0, dy), col, w)
 		var f: Font = Fonts.HEADLINE
 		var fs: int = int(size.x * 0.055)
-		draw_string(f, Vector2(0, size.y - m * 0.35), "SKYBREAKER CO-OP", HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, Color(col, 0.9))
+		draw_string(f, Vector2(0, size.y - m * 0.35), tr("SKYBREAKER CO-OP"), HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, Color(col, 0.9))
 
 
 func _join(code: String) -> void:
-	_room_screen("JOINING ROOM", "FINDING ROOM %s..." % code)
+	_room_screen(tr("JOINING ROOM"), tr("FINDING ROOM %s...") % code)
 	var gen: int = _gen
 	var r: Dictionary = await api.call_api("/v1/room/join", {"code": code})
 	if gen != _gen:
@@ -342,13 +342,13 @@ func _join(code: String) -> void:
 
 func _play_now() -> void:
 	_leave_room()
-	var box := _screen("PLAY NOW")
+	var box := _screen(tr("PLAY NOW"))
 	var gen: int = _gen
 	box.add_child(_spacer(_vh * 0.05))
-	_status = _label("SEARCHING FOR A PILOT", _font() * 1.3, COL_GREEN)
+	_status = _label(tr("SEARCHING FOR A PILOT"), _font() * 1.3, COL_GREEN)
 	box.add_child(_status)
 	box.add_child(_spacer(_vh * 0.05))
-	box.add_child(_button("CANCEL", COL_RED, _cancel_quick))
+	box.add_child(_button(tr("CANCEL"), COL_RED, _cancel_quick))
 	var dots: int = 0
 	while true:
 		var r: Dictionary = await api.call_api("/v1/quick", {})
@@ -359,7 +359,7 @@ func _play_now() -> void:
 			return
 		if r.get("matched", false):
 			_matched_room = true
-			_room_screen("PILOT FOUND", "JOINING...")
+			_room_screen(tr("PILOT FOUND"), tr("JOINING..."))
 			_connect(str(r.get("host", "")), int(r.get("port", 0)))
 			return
 		if float(r.get("waited_ms", 0)) >= float(r.get("give_up_ms", 10000)):
@@ -368,7 +368,7 @@ func _play_now() -> void:
 			return
 		dots = (dots + 1) % 4
 		if _status != null and is_instance_valid(_status):
-			_status.text = "SEARCHING FOR A PILOT" + ".".repeat(dots)
+			_status.text = tr("SEARCHING FOR A PILOT") + ".".repeat(dots)
 		await get_tree().create_timer(1.0).timeout
 		if gen != _gen:
 			return
@@ -381,14 +381,14 @@ func _cancel_quick() -> void:
 
 func _not_found_screen() -> void:
 	_leave_room()
-	var box := _screen("PLAY NOW")
+	var box := _screen(tr("PLAY NOW"))
 	box.add_child(_spacer(_vh * 0.03))
-	box.add_child(_label("NO PILOT FOUND RIGHT NOW", _font() * 1.3, COL_GOLD))
-	box.add_child(_label("Nobody else is looking for a partner at the moment.", _font(), COL_MUTED))
+	box.add_child(_label(tr("NO PILOT FOUND RIGHT NOW"), _font() * 1.3, COL_GOLD))
+	box.add_child(_label(tr("Nobody else is looking for a partner at the moment."), _font(), COL_MUTED))
 	box.add_child(_spacer(_vh * 0.03))
-	box.add_child(_button("KEEP SEARCHING", COL_GREEN, _play_now))
-	box.add_child(_button("PLAY WITH A FRIEND", COL_CYAN, _play_friend))
-	box.add_child(_button("BACK", COL_RED, open_menu))
+	box.add_child(_button(tr("KEEP SEARCHING"), COL_GREEN, _play_now))
+	box.add_child(_button(tr("PLAY WITH A FRIEND"), COL_CYAN, _play_friend))
+	box.add_child(_button(tr("BACK"), COL_RED, open_menu))
 
 
 # --- In a room ---
@@ -402,14 +402,14 @@ func _room_screen(title: String, status: String) -> void:
 	_status = _label(status, _font() * 1.1, COL_GREEN)
 	box.add_child(_status)
 	box.add_child(_spacer(_vh * 0.04))
-	box.add_child(_button("CANCEL", COL_RED, open_menu))
+	box.add_child(_button(tr("CANCEL"), COL_RED, open_menu))
 
 
 ## Join the room server (ENet). The names and the start come from the room.
 func _connect(host_addr: String, port: int) -> void:
 	var gen: int = _gen
 	if host_addr == "" or port <= 0 or Net.start_coop(host_addr, port, CoopSession.pilot_name()) != OK:
-		_error("Could not reach the room.")
+		_error(tr("Could not reach the room."))
 		return
 	_in_room = true
 	var c: Node = Net.client
@@ -425,7 +425,7 @@ func _connect(host_addr: String, port: int) -> void:
 			return
 		waited += get_process_delta_time()
 		if waited > CONNECT_SECS:
-			_error("Could not reach the room.")
+			_error(tr("Could not reach the room."))
 			return
 	if _matched_room:
 		# The other pilot must turn up; otherwise back to "not found".
@@ -439,14 +439,14 @@ func _on_lobby(players: Array, needed: int) -> void:
 		return
 	var lines: Array = []
 	for p in players:
-		var n: String = str(p[2]) if (p as Array).size() > 2 and str(p[2]) != "" else "PILOT"
-		lines.append(n + ("  (YOU)" if int(p[0]) == Net.my_peer else ""))
+		var n: String = str(p[2]) if (p as Array).size() > 2 and str(p[2]) != "" else tr("PILOT")
+		lines.append(tr("%s  (YOU)") % n if int(p[0]) == Net.my_peer else n)
 	while lines.size() < needed:
 		lines.append("...")
 	if _names != null and is_instance_valid(_names):
 		_names.text = "\n".join(lines)
 	if _status != null and is_instance_valid(_status):
-		_status.text = "YOUR PARTNER IS HERE" if players.size() >= needed else ("WAITING FOR YOUR FRIEND..." if _code != "" and not _matched_room else "WAITING FOR YOUR PARTNER...")
+		_status.text = tr("YOUR PARTNER IS HERE") if players.size() >= needed else (tr("WAITING FOR YOUR FRIEND...") if _code != "" and not _matched_room else tr("WAITING FOR YOUR PARTNER..."))
 
 
 func _on_go(sector: int, _seed: int) -> void:
@@ -456,7 +456,7 @@ func _on_go(sector: int, _seed: int) -> void:
 	var gen: int = _gen
 	for n in range(START_COUNT, 0, -1):
 		if _status != null and is_instance_valid(_status):
-			_status.text = "STARTING IN %d" % n
+			_status.text = tr("STARTING IN %d") % n
 		await get_tree().create_timer(1.0).timeout
 		if gen != _gen or not _in_room:
 			return
@@ -476,7 +476,7 @@ func _on_refused(reason: String) -> void:
 
 func _on_room_lost() -> void:
 	if _in_room:
-		_error("Lost the connection to the room.")
+		_error(tr("Lost the connection to the room."))
 
 
 # --- DEV ---
@@ -495,7 +495,7 @@ func dev_auto(action: String) -> void:
 		"joinscreen":
 			_join_screen()
 		"join":
-			_screen("JOIN WITH CODE")
+			_screen(tr("JOIN WITH CODE"))
 			var gen: int = _gen
 			for i in 60:   # wait for the other window to write a fresh code
 				if FileAccess.file_exists("user://coop_dev_code.txt") and Time.get_unix_time_from_system() - float(FileAccess.get_modified_time("user://coop_dev_code.txt")) < 30.0:

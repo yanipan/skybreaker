@@ -59,7 +59,7 @@ func _build_collision() -> void:
 ## immediately understands what it is the first time one shows up.
 func _build_floating_label() -> void:
 	_label = Label.new()
-	_label.text = "★ SHOP — TOUCH TO ENTER ★"
+	_label.text = tr("★ SHOP — TOUCH TO ENTER ★")
 	_label.add_theme_font_size_override("font_size", 22)
 	_label.add_theme_color_override("font_color", Color(0.55, 0.95, 1.0))
 	_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
@@ -143,7 +143,7 @@ func _farewell() -> void:
 	_shop_open = false
 	# Pop a friendly "thanks for shopping" hint label that fades as it floats
 	var bye := Label.new()
-	bye.text = "SAFE TRAVELS"
+	bye.text = tr("SAFE TRAVELS")
 	bye.add_theme_font_size_override("font_size", 22)
 	bye.add_theme_color_override("font_color", Color(0.6, 1.0, 0.7))
 	bye.add_theme_color_override("font_outline_color", Color(0, 0, 0))

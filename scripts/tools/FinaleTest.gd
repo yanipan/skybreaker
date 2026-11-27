@@ -43,7 +43,7 @@ func _ready() -> void:
 	var herald: Node = _bosses()[0] if not _bosses().is_empty() else null
 	_check(herald != null and herald.type == 7, "first boss is THE HERALD hull")
 	_check(herald != null and herald.boss_name == "THE HERALD", "first boss is named THE HERALD, got %s" % (herald.boss_name if herald else "none"))
-	_check(herald != null and herald.max_hp == int(round(1500.0 * 1.6 * 0.75)), "herald HP = 75%% of a sector-24 Herald (%d)" % (herald.max_hp if herald else -1))
+	_check(herald != null and herald.max_hp == int(round(1500.0 * 1.6 * Boss.sector_hp_mul(24) * 0.75)), "herald HP = 75%% of a sector-24 Herald (%d)" % (herald.max_hp if herald else -1))
 	_check(herald != null and herald._sprite != null and (herald._sprite.modulate == Color.WHITE) == ResourceLoader.exists(Boss.PATH_HERALD), "herald: own art untinted, stand-in tinted")
 	_check(sp._boss_phase(), "boss phase while the herald lives")
 	_check(not sp.boss_sequence_done(), "sequence not done while the herald lives")
@@ -57,7 +57,7 @@ func _ready() -> void:
 	var final_boss: Node = _bosses()[0] if not _bosses().is_empty() else null
 	_check(final_boss != null and final_boss.type == 5, "THE SKYBREAKER enters after the beat")
 	_check(final_boss != null and final_boss.boss_name == "THE SKYBREAKER", "final boss keeps its own name")
-	_check(final_boss != null and final_boss.max_hp == int(round(2200.0 * 1.6)), "final boss HP unscaled (%d)" % (final_boss.max_hp if final_boss else -1))
+	_check(final_boss != null and final_boss.max_hp == int(round(2200.0 * 1.6 * Boss.sector_hp_mul(24))), "final boss HP = ladder x sector mul, no hp_scale (%d)" % (final_boss.max_hp if final_boss else -1))
 	_check(sp.bosses_spawned() == 2, "two bosses spawned in total")
 	_kill_bosses()
 	await get_tree().process_frame
@@ -311,13 +311,13 @@ func _ready() -> void:
 	GameState.current_level = 22
 	var t22: Node = EN.new(); t22.type = 2; add_child(t22)
 	await get_tree().process_frame
-	_check(t20.max_hp == int(round(16.0 * 2.90)), "sector 20 tank HP unchanged (%d)" % t20.max_hp)
+	_check(t20.max_hp == int(round(16.0 * 2.90 * Levels.pace_for(20) * Levels.tough_for(20))), "sector 20 tank HP = ladder x pace x tough (%d)" % t20.max_hp)
 	GameState.current_level = 20
 	var g20: Node = EN.new(); g20.type = 0; add_child(g20)
 	await get_tree().process_frame
 	_check(is_equal_approx(g20.fire_interval, 2.8 * 0.45), "sector 20 grunt fire rate unchanged")
-	_check(t22.max_hp == int(round(16.0 * (0.70 + 2.2 * 21.0 / 19.0))), "sector 22 tank above the old ceiling (%d)" % t22.max_hp)
-	_check(t24.max_hp == int(round(16.0 * (0.70 + 2.2 * 23.0 / 19.0) * 1.08)), "sector 24 tank HP %d (ladder + late bonus)" % t24.max_hp)
+	_check(t22.max_hp == int(round(16.0 * (0.70 + 2.2 * 21.0 / 19.0) * Levels.pace_for(22) * Levels.tough_for(22))), "sector 22 tank above the old ceiling (%d)" % t22.max_hp)
+	_check(t24.max_hp == int(round(16.0 * (0.70 + 2.2 * 23.0 / 19.0) * 1.08 * Levels.pace_for(24) * Levels.tough_for(24))), "sector 24 tank HP %d (ladder + late bonus + pace)" % t24.max_hp)
 	_check(is_equal_approx(t24.fire_interval, t20.fire_interval * 0.88), "sector 24 fires 12%% faster than sector 20 (%.3f vs %.3f)" % [t24.fire_interval, t20.fire_interval])
 	_check(t24.speed > t20.speed and t24.contact_damage > t20.contact_damage, "sector 24 faster and harder-hitting than 20")
 
@@ -328,14 +328,25 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_check(pl.max_power_level == 30 and Player.ENERGY_CELL_MAX == 8 and Player.TORPEDO_CAP == 10, "caps: power 30, cells 8, torpedoes 10")
 	_check(int(pl._bullet_tier_for_level(27)["damage"]) == 3 and int(pl._bullet_tier_for_level(28)["damage"]) == 4, "void bullet tier from L28")
+	# 22/11: volleys capped (5 bullets, 4 missiles); the lost count goes into
+	# damage so DPS per level is unchanged.
 	pl.power_level = 27
 	var pb: int = get_child_count()
-	pl._fire_phaser_pattern() if pl.has_method("_fire_phaser_pattern") else pl._spawn_bullet(Vector2.ZERO, Vector2.UP)
+	pl._fire_bullet()
 	var phaser_shots: int = get_child_count() - pb
-	_check(phaser_shots == 9 or not pl.has_method("_fire_phaser_pattern"), "L27 phaser spreads 9 bullets (%d)" % phaser_shots)
+	_check(phaser_shots == Player.PHASER_MAX_BULLETS, "L27 phaser volley capped at 7 bullets (%d)" % phaser_shots)
+	_check(is_equal_approx(pl.phaser_damage_mul(), 9.0 / 7.0 * pl._phaser_rate_mul), "L27 bullets carry 9/7 damage")
 	var mb: int = get_child_count()
 	pl._fire_missile_pattern()
-	_check(get_child_count() - mb == 6, "L27 fires a six-missile salvo (%d)" % (get_child_count() - mb))
+	var salvo: Array = get_children().slice(mb)
+	_check(salvo.size() == Player.MISSILE_MAX_SALVO, "L27 missile salvo capped at 4 (%d)" % salvo.size())
+	var tot: int = 0
+	for m in salvo:
+		tot += int(m.damage)
+	var want: float = float(pl.missile_damage()) * 6.0
+	_check(absf(float(tot) - want) <= 4.0, "L27 salvo damage kept (%d vs %d)" % [tot, int(want)])
+	for m in salvo:
+		m.queue_free()
 	pl.queue_free()
 
 	# --- Starfield acts ---
@@ -368,7 +379,7 @@ func _ready() -> void:
 	GameState.current_level = 18
 	var e18: Node = load("res://scripts/Enemy.gd").new(); e18.type = 2; add_child(e18)
 	await get_tree().process_frame
-	_check(e18.max_hp == int(round(16.0 * lerp(0.70, 2.90, 17.0 / 19.0))), "sector 18 tank unchanged (%d)" % e18.max_hp)
+	_check(e18.max_hp == int(round(16.0 * lerp(0.70, 2.90, 17.0 / 19.0) * Levels.pace_for(18) * Levels.tough_for(18))), "sector 18 tank: no late bonus, only pace x tough (%d)" % e18.max_hp)
 
 	# --- Sidekick: a charged shield eats the whole first hit ---
 	var sk: Node = load("res://scripts/Sidekick.gd").new()
@@ -396,9 +407,11 @@ func _ready() -> void:
 	Online.allow_debug = true
 	Online.pilot_name = ""
 	Online.name_asked = false
-	_check(Online.should_ask_name(), "fresh install with no name asks")
+	# local smoke builds are offline by design (Online.online_ok): nothing asks there
+	var can_ask: bool = not OS.has_feature("smoke")
+	_check(Online.should_ask_name() == can_ask, "fresh install with no name asks")
 	Online.pilot_name = "Pilot-1234"
-	_check(Online.should_ask_name(), "server default Pilot-#### still asks")
+	_check(Online.should_ask_name() == can_ask, "server default Pilot-#### still asks")
 	Online.pilot_name = "Yaniv"
 	_check(not Online.should_ask_name(), "a custom name never asks")
 	Online.pilot_name = ""
@@ -409,7 +422,8 @@ func _ready() -> void:
 	_check(bool(cfg.get_value("p", "asked", false)), "asked flag persisted in pilot.cfg")
 	Online.allow_debug = false
 	Online.name_asked = false
-	_check(not Online.should_ask_name(), "debug builds (offline) never ask")
+	if OS.is_debug_build():
+		_check(not Online.should_ask_name(), "debug builds (offline) never ask")
 	# restore the real pilot.cfg
 	Online.allow_debug = saved_debug
 	Online.name_asked = saved_asked

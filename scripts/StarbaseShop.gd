@@ -305,7 +305,7 @@ func _build_ui() -> void:
 	# Title — centered across the full panel width, no longer squeezed by a
 	# corner portrait.
 	var title := Label.new()
-	title.text = "★ STARBASE SHOP ★"
+	title.text = tr("★ STARBASE SHOP ★")
 	title.add_theme_font_override("font", _headline())
 	title.add_theme_font_size_override("font_size", 32)
 	title.add_theme_color_override("font_color", Color(0.55, 0.95, 1.0))
@@ -466,7 +466,7 @@ func _build_ui() -> void:
 	# Leave button — large, high-contrast, pinned to the bottom of the panel
 	# but not so close to the edge that it could get clipped.
 	var leave := Button.new()
-	leave.text = "✕  LEAVE STARBASE"
+	leave.text = tr("✕  LEAVE STARBASE")
 	leave.add_theme_font_size_override("font_size", 28)
 	leave.add_theme_color_override("font_color", Color(1.0, 0.95, 0.55))
 	leave.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 0.85))
@@ -523,7 +523,7 @@ func _add_item(item_name: String, item_desc: String, kind: StringName, icon: Tex
 	# like "STRONGER SHIELD (LVL 2/5)" or "MISSILE POWER UP (LVL 20/20)"
 	# would otherwise overflow off the right edge of the card.
 	var name_label := Label.new()
-	name_label.text = item_name
+	name_label.text = tr(item_name)
 	name_label.add_theme_font_override("font", _headline())
 	name_label.add_theme_font_size_override("font_size", 19)
 	name_label.add_theme_color_override("font_color", Color.WHITE)
@@ -540,7 +540,7 @@ func _add_item(item_name: String, item_desc: String, kind: StringName, icon: Tex
 
 	# --- Description (centered, smaller, wraps) ---
 	var desc_label := Label.new()
-	desc_label.text = item_desc
+	desc_label.text = tr(item_desc)
 	desc_label.add_theme_font_size_override("font_size", 15)
 	desc_label.add_theme_color_override("font_color", Color(0.75, 0.85, 0.95))
 	desc_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -551,7 +551,7 @@ func _add_item(item_name: String, item_desc: String, kind: StringName, icon: Tex
 
 	# --- BUY button below the description ---
 	var button := Button.new()
-	button.text = "BUY"
+	button.text = tr("BUY")
 	button.add_theme_font_override("font", _headline())
 	button.add_theme_font_size_override("font_size", 22)
 	button.custom_minimum_size = Vector2(0, 56)
@@ -568,6 +568,7 @@ func _add_item(item_name: String, item_desc: String, kind: StringName, icon: Tex
 	_item_rows.append({
 		"kind": kind,
 		"name_label": name_label,
+		"base_name": tr(item_name),
 		"desc_label": desc_label,
 		"button": button,
 		"icon_btn": icon_btn,
@@ -692,7 +693,7 @@ func _power_price_for_weapon(p: Player, weapon: int) -> int:
 # --- Refresh button labels/colors after each purchase ---
 
 func _refresh_all() -> void:
-	_money_label.text = "FUNDS: $%d" % GameState.money
+	_money_label.text = tr("FUNDS: $%d") % GameState.money
 	for row in _item_rows:
 		var kind: StringName = row["kind"]
 		var price: int = _price_for(kind)
@@ -705,22 +706,22 @@ func _refresh_all() -> void:
 		if p != null:
 			match kind:
 				&"shield":
-					suffix = "  [LVL %d/6]" % p.max_shield
+					suffix = "  " + tr("[LVL %d/%d]") % [p.max_shield, 6]
 				&"power_phaser":
-					suffix = "  [LVL %d/%d]" % [_weapon_level(p, 0), p.max_power_level]
+					suffix = "  " + tr("[LVL %d/%d]") % [_weapon_level(p, 0), p.max_power_level]
 				&"power_beam":
-					suffix = "  [LVL %d/%d]" % [_weapon_level(p, 1), p.max_power_level]
+					suffix = "  " + tr("[LVL %d/%d]") % [_weapon_level(p, 1), p.max_power_level]
 				&"power_missile":
-					suffix = "  [LVL %d/%d]" % [_weapon_level(p, 2), p.max_power_level]
+					suffix = "  " + tr("[LVL %d/%d]") % [_weapon_level(p, 2), p.max_power_level]
 				&"torp_bay":
 					suffix = "  [%d/%d]" % [p.max_torpedoes, Player.TORPEDO_CAP]
 				&"torp_power":
-					suffix = "  [LVL %d/%d]" % [p.torpedo_tier, Player.TORPEDO_TIER_MAX]
+					suffix = "  " + tr("[LVL %d/%d]") % [p.torpedo_tier, Player.TORPEDO_TIER_MAX]
 				&"speed":
-					suffix = "  [TIER %d/3]" % p.speed_tier
+					suffix = "  " + tr("[TIER %d/%d]") % [p.speed_tier, 3]
 				&"charge":
 					suffix = "  [%d/%d]" % [p.energy_cells_bought, Player.ENERGY_CELL_MAX]
-		var base_text := name_label.text.split("  [")[0]
+		var base_text: String = row.get("base_name", name_label.text.split("  [")[0])
 		name_label.text = base_text + suffix
 		_fit_item_name(name_label)
 		if price < 0:
@@ -728,15 +729,15 @@ func _refresh_all() -> void:
 			if kind == &"repair":
 				btn.text = "100%"
 			elif kind == &"sidekick":
-				btn.text = "HIRED"
+				btn.text = tr("HIRED")
 			else:
-				btn.text = "MAXED"
+				btn.text = tr("MAXED")
 			btn.disabled = true
 		elif GameState.money < price:
 			btn.text = "$%d" % price
 			btn.disabled = true
 		else:
-			btn.text = "BUY  $%d" % price
+			btn.text = tr("BUY  $%d") % price
 			btn.disabled = false
 		# Mirror enabled state on the icon button + dim the icon when locked
 		if icon_btn != null:
@@ -780,7 +781,7 @@ func _on_buy(kind: StringName) -> void:
 	if Net.is_client():
 		Net.send(0, [Net.M.SHOP_BUY, String(kind)])
 	AudioManager.play_pickup(&"shop_buy")
-	_show_message("PURCHASED!", Color(0.55, 1.0, 0.65))
+	_show_message(tr("PURCHASED!"), Color(0.55, 1.0, 0.65))
 	_bounce_icon(kind)
 	_advance_alien()
 	# Persist immediately so a shop-then-quit sequence never loses the
@@ -805,7 +806,7 @@ func _say_line(line: String) -> void:
 		_bubble.visible = false
 		return
 	_bubble.visible = true
-	_bubble_label.text = line
+	_bubble_label.text = tr(line)
 	_bubble.pivot_offset = _bubble.size * 0.5
 	_bubble.scale = Vector2(0.85, 0.85)
 	_bubble.modulate.a = 0.0

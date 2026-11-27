@@ -36,7 +36,7 @@ func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 	var l := Label.new()
 	l.name = "NameLabel"
-	l.text = "RESCUE" if pilot_name.is_empty() else "RESCUE " + pilot_name
+	l.text = tr("RESCUE") if pilot_name.is_empty() else tr("RESCUE %s") % pilot_name
 	l.add_theme_font_size_override("font_size", 18)
 	l.add_theme_color_override("font_color", Color(0.6, 1.0, 0.75))
 	l.add_theme_color_override("font_outline_color", Color.BLACK)

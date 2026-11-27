@@ -1,6 +1,8 @@
 extends Node
 ## LIVE test of Online.gd against the real server with a throwaway player id.
-## Run: godot --headless --path . res://scenes/tools/OnlineTest.tscn
+## It posts a ranked score (777, player GodotTest_3) to the PRODUCTION leaderboard,
+## so since 22/11 it only runs when asked:
+## Run: godot --headless --path . res://scenes/tools/OnlineTest.tscn -- --live
 var _fails: int = 0
 
 func _check(ok: bool, label: String) -> void:
@@ -9,6 +11,10 @@ func _check(ok: bool, label: String) -> void:
 		_fails += 1
 
 func _ready() -> void:
+	if not OS.get_cmdline_user_args().has("--live"):
+		print("OnlineTest skipped (posts to the live leaderboard; add -- --live to run it)")
+		get_tree().quit(0)
+		return
 	var real_id: String = Telemetry.player_id
 	Telemetry.player_id = "00000000-0000-4000-8000-000000000003"
 	Online.allow_debug = true

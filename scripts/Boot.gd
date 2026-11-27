@@ -84,6 +84,16 @@ func _ready() -> void:
 		set_process(false)
 		get_tree().change_scene_to_file.call_deferred("res://scenes/net/ServerWorld.tscn")
 		return
+	# Local release-template smoke build (preset "macOS Smoke (local)", feature
+	# "smoke", never shipped): `-- --smoke=DeathReloadTest` opens that test scene.
+	# Run by scripts/tools/smoke.sh.
+	if OS.has_feature("smoke"):
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--smoke="):
+				set_process(false)
+				get_tree().change_scene_to_file.call_deferred(
+					"res://scenes/tools/%s.tscn" % a.trim_prefix("--smoke="))
+				return
 	_viewport_size = get_viewport_rect().size
 	_build_ui()
 	_spawn_stars()
@@ -140,7 +150,7 @@ func _build_ui() -> void:
 
 	# Subtitle / tagline
 	var sub := Label.new()
-	sub.text = "DEEP SPACE CALL SIGN"
+	sub.text = tr("DEEP SPACE CALL SIGN")
 	sub.add_theme_font_size_override("font_size", int(vw * 0.030))
 	sub.add_theme_color_override("font_color", COL_GOLD)
 	sub.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -168,7 +178,7 @@ func _build_ui() -> void:
 
 	# Animated "loading" label
 	_dots_label = Label.new()
-	_dots_label.text = "loading"
+	_dots_label.text = tr("loading")
 	_dots_label.add_theme_font_size_override("font_size", int(vw * 0.035))
 	_dots_label.add_theme_color_override("font_color", Color(COL_CYAN.r, COL_CYAN.g, COL_CYAN.b, 0.85))
 	_dots_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -246,7 +256,7 @@ func _build_splash() -> void:
 
 	# "presents" — small, muted, fades in after the wordmark lands.
 	var presents := Label.new()
-	presents.text = "presents"
+	presents.text = tr("presents")
 	var body_font: Font = load(BODY_FONT_PATH) as Font
 	if body_font != null:
 		presents.add_theme_font_override("font", body_font)
@@ -382,7 +392,7 @@ func _process(delta: float) -> void:
 	# Animated dots after "loading"
 	if _dots_label != null:
 		var n: int = int(_time * 2.4) % 4
-		_dots_label.text = "loading" + ".".repeat(n)
+		_dots_label.text = tr("loading") + ".".repeat(n)
 
 	# Poll the threaded load. Advance the progress bar to whatever the
 	# loader reports (0..1), and when the load completes AND we've held

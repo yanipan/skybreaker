@@ -135,6 +135,8 @@ var power_drop_chance: float = 0.0
 var torpedo_drop_chance: float = 0.0
 var money_drop_chance: float = 0.0
 var money_value: int = 0  ## Coins inside a money pickup from this enemy
+## Called in by a boss (EscortMarker): keeps the plain sector ladder, no 1.0.1 pace/tough hull.
+var escort: bool = false
 
 var _viewport_size: Vector2
 var _spawn_x: float
@@ -554,6 +556,12 @@ func _configure() -> void:
 	if lvl > LADDER_TOP:
 		# Past the old ceiling the fire rate tightens another 12% by sector 24.
 		fire_mul *= lerp(1.0, 0.88, float(lvl - LADDER_TOP) / float(GameState.MAX_LEVEL - LADDER_TOP))
+	# 1.0.1 pacing (22/11): fewer enemies per sector, each pace x tougher and
+	# worth pace x more, plus `tough` hull (Levels.pace_for / tough_for).
+	var pace: float = 1.0 if escort else Levels.pace_for(lvl)
+	hp_mul *= pace * (1.0 if escort else Levels.tough_for(lvl))
+	if money_value > 0:
+		money_value = maxi(1, int(round(float(money_value) * pace)))
 	max_hp = max(1, int(round(float(max_hp) * hp_mul * GameState.coop_enemy_hp_mul())))
 	speed *= speed_mul
 	if fire_interval > 0.0:
@@ -1229,24 +1237,29 @@ func _drop_pickup(t: int) -> void:
 
 
 func _drop_money() -> void:
-	# A bigger drop bursts into several coins thrown apart (same total), so the
-	# ship sweeps them up one chime after another. Co-op and the room server keep
-	# the single coin: the server owns drops there.
-	var parts: Array[int] = [money_value]
-	if Juice.coins_may_scatter():
-		parts = Juice.split_coins(money_value, randf())
-	for value in parts:
-		var pickup: Pickup = PickupScript.new()
-		pickup.type = Pickup.Type.MONEY
-		pickup.money_value = value
-		pickup.position = global_position + Vector2(randf_range(-12, 12), 0)
-		if parts.size() > 1:
-			pickup.scatter = Vector2.from_angle(randf() * TAU) * randf_range(70.0, 230.0)
-		# Deferred: drops usually spawn from inside an area_entered callback
-		# (bullet / ram kill), where adding an Area2D trips "Can't change this
-		# state while flushing queries".
-		get_parent().add_child.call_deferred(pickup)
-
+	# 22/11: ONE coin per drop again. The 20/11 scatter (Juice.split_coins) threw
+	# 2-6 coins per kill and crowded the screen (playtest: "too many coins").
+	# Over Pickup.MAX_COINS_ON_SCREEN the value joins an existing coin instead.
+	# Some luck in every drop (Yaniv 22/11: "coins must have some randomness"),
+	# same average money: Pickup.roll_coin_value.
+	var jr: float = randf()
+	var value: int = Pickup.roll_coin_value(money_value, randf(), jr)
+	var jackpot: bool = jr < Pickup.JACKPOT_CHANCE and money_value > 0
+	# A jackpot is always its own coin (visible luck), never merged away.
+	if not jackpot and Pickup.merge_into_existing(get_tree(), global_position, value):
+		return
+	var pickup: Pickup = PickupScript.new()
+	pickup.type = Pickup.Type.MONEY
+	pickup.money_value = value
+	pickup.jackpot = jackpot
+	pickup.position = global_position + Vector2(randf_range(-12, 12), 0)
+	# A small sideways pop at a random angle (one coin, not a shower).
+	if Net.mode == Net.Mode.OFF:
+		pickup.scatter = Vector2.from_angle(randf_range(-PI, 0.0)) * randf_range(40.0, 140.0)
+	# Deferred: drops usually spawn from inside an area_entered callback
+	# (bullet / ram kill), where adding an Area2D trips "Can't change this
+	# state while flushing queries".
+	get_parent().add_child.call_deferred(pickup)
 
 func _on_area_entered(_area: Area2D) -> void:
 	# Bullets handle damage from their side; this is here so future

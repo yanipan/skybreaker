@@ -162,3 +162,35 @@ who already beat the game: unlock Veteran if their save shows the finale was won
 | 1.0.1 | balance pass, caps, coin merge, telemetry fixes, `won_once` | 2-3 sessions |
 | 1.1 | tier framework + 4 tiers with existing enemies + elites + boss chests + medals + radio chapter 1-2 + 3 new enemies | 5-7 sessions + art |
 | 1.2 | giant tier bosses, 6 more enemies, chapters 3-4, ship/weapon unlocks | 6-8 sessions + art |
+
+
+## Changes from the design audits (22/11, docs/audits/)
+Done in 1.0.1: see TUNING_CHANGELOG 22/11 evening (win card, veteran bonus, boss mercy, fair
+escorts, shield-aware DDA, visible jackpots, Beam gift, challenge start money).
+
+Plan corrections for 1.1:
+- **Tier unlock not only by a full win:** stars from medals or clearing an act also unlock the
+  next tier, or most kids never see 1.1. Make "next tier" the one main loop; one star bar toward
+  one named unlock; keep everything else one tap deep.
+- **Cadet keeps a light dose of kamikazes and cloakers** in its last act (the son's favourites);
+  every tier shows its new trick by sector 2-3, never first on a boss sector.
+- **Boss chests give things money cannot buy** (pick 1 of 3: warhead tier, extra life, a free
+  weapon level, cosmetic), not "big money": money is already in surplus.
+- **Radio story:** separate table keyed by stable line IDs (not English text): trigger, once
+  flag, priority, cooldown, max chars, voice file per language; lines of 4 s or more (kids
+  cannot read while dodging, the voice carries it); missing voice = radio crackle. 15 draft
+  lines in docs/audits/ftue_meta_story_pacing.md. Fix the story contradictions (pirates "are
+  running" after sector 5, then sector 6 is Pirate Skies; the grandmother reveal is never set up).
+- **Teach by debut wave:** each new enemy first appears alone with a radio line.
+- **RESTART ACT** after game over (act starts 1, 6, 11, 16, 20, 23), 50% money penalty kept;
+  needs a decision on leaderboard runs (a continued run is probably unranked).
+- **Profile layer** saved apart from the run: medals, stars, unlocks, shown after every run.
+- **`won_once` backfill** for 1.0 winners (the son!): unlock Veteran for anyone whose save or
+  telemetry shows sector 24 cleared.
+- **Seeded drops** for challenges and the daily run (waves are seeded, drops are not).
+- **Pacing:** acts 1-3 end on ordinary sectors after an early boss; from 16 a boss or mini-boss
+  almost every sector; Null Archon twice in a row (22 boss, 23 mini). Add a build-up and a
+  breather inside sectors (spawn rate never changes within a sector today).
+- **Daily run in 1.2:** ~4 sectors, fixed loadout and money, seed = UTC date + tier, no streaks.
+- Known test issue: `OnlineTest` posts score 777 to the LIVE leaderboard (ranked #2 all time on
+  22/11). Point it at a test flag or remove the test rows on the server.

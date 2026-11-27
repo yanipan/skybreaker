@@ -17,11 +17,18 @@ G=/Applications/Godot.app/Contents/MacOS/Godot
 KC="$HOME/Library/Keychains/skybreaker-signing.keychain-db"
 cd "$(dirname "$0")/../.."
 "$G" --headless --path . --import >/dev/null 2>&1 || true
+# Stamp the store build number into project.godot so telemetry sends "1.0.1+<build>"
+# (Telemetry.app_version_string). Android uses version/code, iOS application/version.
+stamp_build() {
+  B="$1" perl -0pi -e 's/^config\/build=.*\n//m; s/^(config\/version=.*)$/$1\nconfig\/build="$ENV{B}"/m' project.godot
+}
 case "${1:-}" in
   android)
+    stamp_build "$(grep -m1 '^version/code=' export_presets.cfg | cut -d= -f2)"
     "$G" --headless --path . --export-release "Android Release" builds/skybreaker.aab
     ls -la builds/skybreaker.aab ;;
   ios)
+    stamp_build "$(grep -m1 '^application/version=' export_presets.cfg | cut -d= -f2 | tr -d '"')"
     "$G" --headless --path . --export-release "iOS Release" builds/ios-release/skybreaker.ipa
     security unlock-keychain -p "$(cat "$HOME/keys/skybreaker-ios/keychain.password")" "$KC"
     security set-keychain-settings -t 7200 -l "$KC"

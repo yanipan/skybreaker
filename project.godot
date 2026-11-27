@@ -17,6 +17,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 config/name="Skybreaker"
 config/description="Modern mobile vertical shoot-'em-up inspired by Raptor: Call of the Shadows."
 config/version="1.0.1"
+config/build="41"
 run/main_scene="res://scenes/main/Boot.tscn"
 run/flush_stdout_on_print.dedicated_server=true
 run/max_fps=60
@@ -29,6 +30,7 @@ config/icon="res://assets/sprites/ui/app_icon_1024.png"
 [autoload]
 
 GameState="*res://scripts/autoloads/GameState.gd"
+Lang="*res://scripts/autoloads/Lang.gd"
 SaveSystem="*res://scripts/autoloads/SaveSystem.gd"
 EventBus="*res://scripts/autoloads/EventBus.gd"
 AudioManager="*res://scripts/autoloads/AudioManager.gd"
@@ -68,3 +70,9 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.02, 0.04, 0.1, 1)
+
+[internationalization]
+
+rendering/root_node_layout_direction=1
+
+locale/translations=PackedStringArray("res://i18n/strings.en.translation", "res://i18n/strings.es.translation", "res://i18n/strings.pt_BR.translation", "res://i18n/strings.fr.translation", "res://i18n/strings.de.translation", "res://i18n/strings.it.translation", "res://i18n/strings.ru.translation", "res://i18n/strings.tr.translation", "res://i18n/strings.pl.translation", "res://i18n/strings.nl.translation", "res://i18n/strings.ja.translation", "res://i18n/strings.ko.translation", "res://i18n/strings.zh_CN.translation", "res://i18n/strings.zh_TW.translation", "res://i18n/strings.ar.translation", "res://i18n/strings.he.translation", "res://i18n/strings.hi.translation", "res://i18n/strings.id.translation", "res://i18n/strings.th.translation", "res://i18n/strings.vi.translation")

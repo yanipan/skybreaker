@@ -1,0 +1,115 @@
+RESCUE	Rescue pod label, no name, short
+RESCUE %s	Rescue pod label, %s = partner name
+PARTNER	Fallback partner name in co-op shop
+%s docked at the starbase	Co-op shop strip, %s = partner name
+%s bought %s	Co-op shop strip, partner name, item name
+BACK TO SHOP	Co-op shop wait screen button, short
+%s: READY	Co-op shop strip, partner finished shopping
+%s: SHOPPING	Co-op shop strip, partner still shopping
+GET READY...	Co-op shop wait, countdown follows
+WAITING FOR %s...	Co-op shop wait, %s = partner name
+LEADERBOARD	Leaderboard screen title and button
+ALL TIME	Leaderboard tab button, short
+THIS WEEK	Leaderboard tab button, short
+Tap a name to report it.	Leaderboard hint under list
+ENTER CHALLENGE CODE	Leaderboard button, wide
+PILOT NAME	Leaderboard and name screen button/title
+BACK	Back button, short
+Loading this week...	Leaderboard loading status
+Loading all time...	Leaderboard loading status
+Leaderboard unavailable right now. Check your connection.	Leaderboard error status
+No scores yet. Finish a run to take #1!	Leaderboard empty status
+%s  ·  YOU: #%d  %s	Board header: tab name, your rank, score
+S%d	Leaderboard row sector, S = sector, 3 chars
+REPORT NAME	Report-name dialog title
+Report the pilot name \"%s\" as offensive or inappropriate?	Report dialog question, %s = pilot name
+We review every report. Names reported by several players are removed automatically.	Report dialog explanation text
+REPORT	Report dialog confirm button, short
+Sending...	Report dialog sending status
+Thanks, we'll review it.	Report dialog success message
+No connection. Try again later.	Generic offline error message
+CANCEL	Cancel button, short
+WELCOME, PILOT	First-time pilot name screen title
+What should we call you? This is your name on the\nleaderboard. 3-16 letters, numbers or _	First-time name prompt hint, two lines
+Your name on the leaderboard. 3-16 letters, numbers or _	Name screen hint text
+Your pilot name	Name input placeholder text
+Saving...	Name save status
+SAVE	Name screen save button, short
+LATER	Name screen skip button, short
+Use 3 to 16 characters.	Name validation error
+Letters, numbers and _ only.	Name validation error
+That name is taken. Try another.	Name rejected by server: taken
+That name is reserved. Try another.	Name rejected by server: reserved
+Please pick a different name.	Name rejected by server: blocked
+Could not save the name. Try again.	Name save generic error
+CHALLENGE CODE	Challenge code screen title
+Got a code from a friend? Same waves, beat their score.	Challenge code screen hint
+Codes have 6 characters.	Challenge code length error
+Looking up %s...	Challenge lookup status, %s = code
+No challenge with that code.	Challenge lookup not found
+%s scored %s (reached sector %d).\nSame waves. Can you beat it?	Challenge found: name, score, sector; two lines
+START CHALLENGE	Challenge start button
+Starting...	Challenge starting status
+FIND	Challenge code search button, short
+VICTORY!	End-of-run title when game won
+RUN OVER	End-of-run title when game lost
+SCORE  %s	End-of-run score line, %s = score
+Reached sector %d	End-of-run sector line
+Not ranked: this run started offline.	End-of-run ranking: offline run
+Rank #%d all time  ·  #%d this week	End-of-run ranking: all time, week ranks
+Offline: score saved, it will be sent when you're back online.	End-of-run ranking: queued offline
+Not ranked.	End-of-run ranking: not ranked
+Sending your score...	End-of-run ranking: sending
+You beat %s by %s!	Challenge beaten: friend name, margin
+%s short of %s's %s.	Challenge lost: margin, friend name, target
+PICK PILOT NAME	End-of-run button to set name
+CHALLENGE A FRIEND	End-of-run button to make challenge
+Could not create a code. Try again.	Challenge code creation error
+Beat my Skybreaker score of %s! Challenge code: %s	Clipboard share text: score, code
+Code copied. Send it to a friend!	Challenge code copied confirmation
+CLOSE	Close button, short
+CO-OP	Co-op screen title, short
+Fly the whole run with a partner.\nYour solo run is kept as it is.	Co-op menu intro, two lines
+PLAY NOW	Co-op quick match button / title
+PLAY WITH A FRIEND	Co-op invite-a-friend button / title
+JOIN WITH CODE	Co-op join-by-code button / title
+Could not reach the co-op service.\nCheck your connection.	Co-op lobby error, two lines
+No room with that code.	Co-op join error
+That run has already started.	Co-op join error
+Update the game to play co-op\nwith this pilot.	Co-op version mismatch error, two lines
+The co-op servers are full right now.\nTry again in a minute.	Co-op servers full error, two lines
+Too many tries. Wait a minute.	Co-op rate-limit error
+Something went wrong. Try again.	Co-op generic error
+CREATING YOUR ROOM...	Co-op creating room status
+YOUR ROOM CODE	Co-op room code caption
+SKYBREAKER CO-OP	Invite card caption and scanner overlay
+Your friend scans this with the phone camera,\nor opens CO-OP > JOIN WITH CODE and types the code.	Co-op invite instructions, two lines
+WAITING FOR YOUR FRIEND...	Co-op lobby waiting status
+COPY INVITE	Co-op copy-invite button
+Join my Skybreaker co-op run! Room code: %s  %s%s	Clipboard invite: code, URL, code (keep %s%s together)
+INVITE COPIED. SEND IT TO YOUR FRIEND!	Co-op invite copied confirmation
+Type the 6-character code\nyour friend sees on their screen.	Join screen instructions, two lines
+ROOM CODE	Room code input placeholder, short
+The code has 6 characters.	Join code length error
+JOIN	Join room button, short
+SCAN QR CODE	QR scan button / title
+Point the camera at the QR code\non your friend's screen.	QR scan instructions, two lines
+STARTING THE CAMERA...	QR scanner starting status
+TYPE THE CODE INSTEAD	QR scanner fallback button
+NO CAMERA. TYPE THE CODE INSTEAD.	QR scanner no camera error
+LOOKING FOR A CODE...	QR scanner searching status
+JOINING ROOM	Co-op joining screen title
+FINDING ROOM %s...	Co-op joining status, %s = room code
+SEARCHING FOR A PILOT	Quick match status, dots appended after
+PILOT FOUND	Quick match found title
+JOINING...	Quick match joining status
+NO PILOT FOUND RIGHT NOW	Quick match no partner title
+Nobody else is looking for a partner at the moment.	Quick match no partner hint
+KEEP SEARCHING	Quick match retry button
+Could not reach the room.	Co-op connection error
+PILOT	Fallback pilot name in lobby list
+%s  (YOU)	Lobby list: your own name marker
+YOUR PARTNER IS HERE	Lobby status: partner joined
+WAITING FOR YOUR PARTNER...	Lobby status: waiting quick-match partner
+STARTING IN %d	Lobby countdown, %d = seconds
+Lost the connection to the room.	Co-op connection lost error

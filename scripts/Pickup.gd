@@ -31,6 +31,8 @@ enum Type {
 @export var magnet_radius: float = 180.0
 @export var magnet_strength: float = 900.0
 var money_value: int = 0  ## Set by Enemy when type == MONEY
+## 22/11: a jackpot coin (4% of drops, x3) looks different and says so on pickup.
+var jackpot: bool = false
 ## CO-OP: server pickup id (0 = local). Touching a networked pickup only
 ## CLAIMS it; the server grants it to the first phone that asked.
 var net_id: int = 0
@@ -49,6 +51,83 @@ var _accent: Color = Color.WHITE
 ## a front and a back), with twinkles around them. Each one gets its own spin
 ## speed and starting angle so a scatter of coins does not turn in step.
 const SIZE_SCALE: float = 1.375
+## Coin denominations (22/11): silver below GOLD_VALUE, gold, gem from GEM_VALUE.
+const GOLD_VALUE: int = 15
+const GEM_VALUE: int = 60
+## Coin luck (22/11): value x0.7..1.3, and a JACKPOT_CHANCE drop is a 3x gem.
+## Base is divided by the jackpot's extra so the average stays `base`.
+const JACKPOT_CHANCE: float = 0.04
+const JACKPOT_MUL: float = 3.0
+
+
+static func roll_coin_value(base: int, spread_roll: float, jackpot_roll: float) -> int:
+	if base <= 0:
+		return base
+	var mean_mul: float = 1.0 + JACKPOT_CHANCE * (JACKPOT_MUL - 1.0)
+	var v: float = float(base) / mean_mul * lerpf(0.7, 1.3, spread_roll)
+	if jackpot_roll < JACKPOT_CHANCE:
+		v *= JACKPOT_MUL
+	return maxi(1, int(round(v)))
+
+
+## Solo only: with this many coins already on screen, a new drop adds its value
+## to an existing coin instead of spawning another (same money, calmer screen).
+const MAX_COINS_ON_SCREEN: int = 16   # 10 -> 16 (Yaniv 22/11: "a bit more coins")
+## 0 silver, 1 gold, 2 gem. Only meaningful for MONEY.
+var _metal: int = 1
+
+
+static func coin_metal(value: int) -> int:
+	if value >= GEM_VALUE:
+		return 2
+	if value >= GOLD_VALUE:
+		return 1
+	return 0
+
+
+## Coin colour for the current metal: gold colours pass through, silver keeps
+## the brightness with a cool grey, gem turns them sapphire blue.
+func _mc(c: Color) -> Color:
+	match _metal:
+		0:
+			var l: float = c.r * 0.30 + c.g * 0.59 + c.b * 0.11
+			return Color(l * 0.92, l * 0.96, minf(1.0, l * 1.08), c.a)
+		2:
+			return Color.from_hsv(0.62, minf(1.0, c.s * 0.95), c.v, c.a)
+	return c
+
+
+## Solo: when MAX_COINS_ON_SCREEN coins are already falling, add `value` to the
+## coin nearest `pos` and return true (caller spawns nothing). Co-op and the
+## room server never merge: the server owns drops there.
+static func merge_into_existing(tree: SceneTree, pos: Vector2, value: int) -> bool:
+	if tree == null or Net.mode != Net.Mode.OFF or OS.has_feature("dedicated_server"):
+		return false
+	var coins: Array = []
+	for n in tree.get_nodes_in_group(&"pickups"):
+		if is_instance_valid(n) and n is Pickup and n.type == Type.MONEY and not n.is_queued_for_deletion():
+			coins.append(n)
+	if coins.size() < MAX_COINS_ON_SCREEN:
+		return false
+	var best: Pickup = null
+	var best_d: float = INF
+	for c in coins:
+		var d: float = (c as Pickup).global_position.distance_squared_to(pos)
+		if d < best_d:
+			best_d = d
+			best = c
+	if best == null:
+		return false
+	best.add_money_value(value)
+	return true
+
+
+## Grow this coin by `value` (merge). Recolours / resizes for the new denomination.
+func add_money_value(value: int) -> void:
+	money_value += value
+	_resolve_visuals()
+	_radius *= SIZE_SCALE
+	queue_redraw()
 var _spin_phase: float = 0.0
 var _spin_speed: float = 1.0
 var _twinkle_seed: float = 0.0
@@ -77,13 +156,18 @@ static func power_type_for(wt: int) -> int:
 ## Roll which power-up to drop. Returns -1 when the rolled weapon is already
 ## at the sector soft cap (caller drops money instead).
 static func roll_power_drop(tree: SceneTree) -> int:
-	var wt: int = randi() % 3
+	# 22/11 audit: roll only among weapons still under the cap, so a capped
+	# phaser never turns a power-up into money while the beam still needs it.
 	var player: Node = tree.get_first_node_in_group(&"player") if tree != null else null
+	var open: Array[int] = [0, 1, 2]
 	if player != null and "weapon_levels" in player:
-		var lvl: int = int(player.weapon_levels.get(wt, 1))
-		if lvl >= power_soft_cap(GameState.current_level):
-			return -1
-	return power_type_for(wt)
+		open = []
+		for wt in 3:
+			if int(player.weapon_levels.get(wt, 1)) < power_soft_cap(GameState.current_level):
+				open.append(wt)
+	if open.is_empty():
+		return -1
+	return power_type_for(open[randi() % open.size()])
 
 
 ## Boss reward: one power-up for the weakest weapon still under the cap
@@ -153,15 +237,21 @@ func _resolve_visuals() -> void:
 			_color = Color(1.0, 0.50, 0.10)
 			_accent = Color(1.0, 0.85, 0.50)
 		Type.MONEY:
-			# Larger coins for bigger payouts so the player can spot a Tank drop at a glance
-			if money_value >= 50:
+			# Larger coins for bigger payouts so the player can spot a Tank drop at a glance.
+			# 22/11 denominations: silver < 15, gold 15-59, gem 60+ (see coin_metal).
+			_metal = coin_metal(money_value)
+			if jackpot:
+				_metal = 2
+			if money_value >= GEM_VALUE:
+				_radius = 18.0
+			elif money_value >= 50:
 				_radius = 17.0
-			elif money_value >= 15:
+			elif money_value >= GOLD_VALUE:
 				_radius = 14.0
 			else:
 				_radius = 11.0
-			_color = Color(1.0, 0.85, 0.10)
-			_accent = Color(1.0, 0.95, 0.55)
+			_color = _mc(Color(1.0, 0.85, 0.10))
+			_accent = _mc(Color(1.0, 0.95, 0.55))
 		Type.WEAPON_CHANGE:
 			_radius = 22.0
 			_color = Color(0.55, 0.85, 1.0)
@@ -183,6 +273,11 @@ func _resolve_visuals() -> void:
 func _draw() -> void:
 	# Coins get a special draw — circular metal disc with shine
 	if type == Type.MONEY:
+		if jackpot:
+			# Rainbow halo that turns: luck you can see from across the screen.
+			for k in 6:
+				var a0: float = _time * 2.4 + TAU * float(k) / 6.0
+				draw_arc(Vector2.ZERO, _radius * 2.1, a0, a0 + 0.7, 8, Color.from_hsv(fposmod(float(k) / 6.0 + _time * 0.3, 1.0), 0.8, 1.0, 0.9), 5.0)
 		_draw_coin()
 	else:
 		_draw_orb()
@@ -432,8 +527,8 @@ func _draw_coin() -> void:
 	var face_lit: float = 0.55 + 0.45 * abs(facing)
 
 	# --- Outer glow halo (always round) ---
-	draw_circle(Vector2.ZERO, r * 1.9, Color(1.0, 0.80, 0.10, 0.15))
-	draw_circle(Vector2.ZERO, r * 1.45, Color(1.0, 0.85, 0.15, 0.30))
+	draw_circle(Vector2.ZERO, r * 1.9, _mc(Color(1.0, 0.80, 0.10, 0.15)))
+	draw_circle(Vector2.ZERO, r * 1.45, _mc(Color(1.0, 0.85, 0.15, 0.30)))
 
 	# --- Coin face: build an oval as a fan polygon ---
 	var oval := PackedVector2Array()
@@ -447,15 +542,15 @@ func _draw_coin() -> void:
 	for i in seg:
 		var ab: float = TAU * float(i) / float(seg)
 		back.append(Vector2(cos(ab) * rx + rim_shift, sin(ab) * ry))
-	draw_colored_polygon(back, Color(0.55, 0.33, 0.02))
+	draw_colored_polygon(back, _mc(Color(0.55, 0.33, 0.02)))
 	# Outer rim ring (darker gold)
-	draw_colored_polygon(oval, Color(0.85, 0.55, 0.05))
+	draw_colored_polygon(oval, _mc(Color(0.85, 0.55, 0.05)))
 	# Inner face
 	var inner := PackedVector2Array()
 	for i in seg:
 		var a2: float = TAU * float(i) / float(seg)
 		inner.append(Vector2(cos(a2) * rx * 0.86, sin(a2) * ry * 0.86))
-	var face_color := Color(_color.r * face_lit + 0.25, _color.g * face_lit + 0.20, _color.b * face_lit * 0.5)
+	var face_color := _mc(Color(_color.r * face_lit + 0.25, _color.g * face_lit + 0.20, _color.b * face_lit * 0.5))
 	face_color = face_color.clamp()
 	draw_colored_polygon(inner, face_color)
 	# Brighter inner ring (sells the coined edge)
@@ -474,9 +569,9 @@ func _draw_coin() -> void:
 			var sa: float = -PI * 0.5 + TAU * float(i) / 10.0
 			var sr: float = 0.52 if i % 2 == 0 else 0.22
 			star.append(Vector2(cos(sa) * rx * sr, sin(sa) * ry * sr))
-		draw_colored_polygon(star, Color(0.45, 0.22, 0.02))
+		draw_colored_polygon(star, _mc(Color(0.45, 0.22, 0.02)))
 	if squish > 0.30 and facing >= 0.0:
-		var mark_color := Color(0.45, 0.22, 0.02)
+		var mark_color := _mc(Color(0.45, 0.22, 0.02))
 		# Vertical bar
 		draw_rect(Rect2(-rx * 0.07, -ry * 0.50, rx * 0.14, ry * 1.00), mark_color, true)
 		# S-curve made from two arcs (stretched horizontally with the squish)
@@ -506,13 +601,13 @@ func _draw_coin() -> void:
 	# --- Nearly edge-on: the coin's thickness as a solid gold bar ---
 	if abs(facing) < 0.38:
 		var bw: float = r * 0.26 * (1.0 - abs(facing) / 0.38)
-		draw_rect(Rect2(-bw * 0.5, -ry * 0.97, bw, ry * 1.94), Color(0.72, 0.45, 0.04), true)
-		draw_rect(Rect2(-bw * 0.5, -ry * 0.97, bw * 0.35, ry * 1.94), Color(1.0, 0.92, 0.55), true)
+		draw_rect(Rect2(-bw * 0.5, -ry * 0.97, bw, ry * 1.94), _mc(Color(0.72, 0.45, 0.04)), true)
+		draw_rect(Rect2(-bw * 0.5, -ry * 0.97, bw * 0.35, ry * 1.94), _mc(Color(1.0, 0.92, 0.55)), true)
 
 	# --- Edge highlight — thin bright arc on the leading edge of the spin ---
 	var edge_x: float = sign(sin(spin_phase)) * rx
 	if abs(sin(spin_phase)) > 0.25:
-		draw_line(Vector2(edge_x, -ry * 0.85), Vector2(edge_x, ry * 0.85), Color(1, 1, 0.85, 0.85), 2.0)
+		draw_line(Vector2(edge_x, -ry * 0.85), Vector2(edge_x, ry * 0.85), _mc(Color(1, 1, 0.85, 0.85)), 2.0)
 
 
 func _build_collision() -> void:

@@ -175,7 +175,7 @@ func _build_ui() -> void:
 	var subtitle_font: int = int(clamp(panel_h * 0.026, 14, 28))
 	var subtitle := Label.new()
 	# Count comes from the game, so the menu can never disagree with the campaign again.
-	subtitle.text = "%d SECTORS  ·  ONE SHIP  ·  BREAK THE SKY" % GameState.MAX_LEVEL
+	subtitle.text = tr("%d SECTORS  ·  ONE SHIP  ·  BREAK THE SKY") % GameState.MAX_LEVEL
 	subtitle.add_theme_font_override("font", Fonts.SUBHEAD)
 	subtitle.add_theme_font_size_override("font_size", subtitle_font)
 	subtitle.add_theme_color_override("font_color", COL_GOLD)
@@ -220,12 +220,12 @@ func _build_ui() -> void:
 	var col_y: float = panel_y + panel_h - footer_h - (btn_h * 3 + gap * 3 + opt_h) - 10
 	var btn_font: int = int(clamp(btn_h * 0.42, 22, 36))
 
-	var new_btn := _make_button("NEW GAME", btn_w, btn_h, COL_GREEN, btn_font)
+	var new_btn := _make_button(tr("NEW GAME"), btn_w, btn_h, COL_GREEN, btn_font)
 	new_btn.position = Vector2(col_x, col_y)
 	new_btn.pressed.connect(_on_new_game)
 	layer.add_child(new_btn)
 
-	_continue_btn = _make_button("CONTINUE", btn_w, btn_h, COL_CYAN, btn_font)
+	_continue_btn = _make_button(tr("CONTINUE"), btn_w, btn_h, COL_CYAN, btn_font)
 	_continue_btn.position = Vector2(col_x, col_y + (btn_h + gap) * 1)
 	_continue_btn.pressed.connect(_on_continue)
 	_continue_btn.disabled = not GameState.has_active_run
@@ -241,7 +241,7 @@ func _build_ui() -> void:
 		var coop_w: float = (btn_w - gap) * 0.62 if GameState.app_can_quit else btn_w
 		exit_w = btn_w - gap - coop_w
 		exit_x = col_x + coop_w + gap
-		var coop_btn := _make_button("CO-OP", coop_w, btn_h, Color(0.80, 0.62, 1.00), btn_font)
+		var coop_btn := _make_button(tr("CO-OP"), coop_w, btn_h, Color(0.80, 0.62, 1.00), btn_font)
 		coop_btn.name = "CoopButton"
 		coop_btn.position = Vector2(col_x, col_y + (btn_h + gap) * 2)
 		coop_btn.pressed.connect(func() -> void:
@@ -249,7 +249,7 @@ func _build_ui() -> void:
 				_coop_ui.open_menu())
 		layer.add_child(coop_btn)
 	if GameState.app_can_quit:
-		var exit_btn := _make_button("EXIT", exit_w, btn_h, COL_RED, btn_font)
+		var exit_btn := _make_button(tr("EXIT"), exit_w, btn_h, COL_RED, btn_font)
 		exit_btn.name = "ExitButton"
 		exit_btn.position = Vector2(exit_x, col_y + (btn_h + gap) * 2)
 		exit_btn.pressed.connect(_on_exit)
@@ -257,13 +257,13 @@ func _build_ui() -> void:
 
 	var opt_font: int = int(clamp(opt_h * 0.40, 16, 26))
 	var half_w: float = (btn_w - gap) * 0.5
-	var lb_btn := _make_button("LEADERBOARD", half_w, opt_h, COL_GOLD, opt_font)
+	var lb_btn := _make_button(tr("LEADERBOARD"), half_w, opt_h, COL_GOLD, opt_font)
 	lb_btn.position = Vector2(col_x, col_y + (btn_h + gap) * 3)
 	lb_btn.pressed.connect(func() -> void:
 		if not _transitioning:
 			_online_ui.open_leaderboard())
 	layer.add_child(lb_btn)
-	var settings_btn := _make_button("SETTINGS", half_w, opt_h, COL_GOLD, opt_font)
+	var settings_btn := _make_button(tr("SETTINGS"), half_w, opt_h, COL_GOLD, opt_font)
 	settings_btn.position = Vector2(col_x + half_w + gap, col_y + (btn_h + gap) * 3)
 	settings_btn.pressed.connect(_open_settings)
 	layer.add_child(settings_btn)
@@ -285,7 +285,7 @@ func _build_ui() -> void:
 	# Footer high score
 	if GameState.high_score > 0:
 		var hs := Label.new()
-		hs.text = "★ BEST RUN  %d ★" % GameState.high_score
+		hs.text = tr("★ BEST RUN  %d ★") % GameState.high_score
 		var hs_font: int = int(clamp(footer_h * 0.55, 14, 24))
 		hs.add_theme_font_override("font", Fonts.HEADLINE)
 		hs.add_theme_font_size_override("font_size", hs_font)
@@ -431,7 +431,7 @@ func start_challenge(code: String, target: int, who: String, msg: Label) -> void
 	if not r.get("success", false) or GameState.run_seed <= 0:
 		_transitioning = false
 		if is_instance_valid(msg):
-			msg.text = "Could not start the challenge. Check your connection."
+			msg.text = tr("Could not start the challenge. Check your connection.")
 		return
 	_online_ui.close()
 	_prepare_new_run()
@@ -515,7 +515,7 @@ func _open_settings() -> void:
 	var gap: float = clamp(vh * 0.02, 12, 24)
 	var font: int = int(clamp(bh * 0.36, 18, 30))
 	var title := Label.new()
-	title.text = "SETTINGS"
+	title.text = tr("SETTINGS")
 	title.add_theme_font_override("font", Fonts.HEADLINE)
 	title.add_theme_font_size_override("font_size", int(font * 1.6))
 	title.add_theme_color_override("font_color", COL_CYAN)
@@ -523,10 +523,16 @@ func _open_settings() -> void:
 	title.add_theme_constant_override("outline_size", 6)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.size = Vector2(vw, font * 2.2)
-	var top: float = vh * 0.5 - (bh * 5 + gap * 4) * 0.5
+	var top: float = vh * 0.5 - (bh * 6 + gap * 5) * 0.5
 	title.position = Vector2(0, top - font * 3.0)
 	_settings_layer.add_child(title)
 	var x: float = (vw - pw) * 0.5
+	# 22/11: LANGUAGE first, then the old rows one step lower.
+	var lang_btn := _make_button(_lang_text(), pw, bh, COL_CYAN, font)
+	lang_btn.position = Vector2(x, top)
+	lang_btn.pressed.connect(_open_language_picker)
+	_settings_layer.add_child(lang_btn)
+	top += bh + gap
 	_side_btn = _make_button(_side_text(), pw, bh, COL_GOLD, font)
 	_side_btn.position = Vector2(x, top)
 	_side_btn.pressed.connect(_on_side)
@@ -544,21 +550,71 @@ func _open_settings() -> void:
 	_stats_btn.pressed.connect(_on_stats)
 	_settings_layer.add_child(_stats_btn)
 	var note := Label.new()
-	note.text = "Anonymous play stats help balance the game.\nNo name, no account, no ads.  ID %s" % Telemetry.player_id.substr(0, 8)
+	note.text = tr("Anonymous play stats help balance the game.\nNo name, no account, no ads.  ID %s") % Telemetry.player_id.substr(0, 8)
 	note.add_theme_font_size_override("font_size", int(font * 0.7))
 	note.add_theme_color_override("font_color", Color(0.78, 0.80, 0.92, 0.85))
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.size = Vector2(vw, font * 2.4)
 	note.position = Vector2(0, top + (bh + gap) * 4 - gap * 0.5)
 	_settings_layer.add_child(note)
-	var back := _make_button("BACK", pw, bh, COL_CYAN, font)
+	var back := _make_button(tr("BACK"), pw, bh, COL_CYAN, font)
 	back.position = Vector2(x, top + (bh + gap) * 4 + font * 2.4)
 	back.pressed.connect(_close_settings)
 	_settings_layer.add_child(back)
 
 
+func _lang_text() -> String:
+	var name: String = tr("AUTO (%s)") % Lang.display_name(Lang.current) if GameState.language == "" else Lang.display_name(Lang.current)
+	return tr("LANGUAGE: %s") % name
+
+
+## Scrollable list of languages, each shown in its own script. Picking one
+## applies it at once and reopens the start screen so every label is rebuilt.
+func _open_language_picker() -> void:
+	if _settings_layer == null:
+		return
+	var vw: float = _viewport_size.x
+	var vh: float = _viewport_size.y
+	var layer := CanvasLayer.new()
+	layer.layer = 30
+	add_child(layer)
+	var dim := ColorRect.new()
+	dim.color = Color(0.01, 0.02, 0.05, 0.98)
+	dim.size = Vector2(vw, vh)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_child(dim)
+	var bh: float = clamp(vh * 0.06, 50, 76)
+	var font: int = int(clamp(bh * 0.40, 18, 30))
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(vw * 0.07, vh * 0.08)
+	scroll.size = Vector2(vw * 0.86, vh * 0.80)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	layer.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.custom_minimum_size = Vector2(vw * 0.86, 0)
+	box.add_theme_constant_override("separation", int(bh * 0.18))
+	scroll.add_child(box)
+	var codes: Array[String] = [""]
+	codes.append_array(Lang.SUPPORTED)
+	for code in codes:
+		var label: String = tr("AUTO (%s)") % Lang.display_name(Lang.detect()) if code == "" else Lang.display_name(code)
+		var b := _make_button(label, vw * 0.86, bh, COL_GOLD if code != GameState.language else COL_CYAN, font)
+		# Body font: the headline font has no accents; fallbacks carry the rest.
+		b.add_theme_font_override("font", Fonts.BODY)
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		b.custom_minimum_size = Vector2(vw * 0.86, bh)
+		b.pressed.connect(func() -> void:
+			Lang.set_language(code)
+			get_tree().reload_current_scene())
+		box.add_child(b)
+	var back := _make_button(tr("BACK"), vw * 0.86, bh, COL_CYAN, font)
+	back.position = Vector2(vw * 0.07, vh * 0.90)
+	back.pressed.connect(func() -> void: layer.queue_free())
+	layer.add_child(back)
+
+
 func _haptic_text() -> String:
-	return "VIBRATION: ON" if GameState.haptics_enabled else "VIBRATION: OFF"
+	return tr("VIBRATION: ON") if GameState.haptics_enabled else tr("VIBRATION: OFF")
 
 
 func _on_haptic() -> void:
@@ -570,7 +626,7 @@ func _on_haptic() -> void:
 
 
 func _joy_text() -> String:
-	return "JOYSTICK: ON" if GameState.joystick_enabled else "JOYSTICK: OFF  (DRAG ONLY)"
+	return tr("JOYSTICK: ON") if GameState.joystick_enabled else tr("JOYSTICK: OFF  (DRAG ONLY)")
 
 
 func _on_joy() -> void:
@@ -580,7 +636,7 @@ func _on_joy() -> void:
 
 
 func _stats_text() -> String:
-	return "PLAY STATS: ON" if Telemetry.enabled else "PLAY STATS: OFF"
+	return tr("PLAY STATS: ON") if Telemetry.enabled else tr("PLAY STATS: OFF")
 
 
 func _on_stats() -> void:
@@ -609,8 +665,8 @@ func _close_settings() -> void:
 
 func _side_text() -> String:
 	if GameState.controls_side == GameState.ControlsSide.LEFT:
-		return "WEAPONS LEFT  ·  STICK RIGHT"
-	return "WEAPONS RIGHT  ·  STICK LEFT"
+		return tr("WEAPONS LEFT  ·  STICK RIGHT")
+	return tr("WEAPONS RIGHT  ·  STICK LEFT")
 
 
 func _on_side() -> void:

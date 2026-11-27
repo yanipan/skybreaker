@@ -31,6 +31,9 @@ const TEX_BOSSF := preload("res://assets/sprites/finalboss.png")
 ## docs/ART_PROMPTS_24.md); until then a tinted stand-in hull.
 const PATH_ARCHON: String = "res://assets/sprites/boss6.png"
 const PATH_HERALD: String = "res://assets/sprites/boss7.png"
+const EscortMarkerScript := preload("res://scripts/EscortMarker.gd")
+const ESCORT_WARN_SECS: float = 1.0
+
 var _sprite_tint: Color = Color.WHITE
 
 @export var type: Type = Type.BOSS1
@@ -117,6 +120,14 @@ func _ready() -> void:
 	add_to_group(&"enemies")
 	add_to_group(&"bosses")
 	z_index = 3
+	# 22/11 audit (teach by gift): at the run's first boss the Beam, the boss
+	# weapon, gets +2 levels and a hint, so a kid finds out what it is for.
+	if not mini and not net_puppet and Net.mode == Net.Mode.OFF and GameState.current_level == FIRST_BOSS_SECTOR \
+			and not GameState.beam_gift_given:
+		GameState.beam_gift_given = true
+		_give_beam_gift.call_deferred()
+	if not mini and not net_puppet and Boss.mercy_cut() > 0.0:
+		_banner.call_deferred(tr("BOSS WEAKENED -%d%%") % int(round(Boss.mercy_cut() * 100.0)), 2.2)
 	area_entered.connect(_on_area_entered)
 	queue_redraw()
 
@@ -261,8 +272,10 @@ func _configure() -> void:
 	# Scale meaningfully by current level so a boss met later is much meaner
 	var lvl: int = clamp(GameState.current_level, 1, GameState.MAX_LEVEL)
 	var t: float = float(lvl - 1) / float(GameState.MAX_LEVEL - 1)
-	max_hp = int(round(float(max_hp) * lerp(1.0, 1.60, t) * hp_scale * GameState.coop_boss_hp_mul()))
+	max_hp = int(round(float(max_hp) * lerp(1.0, 1.60, t) * Boss.sector_hp_mul(lvl) * hp_scale * GameState.coop_boss_hp_mul()))
 	max_hp = maxi(1, max_hp)
+	if not mini and not net_puppet:
+		max_hp = maxi(1, int(round(float(max_hp) * (1.0 - Boss.mercy_cut()))))
 	hp = max_hp
 	if name_override != "":
 		boss_name = name_override
@@ -289,11 +302,41 @@ func _build_parts() -> void:
 			_build_tortoise_parts()
 
 
+## 1.0.1 (22/11, playtest: "bosses very easy"): bosses died in 3-7 s to a good
+## loadout. Extra hull by sector (linear between the points), sized so that
+## loadout needs ~25-35 s from sector 8 on; a weaker loadout about twice that.
+## 22/11 audit: softened 8 (x4 -> x2.5) and 12 (x4.5 -> x3.5), later points one step
+## lower; the Iron Tortoise at sector 8 was the likely quit point.
+const SECTOR_HP_POINTS: Array = [[1, 1.0], [4, 2.5], [8, 2.5], [12, 3.5], [16, 5.5], [19, 7.0], [22, 8.0], [24, 9.0]]
+## Boss mercy: each death on this sector takes this much off the boss, up to MERCY_MAX
+## (a retry should feel like progress, not the same wall). Solo only.
+const MERCY_PER_DEATH: float = 0.15
+const MERCY_MAX: float = 0.45
+
+
+static func mercy_cut() -> float:
+	if Net.mode != Net.Mode.OFF:
+		return 0.0
+	return minf(MERCY_MAX, MERCY_PER_DEATH * float(GameState.sector_deaths))
+
+
+static func sector_hp_mul(lvl: int) -> float:
+	var pts: Array = SECTOR_HP_POINTS
+	if lvl <= int(pts[0][0]):
+		return float(pts[0][1])
+	for i in range(1, pts.size()):
+		if lvl <= int(pts[i][0]):
+			var a: Array = pts[i - 1]
+			var b: Array = pts[i]
+			return lerpf(float(a[1]), float(b[1]), float(lvl - int(a[0])) / float(int(b[0]) - int(a[0])))
+	return float(pts[pts.size() - 1][1])
+
+
 ## Scale a base part HP by the same level ladder and hp_scale as the core.
 func _part_hp(base: int) -> int:
 	var lvl: int = clamp(GameState.current_level, 1, GameState.MAX_LEVEL)
 	var t: float = float(lvl - 1) / float(GameState.MAX_LEVEL - 1)
-	return maxi(1, int(round(float(base) * lerp(1.0, 1.60, t) * hp_scale * GameState.coop_boss_hp_mul())))
+	return maxi(1, int(round(float(base) * lerp(1.0, 1.60, t) * Boss.sector_hp_mul(lvl) * hp_scale * GameState.coop_boss_hp_mul())))
 
 
 func add_part(kind: int, id: StringName, at: Vector2, half: Vector2, base_hp: int, part_armor: int) -> BossPart:
@@ -392,7 +435,7 @@ func _crack_shell() -> void:
 	burst.smoke_count = 8
 	burst.base_color = accent_color
 	get_parent().add_child.call_deferred(burst)
-	_banner("SHELL CRACKED!")
+	_banner(tr("SHELL CRACKED!"))
 
 
 ## The standing shell plate with the least hull left: hits that land on the
@@ -489,7 +532,7 @@ func _build_hp_bar() -> void:
 	add_child(_hp_bar)
 	# Label
 	_hp_label = Label.new()
-	_hp_label.text = boss_name
+	_hp_label.text = tr(boss_name)   # boss_name stays English (compared in code/tests)
 	_hp_label.add_theme_font_size_override("font_size", 18)
 	_hp_label.add_theme_color_override("font_color", Color.WHITE)
 	_hp_label.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -534,7 +577,7 @@ func _update_movement(delta: float) -> void:
 			_entry_done = true
 			# 21/11: say what to shoot. Playtest: "I never knew it had plates".
 			if core_shielded():
-				_banner("BREAK THE SHELL!", 2.6)
+				_banner(tr("BREAK THE SHELL!"), 2.6)
 		return
 	# Drift sideways, bounce off the screen edges
 	position.x += _drift_speed * delta * float(_drift_dir)
@@ -557,9 +600,77 @@ func _update_phase() -> void:
 	elif pct < 0.66:
 		new_phase = 1
 	if new_phase != _phase:
+		var rising: bool = new_phase > _phase
 		_phase = new_phase
 		# Phase change kicks off an immediate volley
 		_fire_timer = 0.4
+		if rising:
+			_on_phase_up(new_phase)
+
+
+## 1.0.1 (22/11): boss fights are 3-10x longer now, so the phase changes at
+## 66% and 33% must be felt: a banner, a shake and escorts called in (the
+## playtest favourites, kamikaze REAPERs, from sector 8). Main bosses only;
+## puppets leave it to the server. Escorts use randf, not GameRng, so a
+## friend challenge's seeded waves stay identical whatever the boss timing.
+func _on_phase_up(new_phase: int) -> void:
+	if net_puppet:
+		return
+	EventBus.screen_shake_requested.emit(10.0, 0.35)
+	var types: Array[int] = []
+	if not mini:
+		types = Boss.escort_types(GameState.current_level, new_phase)
+	if new_phase >= 2:
+		_banner(tr("ENRAGED!"))
+	elif types.has(Enemy.Type.REAPER):
+		_banner(tr("KAMIKAZES INCOMING!"))
+	else:
+		_banner(tr("ESCORTS INCOMING!"))
+	# 22/11 audit (fairness): escorts appear BESIDE the boss after a 1 s warning
+	# ring, never out of nowhere in the same instant as a boss volley; they skip
+	# the 1.0.1 pace/tough hull (escort = true), so a kamikaze dies to a few shots.
+	var i: int = 0
+	for t in types:
+		var side: float = -1.0 if i % 2 == 0 else 1.0
+		var off: float = boss_size * 0.55 + 50.0 + float(i / 2) * 70.0
+		var at := Vector2(clampf(global_position.x + side * off, 50.0, _viewport_size.x - 50.0), maxf(90.0, global_position.y - 20.0))
+		var marker: Node2D = EscortMarkerScript.new()
+		marker.position = at
+		marker.secs = ESCORT_WARN_SECS
+		marker.enemy_type = t
+		get_parent().add_child.call_deferred(marker)
+		i += 1
+
+
+const FIRST_BOSS_SECTOR: int = 4
+const BEAM_GIFT_LEVELS: int = 2
+
+
+func _give_beam_gift() -> void:
+	var p: Node = get_tree().get_first_node_in_group(&"player")
+	if p == null or not "weapon_levels" in p:
+		return
+	var wt: int = 1   # Player.WeaponType.BEAM
+	p.weapon_levels[wt] = mini(int(p.max_power_level), int(p.weapon_levels.get(wt, 1)) + BEAM_GIFT_LEVELS)
+	p._refresh_derived_power()
+	AudioManager.play_pickup(&"power_beam")
+	Juice.popup(p.get_parent(), p.global_position + Vector2(0, -90), tr("BEAM +2! HOLD IT ON THE BOSS"), Color(1.0, 0.45, 0.9), 30, 2.4)
+
+
+## Escort types called at a phase change (1 = 66%, 2 = 33%).
+static func escort_types(lvl: int, phase: int) -> Array[int]:
+	var out: Array[int] = []
+	var n: int = 2 if phase <= 1 else 3
+	for i in n:
+		if lvl < 8:
+			out.append(Enemy.Type.GRUNT if i % 2 == 0 else Enemy.Type.DODGER)
+		elif lvl < 16:
+			out.append(Enemy.Type.REAPER if i == 0 else Enemy.Type.DODGER)
+		elif lvl < 22:
+			out.append(Enemy.Type.REAPER)
+		else:
+			out.append(Enemy.Type.SHADE if i == n - 1 else Enemy.Type.REAPER)
+	return out
 
 
 func _update_firing(delta: float) -> void:
@@ -874,6 +985,8 @@ func _drop(t: int, off: Vector2) -> void:
 
 
 func _drop_money(value: int, off: Vector2) -> void:
+	if Pickup.merge_into_existing(get_tree(), global_position + off, value):
+		return
 	var pickup: Pickup = PickupScript.new()
 	pickup.type = Pickup.Type.MONEY
 	pickup.money_value = value
@@ -928,7 +1041,7 @@ func _update_hp_bar() -> void:
 		_hp_bar.color = Color(0.45, 0.62, 0.80)
 		_hp_bar.size.x = w * shell_fraction()
 	if _hp_label != null:
-		var want: String = boss_name if plates <= 0 else "%s  ·  SHELL %d" % [boss_name, plates]
+		var want: String = tr(boss_name) if plates <= 0 else tr("%s  ·  SHELL %d") % [tr(boss_name), plates]
 		if _hp_label.text != want:
 			_hp_label.text = want
 

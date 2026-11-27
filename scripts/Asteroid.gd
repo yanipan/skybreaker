@@ -228,6 +228,8 @@ func _maybe_drop_pickup() -> void:
 
 
 func _drop(t: int, mv: int) -> void:
+	if t == Pickup.Type.MONEY and Pickup.merge_into_existing(get_tree(), global_position, mv):
+		return
 	var pickup: Pickup = PickupScript.new()
 	pickup.type = t
 	if mv > 0:

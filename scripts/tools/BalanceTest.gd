@@ -96,7 +96,21 @@ func _ready() -> void:
 	var s7: Dictionary = Levels.get_level(7)
 	_check(int(s6["wave_size_max"]) <= 5 and float(s6["spawn_interval"]) >= 3.6, "sector 6 waves <=5 every >=3.6s")
 	_check(int(s7["wave_size_max"]) <= 5 and float(s7["spawn_interval"]) >= 3.4, "sector 7 waves <=5 every >=3.4s")
-	_check(float(Levels.get_level(5)["spawn_interval"]) >= float(s6["spawn_interval"]) and float(s6["spawn_interval"]) >= float(s7["spawn_interval"]), "cadence still tightens 5 -> 6 -> 7")
+	# 22/11 pacing: compare enemies per second (waves got bigger/spaced differently).
+	var eps := func(d: Dictionary) -> float:
+		return (float(d.wave_size_min) + float(d.wave_size_max)) * 0.5 / float(d.spawn_interval)
+	_check(eps.call(Levels.get_level(5)) <= eps.call(s6) * 1.05 and eps.call(s6) <= eps.call(s7) * 1.05, "pressure still climbs 5 -> 6 -> 7")
+	# Pacing: from sector 6 the expected count follows PACE_TARGET (+-12%).
+	var pace_ok: bool = true
+	for n in range(6, 25):
+		var d: Dictionary = Levels.get_level(n)
+		var cnt: float = float(d.duration) / float(d.spawn_interval) * (float(d.wave_size_min) + float(d.wave_size_max)) * 0.5
+		if absf(cnt - float(Levels.PACE_TARGET[n - 1])) > float(Levels.PACE_TARGET[n - 1]) * 0.12:
+			pace_ok = false
+			print("  sector %d expects %.0f enemies, target %d" % [n, cnt, Levels.PACE_TARGET[n - 1]])
+	_check(pace_ok, "sectors 6-24 hit their enemy count targets")
+	_check(Levels.get_level(23).enemy_pool.count(8) == 2 and Levels.get_level(23).enemy_pool.count(9) == 2, "late sectors weight REAPER and SHADE double")
+	_check(Levels.get_level(3) == Levels.ENTRIES[2] and Levels.pace_for(3) == 1.0 and Levels.pace_for(5) == 1.0, "early sectors untouched")
 	# --- Drop economy + shop caps (6/11) ---
 	GameState.current_level = 1
 	p.weapon_levels = {0: 4, 1: 4, 2: 4}

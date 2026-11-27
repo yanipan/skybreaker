@@ -186,7 +186,7 @@ func _process(delta: float) -> void:
 	_process_shower(delta)
 	if _mega_time >= 0.0 and not _mega_spawned and _mega_warn < 0.0 and _mission_time >= _mega_time and not _mini_alive() and not shower_active():
 		_mega_warn = ALERT_SECS
-		_show_warning("MEGA ASTEROID INBOUND")
+		_show_warning(tr("MEGA ASTEROID INBOUND"))
 	elif _mega_warn >= 0.0:
 		_mega_warn -= delta
 		if _mega_warn < 0.0:
@@ -404,7 +404,7 @@ func _process_shower(delta: float) -> void:
 			_shower_times.pop_front()
 			_shower_warn = SHOWER_WARN_SECS
 			_shower_angle = deg_to_rad(GameRng.randf_range(-24.0, 24.0))
-			_show_warning("METEOR FIELD AHEAD")
+			_show_warning(tr("METEOR FIELD AHEAD"))
 		return
 	if _shower_warn > 0.0:
 		_shower_warn -= delta
@@ -498,7 +498,7 @@ func _show_warning(text: String, _col: Color = Color.RED) -> void:
 		line.size = Vector2(_viewport_size.x, 4)
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(line)
-	var title := _alert_label("RED ALERT", 30, Color(1.0, 0.35, 0.3), band_y + 16.0)
+	var title := _alert_label(tr("RED ALERT"), 30, Color(1.0, 0.35, 0.3), band_y + 16.0)
 	root.add_child(title)
 	root.add_child(_alert_label(text, 48, Color(1, 1, 1), band_y + 60.0))
 	AudioManager.play_sfx(AudioManager.SFX_RED_ALERT, -3.0)

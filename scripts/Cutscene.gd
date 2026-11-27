@@ -233,7 +233,7 @@ func _make_skip_button() -> Control:
 	btn.add_child(bg)
 
 	var label := Label.new()
-	label.text = "SKIP  >>"
+	label.text = tr("SKIP  >>")
 	label.size = btn.size
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -256,7 +256,7 @@ func _advance_to_beat(idx: int, is_first: bool) -> void:
 	_current_index = idx
 	_beat_duration = float(beat.get("duration", 5.0))
 	_advance_timer = 0.0
-	_caption.text = String(beat.get("caption", ""))
+	_caption.text = tr(String(beat.get("caption", "")))
 
 	var image_file: String = String(beat.get("image_file", ""))
 	# Narration: the slide holds until the line has been spoken (plus a tail),

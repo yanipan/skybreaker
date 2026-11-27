@@ -270,9 +270,70 @@ const ENTRIES: Array = [
 ]
 
 
+## --- 1.0.1 pacing (22/11, playtest: "too crazy on screen", "enemies too weak") ---
+## Target enemies per sector (index = sector - 1). Sectors 1-5 unchanged; from
+## 6 on the count climbs slowly to ~190 (was 428 at 23-24). The ENTRIES table
+## stays as written; get_level() returns a copy with fewer, bigger waves spread
+## out to hit the target, and every enemy gets `pace` x more hull and money
+## (Enemy._apply_sector_scaling) so HP and money per sector are unchanged, plus
+## `tough` on hull only. Docs: docs/TUNING_CHANGELOG.md 22/11.
+const PACE_TARGET: Array[int] = [
+	26, 48, 55, 77, 72, 85, 90, 95, 100, 105, 110, 115,
+	120, 125, 130, 140, 145, 150, 155, 160, 165, 170, 180, 190,
+]
+## Late sectors weight these types double (playtest: the kamikaze REAPER and the
+## cloaking SHADE were the fun, deadly ones). From sector LATE_FAVOURITES_FROM.
+const LATE_FAVOURITES: Array[int] = [8, 9]
+const LATE_FAVOURITES_FROM: int = 18
+
+
+static func _raw(n: int) -> Dictionary:
+	return ENTRIES[clamp(n - 1, 0, ENTRIES.size() - 1)]
+
+
+static func _raw_count(d: Dictionary) -> float:
+	var avg: float = (float(d.wave_size_min) + float(d.wave_size_max)) * 0.5
+	return float(d.duration) / float(d.spawn_interval) * avg
+
+
+## How many times fewer enemies sector n spawns than its table entry (>= 1).
+static func pace_for(n: int) -> float:
+	var d: Dictionary = _raw(n)
+	var target: float = float(PACE_TARGET[clamp(n - 1, 0, PACE_TARGET.size() - 1)])
+	var k: float = _raw_count(d) / target
+	return 1.0 if k < 1.03 else k   # within 3% of the target = untouched
+
+
+## Extra enemy hull on top of pace: 1.0 to sector 4, 1.35 at 12, 1.6 at 24.
+static func tough_for(n: int) -> float:
+	if n <= 4:
+		return 1.0
+	if n <= 12:
+		return lerpf(1.0, 1.35, float(n - 4) / 8.0)
+	return lerpf(1.35, 1.6, float(mini(n, 24) - 12) / 12.0)
+
+
 static func get_level(n: int) -> Dictionary:
-	var idx: int = clamp(n - 1, 0, ENTRIES.size() - 1)
-	return ENTRIES[idx]
+	var base: Dictionary = _raw(n)
+	var k: float = pace_for(n)
+	if k <= 1.0 and n < LATE_FAVOURITES_FROM:
+		return base
+	var d: Dictionary = base.duplicate(true)
+	if k > 1.0:
+		# Half of the cut through smaller waves, the rest through spacing.
+		var shrink: float = sqrt(k)
+		d.wave_size_min = maxi(1, int(round(float(base.wave_size_min) / shrink)))
+		d.wave_size_max = maxi(d.wave_size_min, int(round(float(base.wave_size_max) / shrink)))
+		var avg: float = (float(d.wave_size_min) + float(d.wave_size_max)) * 0.5
+		var target: float = float(PACE_TARGET[clamp(n - 1, 0, PACE_TARGET.size() - 1)])
+		d.spawn_interval = float(base.duration) / (target / avg)
+	if n >= LATE_FAVOURITES_FROM:
+		var pool: Array = d.enemy_pool.duplicate()
+		for t in LATE_FAVOURITES:
+			if pool.has(t):
+				pool.append(t)
+		d.enemy_pool = pool
+	return d
 
 
 static func count() -> int:

@@ -45,8 +45,9 @@ func _ready() -> void:
 	for i in 40:
 		Dda.apply_verdict(1)
 	_check(Dda.level == Dda.LEVEL_MAX, "tops out at %d" % Dda.LEVEL_MAX)
-	_check(Dda.damage_mul() <= 1.1201 and Dda.damage_mul() > 1.0, "hardest damage x%.2f" % Dda.damage_mul())
-	_check(Dda.fire_interval_mul() >= 0.9099 and Dda.fire_interval_mul() < 1.0, "hardest fire interval x%.2f" % Dda.fire_interval_mul())
+	_check(is_equal_approx(Dda.damage_mul(), 1.20), "hardest damage x%.2f (+5 since 22/11)" % Dda.damage_mul())
+	_check(is_equal_approx(Dda.fire_interval_mul(), 0.85), "hardest fire interval x%.2f" % Dda.fire_interval_mul())
+	_check(is_equal_approx(Dda.health_drop_mul(), 0.2), "hardest repair drops floored at x0.2")
 	_check(Dda.health_drop_mul() > 0.0, "repairs still drop at the hardest level")
 	for i in 40:
 		Dda.apply_verdict(-1)
@@ -65,7 +66,7 @@ func _ready() -> void:
 	_check(GameState.is_heavy_hit(GameState.scale_enemy_damage(9)), "a Lancer hit is still heavy at the easiest")
 	_check(not GameState.is_heavy_hit(GameState.scale_enemy_damage(6)), "a tank hit is still not heavy at the easiest")
 	Dda.level = Dda.LEVEL_MAX
-	_check(GameState.scale_enemy_damage(10) == 11, "10 -> 11 at the hardest")
+	_check(GameState.scale_enemy_damage(10) == 12, "10 -> 12 at the hardest")
 	_check(GameState.is_heavy_hit(GameState.scale_enemy_damage(8)), "a Beamer hit is still heavy at the hardest")
 	_check(not GameState.is_heavy_hit(GameState.scale_enemy_damage(6)), "a tank hit is still not heavy at the hardest")
 
@@ -106,7 +107,7 @@ func _ready() -> void:
 	var normal: Enemy = load("res://scripts/Enemy.gd").new()
 	normal.type = Enemy.Type.GRUNT
 	add_child(normal)
-	_check(is_equal_approx(hard.fire_interval, normal.fire_interval * 0.91), "a grunt spawned at the hardest fires 9%% more often (%.3f vs %.3f)" % [hard.fire_interval, normal.fire_interval])
+	_check(is_equal_approx(hard.fire_interval, normal.fire_interval * 0.85), "a grunt spawned at the hardest fires 15%% more often (%.3f vs %.3f)" % [hard.fire_interval, normal.fire_interval])
 	_check(hard.health_drop_chance < normal.health_drop_chance, "and drops fewer repairs")
 	_check(is_equal_approx(hard.hp, normal.hp) and hard.reward == normal.reward, "same hull, same points")
 	hard.queue_free()

@@ -1,0 +1,945 @@
+keys,en,es,pt_BR,fr,de,it,ru,tr,pl,nl,ja,ko,zh_CN,zh_TW,ar,he,hi,id,th,vi
+%d SECTORS  ·  ONE SHIP  ·  BREAK THE SKY,%d SECTORS  ·  ONE SHIP  ·  BREAK THE SKY,%d SECTORES  ·  UNA NAVE  ·  ROMPE EL CIELO,%d SETORES  ·  UMA NAVE  ·  ROMPA O CÉU,%d SECTEURS  ·  UN VAISSEAU  ·  BRISE LE CIEL,%d SEKTOREN  ·  EIN SCHIFF  ·  BRICH DEN HIMMEL,%d SETTORI  ·  UNA NAVE  ·  SPEZZA IL CIELO,%d СЕКТОРОВ  ·  ОДИН КОРАБЛЬ  ·  ПРОРВИ НЕБО,%d SEKTÖR  ·  TEK GEMİ  ·  GÖKYÜZÜNÜ KIR,%d SEKTORÓW  ·  JEDEN STATEK  ·  PRZEBIJ NIEBO,%d SECTOREN  ·  ÉÉN SCHIP  ·  BREEK DE HEMEL,%d のセクター  ·  たった1機  ·  空を打ち破れ,%d개 섹터  ·  단 한 대의 기체  ·  하늘을 부숴라,%d 个星区  ·  一架战机  ·  击碎苍穹,%d 個星區  ·  一架戰機  ·  擊碎蒼穹,%d قطاعًا  ·  سفينة واحدة  ·  اكسر السماء,%d גזרות  ·  ספינה אחת  ·  לשבור את השמיים,%d सेक्टर  ·  एक शिप  ·  आसमान तोड़ दो,%d SEKTOR  ·  SATU KAPAL  ·  PECAHKAN LANGIT,%d เซกเตอร์  ·  ยานลำเดียว  ·  ทะลวงฟากฟ้า,%d KHU VỰC  ·  MỘT CHIẾN HẠM  ·  XÉ TOẠC BẦU TRỜI
+NEW GAME,NEW GAME,NUEVA PARTIDA,NOVO JOGO,NOUVELLE PARTIE,NEUES SPIEL,NUOVA PARTITA,НОВАЯ ИГРА,YENİ OYUN,NOWA GRA,NIEUW SPEL,ニューゲーム,새 게임,新游戏,新遊戲,لعبة جديدة,משחק חדש,नया गेम,GAME BARU,เกมใหม่,CHƠI MỚI
+CONTINUE,CONTINUE,CONTINUAR,CONTINUAR,CONTINUER,WEITER,CONTINUA,ПРОДОЛЖИТЬ,DEVAM,KONTYNUUJ,DOORGAAN,つづける,계속하기,继续,繼續,متابعة,המשך,जारी रखें,LANJUTKAN,เล่นต่อ,TIẾP TỤC
+CO-OP,CO-OP,CO-OP,CO-OP,CO-OP,KOOP,CO-OP,КООП,ORTAK,CO-OP,CO-OP,協力,협동,合作,合作,تعاوني,שיתופי,को-ऑप,CO-OP,เล่นคู่,CO-OP
+EXIT,EXIT,SALIR,SAIR,QUITTER,ENDE,ESCI,ВЫХОД,ÇIKIŞ,WYJŚCIE,STOP,終了,종료,退出,離開,خروج,יציאה,बाहर,KELUAR,ออก,THOÁT
+LEADERBOARD,LEADERBOARD,RÁNKING,RANKING,CLASSEMENT,BESTENLISTE,CLASSIFICA,РЕКОРДЫ,SIRALAMA,RANKING,RANGLIJST,ランキング,순위표,排行榜,排行榜,المتصدرون,שיאים,लीडरबोर्ड,PERINGKAT,อันดับ,XẾP HẠNG
+SETTINGS,SETTINGS,AJUSTES,AJUSTES,OPTIONS,OPTIONEN,OPZIONI,НАСТРОЙКИ,AYARLAR,OPCJE,OPTIES,設定,설정,设置,設定,الإعدادات,הגדרות,सेटिंग्स,PENGATURAN,ตั้งค่า,CÀI ĐẶT
+★ BEST RUN  %d ★,★ BEST RUN  %d ★,★ MEJOR PARTIDA  %d ★,★ MELHOR PARTIDA  %d ★,★ MEILLEURE PARTIE  %d ★,★ REKORD  %d ★,★ MIGLIOR PARTITA  %d ★,★ РЕКОРД  %d ★,★ EN İYİ SKOR  %d ★,★ REKORD  %d ★,★ RECORD  %d ★,★ ベスト記録  %d ★,★ 최고 기록  %d ★,★ 最佳纪录  %d ★,★ 最佳紀錄  %d ★,★ أفضل جولة  %d ★,★ שיא  %d ★,★ बेस्ट रन  %d ★,★ SKOR TERBAIK  %d ★,★ สถิติสูงสุด  %d ★,★ KỶ LỤC  %d ★
+Could not start the challenge. Check your connection.,Could not start the challenge. Check your connection.,No se pudo iniciar el desafío. Revisa tu conexión.,Não foi possível iniciar o desafio. Verifique sua conexão.,Impossible de lancer le défi. Vérifie ta connexion.,Herausforderung konnte nicht starten. Prüfe deine Verbindung.,Impossibile avviare la sfida. Controlla la connessione.,Не удалось начать вызов. Проверь подключение.,Meydan okuma başlatılamadı. Bağlantını kontrol et.,Nie udało się rozpocząć wyzwania. Sprawdź połączenie.,Kon de uitdaging niet starten. Controleer je verbinding.,チャレンジを開始できませんでした。接続を確認してください。,도전을 시작할 수 없어요. 연결을 확인하세요.,无法开始挑战。请检查网络连接。,無法開始挑戰。請檢查網路連線。,تعذّر بدء التحدي. تحقق من اتصالك.,לא ניתן להתחיל את האתגר. בדקו את החיבור.,चैलेंज शुरू नहीं हो सका। अपना कनेक्शन जाँचें।,Tantangan gagal dimulai. Periksa koneksimu.,เริ่มการท้าทายไม่ได้ ตรวจสอบการเชื่อมต่อ,Không thể bắt đầu thử thách. Hãy kiểm tra kết nối.
+"Anonymous play stats help balance the game.
+No name, no account, no ads.  ID %s","Anonymous play stats help balance the game.
+No name, no account, no ads.  ID %s","Las estadísticas anónimas ayudan a equilibrar el juego.
+Sin nombre, sin cuenta, sin anuncios.  ID %s","Estatísticas anônimas ajudam a equilibrar o jogo.
+Sem nome, sem conta, sem anúncios.  ID %s","Les stats de jeu anonymes aident à équilibrer le jeu.
+Pas de nom, pas de compte, pas de pubs.  ID %s","Anonyme Spielstatistiken helfen beim Balancing.
+Kein Name, kein Konto, keine Werbung.  ID %s","Le statistiche anonime aiutano a bilanciare il gioco.
+Niente nome, niente account, niente pubblicità.  ID %s","Анонимная статистика помогает настроить баланс игры.
+Без имени, без аккаунта, без рекламы.  ID %s","Anonim oyun istatistikleri oyunu dengelemeye yardım eder.
+İsim yok, hesap yok, reklam yok.  ID %s","Anonimowe statystyki gry pomagają ją wyważyć.
+Bez imienia, bez konta, bez reklam.  ID %s","Anonieme spelstatistieken helpen het spel te balanceren.
+Geen naam, geen account, geen reclame.  ID %s","匿名のプレイ統計はゲームのバランス調整に役立ちます。
+名前もアカウントも広告もなし。  ID %s","익명 플레이 통계는 게임 밸런스 조정에 쓰여요.
+이름, 계정, 광고 없음.  ID %s","匿名游戏数据有助于平衡游戏。
+无需名字、无需账号、没有广告。  ID %s","匿名遊戲數據有助於平衡遊戲。
+不需名字、不需帳號、沒有廣告。  ID %s","إحصاءات لعب مجهولة الهوية تساعد في موازنة اللعبة.
+بلا اسم، بلا حساب، بلا إعلانات.  المعرّف %s","נתוני משחק אנונימיים עוזרים לאזן את המשחק.
+בלי שם, בלי חשבון, בלי פרסומות.  מזהה %s","गुमनाम प्ले आँकड़े गेम को संतुलित करने में मदद करते हैं।
+कोई नाम नहीं, कोई अकाउंट नहीं, कोई ऐड नहीं।  ID %s","Statistik main anonim membantu menyeimbangkan game.
+Tanpa nama, tanpa akun, tanpa iklan.  ID %s","สถิติการเล่นแบบไม่ระบุตัวตนช่วยปรับสมดุลเกม
+ไม่มีชื่อ ไม่มีบัญชี ไม่มีโฆษณา  ID %s","Thống kê ẩn danh giúp cân bằng trò chơi.
+Không tên, không tài khoản, không quảng cáo.  ID %s"
+BACK,BACK,VOLVER,VOLTAR,RETOUR,ZURÜCK,INDIETRO,НАЗАД,GERİ,WSTECZ,TERUG,戻る,뒤로,返回,返回,رجوع,חזרה,वापस,KEMBALI,กลับ,QUAY LẠI
+VIBRATION: ON,VIBRATION: ON,VIBRACIÓN: SÍ,VIBRAÇÃO: LIGADA,VIBRATIONS : OUI,VIBRATION: AN,VIBRAZIONE: SÌ,ВИБРАЦИЯ: ВКЛ,TİTREŞİM: AÇIK,WIBRACJE: WŁ.,TRILLEN: AAN,振動: ON,진동: 켬,震动：开,震動：開,الاهتزاز: تشغيل,רטט: פעיל,वाइब्रेशन: ऑन,GETAR: NYALA,การสั่น: เปิด,RUNG: BẬT
+VIBRATION: OFF,VIBRATION: OFF,VIBRACIÓN: NO,VIBRAÇÃO: DESLIGADA,VIBRATIONS : NON,VIBRATION: AUS,VIBRAZIONE: NO,ВИБРАЦИЯ: ВЫКЛ,TİTREŞİM: KAPALI,WIBRACJE: WYŁ.,TRILLEN: UIT,振動: OFF,진동: 끔,震动：关,震動：關,الاهتزاز: إيقاف,רטט: כבוי,वाइब्रेशन: ऑफ,GETAR: MATI,การสั่น: ปิด,RUNG: TẮT
+JOYSTICK: ON,JOYSTICK: ON,JOYSTICK: SÍ,JOYSTICK: LIGADO,JOYSTICK : OUI,JOYSTICK: AN,JOYSTICK: SÌ,ДЖОЙСТИК: ВКЛ,JOYSTICK: AÇIK,JOYSTICK: WŁ.,JOYSTICK: AAN,ジョイスティック: ON,조이스틱: 켬,摇杆：开,搖桿：開,عصا التحكم: تشغيل,ג'ויסטיק: פעיל,जॉयस्टिक: ऑन,JOYSTICK: NYALA,จอยสติ๊ก: เปิด,JOYSTICK: BẬT
+JOYSTICK: OFF  (DRAG ONLY),JOYSTICK: OFF  (DRAG ONLY),JOYSTICK: NO  (SOLO ARRASTRAR),JOYSTICK: DESLIGADO  (SÓ ARRASTAR),JOYSTICK : NON  (GLISSER SEUL.),JOYSTICK: AUS  (NUR ZIEHEN),JOYSTICK: NO  (SOLO TRASCINA),ДЖОЙСТИК: ВЫКЛ  (ТОЛЬКО СВАЙП),JOYSTICK: KAPALI  (SADECE SÜRÜKLE),JOYSTICK: WYŁ.  (TYLKO PRZECIĄGANIE),JOYSTICK: UIT  (ALLEEN SLEPEN),ジョイスティック: OFF  (ドラッグのみ),조이스틱: 끔  (드래그만),摇杆：关  （仅拖动）,搖桿：關  （僅拖曳）,عصا التحكم: إيقاف  (سحب فقط),ג'ויסטיק: כבוי  (גרירה בלבד),जॉयस्टिक: ऑफ  (सिर्फ ड्रैग),JOYSTICK: MATI  (HANYA GESER),จอยสติ๊ก: ปิด  (ลากเท่านั้น),JOYSTICK: TẮT  (CHỈ KÉO)
+PLAY STATS: ON,PLAY STATS: ON,ESTADÍSTICAS: SÍ,ESTATÍSTICAS: LIGADAS,STATS DE JEU : OUI,SPIELSTATISTIK: AN,STATISTICHE: SÌ,СТАТИСТИКА: ВКЛ,İSTATİSTİK: AÇIK,STATYSTYKI: WŁ.,SPELSTATS: AAN,プレイ統計: ON,플레이 통계: 켬,游戏数据：开,遊戲數據：開,إحصاءات اللعب: تشغيل,נתוני משחק: פעיל,प्ले आँकड़े: ऑन,STATISTIK: NYALA,สถิติการเล่น: เปิด,THỐNG KÊ: BẬT
+PLAY STATS: OFF,PLAY STATS: OFF,ESTADÍSTICAS: NO,ESTATÍSTICAS: DESLIGADAS,STATS DE JEU : NON,SPIELSTATISTIK: AUS,STATISTICHE: NO,СТАТИСТИКА: ВЫКЛ,İSTATİSTİK: KAPALI,STATYSTYKI: WYŁ.,SPELSTATS: UIT,プレイ統計: OFF,플레이 통계: 끔,游戏数据：关,遊戲數據：關,إحصاءات اللعب: إيقاف,נתוני משחק: כבוי,प्ले आँकड़े: ऑफ,STATISTIK: MATI,สถิติการเล่น: ปิด,THỐNG KÊ: TẮT
+WEAPONS LEFT  ·  STICK RIGHT,WEAPONS LEFT  ·  STICK RIGHT,ARMAS IZQUIERDA  ·  STICK DERECHA,ARMAS À ESQUERDA  ·  STICK À DIREITA,ARMES À GAUCHE  ·  STICK À DROITE,WAFFEN LINKS  ·  STICK RECHTS,ARMI A SINISTRA  ·  STICK A DESTRA,ОРУЖИЕ СЛЕВА  ·  СТИК СПРАВА,SİLAHLAR SOLDA  ·  KOL SAĞDA,BROŃ Z LEWEJ  ·  DRĄŻEK Z PRAWEJ,WAPENS LINKS  ·  STICK RECHTS,武器 左  ·  スティック 右,무기 왼쪽  ·  스틱 오른쪽,武器在左  ·  摇杆在右,武器在左  ·  搖桿在右,الأسلحة يسارًا  ·  العصا يمينًا,נשק משמאל  ·  ג'ויסטיק מימין,हथियार बाएँ  ·  स्टिक दाएँ,SENJATA KIRI  ·  STIK KANAN,อาวุธซ้าย  ·  จอยขวา,VŨ KHÍ TRÁI  ·  CẦN PHẢI
+WEAPONS RIGHT  ·  STICK LEFT,WEAPONS RIGHT  ·  STICK LEFT,ARMAS DERECHA  ·  STICK IZQUIERDA,ARMAS À DIREITA  ·  STICK À ESQUERDA,ARMES À DROITE  ·  STICK À GAUCHE,WAFFEN RECHTS  ·  STICK LINKS,ARMI A DESTRA  ·  STICK A SINISTRA,ОРУЖИЕ СПРАВА  ·  СТИК СЛЕВА,SİLAHLAR SAĞDA  ·  KOL SOLDA,BROŃ Z PRAWEJ  ·  DRĄŻEK Z LEWEJ,WAPENS RECHTS  ·  STICK LINKS,武器 右  ·  スティック 左,무기 오른쪽  ·  스틱 왼쪽,武器在右  ·  摇杆在左,武器在右  ·  搖桿在左,الأسلحة يمينًا  ·  العصا يسارًا,נשק מימין  ·  ג'ויסטיק משמאל,हथियार दाएँ  ·  स्टिक बाएँ,SENJATA KANAN  ·  STIK KIRI,อาวุธขวา  ·  จอยซ้าย,VŨ KHÍ PHẢI  ·  CẦN TRÁI
+★ SHOP — TOUCH TO ENTER ★,★ SHOP — TOUCH TO ENTER ★,★ TIENDA — TOCA PARA ENTRAR ★,★ LOJA — TOQUE PARA ENTRAR ★,★ BOUTIQUE — TOUCHE POUR ENTRER ★,★ SHOP — BERÜHREN ZUM BETRETEN ★,★ NEGOZIO — TOCCA PER ENTRARE ★,"★ МАГАЗИН — КОСНИСЬ, ЧТОБЫ ВОЙТИ ★",★ MAĞAZA — GİRMEK İÇİN DOKUN ★,"★ SKLEP — DOTKNIJ, BY WEJŚĆ ★",★ WINKEL — AANRAKEN OM BINNEN TE GAAN ★,★ ショップ — タッチで入店 ★,★ 상점 — 터치해서 입장 ★,★ 商店 — 触碰进入 ★,★ 商店 — 觸碰進入 ★,★ المتجر — المس للدخول ★,★ חנות — געו כדי להיכנס ★,★ दुकान — अंदर जाने के लिए छुएँ ★,★ TOKO — SENTUH UNTUK MASUK ★,★ ร้านค้า — แตะเพื่อเข้า ★,★ CỬA HÀNG — CHẠM ĐỂ VÀO ★
+SAFE TRAVELS,SAFE TRAVELS,BUEN VIAJE,BOA VIAGEM,BON VOYAGE,GUTE REISE,BUON VIAGGIO,СЧАСТЛИВОГО ПУТИ,İYİ YOLCULUKLAR,SZCZĘŚLIWEJ PODRÓŻY,GOEDE REIS,よい旅を,안전한 비행 되세요,一路顺风,一路順風,رحلة آمنة,דרך צלחה,सफ़र मुबारक,SELAMAT JALAN,เดินทางปลอดภัย,THƯỢNG LỘ BÌNH AN
+★ STARBASE SHOP ★,★ STARBASE SHOP ★,★ TIENDA DE LA BASE ESTELAR ★,★ LOJA DA BASE ESTELAR ★,★ BOUTIQUE DE LA BASE ★,★ STERNENBASIS-SHOP ★,★ NEGOZIO DELLA BASE ★,★ МАГАЗИН ЗВЁЗДНОЙ БАЗЫ ★,★ YILDIZ ÜSSÜ MAĞAZASI ★,★ SKLEP W BAZIE GWIEZDNEJ ★,★ STERRENBASIS-WINKEL ★,★ スターベース ショップ ★,★ 우주 기지 상점 ★,★ 星际基地商店 ★,★ 星際基地商店 ★,★ متجر المحطة الفضائية ★,★ חנות תחנת החלל ★,★ स्टारबेस दुकान ★,★ TOKO PANGKALAN ★,★ ร้านค้าสถานีอวกาศ ★,★ CỬA HÀNG TRẠM VŨ TRỤ ★
+✕  LEAVE STARBASE,✕  LEAVE STARBASE,✕  SALIR DE LA BASE,✕  SAIR DA BASE,✕  QUITTER LA BASE,✕  STERNENBASIS VERLASSEN,✕  LASCIA LA BASE,✕  ПОКИНУТЬ БАЗУ,✕  ÜSTEN AYRIL,✕  OPUŚĆ BAZĘ,✕  STERRENBASIS VERLATEN,✕  スターベースを出る,✕  우주 기지 떠나기,✕  离开星际基地,✕  離開星際基地,✕  مغادرة المحطة,✕  יציאה מהתחנה,✕  स्टारबेस छोड़ें,✕  TINGGALKAN PANGKALAN,✕  ออกจากสถานี,✕  RỜI TRẠM
+BUY,BUY,COMPRAR,COMPRAR,ACHAT,KAUFEN,COMPRA,КУПИТЬ,AL,KUP,KOOP,購入,구매,购买,購買,شراء,קנה,खरीदें,BELI,ซื้อ,MUA
+BUY  $%d,BUY  $%d,COMPRAR  $%d,COMPRAR  $%d,ACHAT  $%d,KAUFEN  $%d,COMPRA  $%d,КУПИТЬ  $%d,AL  $%d,KUP  $%d,KOOP  $%d,購入  $%d,구매  $%d,购买  $%d,購買  $%d,شراء  $%d,קנה  $%d,खरीदें  $%d,BELI  $%d,ซื้อ  $%d,MUA  $%d
+HIRED,HIRED,ACTIVO,ATIVO,RECRUTÉ,AN BORD,PRESO,НАНЯТ,ALINDI,NAJĘTY,AAN BOORD,雇用済,고용됨,已雇用,已僱用,مُعيَّن,גויס,हायर्ड,DISEWA,จ้างแล้ว,ĐÃ THUÊ
+MAXED,MAXED,MÁX.,MÁX.,MAX,MAX,MAX,МАКС,MAKS,MAKS.,MAX,最大,최대,已满级,已滿級,مكتمل,מקס׳,मैक्स,MAKS,เต็มแล้ว,TỐI ĐA
+FUNDS: $%d,FUNDS: $%d,FONDOS: $%d,SALDO: $%d,FONDS : $%d,GUTHABEN: $%d,FONDI: $%d,СРЕДСТВА: $%d,PARA: $%d,FUNDUSZE: $%d,TEGOED: $%d,所持金: $%d,자금: $%d,资金：$%d,資金：$%d,الرصيد: $%d,כסף: $%d,पैसे: $%d,DANA: $%d,เงิน: $%d,TIỀN: $%d
+[LVL %d/%d],[LVL %d/%d],[NIV %d/%d],[NV %d/%d],[NIV %d/%d],[ST. %d/%d],[LIV %d/%d],[УР %d/%d],[SEV %d/%d],[POZ %d/%d],[NIV %d/%d],[Lv %d/%d],[Lv %d/%d],[等级 %d/%d],[等級 %d/%d],[مستوى %d/%d],[רמה %d/%d],[लेवल %d/%d],[LV %d/%d],[เลเวล %d/%d],[CẤP %d/%d]
+[TIER %d/%d],[TIER %d/%d],[GRADO %d/%d],[GRAU %d/%d],[RANG %d/%d],[STUFE %d/%d],[GRADO %d/%d],[СТ %d/%d],[KAD %d/%d],[STOP %d/%d],[TRAP %d/%d],[段階 %d/%d],[단계 %d/%d],[阶段 %d/%d],[階段 %d/%d],[درجة %d/%d],[דרגה %d/%d],[टियर %d/%d],[TINGKAT %d/%d],[ขั้น %d/%d],[BẬC %d/%d]
+PURCHASED!,PURCHASED!,¡COMPRADO!,COMPRADO!,ACHETÉ !,GEKAUFT!,ACQUISTATO!,КУПЛЕНО!,SATIN ALINDI!,KUPIONO!,GEKOCHT!,購入完了！,구매 완료!,购买成功！,購買成功！,تم الشراء!,נקנה!,खरीद लिया!,TERBELI!,ซื้อแล้ว!,ĐÃ MUA!
+HULL REPAIR,HULL REPAIR,REPARAR CASCO,REPARAR CASCO,RÉPARATION COQUE,REPARATUR,RIPARA SCAFO,РЕМОНТ КОРПУСА,GÖVDE ONARIMI,NAPRAWA KADŁUBA,ROMPREPARATIE,機体修理,선체 수리,机体修复,機體修復,إصلاح الهيكل,תיקון גוף,हल रिपेयर,PERBAIKI LAMBUNG,ซ่อมตัวยาน,SỬA THÂN TÀU
+Restore the ship to full health.,Restore the ship to full health.,Devuelve la nave a plena salud.,Restaura a nave com vida total.,Remet le vaisseau en pleine santé.,Repariert das Schiff vollständig.,Riporta la nave al massimo della salute.,Полностью восстанавливает корабль.,Gemiyi tam sağlığına kavuştur.,Przywraca statkowi pełne zdrowie.,Herstel het schip volledig.,機体を完全に回復する。,기체 체력을 완전히 회복해요.,将战机完全恢复。,將戰機完全恢復。,أعد السفينة إلى كامل صحتها.,משקם את הספינה לבריאות מלאה.,शिप को पूरी हेल्थ पर लौटाएँ।,Pulihkan kapal hingga penuh.,ฟื้นฟูยานจนพลังเต็ม,Hồi phục tàu đầy máu.
+STRONGER SHIELD,STRONGER SHIELD,ESCUDO MEJORADO,ESCUDO MAIS FORTE,BOUCLIER RENFORCÉ,STARKER SCHILD,SCUDO RINFORZATO,СИЛЬНЫЙ ЩИТ,GÜÇLÜ KALKAN,MOCNIEJSZA OSŁONA,STERK SCHILD,シールド強化,실드 강화,强化护盾,強化護盾,درع أقوى,מגן חזק יותר,मज़बूत शील्ड,PERISAI KUAT,โล่แกร่งขึ้น,KHIÊN MẠNH HƠN
+Shield blocks one more hit (+1).,Shield blocks one more hit (+1).,El escudo bloquea un impacto más (+1).,O escudo bloqueia mais um tiro (+1).,Le bouclier bloque un coup de plus (+1).,Der Schild blockt einen Treffer mehr (+1).,Lo scudo blocca un colpo in più (+1).,Щит выдерживает на одно попадание больше (+1).,Kalkan bir darbe daha engeller (+1).,Osłona blokuje jedno trafienie więcej (+1).,Schild blokkeert één treffer meer (+1).,シールドで防げる攻撃が1回増える (+1)。,실드가 공격을 한 번 더 막아요 (+1).,护盾可多抵挡一次攻击（+1）。,護盾可多擋下一次攻擊（+1）。,يصدّ الدرع ضربة إضافية (+1).,המגן חוסם עוד פגיעה אחת (+1).,शील्ड एक और वार रोकती है (+1)।,Perisai menahan satu serangan lagi (+1).,โล่กันได้อีกหนึ่งครั้ง (+1),Khiên chặn thêm một đòn (+1).
+PHASER POWER UP,PHASER POWER UP,FÁSER MEJORADO,PHASER MAIS FORTE,PHASER AMÉLIORÉ,PHASER-UPGRADE,PHASER POTENZIATO,УЛУЧШИТЬ ФАЗЕР,FAZER GÜÇLENDİR,ULEPSZ FAZER,PHASER UPGRADE,フェイザー強化,페이저 강화,相位炮强化,相位砲強化,تقوية الفيزر,שדרוג פייזר,फेज़र पावर अप,PHASER LEBIH KUAT,อัปพลังเฟเซอร์,NÂNG CẤP PHASER
+Boost phaser firepower one tier.,Boost phaser firepower one tier.,Sube un nivel la potencia del fáser.,Aumenta o poder do phaser em um nível.,Augmente la puissance du phaser d'un rang.,Phaser-Feuerkraft eine Stufe höher.,Aumenta di un grado la potenza del phaser.,Огневая мощь фазера на уровень выше.,Fazer ateş gücünü bir kademe artır.,Moc ognia fazera o jeden poziom wyżej.,Phaser-vuurkracht één niveau omhoog.,フェイザーの火力を1段階アップ。,페이저 화력을 한 단계 올려요.,相位炮火力提升一级。,相位砲火力提升一級。,ارفع قوة نيران الفيزر درجة واحدة.,מגביר את עוצמת הפייזר בדרגה אחת.,फेज़र की मारक क्षमता एक टियर बढ़ाएँ।,Tingkatkan daya tembak phaser satu level.,เพิ่มพลังยิงเฟเซอร์หนึ่งขั้น,Tăng hỏa lực phaser thêm một bậc.
+BEAM POWER UP,BEAM POWER UP,RAYO MEJORADO,RAIO MAIS FORTE,RAYON AMÉLIORÉ,STRAHL-UPGRADE,RAGGIO POTENZIATO,УЛУЧШИТЬ ЛУЧ,IŞIN GÜÇLENDİR,ULEPSZ PROMIEŃ,STRAAL UPGRADE,ビーム強化,빔 강화,光束强化,光束強化,تقوية الشعاع,שדרוג קרן,बीम पावर अप,BEAM LEBIH KUAT,อัปพลังลำแสง,NÂNG CẤP TIA
+Boost beam firepower one tier.,Boost beam firepower one tier.,Sube un nivel la potencia del rayo.,Aumenta o poder do raio em um nível.,Augmente la puissance du rayon d'un rang.,Strahl-Feuerkraft eine Stufe höher.,Aumenta di un grado la potenza del raggio.,Огневая мощь луча на уровень выше.,Işın ateş gücünü bir kademe artır.,Moc ognia promienia o jeden poziom wyżej.,Straal-vuurkracht één niveau omhoog.,ビームの火力を1段階アップ。,빔 화력을 한 단계 올려요.,光束火力提升一级。,光束火力提升一級。,ارفع قوة نيران الشعاع درجة واحدة.,מגביר את עוצמת הקרן בדרגה אחת.,बीम की मारक क्षमता एक टियर बढ़ाएँ।,Tingkatkan daya tembak beam satu level.,เพิ่มพลังยิงลำแสงหนึ่งขั้น,Tăng hỏa lực tia laser thêm một bậc.
+MISSILE POWER UP,MISSILE POWER UP,MISIL MEJORADO,MÍSSIL MAIS FORTE,MISSILE AMÉLIORÉ,RAKETEN-UPGRADE,MISSILI POTENZIATI,УЛУЧШИТЬ РАКЕТЫ,FÜZE GÜÇLENDİR,ULEPSZ RAKIETY,RAKET UPGRADE,ミサイル強化,미사일 강화,导弹强化,飛彈強化,تقوية الصواريخ,שדרוג טילים,मिसाइल पावर अप,MISIL LEBIH KUAT,อัปพลังมิสไซล์,NÂNG CẤP TÊN LỬA
+Boost missile firepower one tier.,Boost missile firepower one tier.,Sube un nivel la potencia de los misiles.,Aumenta o poder dos mísseis em um nível.,Augmente la puissance des missiles d'un rang.,Raketen-Feuerkraft eine Stufe höher.,Aumenta di un grado la potenza dei missili.,Огневая мощь ракет на уровень выше.,Füze ateş gücünü bir kademe artır.,Moc ognia rakiet o jeden poziom wyżej.,Raket-vuurkracht één niveau omhoog.,ミサイルの火力を1段階アップ。,미사일 화력을 한 단계 올려요.,导弹火力提升一级。,飛彈火力提升一級。,ارفع قوة نيران الصواريخ درجة واحدة.,מגביר את עוצמת הטילים בדרגה אחת.,मिसाइल की मारक क्षमता एक टियर बढ़ाएँ।,Tingkatkan daya tembak misil satu level.,เพิ่มพลังยิงมิสไซล์หนึ่งขั้น,Tăng hỏa lực tên lửa thêm một bậc.
+TORPEDO REFILL,TORPEDO REFILL,RECARGA TORPEDOS,RECARGA DE TORPEDOS,RECHARGE TORPILLES,TORPEDOS LADEN,RICARICA SILURI,ПОПОЛНИТЬ ТОРПЕДЫ,TORPİDO DOLUMU,UZUPEŁNIJ TORPEDY,TORPEDO'S BIJVULLEN,魚雷補充,어뢰 보충,鱼雷补给,魚雷補給,إعادة تعبئة الطوربيد,מילוי טורפדו,टॉरपीडो रीफ़िल,ISI TORPEDO,เติมตอร์ปิโด,NẠP NGƯ LÔI
+Top up your torpedo bay.,Top up your torpedo bay.,Llena tu bahía de torpedos.,Encha seu compartimento de torpedos.,Remplis ta soute à torpilles.,Fülle deinen Torpedoraum auf.,Riempi la tua stiva siluri.,Пополни торпедный отсек.,Torpido bölmeni doldur.,Uzupełnij komorę torpedową.,Vul je torpedoruim aan.,魚雷ベイを満タンにする。,어뢰 격납고를 가득 채워요.,补满你的鱼雷舱。,補滿你的魚雷艙。,املأ حجرة الطوربيد.,ממלא מחדש את תא הטורפדו.,अपना टॉरपीडो बे भर लें।,Isi ulang ruang torpedomu.,เติมช่องตอร์ปิโดให้เต็ม,Nạp đầy khoang ngư lôi.
+TORPEDO BAY,TORPEDO BAY,BAHÍA TORPEDOS,COMPARTIMENTO TORPEDO,SOUTE À TORPILLES,TORPEDORAUM,STIVA SILURI,ТОРПЕДНЫЙ ОТСЕК,TORPİDO BÖLMESİ,KOMORA TORPED,TORPEDORUIM,魚雷ベイ,어뢰 격납고,鱼雷舱,魚雷艙,حجرة الطوربيد,תא טורפדו,टॉरपीडो बे,RUANG TORPEDO,ช่องตอร์ปิโด,KHOANG NGƯ LÔI
+Add one torpedo slot (+1 capacity).,Add one torpedo slot (+1 capacity).,Añade una ranura de torpedo (+1 de capacidad).,Adiciona um espaço de torpedo (+1 de capacidade).,Ajoute un emplacement de torpille (+1 capacité).,Ein Torpedoplatz mehr (+1 Kapazität).,Aggiunge uno slot siluro (+1 capacità).,Ещё одно место для торпеды (+1).,Bir torpido yuvası ekle (+1 kapasite).,Jedno miejsce na torpedę więcej (+1).,Eén torpedoplek extra (+1 capaciteit).,魚雷スロットを1つ追加 (容量+1)。,어뢰 슬롯 1개 추가 (용량 +1).,增加一个鱼雷槽（容量 +1）。,增加一個魚雷槽（容量 +1）。,أضف خانة طوربيد واحدة (+1 سعة).,מוסיף מקום לטורפדו אחד (+1 קיבולת).,एक टॉरपीडो स्लॉट जोड़ें (+1 क्षमता)।,Tambah satu slot torpedo (+1 kapasitas).,เพิ่มช่องตอร์ปิโดหนึ่งช่อง (+1 ความจุ),Thêm một ô ngư lôi (+1 sức chứa).
+TORPEDO WARHEAD,TORPEDO WARHEAD,OJIVA DE TORPEDO,OGIVA DE TORPEDO,OGIVE DE TORPILLE,SPRENGKOPF,TESTATA SILURO,БОЕГОЛОВКА,TORPİDO BAŞLIĞI,GŁOWICA TORPEDY,KERNKOP,魚雷弾頭,어뢰 탄두,鱼雷弹头,魚雷彈頭,رأس الطوربيد الحربي,ראש קרב לטורפדו,टॉरपीडो वॉरहेड,HULU LEDAK TORPEDO,หัวรบตอร์ปิโด,ĐẦU ĐẠN NGƯ LÔI
+"Bigger torpedo: wider blast, more damage. 3 levels.","Bigger torpedo: wider blast, more damage. 3 levels.","Torpedo más grande: explosión más amplia, más daño. 3 niveles.","Torpedo maior: explosão mais ampla, mais dano. 3 níveis.","Torpille plus grosse : explosion plus large, plus de dégâts. 3 niveaux.","Größerer Torpedo: breitere Explosion, mehr Schaden. 3 Stufen.","Siluro più grande: esplosione più ampia, più danni. 3 livelli.","Торпеда мощнее: шире взрыв, больше урона. 3 уровня.","Daha büyük torpido: geniş patlama, daha çok hasar. 3 seviye.","Większa torpeda: szerszy wybuch, więcej obrażeń. 3 poziomy.","Grotere torpedo: bredere explosie, meer schade. 3 niveaus.",大型魚雷: 爆発範囲とダメージが増加。全3レベル。,더 큰 어뢰: 폭발 범위와 피해 증가. 3레벨.,更大的鱼雷：爆炸范围更广，伤害更高。共 3 级。,更大的魚雷：爆炸範圍更廣，傷害更高。共 3 級。,طوربيد أكبر: انفجار أوسع وضرر أكبر. 3 مستويات.,"טורפדו גדול יותר: פיצוץ רחב, יותר נזק. 3 רמות.","बड़ा टॉरपीडो: चौड़ा धमाका, ज़्यादा डैमेज। 3 लेवल।","Torpedo lebih besar: ledakan lebih luas, damage lebih besar. 3 level.",ตอร์ปิโดใหญ่ขึ้น: ระเบิดกว้างขึ้น แรงขึ้น 3 เลเวล,"Ngư lôi lớn hơn: nổ rộng hơn, sát thương cao hơn. 3 cấp."
+THRUSTER UPGRADE,THRUSTER UPGRADE,MEJORA PROPULSOR,MELHORIA PROPULSOR,PROPULSEURS +,TRIEBWERK-TUNING,POTENZIA PROPULSORI,УЛУЧШИТЬ ДВИГАТЕЛИ,İTİCİ YÜKSELTME,ULEPSZ SILNIKI,MOTOR UPGRADE,スラスター強化,추진기 업그레이드,推进器升级,推進器升級,ترقية الدفع,שדרוג מנועים,थ्रस्टर अपग्रेड,UPGRADE PENDORONG,อัปเกรดเครื่องยนต์,NÂNG CẤP ĐỘNG CƠ
+Move faster — one of three tiers.,Move faster — one of three tiers.,Muévete más rápido — uno de tres grados.,Mova-se mais rápido — um de três graus.,Va plus vite — un rang sur trois.,Schneller fliegen — eine von drei Stufen.,Muoviti più veloce — uno di tre gradi.,Летай быстрее — одна из трёх ступеней.,Daha hızlı hareket et — üç kademeden biri.,Szybszy lot — jeden z trzech stopni.,Sneller vliegen — één van drie trappen.,移動速度アップ — 全3段階。,더 빠르게 이동 — 총 3단계.,移动更快 — 共三个阶段。,移動更快 — 共三個階段。,تحرّك أسرع — واحدة من ثلاث درجات.,תנועה מהירה יותר — אחת משלוש דרגות.,तेज़ी से चलें — तीन टियर में से एक।,Bergerak lebih cepat — satu dari tiga tingkat.,เคลื่อนที่เร็วขึ้น — หนึ่งในสามขั้น,Bay nhanh hơn — một trong ba bậc.
+ENERGY CELL,ENERGY CELL,CELDA DE ENERGÍA,CÉLULA DE ENERGIA,CELLULE D'ÉNERGIE,ENERGIEZELLE,CELLA DI ENERGIA,ЭНЕРГОЯЧЕЙКА,ENERJİ HÜCRESİ,OGNIWO ENERGII,ENERGIECEL,エネルギーセル,에너지 셀,能量电池,能量電池,خلية طاقة,תא אנרגיה,एनर्जी सेल,SEL ENERGI,เซลล์พลังงาน,PIN NĂNG LƯỢNG
++40% weapon energy and +15% faster recharge. Up to 8 cells.,+40% weapon energy and +15% faster recharge. Up to 8 cells.,+40% más energía de armas y recarga un 15% más rápida. Hasta 8 celdas.,+40% mais energia das armas e recarga 15% mais rápida. Até 8 células.,Énergie d'arme +40% et recharge 15% plus rapide. Jusqu'à 8 cellules.,+40 % Waffenenergie und +15 % schnelleres Aufladen. Bis zu 8 Zellen.,Energia armi +40% e ricarica più veloce del 15%. Fino a 8 celle.,+40% энергии оружия и +15% к скорости зарядки. До 8 ячеек.,+40% silah enerjisi ve +15% daha hızlı şarj. En fazla 8 hücre.,+40% energii broni i +15% szybsze ładowanie. Do 8 ogniw.,+40% wapenenergie en +15% sneller opladen. Tot 8 cellen.,武器エネルギー+40%、回復速度+15%。最大8個まで。,"무기 에너지 +40%, 충전 속도 +15%. 최대 8개.",武器能量 +40%，充能速度 +15%。最多 8 个。,武器能量 +40%，充能速度 +15%。最多 8 個。,+40% طاقة للأسلحة و+15% شحن أسرع. حتى 8 خلايا.,+40% אנרגיית נשק ו-+15% טעינה מהירה יותר. עד 8 תאים.,+40% हथियार एनर्जी और +15% तेज़ रिचार्ज। अधिकतम 8 सेल।,+40% energi senjata dan isi ulang +15% lebih cepat. Hingga 8 sel.,พลังงานอาวุธ +40% และชาร์จเร็วขึ้น +15% สูงสุด 8 เซลล์,+40% năng lượng vũ khí và hồi nhanh hơn +15%. Tối đa 8 pin.
+SIDEKICK,SIDEKICK,ESCOLTA,ESCOLTA,ALLIÉ,BEGLEITER,SCORTA,НАПАРНИК,YARDIMCI,SKRZYDŁOWY,WINGMAN,僚機,윙맨,僚机,僚機,مرافق,מלווה,साइडकिक,SIDEKICK,ยานคู่หู,TÀU PHỤ
+Hire a wingmate ship. One at a time.,Hire a wingmate ship. One at a time.,Contrata una nave escolta. Una a la vez.,Contrate uma nave de escolta. Uma por vez.,Recrute un vaisseau allié. Un seul à la fois.,Heuere ein Begleitschiff an. Eins zur Zeit.,Ingaggia una nave di scorta. Una alla volta.,Найми корабль-напарник. Только один за раз.,Bir kanat gemisi kirala. Aynı anda bir tane.,Najmij statek skrzydłowy. Jeden naraz.,Huur een begeleidend schip in. Eén tegelijk.,僚機を雇う。同時に1機まで。,윙맨 기체를 고용해요. 한 번에 1대.,雇用一架僚机。一次一架。,僱用一架僚機。一次一架。,استأجر سفينة مرافقة. واحدة في كل مرة.,גייסו ספינת ליווי. אחת בכל פעם.,एक साथी शिप हायर करें। एक बार में एक।,Sewa kapal pendamping. Satu per satu.,จ้างยานคู่หูบินเคียงข้าง ได้ทีละลำ,Thuê một tàu hộ tống. Mỗi lần một chiếc.
+My favorite customer is back!,My favorite customer is back!,¡Mi cliente favorito ha vuelto!,Meu cliente favorito voltou!,Mon client préféré est de retour !,Mein Lieblingskunde ist zurück!,Il mio cliente preferito è tornato!,Мой любимый клиент вернулся!,En sevdiğim müşterim geri döndü!,Mój ulubiony klient wrócił!,Mijn favoriete klant is terug!,お得意様のお帰りだ！,내 단골손님이 돌아왔군!,我最喜欢的顾客回来啦！,我最愛的顧客回來啦！,زبوني المفضل عاد!,הלקוח האהוב עליי חזר!,मेरा सबसे पसंदीदा ग्राहक लौट आया!,Pelanggan favoritku kembali!,ลูกค้าคนโปรดของฉันกลับมาแล้ว!,Khách quen nhất của tôi đã trở lại!
+What would you like to buy today?,What would you like to buy today?,¿Qué te gustaría comprar hoy?,O que você gostaria de comprar hoje?,Qu'est-ce que je te sers aujourd'hui ?,Was darf es heute sein?,Cosa ti piacerebbe comprare oggi?,Что желаешь купить сегодня?,Bugün ne almak istersin?,Co chcesz dziś kupić?,Wat wil je vandaag kopen?,今日は何をお求めで？,오늘은 뭘 사시겠어요?,今天想买点什么？,今天想買點什麼？,ماذا تودّ أن تشتري اليوم؟,מה בא לך לקנות היום?,आज आप क्या खरीदना चाहेंगे?,Mau beli apa hari ini?,วันนี้อยากซื้ออะไรดี?,Hôm nay bạn muốn mua gì?
+"Welcome, welcome — fresh stock just landed!","Welcome, welcome — fresh stock just landed!","¡Bienvenido, bienvenido! ¡Acaba de llegar mercancía nueva!","Bem-vindo, bem-vindo! Mercadoria nova acabou de chegar!","Bienvenue, bienvenue ! Nouvel arrivage tout frais !","Willkommen, willkommen — frische Ware ist eben gelandet!","Benvenuto, benvenuto! Merce fresca appena arrivata!",Добро пожаловать — свежий товар только что прибыл!,"Hoş geldin, hoş geldin — taze mallar yeni geldi!","Witaj, witaj — właśnie dotarł świeży towar!","Welkom, welkom — er is net verse voorraad geland!",いらっしゃい、いらっしゃい — 新商品が入荷したよ！,"어서 와요, 어서 와 — 새 물건 막 들어왔어요!",欢迎欢迎 — 新货刚到！,歡迎歡迎 — 新貨剛到！,أهلًا، أهلًا — وصلت بضاعة جديدة للتو!,ברוכים הבאים — סחורה טרייה בדיוק נחתה!,"स्वागत है, स्वागत है — ताज़ा माल अभी उतरा है!","Selamat datang, selamat datang — barang baru saja tiba!",ยินดีต้อนรับ ยินดีต้อนรับ — ของใหม่เพิ่งมาถึง!,"Chào mừng, chào mừng — hàng mới vừa về!"
+"Ahhh, a discerning pilot. I have just the thing.","Ahhh, a discerning pilot. I have just the thing.","Ahhh, un piloto exigente. Tengo justo lo que buscas.","Ahhh, um piloto exigente. Tenho exatamente o que você precisa.","Ahhh, un pilote exigeant. J'ai exactement ce qu'il te faut.","Ahhh, ein Pilot mit Geschmack. Ich habe genau das Richtige.","Ahhh, un pilota esigente. Ho proprio quello che fa per te.","Ааах, пилот со вкусом. У меня есть именно то, что нужно.","Ahhh, zevk sahibi bir pilot. Tam sana göre bir şeyim var.","Ahhh, pilot z wyczuciem. Mam coś w sam raz.","Ahhh, een piloot met smaak. Ik heb precies het juiste.",おお、お目が高いパイロットだ。ぴったりの品があるよ。,"오호, 안목 있는 파일럿이군. 딱 맞는 게 있지.",啊哈，一位识货的飞行员。我正好有好东西。,啊哈，一位識貨的飛行員。我正好有好東西。,آه، طيار صاحب ذوق رفيع. لديّ ما يناسبك تمامًا.,"אההה, טייס בעל טעם. יש לי בדיוק את הדבר.","आहा, एक पारखी पायलट। मेरे पास बिल्कुल सही चीज़ है।","Ahhh, pilot yang punya selera. Aku punya barang yang pas.",อ้า นักบินผู้มีรสนิยม ฉันมีของที่ใช่พอดี,"Ahhh, một phi công sành sỏi. Tôi có đúng thứ bạn cần."
+"Step right up — credits in, firepower out!","Step right up — credits in, firepower out!","¡Pasa, pasa! ¡Entran créditos, sale potencia de fuego!","Chega mais! Entram créditos, sai poder de fogo!","Approchez ! Les crédits entrent, la puissance de feu sort !","Hereinspaziert — Credits rein, Feuerkraft raus!","Avanti, avanti! Entrano crediti, esce potenza di fuoco!","Подходи — кредиты сюда, огневая мощь туда!","Buyur, yaklaş — kredi gelsin, ateş gücü gitsin!","Podejdź bliżej — kredyty wchodzą, siła ognia wychodzi!","Kom maar dichterbij — credits erin, vuurkracht eruit!",さあ寄ってらっしゃい — クレジットを入れれば火力が出る！,"자, 어서 와요 — 크레딧 넣고, 화력 받아 가세요!",快来看看 — 投入信用点，换来火力！,快來看看 — 投入信用點，換來火力！,تفضّل، تفضّل — الرصيد يدخل، والقوة النارية تخرج!,"קדימה, תתקרבו — קרדיטים פנימה, כוח אש החוצה!","आइए, आइए — क्रेडिट अंदर, फ़ायरपावर बाहर!","Ayo mendekat — kredit masuk, daya tembak keluar!",เข้ามาเลย — เครดิตเข้า พลังยิงออก!,"Lại đây nào — tiền vào, hỏa lực ra!"
+"Yes, of course — only the best prices for you!","Yes, of course — only the best prices for you!","¡Sí, claro! ¡Solo los mejores precios para ti!","Sim, claro! Só os melhores preços para você!","Oui, bien sûr ! Rien que les meilleurs prix pour toi !","Ja, natürlich — nur die besten Preise für dich!","Sì, certo! Solo i prezzi migliori per te!","Да, конечно — для тебя только лучшие цены!","Evet, tabii ki — sana en iyi fiyatlar!","Tak, oczywiście — dla ciebie tylko najlepsze ceny!","Ja, natuurlijk — alleen de beste prijzen voor jou!",もちろん — あなたには特別価格だよ！,그럼요 — 당신에겐 최고의 가격만!,当然当然 — 给你的永远是最低价！,當然當然 — 給你的永遠是最低價！,نعم، بالطبع — أفضل الأسعار لك وحدك!,"כן, ברור — רק המחירים הכי טובים בשבילך!","हाँ, बिल्कुल — आपके लिए सबसे बढ़िया दाम!","Ya, tentu saja — harga terbaik khusus untukmu!",ได้เลย แน่นอน — ราคาดีที่สุดสำหรับคุณเท่านั้น!,"Vâng, tất nhiên — giá tốt nhất cho bạn!"
+Excellent choice. You won't regret it.,Excellent choice. You won't regret it.,Excelente elección. No te arrepentirás.,Excelente escolha. Você não vai se arrepender.,Excellent choix. Tu ne le regretteras pas.,Ausgezeichnete Wahl. Du wirst es nicht bereuen.,Ottima scelta. Non te ne pentirai.,Отличный выбор. Не пожалеешь.,Mükemmel seçim. Pişman olmayacaksın.,Doskonały wybór. Nie pożałujesz.,Uitstekende keuze. Je krijgt er geen spijt van.,素晴らしい選択。後悔はさせないよ。,탁월한 선택이에요. 후회 안 할 거예요.,好眼光。你不会后悔的。,好眼光。你不會後悔的。,اختيار ممتاز. لن تندم.,בחירה מצוינת. זה שווה כל קרדיט.,शानदार चुनाव। आपको पछतावा नहीं होगा।,Pilihan hebat. Kamu tak akan menyesal.,เลือกได้เยี่ยม ไม่ผิดหวังแน่,Lựa chọn tuyệt vời. Bạn sẽ không hối hận.
+"A wise investment, my friend.","A wise investment, my friend.","Una inversión sabia, amigo mío.","Um investimento sábio, meu amigo.","Un investissement avisé, mon ami.","Eine kluge Investition, mein Freund.","Un investimento saggio, amico mio.","Мудрое вложение, друг мой.","Akıllıca bir yatırım, dostum.","Mądra inwestycja, przyjacielu.","Een wijze investering, mijn vriend.",賢い投資だね、友よ。,"현명한 투자야, 친구.",明智的投资，朋友。,明智的投資，朋友。,استثمار حكيم يا صديقي.,"השקעה נבונה, ידידי.","समझदारी भरा निवेश, दोस्त।","Investasi yang bijak, kawan.",การลงทุนที่ฉลาดมาก เพื่อนเอ๋ย,"Một khoản đầu tư khôn ngoan, bạn ạ."
+Pleasure doing business.,Pleasure doing business.,Un placer hacer negocios.,Um prazer fazer negócios.,Un plaisir de faire affaire.,"Ein Vergnügen, mit dir Geschäfte zu machen.",È un piacere fare affari.,Приятно иметь с тобой дело.,Seninle iş yapmak bir zevk.,Miło robić z tobą interesy.,Fijn zakendoen met jou.,毎度ありがとう。,거래 즐거웠어요.,合作愉快。,合作愉快。,سعدت بالتعامل معك.,תענוג לעשות איתך עסקים.,आपसे सौदा करके खुशी हुई।,Senang berbisnis denganmu.,ยินดีที่ได้ทำธุรกิจด้วย,Rất vui được làm ăn.
+That one's a classic. Tested in three nebulas.,That one's a classic. Tested in three nebulas.,Ese es un clásico. Probado en tres nebulosas.,Esse é um clássico. Testado em três nebulosas.,Un grand classique. Testé dans trois nébuleuses.,Ein echter Klassiker. Getestet in drei Nebeln.,Quello è un classico. Collaudato in tre nebulose.,Это классика. Проверено в трёх туманностях.,Bu bir klasik. Üç nebulada test edildi.,To klasyk. Testowany w trzech mgławicach.,Echt een klassieker. Getest in drie nevels.,そいつは定番品さ。3つの星雲でテスト済み。,그건 명품이지. 성운 세 곳에서 검증됐다고.,这可是经典款。在三个星云里测试过。,這可是經典款。在三個星雲裡測試過。,هذه قطعة كلاسيكية. جُرّبت في ثلاثة سُدُم.,זו קלאסיקה. נבדקה בשלוש ערפיליות.,यह तो क्लासिक है। तीन नेबुला में टेस्ट किया हुआ।,Yang itu klasik. Sudah teruji di tiga nebula.,ชิ้นนี้คลาสสิกเลย ผ่านการทดสอบมาสามเนบิวลา,Món đó là kinh điển. Đã thử ở ba tinh vân.
+Now THAT is a serious upgrade!,Now THAT is a serious upgrade!,¡ESO sí que es una mejora seria!,ISSO sim é uma melhoria séria!,"ÇA, c'est une vraie amélioration !",DAS ist mal ein ernsthaftes Upgrade!,QUESTO sì che è un potenziamento serio!,Вот ЭТО серьёзное улучшение!,İşte bu ciddi bir yükseltme!,TO jest dopiero porządne ulepszenie!,DAT is nog eens een serieuze upgrade!,これぞ本気のアップグレード！,이거야말로 진짜 업그레이드지!,这才叫真正的升级！,這才叫真正的升級！,هذه ترقية جادّة حقًا!,עכשיו זה שדרוג רציני!,अब यह हुआ असली अपग्रेड!,"Nah, ITU baru upgrade serius!",นี่แหละ อัปเกรดของจริง!,Đó mới là nâng cấp xịn!
+"Ohhh, you have good taste, pilot.","Ohhh, you have good taste, pilot.","Ohhh, tienes buen gusto, piloto.","Ohhh, você tem bom gosto, piloto.","Ohhh, tu as du goût, pilote.","Ohhh, du hast guten Geschmack, Pilot.","Ohhh, hai buon gusto, pilota.","Ооох, у тебя хороший вкус, пилот.","Ohhh, zevkine hayran kaldım, pilot.","Ohhh, masz dobry gust, pilocie.","Ohhh, jij hebt goede smaak, piloot.",おお、いいセンスしてるね、パイロット。,"오호, 보는 눈이 있네, 파일럿.",哦哦，你品味不错嘛，飞行员。,喔喔，你品味不錯嘛，飛行員。,آه، ذوقك رفيع أيها الطيار.,"אוהו, יש לך טעם טוב, טייס.","ओहो, आपकी पसंद कमाल की है, पायलट।","Ohhh, seleramu bagus, pilot.",โอ้โห รสนิยมดีนะ นักบิน,"Ohhh, bạn có gu đấy, phi công."
+Two for two — keep them coming!,Two for two — keep them coming!,¡Dos de dos! ¡Que sigan llegando!,Dois de dois! Pode mandar mais!,Deux sur deux ! Continue comme ça !,Zwei von zwei — immer her damit!,Due su due! Continua così!,Два из двух — давай ещё!,İkide iki — devam et!,Dwa na dwa — tak trzymaj!,Twee op twee — kom maar door!,2つ連続 — どんどん来て！,두 번 연속 — 계속 사 가요!,连买两件 — 继续继续！,連買兩件 — 繼續繼續！,اثنتان من اثنتين — استمر!,"שתיים משתיים — עוד, עוד!",दो में दो — ऐसे ही चलते रहो!,Dua kali beli — terus lanjutkan!,สองต่อสอง — ซื้อต่อเลย!,Hai lần liền — cứ tiếp tục nhé!
+My quarterly bonus thanks you.,My quarterly bonus thanks you.,Mi bono trimestral te lo agradece.,Meu bônus trimestral agradece.,Ma prime trimestrielle te remercie.,Mein Quartalsbonus dankt dir.,Il mio bonus trimestrale ti ringrazia.,Моя квартальная премия благодарит тебя.,Üç aylık primim sana teşekkür ediyor.,Moja kwartalna premia ci dziękuje.,Mijn kwartaalbonus bedankt je.,私の四半期ボーナスが感謝してるよ。,내 분기 보너스가 고맙대요.,我的季度奖金感谢你。,我的季獎金感謝你。,مكافأتي الفصلية تشكرك.,הבונוס הרבעוני שלי מודה לך.,मेरा तिमाही बोनस आपको धन्यवाद देता है।,Bonus kuartalanku berterima kasih padamu.,โบนัสรายไตรมาสของฉันขอบคุณคุณ,Tiền thưởng quý của tôi cảm ơn bạn.
+"You and I, we are going to be great friends.","You and I, we are going to be great friends.",Tú y yo vamos a ser grandes amigos.,Você e eu vamos ser grandes amigos.,"Toi et moi, on va devenir de grands amis.","Du und ich, wir werden gute Freunde.",Io e te diventeremo grandi amici.,Мы с тобой станем отличными друзьями.,"Sen ve ben, harika dost olacağız.",Ty i ja zostaniemy wielkimi przyjaciółmi.,Jij en ik worden dikke vrienden.,あなたと私、いい友達になれそうだ。,"당신과 나, 좋은 친구가 될 거야.",你和我，一定会成为好朋友。,你和我，一定會成為好朋友。,أنا وأنت سنصبح صديقين رائعين.,אני ואתה עוד נהיה חברים מעולים.,"आप और मैं, हम पक्के दोस्त बनेंगे।","Kamu dan aku, kita akan jadi sahabat.",คุณกับฉัน เราจะเป็นเพื่อนรักกัน,"Bạn và tôi, chúng ta sẽ là bạn thân."
+YES! This is what I'm talking about!,YES! This is what I'm talking about!,¡SÍ! ¡De esto estoy hablando!,ISSO! É disso que eu estou falando!,OUI ! Voilà ce que j'appelle un achat !,JA! Genau davon rede ich!,SÌ! È di questo che parlo!,ДА! Вот это я понимаю!,EVET! İşte bundan bahsediyorum!,TAK! O tym właśnie mówię!,JA! Daar heb ik het over!,そう！これだよ、これ！,그래! 바로 이거지!,对！就是这个！,對！就是這個！,نعم! هذا ما أتحدث عنه!,כן! על זה אני מדבר!,हाँ! यही तो मैं कह रहा था!,YA! Ini yang kumaksud!,ใช่! แบบนี้แหละที่ฉันพูดถึง!,ĐÚNG RỒI! Thế mới gọi là chơi!
+"You're really going for it today, aren't you?","You're really going for it today, aren't you?","Hoy vas con todo, ¿verdad?","Você está com tudo hoje, hein?","Tu ne fais pas les choses à moitié aujourd'hui, hein ?","Du legst heute richtig los, was?","Oggi fai sul serio, eh?","Сегодня ты прямо разошёлся, да?","Bugün gerçekten coştun, değil mi?","Dziś naprawdę idziesz na całość, co?","Jij gaat er vandaag echt voor, hè?",今日はずいぶん気合が入ってるね？,오늘 아주 제대로 지르는군요?,你今天真是豁出去了啊？,你今天真的豁出去了吧？,أنت مندفع حقًا اليوم، أليس كذلك؟,"היום הולכים על הכול, מה?","आज तो आप पूरे जोश में हैं, है ना?","Kamu benar-benar habis-habisan hari ini, ya?",วันนี้จัดเต็มเลยนะ ใช่ไหม?,Hôm nay bạn chơi lớn thật đấy nhỉ?
+Three sales! My ancestors are smiling.,Three sales! My ancestors are smiling.,¡Tres ventas! Mis ancestros sonríen.,Três vendas! Meus ancestrais estão sorrindo.,Trois ventes ! Mes ancêtres sourient.,Drei Verkäufe! Meine Ahnen lächeln.,Tre vendite! I miei antenati sorridono.,Три продажи! Мои предки улыбаются.,Üç satış! Atalarım gülümsüyor.,Trzy sprzedaże! Moi przodkowie się uśmiechają.,Drie verkopen! Mijn voorouders glimlachen.,3つも売れた！ご先祖様も笑ってるよ。,세 개째! 조상님들이 웃고 계셔.,三笔生意！我的祖先都在微笑。,三筆生意！我的祖先都在微笑。,ثلاث صفقات! أجدادي يبتسمون.,שלוש מכירות! אבותיי מחייכים מלמעלה.,तीन बिक्री! मेरे पूर्वज मुस्कुरा रहे हैं।,Tiga penjualan! Leluhurku tersenyum.,ขายได้สามชิ้น! บรรพบุรุษฉันยิ้มแล้ว,Ba món! Tổ tiên tôi đang mỉm cười.
+At this rate I can finally retire to Tau Ceti.,At this rate I can finally retire to Tau Ceti.,A este ritmo por fin me jubilo en Tau Ceti.,Nesse ritmo finalmente me aposento em Tau Ceti.,"À ce rythme, je pourrai enfin prendre ma retraite sur Tau Ceti.",So kann ich mich endlich auf Tau Ceti zur Ruhe setzen.,Di questo passo potrò finalmente ritirarmi su Tau Ceti.,Так я наконец уйду на пенсию на Тау Кита.,Bu gidişle sonunda Tau Ceti'de emekli olurum.,W tym tempie wreszcie przejdę na emeryturę na Tau Ceti.,Zo kan ik eindelijk met pensioen naar Tau Ceti.,この調子なら、ついにタウ・セチで引退できる。,이대로면 드디어 타우 세티에서 은퇴할 수 있겠어.,照这样下去，我终于能去天仓五退休了。,照這樣下去，我終於能去天倉五退休了。,بهذا المعدل سأتقاعد أخيرًا في تاو سيتي.,בקצב הזה אוכל סוף סוף לפרוש לטאו קטי.,इसी रफ़्तार से मैं आखिरकार टाउ सेटी में रिटायर हो जाऊँगा।,"Kalau begini terus, aku bisa pensiun di Tau Ceti.",ถ้าขายได้แบบนี้ ฉันคงได้เกษียณไปเทาเซติเสียที,Cứ thế này tôi sẽ được về hưu ở Tau Ceti.
+"Take it, take it — barely a scratch on it!","Take it, take it — barely a scratch on it!","¡Llévatelo, llévatelo! ¡Casi ni un rasguño!","Leva, leva! Quase nem tem um arranhão!","Prends-le, prends-le ! À peine une rayure !","Nimm es, nimm es — kaum ein Kratzer dran!","Prendilo, prendilo! Neanche un graffio!","Бери, бери — ни царапинки почти!","Al, al — üstünde tek çizik yok!","Bierz, bierz — prawie bez zadrapania!","Pak aan, pak aan — er zit amper een kras op!",持ってって、持ってって — ほとんど傷なしだよ！,"가져가요, 가져가 — 흠집 하나 거의 없어요!",拿去拿去 — 几乎没有一点划痕！,拿去拿去 — 幾乎沒有一點刮痕！,خذها، خذها — بالكاد فيها خدش!,"קח, קח — כמעט בלי שריטה!","ले लो, ले लो — मुश्किल से एक खरोंच है!","Ambil, ambil — nyaris tanpa goresan!",เอาไปเลย เอาไปเลย — แทบไม่มีรอยขีดข่วน!,"Lấy đi, lấy đi — gần như không trầy xước!"
+BEST. CUSTOMER. EVER.,BEST. CUSTOMER. EVER.,EL. MEJOR. CLIENTE. DEL MUNDO.,MELHOR. CLIENTE. DE TODOS.,MEILLEUR. CLIENT. DE TOUS LES TEMPS.,BESTER. KUNDE. ALLER. ZEITEN.,MIGLIOR. CLIENTE. DI SEMPRE.,ЛУЧШИЙ. КЛИЕНТ. В МИРЕ.,GELMİŞ. GEÇMİŞ. EN İYİ MÜŞTERİ.,NAJLEPSZY. KLIENT. EVER.,BESTE. KLANT. OOIT.,史上。最高の。お客様。,최고의. 손님. 역대급.,史上。最佳。顾客。,史上。最棒。顧客。,أفضل. زبون. على. الإطلاق.,הלקוח. הכי. טוב. אי פעם.,सबसे। बढ़िया। ग्राहक।,PELANGGAN. TERBAIK. SEPANJANG MASA.,ลูกค้า. ที่ดี. ที่สุด.,KHÁCH. XỊN. NHẤT.
+I'm naming my next child after you!,I'm naming my next child after you!,¡Le pondré tu nombre a mi próximo hijo!,Vou dar seu nome ao meu próximo filho!,Je vais donner ton nom à mon prochain enfant !,Mein nächstes Kind benenne ich nach dir!,Darò il tuo nome al mio prossimo figlio!,Я назову в твою честь своего следующего ребёнка!,Bir sonraki çocuğuma senin adını vereceğim!,Nazwę po tobie moje następne dziecko!,Ik noem mijn volgende kind naar jou!,次の子どもにはあなたの名前をつけるよ！,다음 아이 이름은 당신 이름으로 지을게요!,我下一个孩子要用你的名字！,我下一個孩子要用你的名字！,سأسمّي طفلي القادم باسمك!,אני אקרא לילד הבא שלי על שמך!,अपने अगले बच्चे का नाम आपके नाम पर रखूँगा!,Anakku berikutnya akan kuberi namamu!,ลูกคนต่อไปฉันจะตั้งชื่อตามคุณ!,Đứa con tiếp theo tôi sẽ đặt theo tên bạn!
+"Stop, stop, you're making me cry happy tears!","Stop, stop, you're making me cry happy tears!","¡Para, para, que me haces llorar de alegría!","Para, para, você está me fazendo chorar de alegria!","Arrête, arrête, tu me fais pleurer de joie !","Hör auf, hör auf, ich weine Freudentränen!","Basta, basta, mi fai piangere di gioia!","Хватит, хватит, я плачу от счастья!","Dur, dur, beni mutluluktan ağlatacaksın!","Przestań, przestań, płaczę ze szczęścia!","Stop, stop, ik huil van geluk!",やめて、やめて、うれし涙が出ちゃう！,"그만, 그만, 기뻐서 눈물 나잖아요!",别说了别说了，我都要喜极而泣了！,別說了別說了，我都要喜極而泣了！,توقف، توقف، ستجعلني أبكي من الفرح!,"די, די, אני בוכה מאושר!","बस, बस, आप मुझे खुशी से रुला देंगे!","Sudah, sudah, kamu bikin aku menangis bahagia!",พอแล้ว พอแล้ว ฉันจะร้องไห้ด้วยความสุขแล้ว!,"Thôi, thôi, bạn làm tôi khóc vì sung sướng!"
+"Forget the war, you and I should open a chain!","Forget the war, you and I should open a chain!","¡Olvida la guerra, tú y yo deberíamos abrir una cadena!","Esquece a guerra, você e eu devíamos abrir uma rede!","Oublie la guerre, toi et moi on devrait ouvrir une chaîne !","Vergiss den Krieg, lass uns eine Kette gründen!","Lascia perdere la guerra, io e te dovremmo aprire una catena!","Забудь о войне, давай откроем сеть магазинов!","Savaşı boş ver, seninle bir zincir mağaza açalım!","Zapomnij o wojnie, otwórzmy razem sieć sklepów!","Vergeet de oorlog, laten we samen een keten beginnen!",戦争なんて忘れて、一緒にチェーン店を開こう！,"전쟁은 잊고, 우리 같이 체인점이나 차립시다!",别打仗了，咱俩开连锁店吧！,別打仗了，我們一起開連鎖店吧！,انسَ الحرب، لنفتتح سلسلة متاجر معًا!,"שכח מהמלחמה, בוא נפתח רשת חנויות!","जंग छोड़ो, चलो हम दोनों दुकानों की चेन खोलें!","Lupakan perang, ayo kita buka toko waralaba!",ลืมสงครามไปเถอะ เรามาเปิดร้านเครือกันดีกว่า!,"Quên chiến tranh đi, ta mở chuỗi cửa hàng thôi!"
+I would marry your wallet if it were legal.,I would marry your wallet if it were legal.,Me casaría con tu billetera si fuera legal.,Eu casaria com sua carteira se fosse legal.,J'épouserais ton porte-monnaie si c'était légal.,"Ich würde deine Geldbörse heiraten, wenn es erlaubt wäre.","Sposerei il tuo portafoglio, se fosse legale.","Я бы женился на твоём кошельке, будь это законно.",Yasal olsa cüzdanınla evlenirdim.,"Poślubiłbym twój portfel, gdyby to było legalne.",Ik zou met je portemonnee trouwen als het mocht.,合法ならあなたの財布と結婚したいくらいだ。,합법이라면 당신 지갑이랑 결혼하고 싶어.,要是合法的话，我真想娶你的钱包。,要是合法的話，我真想娶你的錢包。,لو كان الأمر قانونيًا لتزوجت محفظتك.,הייתי מתחתן עם הארנק שלך אם זה היה חוקי.,अगर कानूनी होता तो मैं आपके बटुए से शादी कर लेता।,Aku mau menikahi dompetmu kalau itu legal.,ถ้าถูกกฎหมาย ฉันจะแต่งงานกับกระเป๋าเงินคุณเลย,"Nếu hợp pháp, tôi sẽ cưới cái ví của bạn."
+"Eh-eh — credits first, friend.","Eh-eh — credits first, friend.","Eh, eh... primero los créditos, amigo.","Ê-ê... primeiro os créditos, amigo.","Hé hé — les crédits d'abord, l'ami.","Na-na — erst die Credits, Freund.","Eh-eh — prima i crediti, amico.","Э-э — сначала кредиты, друг.","Eh-eh — önce kredi, dostum.","Ej-ej — najpierw kredyty, przyjacielu.","Ho-ho — eerst de credits, vriend.",おっと — まずはクレジットだよ、友よ。,"에헤이 — 크레딧 먼저야, 친구.",诶诶 — 先付信用点，朋友。,欸欸 — 先付信用點，朋友。,مهلًا — الرصيد أولًا يا صديقي.,"אה-אה — קודם קרדיטים, חבר.","ए-ए — पहले क्रेडिट, दोस्त।","Eh-eh — kredit dulu, kawan.",เอ๊ะ เอ๊ะ — เครดิตมาก่อนนะ เพื่อน,"Ê-ê — tiền trước đã, bạn ơi."
+Come back when the wallet is heavier!,Come back when the wallet is heavier!,¡Vuelve cuando tengas la billetera más llena!,Volte quando a carteira estiver mais pesada!,Reviens quand ton porte-monnaie sera plus lourd !,"Komm wieder, wenn die Börse schwerer ist!",Torna quando il portafoglio sarà più pesante!,"Приходи, когда кошелёк станет потяжелее!",Cüzdanın ağırlaşınca yine gel!,"Wróć, gdy portfel będzie cięższy!",Kom terug als je portemonnee zwaarder is!,財布が重くなったらまた来てね！,지갑 좀 두둑해지면 다시 와요!,等钱包鼓起来再来吧！,等錢包鼓起來再來吧！,عد عندما تصبح محفظتك أثقل!,תחזור כשהארנק יהיה כבד יותר!,बटुआ भारी हो जाए तब आना!,Kembali lagi kalau dompetmu sudah tebal!,กลับมาใหม่ตอนกระเป๋าเงินหนักกว่านี้นะ!,Quay lại khi ví dày hơn nhé!
+"I take cash, not promises.","I take cash, not promises.","Acepto efectivo, no promesas.","Aceito dinheiro, não promessas.","J'accepte le cash, pas les promesses.","Ich nehme Bares, keine Versprechen.","Accetto contanti, non promesse.","Я беру наличные, а не обещания.","Nakit alırım, söz değil.","Przyjmuję gotówkę, nie obietnice.","Ik neem contant geld aan, geen beloftes.",受け取るのは現金だけ。約束はお断り。,"현금만 받아요, 약속은 사절.",只收现金，不收承诺。,只收現金，不收承諾。,أقبل النقود، لا الوعود.,"אני מקבל מזומן, לא הבטחות.","मैं नकद लेता हूँ, वादे नहीं।","Aku terima uang, bukan janji.",ฉันรับเงินสด ไม่รับคำสัญญา,"Tôi nhận tiền mặt, không nhận lời hứa."
+"Window shopping is free, my friend.","Window shopping is free, my friend.","Mirar es gratis, amigo mío.","Olhar é de graça, meu amigo.","Regarder, c'est gratuit, mon ami.","Schauen kostet nichts, mein Freund.","Guardare è gratis, amico mio.","Смотреть можно бесплатно, друг мой.","Vitrine bakmak bedava, dostum.","Oglądanie nic nie kosztuje, przyjacielu.","Kijken is gratis, mijn vriend.",見るだけならタダだよ、友よ。,"구경은 공짜야, 친구.",随便看看不要钱，朋友。,隨便看看不用錢，朋友。,التفرّج مجاني يا صديقي.,"להסתכל זה בחינם, ידידי.","देखना तो मुफ़्त है, दोस्त।","Lihat-lihat gratis kok, kawan.",ดูเฉย ๆ ไม่เสียเงินนะ เพื่อน,"Ngắm thì miễn phí, bạn ạ."
+That's a 'no' from accounting.,That's a 'no' from accounting.,"Contabilidad dice que ""no"".","A contabilidade disse ""não"".","La compta dit ""non"".",Die Buchhaltung sagt „Nein“.,"L'ufficio contabilità dice ""no"".",Бухгалтерия говорит «нет».,Muhasebeden cevap: 'hayır'.,Księgowość mówi „nie”.,De boekhouding zegt 'nee'.,経理部から「ダメ」が出たよ。,경리팀에서 '안 된다'네요.,财务部说“不行”。,會計部說「不行」。,قسم الحسابات يقول: لا.,הנהלת החשבונות אומרת 'לא'.,अकाउंट्स विभाग ने 'ना' कहा है।,Kata bagian keuangan: 'tidak'.,ฝ่ายบัญชีบอกว่า 'ไม่',Phòng kế toán bảo: 'không'.
+You already have the best of that one!,You already have the best of that one!,¡Ya tienes lo mejor de eso!,Você já tem o melhor disso!,Tu as déjà le meilleur de celui-là !,Davon hast du schon das Beste!,Hai già il meglio di quello!,У тебя уже есть лучшее из этого!,Onun en iyisi zaten sende!,Masz już najlepsze z tego!,Daarvan heb je al het beste!,それはもう最高のものを持ってるよ！,그건 이미 최고급을 갖고 있잖아요!,那个你已经有最好的了！,那個你已經有最好的了！,لديك الأفضل من هذا بالفعل!,כבר יש לך את הכי טוב מזה!,उसका सबसे बढ़िया वर्ज़न आपके पास पहले से है!,Kamu sudah punya yang terbaik!,คุณมีของดีที่สุดของชิ้นนั้นแล้ว!,Bạn đã có loại tốt nhất rồi!
+No more upgrades on that — sorry!,No more upgrades on that — sorry!,"Ya no hay más mejoras para eso, ¡lo siento!","Não há mais melhorias para isso, desculpe!","Plus d'amélioration possible là-dessus, désolé !",Da gibt's keine Upgrades mehr — sorry!,"Niente più potenziamenti per quello, mi spiace!",Больше улучшений нет — извини!,Onda başka yükseltme yok — kusura bakma!,Tu nie ma już ulepszeń — przykro mi!,Daar zijn geen upgrades meer voor — sorry!,それはこれ以上強化できないんだ — ごめんね！,그건 더 이상 업그레이드가 없어요 — 미안해요!,那个已经没法再升级了 — 抱歉！,那個已經沒辦法再升級了 — 抱歉！,لا مزيد من الترقيات لهذا — آسف!,אין עוד שדרוגים לזה — סליחה!,उस पर और अपग्रेड नहीं — माफ़ कीजिए!,Tidak ada upgrade lagi untuk itu — maaf!,ชิ้นนั้นอัปเกรดต่อไม่ได้แล้ว — ขอโทษนะ!,Món đó hết nâng cấp rồi — xin lỗi nhé!
+"That slot is full, pilot. Try another.","That slot is full, pilot. Try another.","Esa ranura está llena, piloto. Prueba otra.","Esse espaço está cheio, piloto. Tente outro.","Cet emplacement est plein, pilote. Essaie autre chose.","Der Platz ist voll, Pilot. Versuch was anderes.","Quello slot è pieno, pilota. Prova un altro.","Этот слот заполнен, пилот. Выбери другое.","O yuva dolu, pilot. Başkasını dene.","To miejsce jest pełne, pilocie. Spróbuj czegoś innego.","Dat vak is vol, piloot. Probeer iets anders.",そのスロットは満杯だよ、パイロット。他のをどうぞ。,"그 슬롯은 꽉 찼어요, 파일럿. 다른 걸 골라 봐요.",那个槽位满了，飞行员。换一个吧。,那個槽位滿了，飛行員。換一個吧。,هذه الخانة ممتلئة أيها الطيار. جرّب غيرها.,"המקום הזה מלא, טייס. נסה משהו אחר.","वह स्लॉट भरा है, पायलट। कुछ और देखिए।","Slot itu penuh, pilot. Coba yang lain.",ช่องนั้นเต็มแล้ว นักบิน ลองชิ้นอื่นสิ,"Ô đó đầy rồi, phi công. Thử món khác đi."
+Even I cannot sell you what you already own!,Even I cannot sell you what you already own!,¡Ni yo puedo venderte lo que ya tienes!,Nem eu consigo te vender o que você já tem!,"Même moi, je ne peux pas te vendre ce que tu as déjà !","Nicht mal ich kann dir verkaufen, was du schon hast!",Nemmeno io posso venderti ciò che hai già!,"Даже я не продам тебе то, что у тебя уже есть!",Zaten sahip olduğun şeyi ben bile satamam!,"Nawet ja nie sprzedam ci tego, co już masz!",Zelfs ik kan je niet verkopen wat je al hebt!,持ってる物はさすがに売れないよ！,이미 가진 걸 팔 수는 없잖아요!,你已经有的东西，我可卖不了你！,你已經有的東西，我可賣不了你！,حتى أنا لا أستطيع أن أبيعك ما تملكه!,אפילו אני לא יכול למכור לך מה שכבר שלך!,"जो आपके पास पहले से है, वो तो मैं भी नहीं बेच सकता!",Aku pun tak bisa menjual barang yang sudah kamu punya!,ขนาดฉันยังขายของที่คุณมีอยู่แล้วให้ไม่ได้เลย!,Ngay cả tôi cũng không bán được thứ bạn đã có!
+RECONNECTING...,RECONNECTING...,RECONECTANDO...,RECONECTANDO...,RECONNEXION...,VERBINDE NEU...,RICONNESSIONE...,ПЕРЕПОДКЛЮЧЕНИЕ...,YENİDEN BAĞLANIYOR...,ŁĄCZENIE PONOWNE...,OPNIEUW VERBINDEN...,再接続中...,재연결 중...,重新连接中...,重新連線中...,جارٍ إعادة الاتصال...,מתחבר מחדש...,फिर से कनेक्ट हो रहा है...,MENYAMBUNG ULANG...,กำลังเชื่อมต่อใหม่...,ĐANG KẾT NỐI LẠI...
+PARTNER RECONNECTING...,PARTNER RECONNECTING...,COMPAÑERO RECONECTANDO...,PARCEIRO RECONECTANDO...,RECONNEXION DU PARTENAIRE...,PARTNER VERBINDET NEU...,IL COMPAGNO SI STA RICONNETTENDO...,НАПАРНИК ПЕРЕПОДКЛЮЧАЕТСЯ...,ORTAK YENİDEN BAĞLANIYOR...,PARTNER ŁĄCZY SIĘ PONOWNIE...,PARTNER MAAKT OPNIEUW VERBINDING...,パートナー再接続中...,파트너 재연결 중...,队友重新连接中...,隊友重新連線中...,الشريك يعيد الاتصال...,השותף מתחבר מחדש...,पार्टनर फिर से कनेक्ट हो रहा है...,REKAN MENYAMBUNG ULANG...,คู่หูกำลังเชื่อมต่อใหม่...,ĐỒNG ĐỘI ĐANG KẾT NỐI LẠI...
+PARTNER LEFT THE RUN,PARTNER LEFT THE RUN,TU COMPAÑERO ABANDONÓ LA PARTIDA,SEU PARCEIRO SAIU DA PARTIDA,TON PARTENAIRE A QUITTÉ LA PARTIE,PARTNER HAT DEN LAUF VERLASSEN,IL COMPAGNO HA LASCIATO LA PARTITA,НАПАРНИК ПОКИНУЛ ИГРУ,ORTAK OYUNDAN AYRILDI,PARTNER OPUŚCIŁ GRĘ,PARTNER HEEFT DE RUN VERLATEN,パートナーが離脱しました,파트너가 떠났습니다,队友已离开,隊友已離開,غادر الشريك الجولة,השותף עזב את המשימה,पार्टनर ने रन छोड़ दिया,REKAN KELUAR DARI PERMAINAN,คู่หูออกจากรอบนี้แล้ว,ĐỒNG ĐỘI ĐÃ RỜI TRẬN
+SHIP DOWN,SHIP DOWN,NAVE CAÍDA,NAVE ABATIDA,VAISSEAU ABATTU,ABGESCHOSSEN,NAVE ABBATTUTA,КОРАБЛЬ СБИТ,GEMİ DÜŞTÜ,STATEK ZESTRZELONY,SCHIP NEERGESCHOTEN,撃墜された,기체 격추,战机被击落,戰機被擊落,سقطت السفينة,הספינה הופלה,शिप गिर गया,KAPAL JATUH,ยานถูกยิงตก,TÀU BỊ HẠ
+"YOUR PARTNER CAN RESCUE YOU
+YOU RETURN IN THE NEXT SECTOR","YOUR PARTNER CAN RESCUE YOU
+YOU RETURN IN THE NEXT SECTOR","TU COMPAÑERO PUEDE RESCATARTE
+VUELVES EN EL SIGUIENTE SECTOR","SEU PARCEIRO PODE TE RESGATAR
+VOCÊ VOLTA NO PRÓXIMO SETOR","TON PARTENAIRE PEUT TE SAUVER
+TU REVIENS AU SECTEUR SUIVANT","DEIN PARTNER KANN DICH RETTEN
+DU KEHRST IM NÄCHSTEN SEKTOR ZURÜCK","IL TUO COMPAGNO PUÒ SALVARTI
+TORNI NEL PROSSIMO SETTORE","НАПАРНИК МОЖЕТ ТЕБЯ СПАСТИ
+ТЫ ВЕРНЁШЬСЯ В СЛЕДУЮЩЕМ СЕКТОРЕ","ORTAĞIN SENİ KURTARABİLİR
+SONRAKİ SEKTÖRDE GERİ DÖNERSİN","PARTNER MOŻE CIĘ URATOWAĆ
+WRÓCISZ W NASTĘPNYM SEKTORZE","JE PARTNER KAN JE REDDEN
+JE KEERT TERUG IN DE VOLGENDE SECTOR","パートナーが救出できる
+次のセクターで復帰する","파트너가 당신을 구출할 수 있어요
+다음 섹터에서 복귀합니다","你的队友可以救援你
+你将在下一个星区回归","你的隊友可以救援你
+你將在下一個星區回歸","يمكن لشريكك إنقاذك
+ستعود في القطاع التالي","השותף שלך יכול לחלץ אותך
+תחזור בגזרה הבאה","आपका पार्टनर आपको बचा सकता है
+आप अगले सेक्टर में लौटेंगे","REKANMU BISA MENYELAMATKANMU
+KAMU KEMBALI DI SEKTOR BERIKUTNYA","คู่หูช่วยชีวิตคุณได้
+คุณจะกลับมาในเซกเตอร์ถัดไป","ĐỒNG ĐỘI CÓ THỂ CỨU BẠN
+BẠN TRỞ LẠI Ở KHU VỰC SAU"
+RUN COMPLETE,RUN COMPLETE,PARTIDA COMPLETADA,PARTIDA CONCLUÍDA,PARTIE TERMINÉE,LAUF GESCHAFFT,PARTITA COMPLETATA,ЗАБЕГ ПРОЙДЕН,GÖREV TAMAMLANDI,MISJA UKOŃCZONA,RUN VOLTOOID,ミッション完了,임무 완료,任务完成,任務完成,اكتملت الجولة,המשימה הושלמה,रन पूरा हुआ,MISI SELESAI,ภารกิจสำเร็จ,HOÀN THÀNH
+RUN OVER,RUN OVER,FIN DE LA PARTIDA,FIM DA PARTIDA,PARTIE PERDUE,LAUF VORBEI,PARTITA FINITA,ЗАБЕГ ОКОНЧЕН,GÖREV BİTTİ,KONIEC MISJI,RUN VOORBIJ,ミッション終了,임무 종료,任务结束,任務結束,انتهت الجولة,המשימה נגמרה,रन खत्म,MISI GAGAL,จบภารกิจ,KẾT THÚC
+CONNECTION LOST,CONNECTION LOST,CONEXIÓN PERDIDA,CONEXÃO PERDIDA,CONNEXION PERDUE,VERBINDUNG VERLOREN,CONNESSIONE PERSA,СВЯЗЬ ПОТЕРЯНА,BAĞLANTI KOPTU,UTRACONO POŁĄCZENIE,VERBINDING VERLOREN,接続が切れました,연결 끊김,连接中断,連線中斷,انقطع الاتصال,החיבור אבד,कनेक्शन टूट गया,KONEKSI PUTUS,การเชื่อมต่อขาดหาย,MẤT KẾT NỐI
+SECTOR %d REACHED,SECTOR %d REACHED,SECTOR %d ALCANZADO,SETOR %d ALCANÇADO,SECTEUR %d ATTEINT,SEKTOR %d ERREICHT,SETTORE %d RAGGIUNTO,ДОСТИГНУТ СЕКТОР %d,ULAŞILAN SEKTÖR: %d,OSIĄGNIĘTO SEKTOR %d,SECTOR %d BEREIKT,セクター %d に到達,섹터 %d 도달,到达星区 %d,抵達星區 %d,تم الوصول إلى القطاع %d,הגעתם לגזרה %d,सेक्टर %d तक पहुँचे,SAMPAI SEKTOR %d,ถึงเซกเตอร์ %d,ĐÃ ĐẾN KHU VỰC %d
+PILOT,PILOT,PILOTO,PILOTO,PILOTE,PILOT,PILOTA,ПИЛОТ,PİLOT,PILOT,PILOOT,パイロット,파일럿,飞行员,飛行員,طيار,טייס,पायलट,PILOT,นักบิน,PHI CÔNG
+%s   %s   (YOU),%s   %s   (YOU),%s   %s   (TÚ),%s   %s   (VOCÊ),%s   %s   (TOI),%s   %s   (DU),%s   %s   (TU),%s   %s   (ТЫ),%s   %s   (SEN),%s   %s   (TY),%s   %s   (JIJ),%s   %s   (あなた),%s   %s   (나),%s   %s   （你）,%s   %s   （你）,%s   %s   (أنت),%s   %s   (אתה),%s   %s   (आप),%s   %s   (KAMU),%s   %s   (คุณ),%s   %s   (BẠN)
+TEAM   %s,TEAM   %s,EQUIPO   %s,EQUIPE   %s,ÉQUIPE   %s,TEAM   %s,SQUADRA   %s,КОМАНДА   %s,TAKIM   %s,DRUŻYNA   %s,TEAM   %s,チーム   %s,팀   %s,团队   %s,團隊   %s,الفريق   %s,צוות   %s,टीम   %s,TIM   %s,ทีม   %s,ĐỘI   %s
+BEAT %s  %d,BEAT %s  %d,SUPERA A %s  %d,SUPERE %s  %d,BATS %s  %d,SCHLAGE %s  %d,BATTI %s  %d,ПОБЕЙ %s  %d,HEDEF %s  %d,POKONAJ %s  %d,VERSLA %s  %d,目標 %s  %d,목표 %s  %d,超越 %s  %d,超越 %s  %d,تغلّب على %s  %d,לנצח את %s  %d,हराएँ %s  %d,KALAHKAN %s  %d,ชนะ %s  %d,VƯỢT %s  %d
+SCORE %d,SCORE %d,PUNTOS %d,PONTOS %d,SCORE %d,PUNKTE %d,PUNTI %d,ОЧКИ %d,SKOR %d,WYNIK %d,SCORE %d,スコア %d,점수 %d,分数 %d,分數 %d,النقاط %d,ניקוד %d,स्कोर %d,SKOR %d,คะแนน %d,ĐIỂM %d
+BEST %d,BEST %d,MEJOR %d,RECORDE %d,RECORD %d,REKORD %d,RECORD %d,РЕКОРД %d,EN İYİ %d,REKORD %d,RECORD %d,ベスト %d,최고 %d,最佳 %d,最佳 %d,الأفضل %d,שיא %d,बेस्ट %d,TERBAIK %d,สูงสุด %d,KỶ LỤC %d
+WARPING TO SECTOR %d,WARPING TO SECTOR %d,SALTANDO AL SECTOR %d,SALTANDO PARA O SETOR %d,SAUT VERS LE SECTEUR %d,WARP ZU SEKTOR %d,SALTO AL SETTORE %d,ПРЫЖОК В СЕКТОР %d,SIÇRAMA: SEKTÖR %d,SKOK DO SEKTORA %d,WARP NAAR SECTOR %d,セクター %d へワープ中,섹터 %d 워프 중,跃迁至星区 %d,躍遷至星區 %d,القفز إلى القطاع %d,קפיצה לגזרה %d,सेक्टर %d की ओर वार्प,MELESAT KE SEKTOR %d,วาร์ปไปเซกเตอร์ %d,ĐANG NHẢY ĐẾN KHU VỰC %d
+SHIP DESTROYED,SHIP DESTROYED,NAVE DESTRUIDA,NAVE DESTRUÍDA,VAISSEAU DÉTRUIT,SCHIFF ZERSTÖRT,NAVE DISTRUTTA,КОРАБЛЬ УНИЧТОЖЕН,GEMİ YOK EDİLDİ,STATEK ZNISZCZONY,SCHIP VERNIETIGD,機体大破,기체 파괴,战机被摧毁,戰機被摧毀,دُمّرت السفينة,הספינה הושמדה,शिप नष्ट हो गया,KAPAL HANCUR,ยานถูกทำลาย,TÀU BỊ PHÁ HỦY
+%d LIFE REMAINING,%d LIFE REMAINING,QUEDA %d VIDA,%d VIDA RESTANTE,%d VIE RESTANTE,%d LEBEN ÜBRIG,%d VITA RIMASTA,ОСТАЛАСЬ %d ЖИЗНЬ,%d CAN KALDI,%d ŻYCIE POZOSTAŁO,%d LEVEN OVER,残り %d 機,남은 목숨 %d,剩余 %d 条命,剩餘 %d 條命,الأرواح المتبقية: %d,נותרו %d חיים,%d जान बाकी,%d NYAWA TERSISA,เหลือ %d ชีวิต,CÒN %d MẠNG
+%d LIVES REMAINING,%d LIVES REMAINING,QUEDAN %d VIDAS,%d VIDAS RESTANTES,%d VIES RESTANTES,%d LEBEN ÜBRIG,%d VITE RIMASTE,ОСТАЛОСЬ ЖИЗНЕЙ: %d,%d CAN KALDI,POZOSTAŁE ŻYCIA: %d,%d LEVENS OVER,残り %d 機,남은 목숨 %d,剩余 %d 条命,剩餘 %d 條命,الأرواح المتبقية: %d,נותרו %d חיים,%d जानें बाकी,%d NYAWA TERSISA,เหลือ %d ชีวิต,CÒN %d MẠNG
+GAME OVER,GAME OVER,FIN DEL JUEGO,FIM DE JOGO,GAME OVER,SPIEL VORBEI,GAME OVER,ИГРА ОКОНЧЕНА,OYUN BİTTİ,KONIEC GRY,GAME OVER,ゲームオーバー,게임 오버,游戏结束,遊戲結束,انتهت اللعبة,המשחק נגמר,गेम ओवर,GAME OVER,เกมจบ,GAME OVER
+GET READY,GET READY,PREPÁRATE,PREPARE-SE,PRÉPARE-TOI,MACH DICH BEREIT,PREPARATI,ПРИГОТОВЬСЯ,HAZIR OL,PRZYGOTUJ SIĘ,MAAK JE KLAAR,準備はいいか,준비,准备,準備,استعد,היכונו,तैयार हो जाओ,BERSIAP,เตรียมพร้อม,CHUẨN BỊ
+GO!,GO!,¡YA!,JÁ!,GO !,LOS!,VIA!,ВПЕРЁД!,HADİ!,START!,GA!,GO!,출격!,出发！,出發！,انطلق!,צא!,चलो!,AYO!,ไป!,ĐI!
+PAUSED,PAUSED,PAUSA,PAUSADO,PAUSE,PAUSE,PAUSA,ПАУЗА,DURAKLATILDI,PAUZA,GEPAUZEERD,一時停止,일시 정지,已暂停,已暫停,إيقاف مؤقت,מושהה,रुका हुआ,JEDA,หยุดชั่วคราว,TẠM DỪNG
+RESUME,RESUME,REANUDAR,CONTINUAR,REPRENDRE,WEITER,RIPRENDI,ПРОДОЛЖИТЬ,DEVAM ET,WZNÓW,HERVATTEN,再開,계속,继续,繼續,استئناف,המשך,फिर शुरू करें,LANJUTKAN,เล่นต่อ,TIẾP TỤC
+MAIN MENU,MAIN MENU,MENÚ PRINCIPAL,MENU PRINCIPAL,MENU PRINCIPAL,HAUPTMENÜ,MENU PRINCIPALE,ГЛАВНОЕ МЕНЮ,ANA MENÜ,MENU GŁÓWNE,HOOFDMENU,メインメニュー,메인 메뉴,主菜单,主選單,القائمة الرئيسية,תפריט ראשי,मुख्य मेन्यू,MENU UTAMA,เมนูหลัก,MENU CHÍNH
+QUIT,QUIT,SALIR,SAIR,QUITTER,BEENDEN,ESCI,ВЫЙТИ,ÇIK,WYJDŹ,STOPPEN,やめる,나가기,退出,離開,خروج,יציאה,छोड़ें,KELUAR,ออก,THOÁT
+NEW BEST!  %d,NEW BEST!  %d,¡NUEVO RÉCORD!  %d,NOVO RECORDE!  %d,NOUVEAU RECORD !  %d,NEUER REKORD!  %d,NUOVO RECORD!  %d,НОВЫЙ РЕКОРД!  %d,YENİ REKOR!  %d,NOWY REKORD!  %d,NIEUW RECORD!  %d,新記録！  %d,신기록!  %d,新纪录！  %d,新紀錄！  %d,رقم قياسي جديد!  %d,שיא חדש!  %d,नया रिकॉर्ड!  %d,REKOR BARU!  %d,สถิติใหม่!  %d,KỶ LỤC MỚI!  %d
+SCORE  %d,SCORE  %d,PUNTOS  %d,PONTOS  %d,SCORE  %d,PUNKTE  %d,PUNTI  %d,ОЧКИ  %d,SKOR  %d,WYNIK  %d,SCORE  %d,スコア  %d,점수  %d,分数  %d,分數  %d,النقاط  %d,ניקוד  %d,स्कोर  %d,SKOR  %d,คะแนน  %d,ĐIỂM  %d
+PLAY AGAIN,PLAY AGAIN,JUGAR OTRA VEZ,JOGAR DE NOVO,REJOUER,NOCHMAL,GIOCA ANCORA,ИГРАТЬ СНОВА,TEKRAR OYNA,ZAGRAJ PONOWNIE,OPNIEUW SPELEN,もう一度,다시 하기,再玩一次,再玩一次,العب مجددًا,שחק שוב,फिर से खेलें,MAIN LAGI,เล่นอีกครั้ง,CHƠI LẠI
+Sector,Sector,Sector,Setor,Secteur,Sektor,Settore,Сектор,Sektör,Sektor,Sector,セクター,섹터,星区,星區,القطاع,גזרה,सेक्टर,Sektor,เซกเตอร์,Khu vực
+Sector 1: First Contact,Sector 1: First Contact,Sector 1: Primer contacto,Setor 1: Primeiro contato,Secteur 1 : Premier contact,Sektor 1: Erstkontakt,Settore 1: Primo contatto,Сектор 1: Первый контакт,Sektör 1: İlk Temas,Sektor 1: Pierwszy kontakt,Sector 1: Eerste Contact,セクター1: ファーストコンタクト,섹터 1: 첫 접촉,星区 1：初次接触,星區 1：初次接觸,القطاع 1: الاتصال الأول,גזרה 1: מגע ראשון,सेक्टर 1: पहला सामना,Sektor 1: Kontak Pertama,เซกเตอร์ 1: การปะทะครั้งแรก,Khu vực 1: Lần chạm trán đầu
+Sector 2: Hornet's Nest,Sector 2: Hornet's Nest,Sector 2: Nido de avispas,Setor 2: Ninho de vespas,Secteur 2 : Nid de frelons,Sektor 2: Hornissennest,Settore 2: Nido di calabroni,Сектор 2: Осиное гнездо,Sektör 2: Eşek Arısı Yuvası,Sektor 2: Gniazdo szerszeni,Sector 2: Wespennest,セクター2: スズメバチの巣,섹터 2: 말벌 둥지,星区 2：黄蜂巢穴,星區 2：黃蜂巢穴,القطاع 2: عش الدبابير,גזרה 2: קן הצרעות,सेक्टर 2: ततैया का छत्ता,Sektor 2: Sarang Tawon,เซกเตอร์ 2: รังแตน,Khu vực 2: Tổ ong bắp cày
+Sector 3: Crosswinds,Sector 3: Crosswinds,Sector 3: Vientos cruzados,Setor 3: Ventos cruzados,Secteur 3 : Vents croisés,Sektor 3: Kreuzwinde,Settore 3: Venti incrociati,Сектор 3: Встречные ветры,Sektör 3: Çapraz Rüzgarlar,Sektor 3: Boczne wiatry,Sector 3: Tegenwind,セクター3: 交差する風,섹터 3: 교차풍,星区 3：交叉风,星區 3：交叉風,القطاع 3: رياح متقاطعة,גזרה 3: רוחות צולבות,सेक्टर 3: तिरछी हवाएँ,Sektor 3: Angin Silang,เซกเตอร์ 3: ลมตัดขวาง,Khu vực 3: Gió ngược
+Sector 4: Carpet Run,Sector 4: Carpet Run,Sector 4: Alfombra de fuego,Setor 4: Tapete de fogo,Secteur 4 : Tapis de bombes,Sektor 4: Bombenteppich,Settore 4: Tappeto di fuoco,Сектор 4: Ковровая атака,Sektör 4: Halı Bombardımanı,Sektor 4: Dywanowy nalot,Sector 4: Tapijtbombardement,セクター4: 絨毯突破,섹터 4: 융단 돌파,星区 4：地毯突进,星區 4：地毯突進,القطاع 4: القصف الشامل,גזרה 4: מטח שטיחי,सेक्टर 4: कारपेट बमबारी,Sektor 4: Serangan Karpet,เซกเตอร์ 4: ปูพรมระเบิด,Khu vực 4: Rải thảm
+Sector 5: The Gauntlet,Sector 5: The Gauntlet,Sector 5: La prueba de fuego,Setor 5: A prova de fogo,Secteur 5 : L'épreuve du feu,Sektor 5: Spießrutenlauf,Settore 5: La prova del fuoco,Сектор 5: Сквозь строй,Sektör 5: Ölüm Koridoru,Sektor 5: Ścieżka zdrowia,Sector 5: De Vuurproef,セクター5: 試練の回廊,섹터 5: 시련의 길,星区 5：生死长廊,星區 5：生死長廊,القطاع 5: الممر القاتل,גזרה 5: מסלול המכשולים,सेक्टर 5: मौत का गलियारा,Sektor 5: Lorong Maut,เซกเตอร์ 5: ด่านมรณะ,Khu vực 5: Thử thách sinh tử
+Sector 6: Pirate Skies,Sector 6: Pirate Skies,Sector 6: Cielos piratas,Setor 6: Céus piratas,Secteur 6 : Ciel pirate,Sektor 6: Piratenhimmel,Settore 6: Cieli pirata,Сектор 6: Пиратские небеса,Sektör 6: Korsan Gökleri,Sektor 6: Pirackie niebo,Sector 6: Piratenhemel,セクター6: 海賊の空,섹터 6: 해적의 하늘,星区 6：海盗天空,星區 6：海盜天空,القطاع 6: سماء القراصنة,גזרה 6: שמי הפיראטים,सेक्टर 6: समुद्री डाकुओं का आसमान,Sektor 6: Langit Bajak Laut,เซกเตอร์ 6: ฟ้าโจรสลัด,Khu vực 6: Bầu trời hải tặc
+Sector 7: Asteroid Drift,Sector 7: Asteroid Drift,Sector 7: Deriva de asteroides,Setor 7: Deriva de asteroides,Secteur 7 : Dérive d'astéroïdes,Sektor 7: Asteroidendrift,Settore 7: Deriva di asteroidi,Сектор 7: Дрейф астероидов,Sektör 7: Asteroit Akıntısı,Sektor 7: Dryf asteroid,Sector 7: Drijvende Asteroïden,セクター7: 漂う小惑星,섹터 7: 소행성 표류,星区 7：漂流小行星,星區 7：漂流小行星,القطاع 7: انجراف الكويكبات,גזרה 7: סחף אסטרואידים,सेक्टर 7: बहते क्षुद्रग्रह,Sektor 7: Arus Asteroid,เซกเตอร์ 7: ดงดาวเคราะห์น้อย,Khu vực 7: Dòng thiên thạch
+Sector 8: Bulwark Patrol,Sector 8: Bulwark Patrol,Sector 8: Patrulla bastión,Setor 8: Patrulha bastião,Secteur 8 : Patrouille rempart,Sektor 8: Bollwerk-Patrouille,Settore 8: Pattuglia bastione,Сектор 8: Патруль бастиона,Sektör 8: Kale Devriyesi,Sektor 8: Patrol bastionu,Sector 8: Bolwerkpatrouille,セクター8: 防壁パトロール,섹터 8: 방벽 순찰,星区 8：堡垒巡逻,星區 8：堡壘巡邏,القطاع 8: دورية الحصن,גזרה 8: סיור המבצר,सेक्टर 8: किले का पहरा,Sektor 8: Patroli Benteng,เซกเตอร์ 8: ลาดตระเวนป้อมปราการ,Khu vực 8: Tuần tra pháo đài
+Sector 9: Ion Storm,Sector 9: Ion Storm,Sector 9: Tormenta iónica,Setor 9: Tempestade iônica,Secteur 9 : Tempête ionique,Sektor 9: Ionensturm,Settore 9: Tempesta ionica,Сектор 9: Ионный шторм,Sektör 9: İyon Fırtınası,Sektor 9: Burza jonowa,Sector 9: Ionenstorm,セクター9: イオンストーム,섹터 9: 이온 폭풍,星区 9：离子风暴,星區 9：離子風暴,القطاع 9: العاصفة الأيونية,גזרה 9: סערת יונים,सेक्टर 9: आयन तूफ़ान,Sektor 9: Badai Ion,เซกเตอร์ 9: พายุไอออน,Khu vực 9: Bão ion
+Sector 10: Colony Fall,Sector 10: Colony Fall,Sector 10: Caída de la colonia,Setor 10: Queda da colônia,Secteur 10 : Chute de la colonie,Sektor 10: Fall der Kolonie,Settore 10: Caduta della colonia,Сектор 10: Падение колонии,Sektör 10: Koloninin Düşüşü,Sektor 10: Upadek kolonii,Sector 10: Val van de Kolonie,セクター10: コロニー陥落,섹터 10: 식민지 함락,星区 10：殖民地陷落,星區 10：殖民地淪陷,القطاع 10: سقوط المستعمرة,גזרה 10: נפילת המושבה,सेक्टर 10: कॉलोनी का पतन,Sektor 10: Jatuhnya Koloni,เซกเตอร์ 10: อาณานิคมล่มสลาย,Khu vực 10: Thuộc địa sụp đổ
+Sector 11: First Swarm,Sector 11: First Swarm,Sector 11: Primer enjambre,Setor 11: Primeiro enxame,Secteur 11 : Premier essaim,Sektor 11: Erster Schwarm,Settore 11: Primo sciame,Сектор 11: Первый рой,Sektör 11: İlk Sürü,Sektor 11: Pierwszy rój,Sector 11: Eerste Zwerm,セクター11: 最初の群れ,섹터 11: 첫 번째 무리,星区 11：初次虫潮,星區 11：初次蟲潮,القطاع 11: السرب الأول,גזרה 11: הנחיל הראשון,सेक्टर 11: पहला झुंड,Sektor 11: Kawanan Pertama,เซกเตอร์ 11: ฝูงแรก,Khu vực 11: Bầy đàn đầu tiên
+Sector 12: Hive Mind,Sector 12: Hive Mind,Sector 12: Mente colmena,Setor 12: Mente colmeia,Secteur 12 : Esprit de la ruche,Sektor 12: Schwarmgeist,Settore 12: Mente alveare,Сектор 12: Разум улья,Sektör 12: Kovan Zihni,Sektor 12: Umysł roju,Sector 12: Zwermgeest,セクター12: ハイブマインド,섹터 12: 하이브 마인드,星区 12：蜂巢意识,星區 12：蜂巢意識,القطاع 12: عقل الخلية,גזרה 12: תודעת הכוורת,सेक्टर 12: छत्ते का दिमाग,Sektor 12: Pikiran Sarang,เซกเตอร์ 12: จิตรวงรัง,Khu vực 12: Trí óc tổ đàn
+Sector 13: Spore Field,Sector 13: Spore Field,Sector 13: Campo de esporas,Setor 13: Campo de esporos,Secteur 13 : Champ de spores,Sektor 13: Sporenfeld,Settore 13: Campo di spore,Сектор 13: Поле спор,Sektör 13: Spor Tarlası,Sektor 13: Pole zarodników,Sector 13: Sporenveld,セクター13: 胞子の海,섹터 13: 포자 지대,星区 13：孢子区,星區 13：孢子區,القطاع 13: حقل الأبواغ,גזרה 13: שדה נבגים,सेक्टर 13: बीजाणुओं का मैदान,Sektor 13: Ladang Spora,เซกเตอร์ 13: ทุ่งสปอร์,Khu vực 13: Cánh đồng bào tử
+Sector 14: Brood Mother,Sector 14: Brood Mother,Sector 14: Madre de la prole,Setor 14: Mãe da ninhada,Secteur 14 : Mère de la couvée,Sektor 14: Brutmutter,Settore 14: Madre della covata,Сектор 14: Мать выводка,Sektör 14: Kuluçka Anası,Sektor 14: Matka lęgu,Sector 14: Broedmoeder,セクター14: 群れの母,섹터 14: 무리의 어미,星区 14：虫巢之母,星區 14：蟲巢之母,القطاع 14: أم الحضنة,גזרה 14: אם הדגירה,सेक्टर 14: झुंड की माँ,Sektor 14: Induk Sarang,เซกเตอร์ 14: แม่พันธุ์,Khu vực 14: Mẹ bầy
+Sector 15: The Spire,Sector 15: The Spire,Sector 15: La aguja,Setor 15: A torre,Secteur 15 : La flèche,Sektor 15: Der Turm,Settore 15: La guglia,Сектор 15: Шпиль,Sektör 15: Kule,Sektor 15: Iglica,Sector 15: De Spits,セクター15: 尖塔,섹터 15: 첨탑,星区 15：尖塔,星區 15：尖塔,القطاع 15: البرج,גזרה 15: הצריח,सेक्टर 15: मीनार,Sektor 15: Menara,เซกเตอร์ 15: ยอดหอคอย,Khu vực 15: Ngọn tháp
+Sector 16: Crystal Frontier,Sector 16: Crystal Frontier,Sector 16: Frontera de cristal,Setor 16: Fronteira de cristal,Secteur 16 : Frontière de cristal,Sektor 16: Kristallgrenze,Settore 16: Frontiera di cristallo,Сектор 16: Кристальный рубеж,Sektör 16: Kristal Sınır,Sektor 16: Kryształowa granica,Sector 16: Kristalgrens,セクター16: 結晶の辺境,섹터 16: 수정의 변방,星区 16：水晶边境,星區 16：水晶邊境,القطاع 16: التخوم البلورية,גזרה 16: גבול הקריסטל,सेक्टर 16: क्रिस्टल सीमा,Sektor 16: Perbatasan Kristal,เซกเตอร์ 16: พรมแดนคริสตัล,Khu vực 16: Biên giới pha lê
+Sector 17: Prism Storm,Sector 17: Prism Storm,Sector 17: Tormenta prismática,Setor 17: Tempestade prismática,Secteur 17 : Tempête prismatique,Sektor 17: Prismensturm,Settore 17: Tempesta prismatica,Сектор 17: Призменный шторм,Sektör 17: Prizma Fırtınası,Sektor 17: Burza pryzmatów,Sector 17: Prismastorm,セクター17: プリズムストーム,섹터 17: 프리즘 폭풍,星区 17：棱镜风暴,星區 17：稜鏡風暴,القطاع 17: عاصفة المنشور,גזרה 17: סערת מנסרות,सेक्टर 17: प्रिज़्म तूफ़ान,Sektor 17: Badai Prisma,เซกเตอร์ 17: พายุปริซึม,Khu vực 17: Bão lăng kính
+Sector 18: Shardfall,Sector 18: Shardfall,Sector 18: Lluvia de esquirlas,Setor 18: Chuva de estilhaços,Secteur 18 : Pluie d'éclats,Sektor 18: Splitterregen,Settore 18: Pioggia di schegge,Сектор 18: Дождь осколков,Sektör 18: Kristal Yağmuru,Sektor 18: Deszcz odłamków,Sector 18: Scherfregen,セクター18: 砕片の雨,섹터 18: 파편 낙하,星区 18：碎晶雨,星區 18：碎晶雨,القطاع 18: مطر الشظايا,גזרה 18: מטר רסיסים,सेक्टर 18: टुकड़ों की बारिश,Sektor 18: Hujan Serpihan,เซกเตอร์ 18: ฝนเศษผลึก,Khu vực 18: Mưa mảnh vỡ
+Sector 19: Heart of Glass,Sector 19: Heart of Glass,Sector 19: Corazón de cristal,Setor 19: Coração de vidro,Secteur 19 : Cœur de verre,Sektor 19: Herz aus Glas,Settore 19: Cuore di vetro,Сектор 19: Стеклянное сердце,Sektör 19: Camdan Kalp,Sektor 19: Szklane serce,Sector 19: Hart van Glas,セクター19: ガラスの心臓,섹터 19: 유리 심장,星区 19：玻璃之心,星區 19：玻璃之心,القطاع 19: قلب من زجاج,גזרה 19: לב של זכוכית,सेक्टर 19: काँच का दिल,Sektor 19: Jantung Kaca,เซกเตอร์ 19: หัวใจแก้ว,Khu vực 19: Trái tim thủy tinh
+Sector 20: Heart Chamber,Sector 20: Heart Chamber,Sector 20: Cámara del corazón,Setor 20: Câmara do coração,Secteur 20 : Chambre du cœur,Sektor 20: Herzkammer,Settore 20: Camera del cuore,Сектор 20: Камера сердца,Sektör 20: Kalp Odası,Sektor 20: Komora serca,Sector 20: Hartkamer,セクター20: 心臓の間,섹터 20: 심장실,星区 20：心脏密室,星區 20：心臟密室,القطاع 20: حجرة القلب,גזרה 20: חדר הלב,सेक्टर 20: दिल का कक्ष,Sektor 20: Ruang Jantung,เซกเตอร์ 20: ห้องหัวใจ,Khu vực 20: Buồng tim
+Sector 21: Pulse Conduit,Sector 21: Pulse Conduit,Sector 21: Conducto del pulso,Setor 21: Conduto do pulso,Secteur 21 : Conduit du pouls,Sektor 21: Pulskanal,Settore 21: Condotto del battito,Сектор 21: Канал пульса,Sektör 21: Nabız Kanalı,Sektor 21: Kanał pulsu,Sector 21: Pulskanaal,セクター21: 脈動の導管,섹터 21: 맥동 도관,星区 21：脉冲导管,星區 21：脈衝導管,القطاع 21: قناة النبض,גזרה 21: צינור הדופק,सेक्टर 21: धड़कन की नली,Sektor 21: Saluran Denyut,เซกเตอร์ 21: ท่อชีพจร,Khu vực 21: Ống dẫn nhịp đập
+Sector 22: The Null Gate,Sector 22: The Null Gate,Sector 22: La puerta nula,Setor 22: O portão nulo,Secteur 22 : La porte du néant,Sektor 22: Das Nulltor,Settore 22: Il varco del nulla,Сектор 22: Врата Пустоты,Sektör 22: Boşluk Kapısı,Sektor 22: Brama Nicości,Sector 22: De Nulpoort,セクター22: ヌルの門,섹터 22: 공허의 문,星区 22：虚空之门,星區 22：虛空之門,القطاع 22: بوابة العدم,גזרה 22: שער האין,सेक्टर 22: शून्य द्वार,Sektor 22: Gerbang Hampa,เซกเตอร์ 22: ประตูแห่งความว่าง,Khu vực 22: Cổng hư không
+Sector 23: Null Reach,Sector 23: Null Reach,Sector 23: Confín nulo,Setor 23: Confins nulos,Secteur 23 : Confins du néant,Sektor 23: Nullweite,Settore 23: Confini del nulla,Сектор 23: Предел Пустоты,Sektör 23: Boşluk Ötesi,Sektor 23: Rubieże Nicości,Sector 23: Nulgebied,セクター23: ヌルの果て,섹터 23: 공허의 끝,星区 23：虚空尽头,星區 23：虛空盡頭,القطاع 23: تخوم العدم,גזרה 23: מרחבי האין,सेक्टर 23: शून्य की सीमा,Sektor 23: Ujung Hampa,เซกเตอร์ 23: ดินแดนแห่งความว่าง,Khu vực 23: Miền hư không
+Sector 24: The Skybreaker,Sector 24: The Skybreaker,Sector 24: El Skybreaker,Setor 24: O Skybreaker,Secteur 24 : Le Skybreaker,Sektor 24: Der Skybreaker,Settore 24: Lo Skybreaker,Сектор 24: Skybreaker,Sektör 24: Skybreaker,Sektor 24: Skybreaker,Sector 24: De Skybreaker,セクター24: SKYBREAKER,섹터 24: SKYBREAKER,星区 24：SKYBREAKER,星區 24：SKYBREAKER,القطاع 24: Skybreaker,גזרה 24: Skybreaker,सेक्टर 24: SKYBREAKER,Sektor 24: Skybreaker,เซกเตอร์ 24: Skybreaker,Khu vực 24: Skybreaker
+LANGUAGE: %s,LANGUAGE: %s,IDIOMA: %s,IDIOMA: %s,LANGUE : %s,SPRACHE: %s,LINGUA: %s,ЯЗЫК: %s,DİL: %s,JĘZYK: %s,TAAL: %s,言語：%s,언어: %s,语言：%s,語言：%s,اللغة: %s,שפה: %s,भाषा: %s,BAHASA: %s,ภาษา: %s,NGÔN NGỮ: %s
+AUTO (%s),AUTO (%s),AUTO (%s),AUTO (%s),AUTO (%s),AUTO (%s),AUTO (%s),АВТО (%s),OTOMATİK (%s),AUTO (%s),AUTO (%s),自動（%s）,자동 (%s),自动（%s）,自動（%s）,تلقائي (%s),אוטומטי (%s),ऑटो (%s),OTOMATIS (%s),อัตโนมัติ (%s),TỰ ĐỘNG (%s)
+ALL %d SECTORS CLEARED,ALL %d SECTORS CLEARED,%d SECTORES SUPERADOS,%d SETORES CONCLUÍDOS,%d SECTEURS TERMINÉS,ALLE %d SEKTOREN GESCHAFFT,TUTTI I %d SETTORI SUPERATI,ВСЕ СЕКТОРЫ ПРОЙДЕНЫ: %d,%d SEKTÖRÜN TAMAMI GEÇİLDİ,UKOŃCZONO SEKTORY: %d,ALLE %d SECTOREN VOLTOOID,全%dセクター制覇,%d개 섹터 전부 클리어,全部%d个星区已通关,全部%d個星區已通關,تم اجتياز جميع القطاعات الـ%d,כל %d הסקטורים הושלמו,सभी %d सेक्टर पार,SEMUA %d SEKTOR SELESAI,ผ่านครบทั้ง %d เซกเตอร์,ĐÃ VƯỢT QUA CẢ %d KHU VỰC
+BEAM +2! HOLD IT ON THE BOSS,BEAM +2! HOLD IT ON THE BOSS,¡RAYO +2! ÚSALO CONTRA EL JEFE,RAIO +2! USE NO CHEFÃO,RAYON +2 ! UTILISE-LE SUR LE BOSS,STRAHL +2! HALT IHN AUF DEN BOSS,RAGGIO +2! USALO SUL BOSS,ЛУЧ +2! ДЕРЖИ ЕГО НА БОССЕ,IŞIN +2! BOSSA KARŞI KULLAN,PROMIEŃ +2! UŻYJ GO NA BOSSIE,STRAAL +2! RICHT HEM OP DE BAAS,ビーム+2！ボスに当て続けろ,빔 +2! 보스에게 쏘세요,光束+2！对准首领开火,光束+2！對準頭目開火,الشعاع +2! وجّهه نحو الزعيم,קרן +2! כוון אותה אל הבוס,बीम +2! इसे बॉस पर चलाओ,SINAR +2! TEMBAKKAN KE BOS,ลำแสง +2! ยิงใส่บอสเลย,TIA +2! NHẮM VÀO TRÙM
+BOSS WEAKENED -%d%%,BOSS WEAKENED -%d%%,JEFE DEBILITADO -%d%%,CHEFÃO ENFRAQUECIDO -%d%%,BOSS AFFAIBLI -%d%%,BOSS GESCHWÄCHT -%d%%,BOSS INDEBOLITO -%d%%,БОСС ОСЛАБЛЕН -%d%%,BOSS ZAYIFLADI -%d%%,BOSS OSŁABIONY -%d%%,BAAS VERZWAKT -%d%%,ボス弱体化 -%d%%,보스 약화 -%d%%,首领被削弱 -%d%%,頭目被削弱 -%d%%,الزعيم أضعف -%d%%,הבוס נחלש -%d%%,बॉस कमज़ोर हुआ -%d%%,BOS MELEMAH -%d%%,บอสอ่อนแอลง -%d%%,TRÙM BỊ SUY YẾU -%d%%
+DEATHS  %d,DEATHS  %d,MUERTES  %d,MORTES  %d,MORTS  %d,TODE  %d,MORTI  %d,ГИБЕЛИ  %d,ÖLÜM  %d,ŚMIERCI  %d,DODEN  %d,撃墜された回数  %d,격추  %d,阵亡  %d,陣亡  %d,مرات السقوط  %d,נפילות  %d,मौतें  %d,GUGUR  %d,ตาย  %d,SỐ LẦN NGÃ  %d
+"HARDER CHALLENGES ARE COMING. STAY SHARP, PILOT.","HARDER CHALLENGES ARE COMING. STAY SHARP, PILOT.","VIENEN DESAFÍOS MÁS DUROS. ATENTO, PILOTO.","DESAFIOS MAIS DIFÍCEIS VÊM AÍ. FIQUE ESPERTO, PILOTO.","DES DÉFIS PLUS DURS ARRIVENT. RESTE VIGILANT, PILOTE.","HÄRTERE HERAUSFORDERUNGEN KOMMEN. BLEIB WACHSAM, PILOT.","ARRIVANO SFIDE PIÙ DURE. RESTA CONCENTRATO, PILOTA.","ВПЕРЕДИ ИСПЫТАНИЯ ПОСЛОЖНЕЕ. НЕ РАССЛАБЛЯЙСЯ, ПИЛОТ.","DAHA ZOR GÖREVLER GELİYOR. TETİKTE OL, PİLOT.","NADCHODZĄ TRUDNIEJSZE WYZWANIA. BĄDŹ CZUJNY, PILOCIE.","ER KOMEN ZWAARDERE UITDAGINGEN. BLIJF SCHERP, PILOOT.",さらに手強い試練が待っている。油断するな、パイロット。,"더 어려운 도전이 다가온다. 방심하지 마라, 파일럿.",更艰难的挑战即将到来。保持警惕，飞行员。,更艱難的挑戰即將到來。保持警戒，飛行員。,تحديات أصعب قادمة. ابقَ متيقظًا أيها الطيار.,"אתגרים קשים יותר בדרך. הישאר ערני, טייס.","और कठिन चुनौतियाँ आ रही हैं। सतर्क रहो, पायलट।","TANTANGAN LEBIH BERAT AKAN DATANG. TETAP WASPADA, PILOT.",ความท้าทายที่ยากกว่ากำลังมา ระวังตัวไว้ นักบิน,"THỬ THÁCH KHÓ HƠN ĐANG ĐẾN. CẢNH GIÁC NHÉ, PHI CÔNG."
+JACKPOT! +$%d,JACKPOT! +$%d,¡PREMIO GORDO! +$%d,JACKPOT! +$%d,JACKPOT ! +$%d,JACKPOT! +$%d,JACKPOT! +$%d,ДЖЕКПОТ! +$%d,BÜYÜK İKRAMİYE! +$%d,JACKPOT! +$%d,JACKPOT! +$%d,ジャックポット！+$%d,잭팟! +$%d,大奖！+$%d,大獎！+$%d,الجائزة الكبرى! +$%d,ג׳קפוט! +$%d,जैकपॉट! +$%d,JACKPOT! +$%d,แจ็คพอต! +$%d,TRÚNG LỚN! +$%d
+KAMIKAZES INCOMING!,KAMIKAZES INCOMING!,¡VIENEN KAMIKAZES!,KAMIKAZES CHEGANDO!,KAMIKAZES EN APPROCHE !,KAMIKAZES IM ANFLUG!,ARRIVANO I KAMIKAZE!,КАМИКАДЗЕ НА ПОДЛЁТЕ!,KAMİKAZELER GELİYOR!,NADLATUJĄ KAMIKADZE!,KAMIKAZES IN AANTOCHT!,カミカゼ接近！,가미카제 접근!,神风机来袭！,神風機來襲！,الانتحاريون قادمون!,קמיקזה בדרך!,कामिकाज़े आ रहे हैं!,KAMIKAZE DATANG!,กามิกาเซ่กำลังมา!,CẢM TỬ ĐANG TỚI!
+TIME  %s,TIME  %s,TIEMPO  %s,TEMPO  %s,TEMPS  %s,ZEIT  %s,TEMPO  %s,ВРЕМЯ  %s,SÜRE  %s,CZAS  %s,TIJD  %s,タイム  %s,시간  %s,用时  %s,用時  %s,الوقت  %s,זמן  %s,समय  %s,WAKTU  %s,เวลา  %s,THỜI GIAN  %s
+VETERAN BONUS: $%d FOR YOUR NEXT RUN,VETERAN BONUS: $%d FOR YOUR NEXT RUN,BONO DE VETERANO: $%d PARA TU PRÓXIMA PARTIDA,BÔNUS DE VETERANO: $%d PARA A PRÓXIMA PARTIDA,BONUS VÉTÉRAN : $%d POUR TA PROCHAINE PARTIE,VETERANENBONUS: $%d FÜR DEINE NÄCHSTE RUNDE,BONUS VETERANO: $%d PER LA PROSSIMA PARTITA,БОНУС ВЕТЕРАНА: $%d НА СЛЕДУЮЩИЙ ЗАБЕГ,GAZİ BONUSU: SONRAKİ OYUN İÇİN $%d,PREMIA WETERANA: $%d NA NASTĘPNĄ GRĘ,VETERANENBONUS: $%d VOOR JE VOLGENDE RUN,ベテランボーナス：次の出撃に$%d,베테랑 보너스: 다음 게임에 $%d,老兵奖励：下一局获得$%d,老兵獎勵：下一局獲得$%d,مكافأة المحارب القديم: $%d لجولتك القادمة,בונוס ותיק: $%d לריצה הבאה,वेटरन बोनस: अगले रन के लिए $%d,BONUS VETERAN: $%d UNTUK PERMAINAN BERIKUTNYA,โบนัสทหารผ่านศึก: $%d สำหรับรอบถัดไป,THƯỞNG CỰU BINH: $%d CHO LƯỢT SAU
+YOU KEEP $%d (HALF YOUR FUNDS),YOU KEEP $%d (HALF YOUR FUNDS),CONSERVAS $%d (LA MITAD DE TUS FONDOS),VOCÊ FICA COM $%d (METADE DOS FUNDOS),TU GARDES $%d (LA MOITIÉ DE TES FONDS),DU BEHÄLTST $%d (DIE HÄLFTE),TIENI $%d (METÀ DEI FONDI),У ТЕБЯ ОСТАЁТСЯ $%d (ПОЛОВИНА СРЕДСТВ),ELİNDE $%d KALDI (PARANIN YARISI),ZOSTAJE CI $%d (POŁOWA ŚRODKÓW),JE HOUDT $%d (DE HELFT),$%dが残った（資金の半分）,$%d 유지 (자금의 절반),保留$%d（资金的一半）,保留$%d（資金的一半）,تحتفظ بـ$%d (نصف أموالك),נשארים לך $%d (חצי מהכסף),तुम्हारे पास $%d बचे (आधे पैसे),KAMU MENYIMPAN $%d (SETENGAH DANA),คุณเก็บไว้ได้ $%d (ครึ่งหนึ่งของเงิน),BẠN GIỮ LẠI $%d (MỘT NỬA SỐ TIỀN)
+x%d %s,x%d %s,x%d %s,x%d %s,x%d %s,x%d %s,x%d %s,x%d %s,x%d %s,x%d %s,x%d %s,x%d %s,x%d %s,x%d %s,x%d %s,x%d %s,x%d %s,x%d %s,x%d %s,x%d %s,x%d %s
+NICE!,NICE!,¡BIEN!,BOA!,BIEN !,SUPER!,BENE!,КЛАСС!,GÜZEL!,NIEŹLE!,NETJES!,ナイス！,나이스!,漂亮！,漂亮！,رائع!,יפה!,बढ़िया!,MANTAP!,ดีมาก!,ĐẸP!
+SWEET!,SWEET!,¡QUÉ BIEN!,MANEIRO!,SUPER !,KLASSE!,FORTE!,ЧЁТКО!,SÜPER!,SUPER!,LEKKER!,いいね！,좋아!,爽！,讚！,حلو!,אחלה!,मस्त!,KEREN!,เจ๋ง!,NGON!
+BOOM!,BOOM!,¡BUM!,BUM!,BOUM !,BUMM!,BUM!,БУМ!,BUM!,BUM!,BOEM!,ドカン！,쾅!,轰！,轟！,بوم!,בום!,धमाका!,BUM!,บึ้ม!,BÙM!
+GREAT!,GREAT!,¡GENIAL!,DEMAIS!,GÉNIAL !,STARK!,GRANDE!,ОТЛИЧНО!,HARİKA!,ŚWIETNIE!,GEWELDIG!,グレート！,멋져!,很棒！,很棒！,عظيم!,מעולה!,शानदार!,HEBAT!,เยี่ยม!,TUYỆT!
+ON FIRE!,ON FIRE!,¡EN LLAMAS!,PEGANDO FOGO!,EN FEU !,IN FAHRT!,IN FIAMME!,В УДАРЕ!,ALEV ALEV!,W OGNIU!,OP STOOM!,絶好調！,불타오른다!,火力全开！,火力全開！,مشتعل!,בוער!,आग लगा दी!,MEMBARA!,ไฟลุก!,CHÁY QUÁ!
+SMASH!,SMASH!,¡ZAS!,ARRASOU!,PAF !,ZACK!,SBAM!,КРУШИ!,PARAMPARÇA!,ŁUP!,KNAL!,粉砕！,박살!,粉碎！,粉碎！,تحطيم!,ריסוק!,चूर-चूर!,HANCURKAN!,ถล่ม!,NGHIỀN NÁT!
+AWESOME!,AWESOME!,¡INCREÍBLE!,INCRÍVEL!,ÉNORME !,GENIAL!,FANTASTICO!,ПОТРЯСНО!,MUHTEŞEM!,CZADOWO!,FANTASTISCH!,すごい！,굉장해!,太强了！,太強了！,مذهل!,מדהים!,ज़बरदस्त!,LUAR BIASA!,สุดยอด!,ĐỈNH CAO!
+WILD!,WILD!,¡LOCURA!,INSANO!,DÉLIRANT !,WAHNSINN!,PAZZESCO!,ЖАРА!,ÇILGIN!,SZALEŃSTWO!,WILD!,ワイルド！,미쳤다!,疯狂！,瘋狂！,جنوني!,פרוע!,पागलपन!,GILA!,บ้าระห่ำ!,ĐIÊN RỒ!
+SAVAGE!,SAVAGE!,¡BRUTAL!,BRUTAL!,SAUVAGE !,BRUTAL!,FEROCE!,БЕСПОЩАДНО!,VAHŞİ!,BEZLITOŚNIE!,BEESTACHTIG!,容赦なし！,무자비!,凶猛！,兇猛！,شرس!,אכזרי!,खूँखार!,BUAS!,โหดมาก!,HỦY DIỆT!
+UNSTOPPABLE!,UNSTOPPABLE!,¡IMPARABLE!,IMPARÁVEL!,INARRÊTABLE !,UNAUFHALTSAM!,INARRESTABILE!,НЕУДЕРЖИМ!,DURDURULAMAZ!,NIE DO ZATRZYMANIA!,ONSTUITBAAR!,止まらない！,멈출 수 없다!,势不可挡！,勢不可擋！,لا يُوقَف!,אין עצירה!,अजेय!,TAK TERHENTIKAN!,หยุดไม่อยู่!,KHÔNG THỂ CẢN!
+RAMPAGE!,RAMPAGE!,¡ARRASANDO!,DESTRUIÇÃO!,CARNAGE !,RANDALE!,DEVASTAZIONE!,РАЗГРОМ!,KIYAMET!,DEMOLKA!,RAZERNIJ!,大暴れ！,폭주!,横扫！,橫掃！,اكتساح!,השתוללות!,तबाही!,BRUTAL!,อาละวาด!,CUỒNG NỘ!
+LEGEND!,LEGEND!,¡LEYENDA!,LENDA!,LÉGENDE !,LEGENDE!,LEGGENDA!,ЛЕГЕНДА!,EFSANE!,LEGENDA!,LEGENDE!,伝説！,전설!,传奇！,傳奇！,أسطورة!,אגדה!,लीजेंड!,LEGENDA!,ตำนาน!,HUYỀN THOẠI!
+DESTROYED!,DESTROYED!,¡DESTRUIDO!,DESTRUÍDO!,DÉTRUIT !,ZERSTÖRT!,DISTRUTTO!,УНИЧТОЖЕН!,YOK EDİLDİ!,ZNISZCZONY!,VERNIETIGD!,撃破！,격파!,已摧毁！,已摧毀！,دُمّر!,הושמד!,नष्ट!,HANCUR!,ทำลายแล้ว!,TIÊU DIỆT!
+POWER UP!,POWER UP!,¡MÁS POTENCIA!,MAIS PODER!,PUISSANCE + !,POWER-UP!,POTENZIAMENTO!,УСИЛЕНИЕ!,GÜÇ ARTTI!,ULEPSZENIE!,POWER-UP!,パワーアップ！,파워 업!,火力升级！,火力升級！,تقوية!,שדרוג!,पावर अप!,POWER UP!,เพิ่มพลัง!,TĂNG SỨC MẠNH!
+REPAIR,REPAIR,REPARACIÓN,REPARO,RÉPARATION,REPARATUR,RIPARAZIONE,РЕМОНТ,ONARIM,NAPRAWA,REPARATIE,修理,수리,修复,修復,إصلاح,תיקון,रिपेयर,PERBAIKAN,ซ่อม,SỬA CHỮA
+FULL REPAIR!,FULL REPAIR!,¡REPARACIÓN TOTAL!,REPARO TOTAL!,RÉPARATION TOTALE !,VOLL REPARIERT!,RIPARAZIONE TOTALE!,ПОЛНЫЙ РЕМОНТ!,TAM ONARIM!,PEŁNA NAPRAWA!,VOLLEDIG HERSTELD!,完全修理！,완전 수리!,完全修复！,完全修復！,إصلاح كامل!,תיקון מלא!,पूरा रिपेयर!,PERBAIKAN PENUH!,ซ่อมเต็ม!,SỬA HOÀN TOÀN!
++1 TORPEDO,+1 TORPEDO,+1 TORPEDO,+1 TORPEDO,+1 TORPILLE,+1 TORPEDO,+1 SILURO,+1 ТОРПЕДА,+1 TORPİDO,+1 TORPEDA,+1 TORPEDO,+1 魚雷,+1 어뢰,+1 鱼雷,+1 魚雷,+1 طوربيد,+1 טורפדו,+1 टॉरपीडो,+1 TORPEDO,+1 ตอร์ปิโด,+1 NGƯ LÔI
+1UP!,1UP!,¡1UP!,1UP!,1UP !,1UP!,1UP!,1UP!,1UP!,1UP!,1UP!,1UP!,1UP!,1UP!,1UP!,+1 حياة,+1 חיים,1UP!,1UP!,+1 ชีวิต,1UP!
+WINGMAN!,WINGMAN!,¡ESCOLTA!,ESCOLTA!,ALLIÉ !,BEGLEITER!,SCORTA!,НАПАРНИК!,YARDIMCI GELDİ!,SKRZYDŁOWY!,WINGMAN!,僚機参戦！,윙맨 합류!,僚机加入！,僚機加入！,مرافق!,מלווה!,साथी आया!,PENDAMPING!,คู่หูมาแล้ว!,TÀU HỘ TỐNG!
+SHELL CRACKED!,SHELL CRACKED!,¡CORAZA ROTA!,CASCO QUEBRADO!,CARAPACE BRISÉE !,PANZER GEKNACKT!,CORAZZA ROTTA!,ПАНЦИРЬ РАСКОЛОТ!,KABUK KIRILDI!,PANCERZ PĘKŁ!,PANTSER GEKRAAKT!,装甲破壊！,장갑 파괴!,外壳破裂！,外殼破裂！,تحطّم الدرع!,השריון נסדק!,कवच टूटा!,CANGKANG RETAK!,เกราะแตกแล้ว!,VỎ ĐÃ VỠ!
+BREAK THE SHELL!,BREAK THE SHELL!,¡ROMPE LA CORAZA!,QUEBRE O CASCO!,BRISE LA CARAPACE !,KNACK DEN PANZER!,ROMPI LA CORAZZA!,РАЗБЕЙ ПАНЦИРЬ!,KABUĞU KIR!,ROZBIJ PANCERZ!,KRAAK HET PANTSER!,装甲を壊せ！,장갑을 부숴라!,击碎外壳！,擊碎外殼！,حطّم الدرع!,שברו את השריון!,कवच तोड़ो!,PECAHKAN CANGKANG!,ทำลายเกราะ!,PHÁ VỠ VỎ!
+ENRAGED!,ENRAGED!,¡FURIOSO!,FURIOSO!,ENRAGÉ !,RASEND!,INFURIATO!,В ЯРОСТИ!,ÖFKELENDİ!,WŚCIEKŁOŚĆ!,WOEDEND!,激怒！,분노!,狂暴！,狂暴！,هائج!,זועם!,गुस्से में!,MENGAMUK!,คลั่งแล้ว!,NỔI ĐIÊN!
+ESCORTS INCOMING!,ESCORTS INCOMING!,¡LLEGAN REFUERZOS!,REFORÇOS CHEGANDO!,RENFORTS EN APPROCHE !,VERSTÄRKUNG KOMMT!,RINFORZI IN ARRIVO!,ИДЁТ ПОДМОГА!,MUHAFIZLAR GELİYOR!,NADCIĄGA ESKORTA!,ESCORTES IN AANTOCHT!,護衛接近！,호위대 접근!,护卫来袭！,護衛來襲！,مرافقون قادمون!,מלווים בדרך!,सहायक आ रहे हैं!,PENGAWAL DATANG!,ลูกสมุนกำลังมา!,HỘ VỆ ĐANG ĐẾN!
+%s  ·  SHELL %d,%s  ·  SHELL %d,%s  ·  CORAZA %d,%s  ·  CASCO %d,%s  ·  CARAPACE %d,%s  ·  PANZER %d,%s  ·  CORAZZA %d,%s  ·  ПАНЦИРЬ %d,%s  ·  KABUK %d,%s  ·  PANCERZ %d,%s  ·  PANTSER %d,%s  ·  装甲 %d,%s  ·  장갑 %d,%s  ·  外壳 %d,%s  ·  外殼 %d,%s  ·  الدرع %d,%s  ·  שריון %d,%s  ·  कवच %d,%s  ·  CANGKANG %d,%s  ·  เกราะ %d,%s  ·  VỎ %d
+Boss,Boss,Jefe,Chefe,Boss,Boss,Boss,Босс,Boss,Boss,Baas,ボス,보스,首领,頭目,زعيم,בוס,बॉस,Bos,บอส,Trùm
+HORNET QUEEN,HORNET QUEEN,REINA AVISPÓN,RAINHA VESPA,REINE FRELON,HORNISSENKÖNIGIN,REGINA CALABRONE,КОРОЛЕВА ШЕРШНЕЙ,EŞEK ARISI KRALİÇESİ,KRÓLOWA SZERSZENI,HORZELKONINGIN,女王スズメバチ,말벌 여왕,黄蜂女王,黃蜂女王,ملكة الدبابير,מלכת הצרעות,ततैया रानी,RATU TAWON,ราชินีแตน,NỮ HOÀNG ONG BẮP CÀY
+IRON TORTOISE,IRON TORTOISE,TORTUGA DE HIERRO,TARTARUGA DE FERRO,TORTUE DE FER,EISENSCHILDKRÖTE,TARTARUGA DI FERRO,ЖЕЛЕЗНАЯ ЧЕРЕПАХА,DEMİR KAPLUMBAĞA,ŻELAZNY ŻÓŁW,IJZEREN SCHILDPAD,鋼鉄の大亀,강철 거북,钢铁巨龟,鋼鐵巨龜,السلحفاة الحديدية,צב הברזל,लौह कछुआ,KURA-KURA BAJA,เต่าเหล็ก,RÙA SẮT
+HIVE MOTHER,HIVE MOTHER,MADRE COLMENA,MÃE COLMEIA,MÈRE DE LA RUCHE,SCHWARMMUTTER,MADRE ALVEARE,МАТЬ УЛЬЯ,KOVAN ANASI,MATKA ROJU,ZWERMMOEDER,巣の母,둥지의 어미,虫巢母体,蟲巢母體,أم الخلية,אם הכוורת,छत्ते की माँ,INDUK SARANG,แม่รังผึ้ง,MẸ TỔ ĐÀN
+CRYSTAL PRISM,CRYSTAL PRISM,PRISMA DE CRISTAL,PRISMA DE CRISTAL,PRISME DE CRISTAL,KRISTALLPRISMA,PRISMA DI CRISTALLO,КРИСТАЛЬНАЯ ПРИЗМА,KRİSTAL PRİZMA,KRYSZTAŁOWY PRYZMAT,KRISTALPRISMA,クリスタルプリズム,수정 프리즘,水晶棱镜,水晶稜鏡,المنشور البلوري,מנסרת הקריסטל,क्रिस्टल प्रिज़्म,PRISMA KRISTAL,ปริซึมคริสตัล,LĂNG KÍNH PHA LÊ
+VOID REAPER,VOID REAPER,SEGADOR DEL VACÍO,CEIFADOR DO VAZIO,FAUCHEUR DU NÉANT,LEERENSCHNITTER,MIETITORE DEL VUOTO,ЖНЕЦ ПУСТОТЫ,BOŞLUK ORAKÇISI,ŻNIWIARZ PUSTKI,MAAIER VAN DE LEEGTE,虚空の死神,공허의 사신,虚空死神,虛空死神,حاصد الفراغ,קוצר הריק,शून्य का यमदूत,PENUAI HAMPA,ยมทูตห้วงมืด,TỬ THẦN HƯ KHÔNG
+THE SKYBREAKER,THE SKYBREAKER,EL SKYBREAKER,O SKYBREAKER,LE SKYBREAKER,DER SKYBREAKER,LO SKYBREAKER,SKYBREAKER,SKYBREAKER,SKYBREAKER,DE SKYBREAKER,SKYBREAKER,SKYBREAKER,SKYBREAKER,SKYBREAKER,SKYBREAKER,ה-SKYBREAKER,SKYBREAKER,SANG SKYBREAKER,SKYBREAKER,SKYBREAKER
+NULL ARCHON,NULL ARCHON,ARCONTE NULO,ARCONTE NULO,ARCHONTE DU NÉANT,NULL-ARCHONT,ARCONTE DEL NULLA,АРХОНТ ПУСТОТЫ,BOŞLUK HÜKÜMDARI,ARCHONT NICOŚCI,NUL-ARCHONT,虚無の支配者,공허의 지배자,虚无执政官,虛無執政官,أرخون العدم,ארכון האין,शून्य सम्राट,PENGUASA HAMPA,เจ้าแห่งความว่าง,CHÚA TỂ HƯ KHÔNG
+THE HERALD,THE HERALD,EL HERALDO,O ARAUTO,LE HÉRAUT,DER HEROLD,L'ARALDO,ВЕСТНИК,HABERCİ,ZWIASTUN,DE HERAUT,先触れの使者,전령,先驱使者,先驅使者,النذير,המבשר,संदेशवाहक,SANG PEMBAWA PESAN,ผู้ประกาศ,SỨ GIẢ
+RED ALERT,RED ALERT,ALERTA ROJA,ALERTA VERMELHO,ALERTE ROUGE,ALARM ROT,ALLARME ROSSO,ТРЕВОГА,KIRMIZI ALARM,ALARM,ALARM,緊急警報,적색 경보,红色警报,紅色警報,إنذار أحمر,כוננות אדומה,रेड अलर्ट,SIAGA MERAH,เตือนภัยแดง,BÁO ĐỘNG ĐỎ
+MEGA ASTEROID INBOUND,MEGA ASTEROID INBOUND,MEGA ASTEROIDE EN CAMINO,MEGA ASTEROIDE A CAMINHO,MÉGA ASTÉROÏDE EN APPROCHE,MEGA-ASTEROID IM ANFLUG,MEGA ASTEROIDE IN ARRIVO,ЛЕТИТ МЕГА-АСТЕРОИД,DEV ASTEROİT GELİYOR,NADLATUJE MEGA-ASTEROIDA,MEGA-ASTEROÏDE NADERT,巨大小惑星接近,거대 소행성 접근,巨型小行星来袭,巨型小行星來襲,كويكب عملاق قادم,אסטרואיד ענק מתקרב,विशाल क्षुद्रग्रह आ रहा है,ASTEROID RAKSASA DATANG,ดาวเคราะห์น้อยยักษ์กำลังมา,THIÊN THẠCH KHỔNG LỒ ĐANG ĐẾN
+METEOR FIELD AHEAD,METEOR FIELD AHEAD,CAMPO DE METEOROS DELANTE,CHUVA DE METEOROS À FRENTE,PLUIE DE MÉTÉORES DEVANT,METEORFELD VORAUS,PIOGGIA DI METEORE IN VISTA,ВПЕРЕДИ МЕТЕОРЫ,ÖNDE METEOR ALANI,PRZED TOBĄ POLE METEORÓW,METEORENVELD VOORUIT,前方に流星群,전방 유성 지대,前方流星群,前方流星群,حقل نيازك أمامك,שדה מטאורים לפנים,आगे उल्कापिंड क्षेत्र,HUJAN METEOR DI DEPAN,ข้างหน้ามีฝนดาวตก,PHÍA TRƯỚC CÓ MƯA THIÊN THẠCH
+TORP,TORP,TORP,TORP,TORP,TORP,SIL,ТОРП,TORP,TORP,TORP,魚雷,어뢰,鱼雷,魚雷,طوربيد,טורפ׳,TORP,TORP,ตอร์ป,TORP
+BOOM,BOOM,BUM,BUM,BOUM,BUMM,BUM,БУМ,BUM,BUM!,BOEM,ドカン,쾅,轰,轟,بوم,בום,बूम,BUM,บึ้ม,BÙM
+TAP!,TAP!,TOCA,TOQUE,TAP !,TIPP!,TOCCA,ЖМИ!,DOKUN!,DOTKNIJ!,TIK!,タップ！,탭!,点击！,點擊！,المس!,גע!,टैप!,TAP!,แตะ!,CHẠM!
+x%d,x%d,x%d,x%d,x%d,x%d,x%d,x%d,x%d,x%d,x%d,x%d,x%d,x%d,x%d,x%d,x%d,x%d,x%d,x%d,x%d
+L%d,L%d,N%d,N%d,N%d,L%d,L%d,У%d,Sv%d,L%d,L%d,L%d,L%d,L%d,L%d,م%d,ר%d,L%d,L%d,L%d,L%d
+P,P,F,P,P,P,P,Ф,P,F,P,P,P,P,P,ف,פ,P,P,P,P
+B,B,R,R,R,S,R,Л,B,P,S,B,B,B,B,ش,ק,B,B,B,B
+M,M,M,M,M,R,M,Р,M,R,R,M,M,M,M,ص,ט,M,M,M,M
+DEEP SPACE CALL SIGN,DEEP SPACE CALL SIGN,SEÑAL DEL ESPACIO PROFUNDO,SINAL DO ESPAÇO PROFUNDO,INDICATIF ESPACE LOINTAIN,RUFZEICHEN AUS DEM ALL,SEGNALE DALLO SPAZIO PROFONDO,ПОЗЫВНОЙ ИЗ ГЛУБОКОГО КОСМОСА,DERİN UZAY ÇAĞRI KODU,SYGNAŁ Z GŁĘBI KOSMOSU,ROEPNAAM UIT DE DIEPE RUIMTE,深宇宙コールサイン,심우주 호출 부호,深空呼号,深空呼號,نداء من أعماق الفضاء,אות קריאה מהחלל העמוק,डीप स्पेस कॉल साइन,SANDI PANGGIL LUAR ANGKASA,สัญญาณเรียกจากห้วงอวกาศ,MẬT DANH KHÔNG GIAN SÂU
+loading,loading,cargando,carregando,chargement,lädt,caricamento,загрузка,yükleniyor,ładowanie,laden,ロード中,로딩 중,加载中,載入中,جارٍ التحميل,טוען,लोड हो रहा है,memuat,กำลังโหลด,đang tải
+presents,presents,presenta,apresenta,présente,präsentiert,presenta,представляет,sunar,przedstawia,presenteert,が贈る,제공,出品,出品,تقدّم,מציגים,प्रस्तुत करता है,mempersembahkan,นำเสนอ,giới thiệu
+SKIP  >>,SKIP  >>,SALTAR  >>,PULAR  >>,PASSER  >>,WEITER  >>,SALTA  >>,ДАЛЕЕ  >>,ATLA  >>,POMIŃ  >>,SKIP  >>,スキップ  >>,건너뛰기  >>,跳过  >>,略過  >>,تخطٍّ  >>,דלג  >>,स्किप  >>,LEWATI  >>,ข้าม  >>,BỎ QUA  >>
+RESCUE,RESCUE,RESCATE,RESGATE,SAUVER,RETTEN,SALVA,СПАСТИ,KURTAR,RATUJ,REDDEN,救出,구출,救援,救援,إنقاذ,חילוץ,बचाओ,SELAMATKAN,ช่วยเหลือ,CỨU
+RESCUE %s,RESCUE %s,RESCATAR A %s,RESGATAR %s,SAUVER %s,RETTE %s,SALVA %s,СПАСТИ %s,KURTAR %s,RATUJ %s,RED %s,%s を救出,%s 구출,救援 %s,救援 %s,أنقذ %s,חלץ את %s,%s को बचाओ,SELAMATKAN %s,ช่วย %s,CỨU %s
+PARTNER,PARTNER,COMPAÑERO,PARCEIRO,PARTENAIRE,PARTNER,COMPAGNO,НАПАРНИК,ORTAK,PARTNER,PARTNER,パートナー,파트너,队友,隊友,الشريك,שותף,पार्टनर,REKAN,คู่หู,ĐỒNG ĐỘI
+%s docked at the starbase,%s docked at the starbase,%s atracó en la base estelar,%s atracou na base estelar,%s s'est amarré à la base,%s hat an der Sternenbasis angedockt,%s è attraccato alla base,%s пристыковался к звёздной базе,%s yıldız üssüne yanaştı,%s zadokował w bazie gwiezdnej,%s is aangemeerd bij de sterrenbasis,%s がスターベースにドッキング,%s 님이 우주 기지에 도킹했어요,%s 已停靠星际基地,%s 已停靠星際基地,رسا %s في المحطة الفضائية,%s עגן בתחנת החלל,%s स्टारबेस पर डॉक हुआ,%s merapat di pangkalan,%s เทียบท่าที่สถานีอวกาศแล้ว,%s đã cập trạm
+%s bought %s,%s bought %s,%s compró %s,%s comprou %s,%s a acheté %s,%s hat %s gekauft,%s ha comprato %s,%s купил: %s,"%s, %s satın aldı",%s kupił: %s,%s kocht %s,%s が %s を購入,%s 님이 %s 구매,%s 购买了 %s,%s 購買了 %s,%s اشترى %s,%s קנה %s,%s ने %s खरीदा,%s membeli %s,%s ซื้อ %s,%s đã mua %s
+BACK TO SHOP,BACK TO SHOP,VOLVER A LA TIENDA,VOLTAR À LOJA,RETOUR BOUTIQUE,ZURÜCK ZUM SHOP,TORNA AL NEGOZIO,НАЗАД В МАГАЗИН,MAĞAZAYA DÖN,WRÓĆ DO SKLEPU,TERUG NAAR WINKEL,ショップに戻る,상점으로,返回商店,返回商店,العودة إلى المتجر,חזרה לחנות,दुकान पर वापस,KEMBALI KE TOKO,กลับไปร้านค้า,VỀ CỬA HÀNG
+%s: READY,%s: READY,%s: LISTO,%s: PRONTO,%s : PRÊT,%s: BEREIT,%s: PRONTO,%s: ГОТОВ,%s: HAZIR,%s: GOTOWY,%s: KLAAR,%s: 準備完了,%s: 준비 완료,%s：准备就绪,%s：準備就緒,%s: جاهز,%s: מוכן,%s: तैयार,%s: SIAP,%s: พร้อม,%s: SẴN SÀNG
+%s: SHOPPING,%s: SHOPPING,%s: COMPRANDO,%s: COMPRANDO,%s : EN ACHATS,%s: KAUFT EIN,%s: FA ACQUISTI,%s: ВЫБИРАЕТ,%s: ALIŞVERİŞTE,%s: NA ZAKUPACH,%s: WINKELT,%s: 買い物中,%s: 쇼핑 중,%s：购物中,%s：購物中,%s: يتسوّق,%s: קונה,%s: खरीदारी जारी,%s: BELANJA,%s: กำลังช้อป,%s: ĐANG MUA
+GET READY...,GET READY...,PREPÁRATE...,PREPARE-SE...,PRÉPARE-TOI...,BEREIT MACHEN...,PREPARATI...,ПРИГОТОВЬСЯ...,HAZIR OL...,PRZYGOTUJ SIĘ...,MAAK JE KLAAR...,準備して...,준비하세요...,准备...,準備...,استعد...,היכונו...,तैयार हो जाओ...,BERSIAP...,เตรียมพร้อม...,CHUẨN BỊ...
+WAITING FOR %s...,WAITING FOR %s...,ESPERANDO A %s...,ESPERANDO %s...,EN ATTENTE DE %s...,WARTE AUF %s...,IN ATTESA DI %s...,ЖДЁМ: %s...,%s BEKLENİYOR...,CZEKAM NA: %s...,WACHTEN OP %s...,%s を待っています...,%s 기다리는 중...,正在等待 %s...,正在等待 %s...,في انتظار %s...,ממתינים ל-%s...,%s का इंतज़ार...,MENUNGGU %s...,รอ %s...,ĐANG CHỜ %s...
+ALL TIME,ALL TIME,HISTÓRICO,GERAL,TOUS TEMPS,GESAMT,SEMPRE,ЗА ВСЁ ВРЕМЯ,TÜM ZAMANLAR,WSZECHCZASÓW,ALLE TIJDEN,総合,전체,总榜,總榜,كل الأوقات,כל הזמנים,अब तक के,SEPANJANG MASA,ตลอดกาล,MỌI THỜI ĐẠI
+THIS WEEK,THIS WEEK,ESTA SEMANA,ESTA SEMANA,CETTE SEMAINE,DIESE WOCHE,SETTIMANA,НЕДЕЛЯ,BU HAFTA,TEN TYDZIEŃ,DEZE WEEK,今週,이번 주,本周,本週,هذا الأسبوع,השבוע,इस हफ़्ते,MINGGU INI,สัปดาห์นี้,TUẦN NÀY
+Tap a name to report it.,Tap a name to report it.,Toca un nombre para reportarlo.,Toque em um nome para denunciá-lo.,Touche un nom pour le signaler.,"Tippe auf einen Namen, um ihn zu melden.",Tocca un nome per segnalarlo.,"Нажми на имя, чтобы пожаловаться.",Bildirmek için bir isme dokun.,"Dotknij imienia, aby je zgłosić.",Tik op een naam om die te melden.,名前をタップすると報告できます。,이름을 탭하면 신고할 수 있어요.,点击名字即可举报。,點一下名字即可檢舉。,المس اسمًا للإبلاغ عنه.,הקישו על שם כדי לדווח עליו.,रिपोर्ट करने के लिए नाम पर टैप करें।,Ketuk nama untuk melaporkannya.,แตะที่ชื่อเพื่อรายงาน,Chạm vào một tên để báo cáo.
+ENTER CHALLENGE CODE,ENTER CHALLENGE CODE,INGRESAR CÓDIGO DE DESAFÍO,INSERIR CÓDIGO DE DESAFIO,ENTRER UN CODE DE DÉFI,DUELL-CODE EINGEBEN,INSERISCI CODICE SFIDA,ВВЕСТИ КОД ВЫЗОВА,MEYDAN OKUMA KODU GİR,WPISZ KOD WYZWANIA,VOER UITDAGINGSCODE IN,チャレンジコードを入力,도전 코드 입력,输入挑战码,輸入挑戰碼,أدخل رمز التحدي,הזינו קוד אתגר,चैलेंज कोड डालें,MASUKKAN KODE TANTANGAN,ใส่รหัสท้าทาย,NHẬP MÃ THỬ THÁCH
+PILOT NAME,PILOT NAME,NOMBRE DE PILOTO,NOME DE PILOTO,NOM DE PILOTE,PILOTENNAME,NOME PILOTA,ИМЯ ПИЛОТА,PİLOT ADI,IMIĘ PILOTA,PILOOTNAAM,パイロット名,파일럿 이름,飞行员名称,飛行員名稱,اسم الطيار,שם טייס,पायलट का नाम,NAMA PILOT,ชื่อนักบิน,TÊN PHI CÔNG
+Loading this week...,Loading this week...,Cargando esta semana...,Carregando esta semana...,Chargement de la semaine...,Lade diese Woche...,Caricamento settimana...,Загрузка за неделю...,Bu hafta yükleniyor...,Ładowanie tego tygodnia...,Deze week laden...,今週のランキングを読み込み中...,이번 주 순위 불러오는 중...,正在加载本周榜单...,正在載入本週榜單...,جارٍ تحميل هذا الأسبوع...,טוען את השבוע...,इस हफ़्ते का लोड हो रहा है...,Memuat minggu ini...,กำลังโหลดสัปดาห์นี้...,Đang tải tuần này...
+Loading all time...,Loading all time...,Cargando histórico...,Carregando geral...,Chargement du classement général...,Lade Gesamtwertung...,Caricamento classifica generale...,Загрузка за всё время...,Tüm zamanlar yükleniyor...,Ładowanie wszechczasów...,Alle tijden laden...,総合ランキングを読み込み中...,전체 순위 불러오는 중...,正在加载总榜...,正在載入總榜...,جارٍ تحميل كل الأوقات...,טוען את כל הזמנים...,अब तक का लोड हो रहा है...,Memuat sepanjang masa...,กำลังโหลดตลอดกาล...,Đang tải mọi thời đại...
+Leaderboard unavailable right now. Check your connection.,Leaderboard unavailable right now. Check your connection.,Clasificación no disponible ahora. Revisa tu conexión.,Ranking indisponível no momento. Verifique sua conexão.,Classement indisponible pour le moment. Vérifie ta connexion.,Bestenliste gerade nicht verfügbar. Prüfe deine Verbindung.,Classifica non disponibile al momento. Controlla la connessione.,Таблица рекордов сейчас недоступна. Проверь подключение.,Sıralama şu an kullanılamıyor. Bağlantını kontrol et.,Ranking jest teraz niedostępny. Sprawdź połączenie.,Ranglijst nu niet beschikbaar. Controleer je verbinding.,ランキングを表示できません。接続を確認してください。,지금은 순위표를 볼 수 없어요. 연결을 확인하세요.,排行榜暂时无法使用。请检查网络连接。,排行榜暫時無法使用。請檢查網路連線。,لوحة المتصدرين غير متاحة الآن. تحقق من اتصالك.,טבלת השיאים לא זמינה כרגע. בדקו את החיבור.,लीडरबोर्ड अभी उपलब्ध नहीं है। अपना कनेक्शन जाँचें।,Peringkat tidak tersedia. Periksa koneksimu.,ตารางอันดับไม่พร้อมใช้งานตอนนี้ ตรวจสอบการเชื่อมต่อ,Bảng xếp hạng hiện không khả dụng. Hãy kiểm tra kết nối.
+No scores yet. Finish a run to take #1!,No scores yet. Finish a run to take #1!,Aún no hay puntuaciones. ¡Termina una partida y sé el #1!,Nenhuma pontuação ainda. Termine uma partida e seja o #1!,Aucun score pour l'instant. Termine une partie pour être #1 !,Noch keine Punkte. Beende einen Lauf und hol dir Platz 1!,Ancora nessun punteggio. Finisci una partita e conquista il #1!,Пока нет результатов. Пройди забег и стань №1!,Henüz skor yok. Bir oyun bitir ve #1 ol!,Brak wyników. Ukończ grę i zajmij #1!,Nog geen scores. Voltooi een run en pak #1!,まだスコアがありません。最後まで飛んで1位を取ろう！,아직 점수가 없어요. 끝까지 플레이해서 1위를 차지하세요!,还没有分数。完成一局，夺取第 1 名！,還沒有分數。完成一局，奪下第 1 名！,لا نتائج بعد. أنهِ جولة لتحتل المركز #1!,אין עדיין תוצאות. סיימו משימה ותפסו את מקום #1!,अभी कोई स्कोर नहीं। एक रन पूरा करें और #1 बनें!,Belum ada skor. Selesaikan permainan dan jadilah #1!,ยังไม่มีคะแนน เล่นจบสักรอบแล้วคว้าอันดับ #1!,Chưa có điểm nào. Hoàn thành một lượt để giành hạng #1!
+%s  ·  YOU: #%d  %s,%s  ·  YOU: #%d  %s,%s  ·  TÚ: #%d  %s,%s  ·  VOCÊ: #%d  %s,%s  ·  TOI : #%d  %s,%s  ·  DU: #%d  %s,%s  ·  TU: #%d  %s,%s  ·  ТЫ: #%d  %s,%s  ·  SEN: #%d  %s,%s  ·  TY: #%d  %s,%s  ·  JIJ: #%d  %s,%s  ·  あなた: #%d  %s,%s  ·  나: #%d  %s,%s  ·  你：#%d  %s,%s  ·  你：#%d  %s,%s  ·  أنت: #%d  %s,%s  ·  אתה: #%d  %s,%s  ·  आप: #%d  %s,%s  ·  KAMU: #%d  %s,%s  ·  คุณ: #%d  %s,%s  ·  BẠN: #%d  %s
+S%d,S%d,S%d,S%d,S%d,S%d,S%d,С%d,S%d,S%d,S%d,S%d,S%d,S%d,S%d,ق%d,ג%d,S%d,S%d,S%d,S%d
+REPORT NAME,REPORT NAME,REPORTAR NOMBRE,DENUNCIAR NOME,SIGNALER LE NOM,NAMEN MELDEN,SEGNALA NOME,ЖАЛОБА НА ИМЯ,İSMİ BİLDİR,ZGŁOŚ IMIĘ,NAAM MELDEN,名前を報告,이름 신고,举报名称,檢舉名稱,الإبلاغ عن اسم,דיווח על שם,नाम रिपोर्ट करें,LAPORKAN NAMA,รายงานชื่อ,BÁO CÁO TÊN
+"Report the pilot name ""%s"" as offensive or inappropriate?","Report the pilot name ""%s"" as offensive or inappropriate?","¿Reportar el nombre de piloto ""%s"" como ofensivo o inapropiado?","Denunciar o nome de piloto ""%s"" como ofensivo ou impróprio?","Signaler le nom de pilote ""%s"" comme offensant ou inapproprié ?","Den Pilotennamen ""%s"" als beleidigend oder unangemessen melden?","Segnalare il nome pilota ""%s"" come offensivo o inappropriato?","Пожаловаться на имя пилота ""%s"" как оскорбительное или неприемлемое?","""%s"" pilot adı saldırgan veya uygunsuz olarak bildirilsin mi?","Zgłosić imię pilota ""%s"" jako obraźliwe lub niestosowne?","De pilootnaam ""%s"" melden als beledigend of ongepast?",パイロット名「%s」を不快または不適切として報告しますか？,"파일럿 이름 ""%s""을(를) 불쾌하거나 부적절한 이름으로 신고할까요?",要将飞行员名称“%s”举报为冒犯或不当内容吗？,要將飛行員名稱「%s」檢舉為冒犯或不當內容嗎？,"هل تريد الإبلاغ عن اسم الطيار ""%s"" لأنه مسيء أو غير لائق؟","לדווח על שם הטייס ""%s"" כפוגעני או לא הולם?","पायलट नाम ""%s"" को आपत्तिजनक या अनुचित बताकर रिपोर्ट करें?","Laporkan nama pilot ""%s"" sebagai kasar atau tidak pantas?","รายงานชื่อนักบิน ""%s"" ว่าหยาบคายหรือไม่เหมาะสมใช่ไหม?","Báo cáo tên phi công ""%s"" là xúc phạm hoặc không phù hợp?"
+We review every report. Names reported by several players are removed automatically.,We review every report. Names reported by several players are removed automatically.,Revisamos cada reporte. Los nombres reportados por varios jugadores se eliminan automáticamente.,Analisamos todas as denúncias. Nomes denunciados por vários jogadores são removidos automaticamente.,Nous examinons chaque signalement. Les noms signalés par plusieurs joueurs sont supprimés automatiquement.,"Wir prüfen jede Meldung. Namen, die mehrere Spieler melden, werden automatisch entfernt.",Esaminiamo ogni segnalazione. I nomi segnalati da più giocatori vengono rimossi automaticamente.,"Мы проверяем каждую жалобу. Имена, на которые пожаловались несколько игроков, удаляются автоматически.",Her bildirimi inceliyoruz. Birçok oyuncunun bildirdiği isimler otomatik olarak kaldırılır.,Sprawdzamy każde zgłoszenie. Imiona zgłoszone przez kilku graczy są usuwane automatycznie.,"We bekijken elke melding. Namen die door meerdere spelers worden gemeld, worden automatisch verwijderd.",すべての報告を確認しています。複数のプレイヤーから報告された名前は自動的に削除されます。,모든 신고를 검토해요. 여러 플레이어가 신고한 이름은 자동으로 삭제돼요.,我们会审核每一条举报。被多名玩家举报的名称会被自动删除。,我們會審核每一則檢舉。被多名玩家檢舉的名稱會被自動移除。,نراجع كل بلاغ. تُحذف تلقائيًا الأسماء التي يبلغ عنها عدة لاعبين.,אנחנו בודקים כל דיווח. שמות שדווחו על ידי כמה שחקנים מוסרים אוטומטית.,हम हर रिपोर्ट की जाँच करते हैं। कई खिलाड़ियों द्वारा रिपोर्ट किए गए नाम अपने आप हटा दिए जाते हैं।,Kami meninjau setiap laporan. Nama yang dilaporkan banyak pemain dihapus otomatis.,เราตรวจสอบทุกการรายงาน ชื่อที่ถูกรายงานโดยผู้เล่นหลายคนจะถูกลบโดยอัตโนมัติ,Chúng tôi xem xét mọi báo cáo. Tên bị nhiều người chơi báo cáo sẽ tự động bị xóa.
+REPORT,REPORT,REPORTAR,DENUNCIAR,SIGNALER,MELDEN,SEGNALA,ОТПРАВИТЬ,BİLDİR,ZGŁOŚ,MELDEN,報告,신고,举报,檢舉,إبلاغ,דווח,रिपोर्ट,LAPORKAN,รายงาน,BÁO CÁO
+Sending...,Sending...,Enviando...,Enviando...,Envoi...,Wird gesendet...,Invio...,Отправка...,Gönderiliyor...,Wysyłanie...,Versturen...,送信中...,보내는 중...,发送中...,傳送中...,جارٍ الإرسال...,שולח...,भेजा जा रहा है...,Mengirim...,กำลังส่ง...,Đang gửi...
+"Thanks, we'll review it.","Thanks, we'll review it.","Gracias, lo revisaremos.","Obrigado, vamos analisar.","Merci, nous allons vérifier.","Danke, wir prüfen das.","Grazie, lo esamineremo.","Спасибо, мы проверим.","Teşekkürler, inceleyeceğiz.","Dzięki, sprawdzimy to.","Bedankt, we bekijken het.",ありがとう。確認します。,감사합니다. 검토할게요.,谢谢，我们会进行审核。,謝謝，我們會進行審核。,شكرًا، سنراجعه.,"תודה, נבדוק את זה.","धन्यवाद, हम इसकी जाँच करेंगे।","Terima kasih, akan kami tinjau.",ขอบคุณ เราจะตรวจสอบ,"Cảm ơn, chúng tôi sẽ xem xét."
+No connection. Try again later.,No connection. Try again later.,Sin conexión. Inténtalo más tarde.,Sem conexão. Tente novamente mais tarde.,Pas de connexion. Réessaie plus tard.,Keine Verbindung. Versuch es später nochmal.,Nessuna connessione. Riprova più tardi.,Нет подключения. Попробуй позже.,Bağlantı yok. Daha sonra tekrar dene.,Brak połączenia. Spróbuj później.,Geen verbinding. Probeer het later opnieuw.,接続できません。後でもう一度お試しください。,연결이 없어요. 나중에 다시 시도하세요.,没有网络连接。请稍后再试。,沒有網路連線。請稍後再試。,لا يوجد اتصال. حاول لاحقًا.,אין חיבור. נסו שוב מאוחר יותר.,कोई कनेक्शन नहीं। बाद में फिर कोशिश करें।,Tidak ada koneksi. Coba lagi nanti.,ไม่มีการเชื่อมต่อ ลองใหม่ภายหลัง,Không có kết nối. Hãy thử lại sau.
+CANCEL,CANCEL,CANCELAR,CANCELAR,ANNULER,ABBRECHEN,ANNULLA,ОТМЕНА,İPTAL,ANULUJ,ANNULEER,キャンセル,취소,取消,取消,إلغاء,ביטול,रद्द करें,BATAL,ยกเลิก,HỦY
+"WELCOME, PILOT","WELCOME, PILOT","BIENVENIDO, PILOTO","BEM-VINDO, PILOTO","BIENVENUE, PILOTE","WILLKOMMEN, PILOT","BENVENUTO, PILOTA","ДОБРО ПОЖАЛОВАТЬ, ПИЛОТ","HOŞ GELDİN, PİLOT","WITAJ, PILOCIE","WELKOM, PILOOT",ようこそ、パイロット,"환영합니다, 파일럿",欢迎，飞行员,歡迎，飛行員,مرحبًا أيها الطيار,"ברוך הבא, טייס","स्वागत है, पायलट","SELAMAT DATANG, PILOT",ยินดีต้อนรับ นักบิน,"CHÀO MỪNG, PHI CÔNG"
+"What should we call you? This is your name on the
+leaderboard. 3-16 letters, numbers or _","What should we call you? This is your name on the
+leaderboard. 3-16 letters, numbers or _","¿Cómo te llamamos? Este será tu nombre en la
+clasificación. 3-16 letras, números o _","Como devemos te chamar? Este é seu nome no
+ranking. 3-16 letras, números ou _","Comment doit-on t'appeler ? C'est ton nom dans le
+classement. 3 à 16 lettres, chiffres ou _","Wie sollen wir dich nennen? Das ist dein Name in der
+Bestenliste. 3-16 Buchstaben, Zahlen oder _","Come ti chiamiamo? Questo è il tuo nome nella
+classifica. 3-16 lettere, numeri o _","Как тебя называть? Это твоё имя в таблице
+рекордов. 3-16 букв, цифр или _","Sana ne diyelim? Bu, sıralamadaki adın olacak.
+3-16 harf, rakam veya _","Jak mamy cię nazywać? To twoje imię w
+rankingu. 3-16 liter, cyfr lub _","Hoe zullen we je noemen? Dit is je naam op de
+ranglijst. 3-16 letters, cijfers of _","何と呼べばいい？ これがランキングに載る
+名前です。英数字または _ で3〜16文字","뭐라고 불러 드릴까요? 순위표에 표시될
+이름이에요. 영문, 숫자, _ 3-16자","我们该怎么称呼你？这是你在排行榜上的
+名字。3-16 个字母、数字或 _","我們該怎麼稱呼你？這是你在排行榜上的
+名字。3-16 個字母、數字或 _","بماذا نناديك؟ هذا اسمك في لوحة
+المتصدرين. 3-16 حرفًا أو رقمًا أو _","איך לקרוא לך? זה השם שלך בטבלת
+השיאים. 3-16 אותיות, מספרים או _","हम आपको क्या कहें? यह लीडरबोर्ड पर
+आपका नाम होगा। 3-16 अक्षर, अंक या _","Mau dipanggil apa? Ini namamu di
+papan peringkat. 3-16 huruf, angka, atau _","จะให้เราเรียกคุณว่าอะไร? นี่คือชื่อของคุณใน
+ตารางอันดับ 3-16 ตัวอักษร ตัวเลข หรือ _","Chúng tôi nên gọi bạn là gì? Đây là tên của bạn trên
+bảng xếp hạng. 3-16 chữ cái, số hoặc _"
+"Your name on the leaderboard. 3-16 letters, numbers or _","Your name on the leaderboard. 3-16 letters, numbers or _","Tu nombre en la clasificación. 3-16 letras, números o _","Seu nome no ranking. 3-16 letras, números ou _","Ton nom dans le classement. 3 à 16 lettres, chiffres ou _","Dein Name in der Bestenliste. 3-16 Buchstaben, Zahlen oder _","Il tuo nome nella classifica. 3-16 lettere, numeri o _","Твоё имя в таблице рекордов. 3-16 букв, цифр или _","Sıralamadaki adın. 3-16 harf, rakam veya _","Twoje imię w rankingu. 3-16 liter, cyfr lub _","Je naam op de ranglijst. 3-16 letters, cijfers of _",ランキングに表示される名前。英数字または _ で3〜16文字,"순위표에 표시될 이름. 영문, 숫자, _ 3-16자",你在排行榜上的名字。3-16 个字母、数字或 _,你在排行榜上的名字。3-16 個字母、數字或 _,اسمك في لوحة المتصدرين. 3-16 حرفًا أو رقمًا أو _,"השם שלך בטבלת השיאים. 3-16 אותיות, מספרים או _","लीडरबोर्ड पर आपका नाम। 3-16 अक्षर, अंक या _","Namamu di papan peringkat. 3-16 huruf, angka, atau _",ชื่อของคุณในตารางอันดับ 3-16 ตัวอักษร ตัวเลข หรือ _,"Tên của bạn trên bảng xếp hạng. 3-16 chữ cái, số hoặc _"
+Your pilot name,Your pilot name,Tu nombre de piloto,Seu nome de piloto,Ton nom de pilote,Dein Pilotenname,Il tuo nome da pilota,Твоё имя пилота,Pilot adın,Twoje imię pilota,Je pilootnaam,パイロット名,파일럿 이름,你的飞行员名称,你的飛行員名稱,اسم الطيار الخاص بك,שם הטייס שלך,आपका पायलट नाम,Nama pilotmu,ชื่อนักบินของคุณ,Tên phi công của bạn
+Saving...,Saving...,Guardando...,Salvando...,Enregistrement...,Speichern...,Salvataggio...,Сохранение...,Kaydediliyor...,Zapisywanie...,Opslaan...,保存中...,저장 중...,保存中...,儲存中...,جارٍ الحفظ...,שומר...,सेव हो रहा है...,Menyimpan...,กำลังบันทึก...,Đang lưu...
+SAVE,SAVE,GUARDAR,SALVAR,VALIDER,SPEICHERN,SALVA,СОХРАНИТЬ,KAYDET,ZAPISZ,OPSLAAN,保存,저장,保存,儲存,حفظ,שמור,सेव,SIMPAN,บันทึก,LƯU
+LATER,LATER,LUEGO,DEPOIS,PLUS TARD,SPÄTER,DOPO,ПОЗЖЕ,SONRA,PÓŹNIEJ,LATER,あとで,나중에,稍后,稍後,لاحقًا,אחר כך,बाद में,NANTI,ไว้ทีหลัง,ĐỂ SAU
+Use 3 to 16 characters.,Use 3 to 16 characters.,Usa de 3 a 16 caracteres.,Use de 3 a 16 caracteres.,Utilise 3 à 16 caractères.,Nutze 3 bis 16 Zeichen.,Usa da 3 a 16 caratteri.,Используй от 3 до 16 символов.,3 ile 16 karakter kullan.,Użyj od 3 do 16 znaków.,Gebruik 3 tot 16 tekens.,3〜16文字で入力してください。,3~16자로 입력하세요.,请使用 3 到 16 个字符。,請使用 3 到 16 個字元。,استخدم من 3 إلى 16 حرفًا.,השתמשו ב-3 עד 16 תווים.,3 से 16 कैरेक्टर इस्तेमाल करें।,Gunakan 3 sampai 16 karakter.,ใช้ 3 ถึง 16 ตัวอักษร,Dùng từ 3 đến 16 ký tự.
+"Letters, numbers and _ only.","Letters, numbers and _ only.","Solo letras, números y _.","Apenas letras, números e _.","Lettres, chiffres et _ uniquement.","Nur Buchstaben, Zahlen und _.","Solo lettere, numeri e _.","Только буквы, цифры и _.","Sadece harf, rakam ve _.","Tylko litery, cyfry i _.","Alleen letters, cijfers en _.",英数字と _ のみ使えます。,"영문, 숫자, _만 쓸 수 있어요.",只能使用字母、数字和 _。,只能使用字母、數字和 _。,حروف وأرقام و_ فقط.,"אותיות, מספרים ו-_ בלבד.","सिर्फ अक्षर, अंक और _।","Hanya huruf, angka, dan _.",ใช้ได้เฉพาะตัวอักษร ตัวเลข และ _,"Chỉ chữ cái, số và _."
+That name is taken. Try another.,That name is taken. Try another.,Ese nombre ya está en uso. Prueba otro.,Esse nome já está em uso. Tente outro.,Ce nom est déjà pris. Essaie-en un autre.,Der Name ist vergeben. Versuch einen anderen.,Questo nome è già preso. Provane un altro.,Это имя занято. Попробуй другое.,Bu isim alınmış. Başka dene.,To imię jest zajęte. Wybierz inne.,Die naam is bezet. Probeer een andere.,その名前は使用中です。別の名前をどうぞ。,이미 사용 중인 이름이에요. 다른 이름을 써 보세요.,该名称已被使用。换一个吧。,這個名稱已被使用。換一個吧。,هذا الاسم مستخدم. جرّب غيره.,השם הזה תפוס. נסו אחר.,यह नाम पहले से लिया हुआ है। कोई और आज़माएँ।,Nama itu sudah dipakai. Coba yang lain.,ชื่อนี้มีคนใช้แล้ว ลองชื่ออื่น,Tên này đã có người dùng. Hãy thử tên khác.
+That name is reserved. Try another.,That name is reserved. Try another.,Ese nombre está reservado. Prueba otro.,Esse nome está reservado. Tente outro.,Ce nom est réservé. Essaie-en un autre.,Der Name ist reserviert. Versuch einen anderen.,Questo nome è riservato. Provane un altro.,Это имя зарезервировано. Попробуй другое.,Bu isim ayrılmış. Başka dene.,To imię jest zastrzeżone. Wybierz inne.,Die naam is gereserveerd. Probeer een andere.,その名前は予約済みです。別の名前をどうぞ。,예약된 이름이에요. 다른 이름을 써 보세요.,该名称已被保留。换一个吧。,這個名稱已被保留。換一個吧。,هذا الاسم محجوز. جرّب غيره.,השם הזה שמור. נסו אחר.,यह नाम आरक्षित है। कोई और आज़माएँ।,Nama itu dicadangkan. Coba yang lain.,ชื่อนี้ถูกสงวนไว้ ลองชื่ออื่น,Tên này đã được giữ trước. Hãy thử tên khác.
+Please pick a different name.,Please pick a different name.,Elige un nombre diferente.,Escolha um nome diferente.,Choisis un autre nom.,Bitte wähle einen anderen Namen.,Scegli un nome diverso.,"Пожалуйста, выбери другое имя.",Lütfen farklı bir isim seç.,Wybierz inne imię.,Kies een andere naam.,別の名前を選んでください。,다른 이름을 골라 주세요.,请换一个名称。,請換一個名稱。,يرجى اختيار اسم آخر.,"בחרו שם אחר, בבקשה.",कृपया कोई दूसरा नाम चुनें।,Silakan pilih nama lain.,โปรดเลือกชื่ออื่น,Hãy chọn một tên khác.
+Could not save the name. Try again.,Could not save the name. Try again.,No se pudo guardar el nombre. Inténtalo de nuevo.,Não foi possível salvar o nome. Tente novamente.,Impossible d'enregistrer le nom. Réessaie.,Name konnte nicht gespeichert werden. Versuch es nochmal.,Impossibile salvare il nome. Riprova.,Не удалось сохранить имя. Попробуй снова.,İsim kaydedilemedi. Tekrar dene.,Nie udało się zapisać imienia. Spróbuj ponownie.,Kon de naam niet opslaan. Probeer het opnieuw.,名前を保存できませんでした。もう一度お試しください。,이름을 저장할 수 없어요. 다시 시도하세요.,无法保存名称。请重试。,無法儲存名稱。請再試一次。,تعذّر حفظ الاسم. حاول مجددًا.,לא ניתן לשמור את השם. נסו שוב.,नाम सेव नहीं हो सका। फिर कोशिश करें।,Nama gagal disimpan. Coba lagi.,บันทึกชื่อไม่ได้ ลองอีกครั้ง,Không thể lưu tên. Hãy thử lại.
+CHALLENGE CODE,CHALLENGE CODE,CÓDIGO DE DESAFÍO,CÓDIGO DE DESAFIO,CODE DE DÉFI,DUELL-CODE,CODICE SFIDA,КОД ВЫЗОВА,MEYDAN OKUMA KODU,KOD WYZWANIA,UITDAGINGSCODE,チャレンジコード,도전 코드,挑战码,挑戰碼,رمز التحدي,קוד אתגר,चैलेंज कोड,KODE TANTANGAN,รหัสท้าทาย,MÃ THỬ THÁCH
+"Got a code from a friend? Same waves, beat their score.","Got a code from a friend? Same waves, beat their score.","¿Un amigo te dio un código? Mismas oleadas, supera su puntuación.","Ganhou um código de um amigo? Mesmas ondas, supere a pontuação dele.","Un ami t'a donné un code ? Mêmes vagues, bats son score.","Code von einem Freund? Gleiche Wellen, schlag seine Punkte.","Un amico ti ha dato un codice? Stesse ondate, batti il suo punteggio.","Есть код от друга? Те же волны, побей его счёт.","Arkadaşından kod mu geldi? Aynı dalgalar, skorunu geç.","Masz kod od znajomego? Te same fale, pobij jego wynik.","Code van een vriend gekregen? Zelfde golven, versla hun score.",友達からコードをもらった？ 同じウェーブでスコアを超えよう。,친구에게 코드를 받았나요? 같은 웨이브로 친구 점수를 넘어 보세요.,朋友给了你挑战码？同样的敌人波次，超越他的分数。,朋友給了你挑戰碼？同樣的敵人波次，超越他的分數。,لديك رمز من صديق؟ الموجات نفسها، تغلّب على نتيجته.,"קיבלתם קוד מחבר? אותם גלים, נצחו את התוצאה שלו.","दोस्त से कोड मिला? वही वेव्स, उनका स्कोर हराएँ।","Dapat kode dari teman? Gelombang sama, kalahkan skornya.",ได้รหัสจากเพื่อนมาเหรอ? ศัตรูชุดเดียวกัน ทำคะแนนให้ชนะเขา,"Bạn có mã từ bạn bè? Cùng các đợt địch, hãy vượt điểm của họ."
+Codes have 6 characters.,Codes have 6 characters.,Los códigos tienen 6 caracteres.,Os códigos têm 6 caracteres.,Les codes font 6 caractères.,Codes haben 6 Zeichen.,I codici hanno 6 caratteri.,Код состоит из 6 символов.,Kodlar 6 karakterlidir.,Kody mają 6 znaków.,Codes hebben 6 tekens.,コードは6文字です。,코드는 6자예요.,挑战码为 6 个字符。,挑戰碼為 6 個字元。,تتكون الرموز من 6 أحرف.,לקודים יש 6 תווים.,कोड में 6 कैरेक्टर होते हैं।,Kode terdiri dari 6 karakter.,รหัสมี 6 ตัวอักษร,Mã gồm 6 ký tự.
+Looking up %s...,Looking up %s...,Buscando %s...,Procurando %s...,Recherche de %s...,Suche %s...,Ricerca di %s...,Ищем %s...,%s aranıyor...,Szukam %s...,%s opzoeken...,%s を検索中...,%s 찾는 중...,正在查找 %s...,正在查詢 %s...,جارٍ البحث عن %s...,מחפש את %s...,%s खोजा जा रहा है...,Mencari %s...,กำลังค้นหา %s...,Đang tìm %s...
+No challenge with that code.,No challenge with that code.,No hay ningún desafío con ese código.,Nenhum desafio com esse código.,Aucun défi avec ce code.,Kein Duell mit diesem Code.,Nessuna sfida con questo codice.,Вызова с таким кодом нет.,Bu koda ait meydan okuma yok.,Brak wyzwania z tym kodem.,Geen uitdaging met die code.,そのコードのチャレンジはありません。,해당 코드의 도전이 없어요.,没有该挑战码对应的挑战。,找不到這個挑戰碼的挑戰。,لا يوجد تحدٍّ بهذا الرمز.,אין אתגר עם הקוד הזה.,इस कोड का कोई चैलेंज नहीं है।,Tidak ada tantangan dengan kode itu.,ไม่พบการท้าทายที่ใช้รหัสนี้,Không có thử thách nào với mã này.
+"%s scored %s (reached sector %d).
+Same waves. Can you beat it?","%s scored %s (reached sector %d).
+Same waves. Can you beat it?","%s hizo %s (llegó al sector %d).
+Mismas oleadas. ¿Puedes superarlo?","%s fez %s (chegou ao setor %d).
+Mesmas ondas. Consegue superar?","%s a marqué %s (secteur %d atteint).
+Mêmes vagues. Tu peux faire mieux ?","%s hat %s Punkte (Sektor %d erreicht).
+Gleiche Wellen. Schaffst du mehr?","%s ha fatto %s (settore %d raggiunto).
+Stesse ondate. Riesci a batterlo?","%s набрал(а) %s (сектор %d).
+Те же волны. Сможешь побить?","%s, %s puan aldı (sektör %d).
+Aynı dalgalar. Geçebilir misin?","%s zdobył %s (sektor %d).
+Te same fale. Pobijesz to?","%s scoorde %s (sector %d bereikt).
+Zelfde golven. Kun jij het verslaan?","%s のスコアは %s（セクター %d 到達）。
+同じウェーブ。超えられるか？","%s 님의 점수 %s (섹터 %d 도달).
+같은 웨이브. 넘어설 수 있나요?","%s 得了 %s 分（到达星区 %d）。
+同样的波次。你能超越吗？","%s 拿下 %s 分（抵達星區 %d）。
+同樣的波次。你能超越嗎？","%s: %s نقطة (وصل إلى القطاع %d).
+الموجات نفسها. هل تتغلب عليه؟","%s השיג %s (הגיע לגזרה %d).
+אותם גלים. תצליחו לנצח?","%s ने %s स्कोर किया (सेक्टर %d तक पहुँचे)।
+वही वेव्स। क्या आप हरा सकते हैं?","%s mencetak %s (sampai sektor %d).
+Gelombang sama. Bisa kamu kalahkan?","%s ทำได้ %s คะแนน (ถึงเซกเตอร์ %d)
+ศัตรูชุดเดียวกัน คุณจะชนะได้ไหม?","%s đạt %s điểm (đến khu vực %d).
+Cùng các đợt địch. Bạn vượt qua được không?"
+START CHALLENGE,START CHALLENGE,INICIAR DESAFÍO,INICIAR DESAFIO,LANCER LE DÉFI,DUELL STARTEN,INIZIA SFIDA,НАЧАТЬ ВЫЗОВ,MEYDAN OKUMAYI BAŞLAT,ROZPOCZNIJ WYZWANIE,START UITDAGING,チャレンジ開始,도전 시작,开始挑战,開始挑戰,ابدأ التحدي,התחל אתגר,चैलेंज शुरू करें,MULAI TANTANGAN,เริ่มการท้าทาย,BẮT ĐẦU THỬ THÁCH
+Starting...,Starting...,Iniciando...,Iniciando...,Lancement...,Startet...,Avvio...,Запуск...,Başlatılıyor...,Uruchamianie...,Starten...,開始中...,시작하는 중...,正在开始...,正在開始...,جارٍ البدء...,מתחיל...,शुरू हो रहा है...,Memulai...,กำลังเริ่ม...,Đang bắt đầu...
+FIND,FIND,BUSCAR,BUSCAR,CHERCHER,SUCHEN,CERCA,НАЙТИ,BUL,SZUKAJ,ZOEK,検索,찾기,查找,查詢,بحث,חפש,खोजें,CARI,ค้นหา,TÌM
+VICTORY!,VICTORY!,¡VICTORIA!,VITÓRIA!,VICTOIRE !,SIEG!,VITTORIA!,ПОБЕДА!,ZAFER!,ZWYCIĘSTWO!,OVERWINNING!,勝利！,승리!,胜利！,勝利！,النصر!,ניצחון!,जीत!,MENANG!,ชนะแล้ว!,CHIẾN THẮNG!
+SCORE  %s,SCORE  %s,PUNTOS  %s,PONTOS  %s,SCORE  %s,PUNKTE  %s,PUNTI  %s,ОЧКИ  %s,SKOR  %s,WYNIK  %s,SCORE  %s,スコア  %s,점수  %s,分数  %s,分數  %s,النقاط  %s,ניקוד  %s,स्कोर  %s,SKOR  %s,คะแนน  %s,ĐIỂM  %s
+Reached sector %d,Reached sector %d,Llegaste al sector %d,Chegou ao setor %d,Secteur %d atteint,Sektor %d erreicht,Settore %d raggiunto,Достигнут сектор %d,Ulaşılan sektör: %d,Osiągnięty sektor: %d,Sector %d bereikt,セクター %d に到達,섹터 %d 도달,到达星区 %d,抵達星區 %d,وصلت إلى القطاع %d,הגעת לגזרה %d,सेक्टर %d तक पहुँचे,Sampai sektor %d,ถึงเซกเตอร์ %d,Đã đến khu vực %d
+Not ranked: this run started offline.,Not ranked: this run started offline.,Sin clasificar: esta partida empezó sin conexión.,Sem ranking: esta partida começou offline.,Non classé : cette partie a commencé hors ligne.,Nicht gewertet: Lauf wurde offline gestartet.,Non in classifica: questa partita è iniziata offline.,Без рейтинга: забег начат офлайн.,Sıralamada değil: bu oyun çevrimdışı başladı.,Bez rankingu: gra rozpoczęta offline.,Niet gerangschikt: deze run begon offline.,ランク外: オフラインで開始したプレイです。,순위 없음: 오프라인으로 시작한 게임이에요.,未排名：本局在离线状态下开始。,未排名：本局在離線狀態下開始。,غير مصنّف: بدأت هذه الجولة دون اتصال.,לא מדורג: המשימה התחילה במצב לא מקוון.,रैंक नहीं: यह रन ऑफ़लाइन शुरू हुआ था।,Tidak masuk peringkat: permainan ini dimulai offline.,ไม่ติดอันดับ: รอบนี้เริ่มแบบออฟไลน์,Không xếp hạng: lượt chơi này bắt đầu khi ngoại tuyến.
+Rank #%d all time  ·  #%d this week,Rank #%d all time  ·  #%d this week,Puesto #%d histórico  ·  #%d esta semana,Posição #%d geral  ·  #%d esta semana,Rang #%d général  ·  #%d cette semaine,Platz #%d gesamt  ·  #%d diese Woche,Posizione #%d di sempre  ·  #%d questa settimana,Место #%d за всё время  ·  #%d за неделю,Tüm zamanlar #%d  ·  bu hafta #%d,Miejsce #%d wszechczasów  ·  #%d w tym tygodniu,Rang #%d aller tijden  ·  #%d deze week,総合 #%d 位  ·  今週 #%d 位,전체 #%d위  ·  이번 주 #%d위,总榜第 %d 名  ·  本周第 %d 名,總榜第 %d 名  ·  本週第 %d 名,المركز #%d في كل الأوقات  ·  #%d هذا الأسبوع,מקום #%d בכל הזמנים  ·  #%d השבוע,रैंक #%d अब तक  ·  #%d इस हफ़्ते,Peringkat #%d sepanjang masa  ·  #%d minggu ini,อันดับ #%d ตลอดกาล  ·  #%d สัปดาห์นี้,Hạng #%d mọi thời đại  ·  #%d tuần này
+"Offline: score saved, it will be sent when you're back online.","Offline: score saved, it will be sent when you're back online.","Sin conexión: puntuación guardada, se enviará cuando vuelvas a estar en línea.","Offline: pontuação salva, será enviada quando você estiver online.","Hors ligne : score enregistré, il sera envoyé à ton retour en ligne.","Offline: Punkte gespeichert, sie werden gesendet, sobald du wieder online bist.","Offline: punteggio salvato, verrà inviato quando tornerai online.","Офлайн: счёт сохранён и будет отправлен, когда появится сеть.","Çevrimdışı: skor kaydedildi, tekrar çevrimiçi olunca gönderilecek.","Offline: wynik zapisany, zostanie wysłany, gdy wrócisz do sieci.","Offline: score opgeslagen, wordt verstuurd zodra je weer online bent.",オフライン: スコアは保存済み。オンラインに戻ると送信されます。,오프라인: 점수가 저장됐어요. 온라인이 되면 전송돼요.,离线：分数已保存，联网后会自动上传。,離線：分數已儲存，連上網路後會自動上傳。,دون اتصال: حُفظت النتيجة وستُرسل عند عودتك للاتصال.,לא מקוון: התוצאה נשמרה ותישלח כשתחזרו לרשת.,"ऑफ़लाइन: स्कोर सेव हो गया, ऑनलाइन होते ही भेजा जाएगा।","Offline: skor disimpan, akan dikirim saat kamu online lagi.",ออฟไลน์: บันทึกคะแนนแล้ว จะส่งเมื่อคุณกลับมาออนไลน์,"Ngoại tuyến: đã lưu điểm, sẽ gửi khi bạn trực tuyến lại."
+Not ranked.,Not ranked.,Sin clasificar.,Sem ranking.,Non classé.,Nicht gewertet.,Non in classifica.,Без рейтинга.,Sıralamada değil.,Bez rankingu.,Niet gerangschikt.,ランク外。,순위 없음.,未排名。,未排名。,غير مصنّف.,לא מדורג.,रैंक नहीं।,Tidak masuk peringkat.,ไม่ติดอันดับ,Không xếp hạng.
+Sending your score...,Sending your score...,Enviando tu puntuación...,Enviando sua pontuação...,Envoi de ton score...,Sende deine Punkte...,Invio del punteggio...,Отправляем твой счёт...,Skorun gönderiliyor...,Wysyłanie wyniku...,Je score versturen...,スコアを送信中...,점수 보내는 중...,正在上传分数...,正在上傳分數...,جارٍ إرسال نتيجتك...,שולח את התוצאה שלך...,आपका स्कोर भेजा जा रहा है...,Mengirim skormu...,กำลังส่งคะแนนของคุณ...,Đang gửi điểm của bạn...
+You beat %s by %s!,You beat %s by %s!,¡Superaste a %s por %s!,Você superou %s por %s!,Tu as battu %s de %s !,Du hast %s um %s geschlagen!,Hai battuto %s di %s!,Ты обошёл %s на %s!,%s oyuncusunu %s farkla geçtin!,Pokonałeś %s o %s!,Je versloeg %s met %s!,%s に %s 差で勝利！,%s 님을 %s 차이로 이겼어요!,你击败了 %s，领先 %s 分！,你擊敗了 %s，領先 %s 分！,تغلّبت على %s بفارق %s!,ניצחת את %s ב-%s!,आपने %s को %s से हराया!,Kamu mengalahkan %s dengan selisih %s!,คุณชนะ %s ไป %s!,"Bạn đã vượt %s, hơn %s điểm!"
+%s short of %s's %s.,%s short of %s's %s.,Te faltaron %s para superar a %s (%s).,Faltaram %s para superar %s (%s).,Il t'a manqué %s pour battre %s (%s).,%s hinter %s (%s).,Ti sono mancati %s per battere %s (%s).,Не хватило %s до рекорда %s (%s).,%s eksik kaldın: %s adlı oyuncunun skoru %s.,Zabrakło %s do %s (%s).,%s tekort op %s (%s).,あと %s で %s の %s に届かず。,%s 차이로 %s 님의 %s에 못 미쳤어요.,差 %s 分就能超过 %s 的 %s 分。,差 %s 分就能超越 %s 的 %s 分。,ينقصك %s لتتجاوز %s ونتيجته %s.,חסרו %s כדי לעבור את %s (%s).,"%s कम रह गए, %s का स्कोर %s था।","Kurang %s dari skor %s, yaitu %s.",ขาดอีก %s จะชนะ %s ที่ทำไว้ %s,Còn thiếu %s để vượt %s (%s).
+PICK PILOT NAME,PICK PILOT NAME,ELEGIR NOMBRE DE PILOTO,ESCOLHER NOME DE PILOTO,CHOISIR UN NOM,PILOTENNAMEN WÄHLEN,SCEGLI NOME PILOTA,ВЫБРАТЬ ИМЯ ПИЛОТА,PİLOT ADI SEÇ,WYBIERZ IMIĘ PILOTA,KIES PILOOTNAAM,パイロット名を決める,파일럿 이름 정하기,设置飞行员名称,設定飛行員名稱,اختر اسم الطيار,בחר שם טייס,पायलट नाम चुनें,PILIH NAMA PILOT,ตั้งชื่อนักบิน,CHỌN TÊN PHI CÔNG
+CHALLENGE A FRIEND,CHALLENGE A FRIEND,DESAFÍA A UN AMIGO,DESAFIE UM AMIGO,DÉFIER UN AMI,FREUND HERAUSFORDERN,SFIDA UN AMICO,ВЫЗВАТЬ ДРУГА,ARKADAŞINA MEYDAN OKU,WYZWIJ ZNAJOMEGO,DAAG EEN VRIEND UIT,友達に挑戦,친구에게 도전,挑战好友,挑戰好友,تحدَّ صديقًا,אתגר חבר,दोस्त को चैलेंज दें,TANTANG TEMAN,ท้าเพื่อน,THÁCH ĐẤU BẠN BÈ
+Could not create a code. Try again.,Could not create a code. Try again.,No se pudo crear un código. Inténtalo de nuevo.,Não foi possível criar um código. Tente novamente.,Impossible de créer un code. Réessaie.,Code konnte nicht erstellt werden. Versuch es nochmal.,Impossibile creare un codice. Riprova.,Не удалось создать код. Попробуй снова.,Kod oluşturulamadı. Tekrar dene.,Nie udało się utworzyć kodu. Spróbuj ponownie.,Kon geen code maken. Probeer het opnieuw.,コードを作成できませんでした。もう一度お試しください。,코드를 만들 수 없어요. 다시 시도하세요.,无法生成挑战码。请重试。,無法產生挑戰碼。請再試一次。,تعذّر إنشاء رمز. حاول مجددًا.,לא ניתן ליצור קוד. נסו שוב.,कोड नहीं बन सका। फिर कोशिश करें।,Kode gagal dibuat. Coba lagi.,สร้างรหัสไม่ได้ ลองอีกครั้ง,Không thể tạo mã. Hãy thử lại.
+Beat my Skybreaker score of %s! Challenge code: %s,Beat my Skybreaker score of %s! Challenge code: %s,¡Supera mi puntuación de %s en Skybreaker! Código de desafío: %s,Supere minha pontuação de %s no Skybreaker! Código de desafio: %s,Bats mon score de %s sur Skybreaker ! Code de défi : %s,Schlag meine Skybreaker-Punktzahl von %s! Duell-Code: %s,Batti il mio punteggio di %s su Skybreaker! Codice sfida: %s,Побей мой рекорд %s в Skybreaker! Код вызова: %s,"Skybreaker skorum %s, geçebilir misin? Meydan okuma kodu: %s",Pobij mój wynik %s w Skybreaker! Kod wyzwania: %s,Versla mijn Skybreaker-score van %s! Uitdagingscode: %s,Skybreakerで私のスコア %s を超えてみて！ チャレンジコード: %s,"Skybreaker 내 점수 %s, 넘어 봐! 도전 코드: %s",来挑战我在 Skybreaker 的 %s 分！挑战码：%s,來挑戰我在 Skybreaker 的 %s 分！挑戰碼：%s,تغلّب على نتيجتي في Skybreaker وهي %s! رمز التحدي: %s,נצחו את התוצאה שלי ב-Skybreaker: %s! קוד אתגר: %s,मेरा Skybreaker स्कोर %s हराकर दिखाओ! चैलेंज कोड: %s,"Kalahkan skor Skybreaker-ku, %s! Kode tantangan: %s",มาทำลายคะแนน Skybreaker ของฉัน %s ให้ได้! รหัสท้าทาย: %s,Vượt điểm Skybreaker %s của tôi đi! Mã thử thách: %s
+Code copied. Send it to a friend!,Code copied. Send it to a friend!,Código copiado. ¡Envíaselo a un amigo!,Código copiado. Envie para um amigo!,Code copié. Envoie-le à un ami !,Code kopiert. Schick ihn einem Freund!,Codice copiato. Invialo a un amico!,Код скопирован. Отправь его другу!,Kod kopyalandı. Bir arkadaşına gönder!,Kod skopiowany. Wyślij go znajomemu!,Code gekopieerd. Stuur hem naar een vriend!,コードをコピーしました。友達に送ろう！,코드를 복사했어요. 친구에게 보내세요!,挑战码已复制。发给朋友吧！,挑戰碼已複製。傳給朋友吧！,تم نسخ الرمز. أرسله إلى صديق!,הקוד הועתק. שלחו אותו לחבר!,कोड कॉपी हो गया। किसी दोस्त को भेजें!,Kode disalin. Kirim ke teman!,คัดลอกรหัสแล้ว ส่งให้เพื่อนเลย!,Đã sao chép mã. Gửi cho bạn bè nhé!
+CLOSE,CLOSE,CERRAR,FECHAR,FERMER,SCHLIESSEN,CHIUDI,ЗАКРЫТЬ,KAPAT,ZAMKNIJ,SLUITEN,閉じる,닫기,关闭,關閉,إغلاق,סגור,बंद करें,TUTUP,ปิด,ĐÓNG
+"Fly the whole run with a partner.
+Your solo run is kept as it is.","Fly the whole run with a partner.
+Your solo run is kept as it is.","Juega toda la partida con un compañero.
+Tu partida individual se conserva tal cual.","Jogue a partida inteira com um parceiro.
+Sua partida solo continua do jeito que está.","Fais toute la partie avec un partenaire.
+Ta partie solo reste telle quelle.","Flieg den ganzen Lauf mit einem Partner.
+Dein Solo-Lauf bleibt, wie er ist.","Gioca l'intera partita con un compagno.
+La tua partita in solitaria resta com'è.","Пройди весь забег с напарником.
+Твой одиночный забег останется как есть.","Tüm oyunu bir ortakla uç.
+Tek kişilik oyunun olduğu gibi kalır.","Przeleć całą grę z partnerem.
+Twoja gra solo pozostaje bez zmian.","Vlieg de hele run met een partner.
+Je solo-run blijft zoals hij is.","パートナーと一緒に最後まで飛ぼう。
+ソロの記録はそのまま残ります。","파트너와 함께 처음부터 끝까지 비행하세요.
+솔로 기록은 그대로 유지돼요.","和队友一起飞完整局。
+你的单人进度保持不变。","和隊友一起飛完整局。
+你的單人進度維持不變。","حلّق في الجولة كاملة مع شريك.
+تبقى جولتك الفردية كما هي.","טוסו את כל המשימה עם שותף.
+המשימה שלכם לבד נשמרת כמו שהיא.","पूरा रन एक पार्टनर के साथ उड़ाएँ।
+आपका सोलो रन जैसा है वैसा ही रहेगा।","Terbangi seluruh permainan bersama rekan.
+Permainan solomu tetap tersimpan.","บินทั้งรอบไปกับคู่หู
+รอบเล่นเดี่ยวของคุณยังคงเดิม","Bay cả lượt chơi cùng đồng đội.
+Lượt chơi đơn của bạn vẫn được giữ nguyên."
+PLAY NOW,PLAY NOW,JUGAR YA,JOGAR AGORA,JOUER,JETZT SPIELEN,GIOCA ORA,ИГРАТЬ СЕЙЧАС,HEMEN OYNA,GRAJ TERAZ,NU SPELEN,今すぐプレイ,바로 플레이,立即开始,立即開始,العب الآن,שחק עכשיו,अभी खेलें,MAIN SEKARANG,เล่นเลย,CHƠI NGAY
+PLAY WITH A FRIEND,PLAY WITH A FRIEND,JUGAR CON UN AMIGO,JOGAR COM UM AMIGO,JOUER AVEC UN AMI,MIT FREUND SPIELEN,GIOCA CON UN AMICO,ИГРАТЬ С ДРУГОМ,ARKADAŞINLA OYNA,GRAJ ZE ZNAJOMYM,SPEEL MET EEN VRIEND,友達とプレイ,친구와 플레이,和好友一起玩,和好友一起玩,العب مع صديق,שחק עם חבר,दोस्त के साथ खेलें,MAIN DENGAN TEMAN,เล่นกับเพื่อน,CHƠI VỚI BẠN BÈ
+JOIN WITH CODE,JOIN WITH CODE,UNIRSE CON CÓDIGO,ENTRAR COM CÓDIGO,REJOINDRE AVEC UN CODE,MIT CODE BEITRETEN,ENTRA CON CODICE,ВОЙТИ ПО КОДУ,KODLA KATIL,DOŁĄCZ KODEM,MEEDOEN MET CODE,コードで参加,코드로 참가,输入代码加入,輸入代碼加入,انضم برمز,הצטרף עם קוד,कोड से जुड़ें,GABUNG DENGAN KODE,เข้าร่วมด้วยรหัส,VÀO BẰNG MÃ
+"Could not reach the co-op service.
+Check your connection.","Could not reach the co-op service.
+Check your connection.","No se pudo conectar al servicio co-op.
+Revisa tu conexión.","Não foi possível acessar o serviço co-op.
+Verifique sua conexão.","Impossible de joindre le service co-op.
+Vérifie ta connexion.","Koop-Dienst nicht erreichbar.
+Prüfe deine Verbindung.","Impossibile raggiungere il servizio co-op.
+Controlla la connessione.","Не удалось связаться с сервисом коопа.
+Проверь подключение.","Ortak oyun servisine ulaşılamadı.
+Bağlantını kontrol et.","Brak połączenia z usługą co-op.
+Sprawdź połączenie.","Kon de co-op-dienst niet bereiken.
+Controleer je verbinding.","協力プレイのサービスに接続できません。
+接続を確認してください。","협동 서비스에 연결할 수 없어요.
+연결을 확인하세요.","无法连接合作服务。
+请检查网络连接。","無法連線至合作服務。
+請檢查網路連線。","تعذّر الوصول إلى خدمة اللعب التعاوني.
+تحقق من اتصالك.","לא ניתן להתחבר לשירות המשחק השיתופי.
+בדקו את החיבור.","को-ऑप सर्विस से कनेक्ट नहीं हो सका।
+अपना कनेक्शन जाँचें।","Layanan co-op tidak dapat dijangkau.
+Periksa koneksimu.","เชื่อมต่อบริการเล่นคู่ไม่ได้
+ตรวจสอบการเชื่อมต่อ","Không thể kết nối dịch vụ co-op.
+Hãy kiểm tra kết nối."
+No room with that code.,No room with that code.,No hay ninguna sala con ese código.,Nenhuma sala com esse código.,Aucun salon avec ce code.,Kein Raum mit diesem Code.,Nessuna stanza con questo codice.,Комнаты с таким кодом нет.,Bu koda ait oda yok.,Brak pokoju z tym kodem.,Geen kamer met die code.,そのコードのルームはありません。,해당 코드의 방이 없어요.,没有该代码对应的房间。,找不到這個代碼的房間。,لا توجد غرفة بهذا الرمز.,אין חדר עם הקוד הזה.,इस कोड का कोई रूम नहीं है।,Tidak ada room dengan kode itu.,ไม่พบห้องที่ใช้รหัสนี้,Không có phòng nào với mã này.
+That run has already started.,That run has already started.,Esa partida ya empezó.,Essa partida já começou.,Cette partie a déjà commencé.,Dieser Lauf hat schon begonnen.,Quella partita è già iniziata.,Этот забег уже начался.,O oyun zaten başladı.,Ta gra już się zaczęła.,Die run is al begonnen.,そのプレイはすでに始まっています。,이미 시작된 게임이에요.,该局已经开始了。,這一局已經開始了。,بدأت تلك الجولة بالفعل.,המשימה הזו כבר התחילה.,वह रन पहले ही शुरू हो चुका है।,Permainan itu sudah dimulai.,รอบนั้นเริ่มไปแล้ว,Lượt chơi đó đã bắt đầu.
+"Update the game to play co-op
+with this pilot.","Update the game to play co-op
+with this pilot.","Actualiza el juego para jugar co-op
+con este piloto.","Atualize o jogo para jogar co-op
+com este piloto.","Mets le jeu à jour pour jouer en co-op
+avec ce pilote.","Aktualisiere das Spiel, um Koop
+mit diesem Piloten zu spielen.","Aggiorna il gioco per giocare in co-op
+con questo pilota.","Обнови игру, чтобы играть в кооп
+с этим пилотом.","Bu pilotla ortak oynamak için
+oyunu güncelle.","Zaktualizuj grę, aby grać w co-op
+z tym pilotem.","Update het spel om co-op te spelen
+met deze piloot.","このパイロットと協力プレイするには
+ゲームを更新してください。","이 파일럿과 협동하려면
+게임을 업데이트하세요.","请更新游戏，才能与
+这位飞行员合作。","請更新遊戲，才能與
+這位飛行員合作。","حدّث اللعبة لتلعب تعاونيًا
+مع هذا الطيار.","עדכנו את המשחק כדי לשחק בשיתוף
+עם הטייס הזה.","इस पायलट के साथ को-ऑप खेलने के लिए
+गेम अपडेट करें।","Perbarui game untuk main co-op
+dengan pilot ini.","อัปเดตเกมเพื่อเล่นคู่
+กับนักบินคนนี้","Hãy cập nhật trò chơi để chơi co-op
+với phi công này."
+"The co-op servers are full right now.
+Try again in a minute.","The co-op servers are full right now.
+Try again in a minute.","Los servidores co-op están llenos ahora.
+Inténtalo de nuevo en un minuto.","Os servidores co-op estão cheios agora.
+Tente de novo em um minuto.","Les serveurs co-op sont pleins pour le moment.
+Réessaie dans une minute.","Die Koop-Server sind gerade voll.
+Versuch es in einer Minute nochmal.","I server co-op sono pieni al momento.
+Riprova tra un minuto.","Серверы коопа сейчас заполнены.
+Попробуй через минуту.","Ortak oyun sunucuları şu an dolu.
+Bir dakika sonra tekrar dene.","Serwery co-op są teraz pełne.
+Spróbuj za minutę.","De co-op-servers zijn nu vol.
+Probeer het over een minuut opnieuw.","協力プレイのサーバーは現在満員です。
+1分後にもう一度お試しください。","지금은 협동 서버가 가득 찼어요.
+잠시 후 다시 시도하세요.","合作服务器当前已满。
+请一分钟后再试。","合作伺服器目前已滿。
+請一分鐘後再試。","خوادم اللعب التعاوني ممتلئة الآن.
+حاول مجددًا بعد دقيقة.","שרתי המשחק השיתופי מלאים כרגע.
+נסו שוב בעוד דקה.","को-ऑप सर्वर अभी भरे हुए हैं।
+एक मिनट बाद फिर कोशिश करें।","Server co-op sedang penuh.
+Coba lagi sebentar lagi.","เซิร์ฟเวอร์เล่นคู่เต็มอยู่ตอนนี้
+ลองใหม่ในอีกสักครู่","Máy chủ co-op đang đầy.
+Hãy thử lại sau một phút."
+Too many tries. Wait a minute.,Too many tries. Wait a minute.,Demasiados intentos. Espera un minuto.,Tentativas demais. Espere um minuto.,Trop d'essais. Attends une minute.,Zu viele Versuche. Warte eine Minute.,Troppi tentativi. Aspetta un minuto.,Слишком много попыток. Подожди минуту.,Çok fazla deneme. Bir dakika bekle.,Za dużo prób. Poczekaj minutę.,Te veel pogingen. Wacht een minuut.,試行回数が多すぎます。1分待ってください。,시도가 너무 많아요. 잠시 기다리세요.,尝试次数过多。请等待一分钟。,嘗試次數過多。請等待一分鐘。,محاولات كثيرة جدًا. انتظر دقيقة.,יותר מדי ניסיונות. חכו דקה.,बहुत ज़्यादा कोशिशें। एक मिनट रुकें।,Terlalu banyak percobaan. Tunggu sebentar.,ลองหลายครั้งเกินไป รอสักนาที,Thử quá nhiều lần. Hãy chờ một phút.
+Something went wrong. Try again.,Something went wrong. Try again.,Algo salió mal. Inténtalo de nuevo.,Algo deu errado. Tente novamente.,Un problème est survenu. Réessaie.,Etwas ist schiefgelaufen. Versuch es nochmal.,Qualcosa è andato storto. Riprova.,Что-то пошло не так. Попробуй снова.,Bir şeyler ters gitti. Tekrar dene.,Coś poszło nie tak. Spróbuj ponownie.,Er ging iets mis. Probeer het opnieuw.,問題が発生しました。もう一度お試しください。,문제가 생겼어요. 다시 시도하세요.,出了点问题。请重试。,發生錯誤。請再試一次。,حدث خطأ ما. حاول مجددًا.,משהו השתבש. נסו שוב.,कुछ गड़बड़ हो गई। फिर कोशिश करें।,Terjadi kesalahan. Coba lagi.,มีบางอย่างผิดพลาด ลองอีกครั้ง,Đã xảy ra lỗi. Hãy thử lại.
+CREATING YOUR ROOM...,CREATING YOUR ROOM...,CREANDO TU SALA...,CRIANDO SUA SALA...,CRÉATION DE TON SALON...,DEIN RAUM WIRD ERSTELLT...,CREAZIONE DELLA STANZA...,СОЗДАЁМ КОМНАТУ...,ODAN OLUŞTURULUYOR...,TWORZENIE POKOJU...,JE KAMER WORDT GEMAAKT...,ルームを作成中...,방 만드는 중...,正在创建房间...,正在建立房間...,جارٍ إنشاء غرفتك...,יוצר את החדר שלך...,आपका रूम बन रहा है...,MEMBUAT ROOM-MU...,กำลังสร้างห้องของคุณ...,ĐANG TẠO PHÒNG...
+YOUR ROOM CODE,YOUR ROOM CODE,TU CÓDIGO DE SALA,CÓDIGO DA SUA SALA,CODE DE TON SALON,DEIN RAUMCODE,IL CODICE DELLA TUA STANZA,КОД ТВОЕЙ КОМНАТЫ,ODA KODUN,KOD TWOJEGO POKOJU,JE KAMERCODE,あなたのルームコード,내 방 코드,你的房间代码,你的房間代碼,رمز غرفتك,קוד החדר שלך,आपका रूम कोड,KODE ROOM-MU,รหัสห้องของคุณ,MÃ PHÒNG CỦA BẠN
+SKYBREAKER CO-OP,SKYBREAKER CO-OP,SKYBREAKER CO-OP,SKYBREAKER CO-OP,SKYBREAKER CO-OP,SKYBREAKER KOOP,SKYBREAKER CO-OP,SKYBREAKER КООП,SKYBREAKER ORTAK,SKYBREAKER CO-OP,SKYBREAKER CO-OP,SKYBREAKER 協力プレイ,SKYBREAKER 협동,SKYBREAKER 合作,SKYBREAKER 合作,SKYBREAKER تعاوني,SKYBREAKER שיתופי,SKYBREAKER को-ऑप,SKYBREAKER CO-OP,SKYBREAKER เล่นคู่,SKYBREAKER CO-OP
+"Your friend scans this with the phone camera,
+or opens CO-OP > JOIN WITH CODE and types the code.","Your friend scans this with the phone camera,
+or opens CO-OP > JOIN WITH CODE and types the code.","Tu amigo lo escanea con la cámara del teléfono,
+o abre CO-OP > UNIRSE CON CÓDIGO y escribe el código.","Seu amigo escaneia isto com a câmera do celular,
+ou abre CO-OP > ENTRAR COM CÓDIGO e digita o código.","Ton ami scanne ceci avec l'appareil photo du téléphone,
+ou ouvre CO-OP > REJOINDRE AVEC UN CODE et tape le code.","Dein Freund scannt das mit der Handykamera
+oder öffnet KOOP > MIT CODE BEITRETEN und tippt den Code.","Il tuo amico lo inquadra con la fotocamera del telefono,
+o apre CO-OP > ENTRA CON CODICE e digita il codice.","Друг сканирует это камерой телефона
+или открывает КООП > ВОЙТИ ПО КОДУ и вводит код.","Arkadaşın bunu telefon kamerasıyla tarar
+ya da ORTAK > KODLA KATIL'ı açıp kodu yazar.","Znajomy skanuje to aparatem telefonu
+lub otwiera CO-OP > DOŁĄCZ KODEM i wpisuje kod.","Je vriend scant dit met de telefooncamera,
+of opent CO-OP > MEEDOEN MET CODE en typt de code.","友達がスマホのカメラでこれを読み取るか、
+協力 > コードで参加 を開いてコードを入力。","친구가 휴대폰 카메라로 이걸 스캔하거나,
+협동 > 코드로 참가 를 열어 코드를 입력하면 돼요.","好友用手机相机扫描此码，
+或打开 合作 > 输入代码加入 并输入代码。","好友用手機相機掃描此碼，
+或開啟 合作 > 輸入代碼加入 並輸入代碼。","يمسح صديقك هذا بكاميرا الهاتف،
+أو يفتح تعاوني > انضم برمز ويكتب الرمز.","החבר שלך סורק את זה במצלמת הטלפון,
+או פותח שיתופי > הצטרף עם קוד ומקליד את הקוד.","आपका दोस्त इसे फ़ोन कैमरे से स्कैन करे,
+या को-ऑप > कोड से जुड़ें खोलकर कोड टाइप करे।","Temanmu memindai ini dengan kamera ponsel,
+atau buka CO-OP > GABUNG DENGAN KODE dan ketik kodenya.","เพื่อนสแกนสิ่งนี้ด้วยกล้องโทรศัพท์
+หรือเปิด เล่นคู่ > เข้าร่วมด้วยรหัส แล้วพิมพ์รหัส","Bạn của bạn quét mã này bằng camera điện thoại,
+hoặc mở CO-OP > VÀO BẰNG MÃ rồi nhập mã."
+WAITING FOR YOUR FRIEND...,WAITING FOR YOUR FRIEND...,ESPERANDO A TU AMIGO...,ESPERANDO SEU AMIGO...,EN ATTENTE DE TON AMI...,WARTE AUF DEINEN FREUND...,IN ATTESA DEL TUO AMICO...,ЖДЁМ ТВОЕГО ДРУГА...,ARKADAŞIN BEKLENİYOR...,CZEKAM NA ZNAJOMEGO...,WACHTEN OP JE VRIEND...,友達を待っています...,친구 기다리는 중...,正在等待好友...,正在等待好友...,في انتظار صديقك...,ממתין לחבר שלך...,आपके दोस्त का इंतज़ार...,MENUNGGU TEMANMU...,กำลังรอเพื่อนของคุณ...,ĐANG CHỜ BẠN CỦA BẠN...
+COPY INVITE,COPY INVITE,COPIAR INVITACIÓN,COPIAR CONVITE,COPIER L'INVITATION,EINLADUNG KOPIEREN,COPIA INVITO,КОПИРОВАТЬ ПРИГЛАШЕНИЕ,DAVETİ KOPYALA,KOPIUJ ZAPROSZENIE,KOPIEER UITNODIGING,招待をコピー,초대 복사,复制邀请,複製邀請,نسخ الدعوة,העתק הזמנה,इनवाइट कॉपी करें,SALIN UNDANGAN,คัดลอกคำเชิญ,SAO CHÉP LỜI MỜI
+Join my Skybreaker co-op run! Room code: %s  %s%s,Join my Skybreaker co-op run! Room code: %s  %s%s,¡Únete a mi partida co-op de Skybreaker! Código de sala: %s  %s%s,Entre na minha partida co-op de Skybreaker! Código da sala: %s  %s%s,Rejoins ma partie co-op de Skybreaker ! Code du salon : %s  %s%s,Spiel mit mir Skybreaker im Koop! Raumcode: %s  %s%s,Unisciti alla mia partita co-op di Skybreaker! Codice stanza: %s  %s%s,Присоединяйся к моему кооп-забегу в Skybreaker! Код комнаты: %s  %s%s,Skybreaker ortak oyunuma katıl! Oda kodu: %s  %s%s,Dołącz do mojej gry co-op w Skybreaker! Kod pokoju: %s  %s%s,Doe mee met mijn Skybreaker co-op-run! Kamercode: %s  %s%s,Skybreakerの協力プレイに参加しよう！ ルームコード: %s  %s%s,내 Skybreaker 협동 게임에 참가해! 방 코드: %s  %s%s,来加入我的 Skybreaker 合作对局！房间代码：%s  %s%s,來加入我的 Skybreaker 合作對局！房間代碼：%s  %s%s,انضم إلى جولتي التعاونية في Skybreaker! رمز الغرفة: %s  %s%s,הצטרפו למשימה השיתופית שלי ב-Skybreaker! קוד חדר: %s  %s%s,मेरे Skybreaker को-ऑप रन में जुड़ो! रूम कोड: %s  %s%s,Ayo gabung permainan co-op Skybreaker-ku! Kode room: %s  %s%s,มาเล่นคู่กับฉันใน Skybreaker! รหัสห้อง: %s  %s%s,Cùng chơi co-op Skybreaker với tôi! Mã phòng: %s  %s%s
+INVITE COPIED. SEND IT TO YOUR FRIEND!,INVITE COPIED. SEND IT TO YOUR FRIEND!,INVITACIÓN COPIADA. ¡ENVÍASELA A TU AMIGO!,CONVITE COPIADO. ENVIE PARA SEU AMIGO!,INVITATION COPIÉE. ENVOIE-LA À TON AMI !,EINLADUNG KOPIERT. SCHICK SIE DEINEM FREUND!,INVITO COPIATO. INVIALO AL TUO AMICO!,ПРИГЛАШЕНИЕ СКОПИРОВАНО. ОТПРАВЬ ЕГО ДРУГУ!,DAVET KOPYALANDI. ARKADAŞINA GÖNDER!,ZAPROSZENIE SKOPIOWANE. WYŚLIJ JE ZNAJOMEMU!,UITNODIGING GEKOPIEERD. STUUR HEM NAAR JE VRIEND!,招待をコピーしました。友達に送ろう！,초대를 복사했어요. 친구에게 보내세요!,邀请已复制。发给你的好友吧！,邀請已複製。傳給你的好友吧！,تم نسخ الدعوة. أرسلها إلى صديقك!,ההזמנה הועתקה. שלחו אותה לחבר!,इनवाइट कॉपी हो गया। अपने दोस्त को भेजें!,UNDANGAN DISALIN. KIRIM KE TEMANMU!,คัดลอกคำเชิญแล้ว ส่งให้เพื่อนเลย!,ĐÃ SAO CHÉP LỜI MỜI. GỬI CHO BẠN BÈ NHÉ!
+"Type the 6-character code
+your friend sees on their screen.","Type the 6-character code
+your friend sees on their screen.","Escribe el código de 6 caracteres
+que tu amigo ve en su pantalla.","Digite o código de 6 caracteres
+que seu amigo vê na tela dele.","Tape le code à 6 caractères
+que ton ami voit sur son écran.","Gib den 6-stelligen Code ein,
+den dein Freund auf dem Bildschirm sieht.","Digita il codice di 6 caratteri
+che il tuo amico vede sullo schermo.","Введи 6-значный код,
+который друг видит на своём экране.","Arkadaşının ekranında gördüğü
+6 karakterlik kodu yaz.","Wpisz 6-znakowy kod,
+który znajomy widzi na ekranie.","Typ de code van 6 tekens
+die je vriend op zijn scherm ziet.","友達の画面に表示されている
+6文字のコードを入力してください。","친구 화면에 보이는
+6자리 코드를 입력하세요.","输入好友屏幕上显示的
+6 位代码。","輸入好友螢幕上顯示的
+6 位代碼。","اكتب الرمز المكوّن من 6 أحرف
+الذي يراه صديقك على شاشته.","הקלידו את הקוד בן 6 התווים
+שהחבר שלכם רואה על המסך.","अपने दोस्त की स्क्रीन पर दिखा
+6 कैरेक्टर का कोड टाइप करें।","Ketik kode 6 karakter
+yang terlihat di layar temanmu.","พิมพ์รหัส 6 ตัวอักษร
+ที่เพื่อนเห็นบนหน้าจอ","Nhập mã 6 ký tự
+hiện trên màn hình của bạn bè."
+ROOM CODE,ROOM CODE,CÓDIGO,CÓDIGO,CODE,RAUMCODE,CODICE,КОД КОМНАТЫ,ODA KODU,KOD POKOJU,KAMERCODE,ルームコード,방 코드,房间代码,房間代碼,رمز الغرفة,קוד חדר,रूम कोड,KODE ROOM,รหัสห้อง,MÃ PHÒNG
+The code has 6 characters.,The code has 6 characters.,El código tiene 6 caracteres.,O código tem 6 caracteres.,Le code fait 6 caractères.,Der Code hat 6 Zeichen.,Il codice ha 6 caratteri.,Код состоит из 6 символов.,Kod 6 karakterlidir.,Kod ma 6 znaków.,De code heeft 6 tekens.,コードは6文字です。,코드는 6자예요.,代码为 6 个字符。,代碼為 6 個字元。,يتكون الرمز من 6 أحرف.,לקוד יש 6 תווים.,कोड में 6 कैरेक्टर होते हैं।,Kode terdiri dari 6 karakter.,รหัสมี 6 ตัวอักษร,Mã gồm 6 ký tự.
+JOIN,JOIN,UNIRSE,ENTRAR,REJOINDRE,BEITRETEN,ENTRA,ВОЙТИ,KATIL,DOŁĄCZ,DOE MEE,参加,참가,加入,加入,انضمام,הצטרף,जुड़ें,GABUNG,เข้าร่วม,VÀO
+SCAN QR CODE,SCAN QR CODE,ESCANEAR QR,ESCANEAR QR CODE,SCANNER LE QR CODE,QR-CODE SCANNEN,SCANSIONA QR,СКАНИРОВАТЬ QR-КОД,QR KOD TARA,SKANUJ KOD QR,SCAN QR-CODE,QRコードを読み取る,QR 코드 스캔,扫描二维码,掃描 QR 碼,مسح رمز QR,סרוק קוד QR,QR कोड स्कैन करें,PINDAI KODE QR,สแกน QR โค้ด,QUÉT MÃ QR
+"Point the camera at the QR code
+on your friend's screen.","Point the camera at the QR code
+on your friend's screen.","Apunta la cámara al código QR
+en la pantalla de tu amigo.","Aponte a câmera para o QR code
+na tela do seu amigo.","Pointe l'appareil photo vers le QR code
+sur l'écran de ton ami.","Richte die Kamera auf den QR-Code
+auf dem Bildschirm deines Freundes.","Inquadra con la fotocamera il codice QR
+sullo schermo del tuo amico.","Наведи камеру на QR-код
+на экране друга.","Kamerayı arkadaşının ekranındaki
+QR koda tut.","Skieruj aparat na kod QR
+na ekranie znajomego.","Richt de camera op de QR-code
+op het scherm van je vriend.","友達の画面のQRコードに
+カメラを向けてください。","친구 화면의 QR 코드에
+카메라를 맞추세요.","将相机对准好友屏幕上的
+二维码。","將相機對準好友螢幕上的
+QR 碼。","وجّه الكاميرا نحو رمز QR
+على شاشة صديقك.","כוונו את המצלמה לקוד ה-QR
+שעל המסך של החבר.","कैमरे को दोस्त की स्क्रीन पर
+दिख रहे QR कोड की ओर करें।","Arahkan kamera ke kode QR
+di layar temanmu.","หันกล้องไปที่ QR โค้ด
+บนหน้าจอของเพื่อน","Hướng camera vào mã QR
+trên màn hình của bạn bè."
+STARTING THE CAMERA...,STARTING THE CAMERA...,INICIANDO LA CÁMARA...,INICIANDO A CÂMERA...,DÉMARRAGE DE LA CAMÉRA...,KAMERA WIRD GESTARTET...,AVVIO DELLA FOTOCAMERA...,ЗАПУСК КАМЕРЫ...,KAMERA AÇILIYOR...,URUCHAMIANIE APARATU...,CAMERA STARTEN...,カメラを起動中...,카메라 켜는 중...,正在启动相机...,正在啟動相機...,جارٍ تشغيل الكاميرا...,מפעיל את המצלמה...,कैमरा शुरू हो रहा है...,MEMULAI KAMERA...,กำลังเปิดกล้อง...,ĐANG BẬT CAMERA...
+TYPE THE CODE INSTEAD,TYPE THE CODE INSTEAD,ESCRIBIR EL CÓDIGO,DIGITAR O CÓDIGO,TAPER LE CODE À LA PLACE,CODE LIEBER EINTIPPEN,DIGITA IL CODICE,ВВЕСТИ КОД ВРУЧНУЮ,KODU ELLE YAZ,WPISZ KOD RĘCZNIE,TYP DE CODE IN PLAATS DAARVAN,コードを入力する,코드 직접 입력,改为输入代码,改為輸入代碼,اكتب الرمز بدلًا من ذلك,הקלד את הקוד במקום,कोड टाइप करें,KETIK KODE SAJA,พิมพ์รหัสแทน,NHẬP MÃ THAY THẾ
+NO CAMERA. TYPE THE CODE INSTEAD.,NO CAMERA. TYPE THE CODE INSTEAD.,SIN CÁMARA. ESCRIBE EL CÓDIGO.,SEM CÂMERA. DIGITE O CÓDIGO.,PAS DE CAMÉRA. TAPE LE CODE À LA PLACE.,KEINE KAMERA. TIPP DEN CODE EIN.,NESSUNA FOTOCAMERA. DIGITA IL CODICE.,НЕТ КАМЕРЫ. ВВЕДИ КОД ВРУЧНУЮ.,KAMERA YOK. KODU ELLE YAZ.,BRAK APARATU. WPISZ KOD RĘCZNIE.,GEEN CAMERA. TYP DE CODE IN.,カメラがありません。コードを入力してください。,카메라 없음. 코드를 직접 입력하세요.,没有相机。请改为输入代码。,沒有相機。請改為輸入代碼。,لا توجد كاميرا. اكتب الرمز بدلًا من ذلك.,אין מצלמה. הקלידו את הקוד במקום.,कैमरा नहीं है। कोड टाइप करें।,TIDAK ADA KAMERA. KETIK KODE SAJA.,ไม่มีกล้อง พิมพ์รหัสแทน,KHÔNG CÓ CAMERA. HÃY NHẬP MÃ.
+LOOKING FOR A CODE...,LOOKING FOR A CODE...,BUSCANDO UN CÓDIGO...,PROCURANDO UM CÓDIGO...,RECHERCHE D'UN CODE...,SUCHE NACH CODE...,RICERCA DI UN CODICE...,ИЩЕМ КОД...,KOD ARANIYOR...,SZUKAM KODU...,CODE ZOEKEN...,コードを探しています...,코드 찾는 중...,正在寻找代码...,正在尋找代碼...,جارٍ البحث عن رمز...,מחפש קוד...,कोड खोजा जा रहा है...,MENCARI KODE...,กำลังหารหัส...,ĐANG TÌM MÃ...
+JOINING ROOM,JOINING ROOM,UNIÉNDOSE A LA SALA,ENTRANDO NA SALA,CONNEXION AU SALON,RAUM BEITRETEN,INGRESSO NELLA STANZA,ВХОД В КОМНАТУ,ODAYA KATILINIYOR,DOŁĄCZANIE DO POKOJU,KAMER BETREDEN,ルームに参加中,방 참가 중,正在加入房间,正在加入房間,الانضمام إلى الغرفة,מצטרף לחדר,रूम में जुड़ रहे हैं,BERGABUNG KE ROOM,กำลังเข้าห้อง,ĐANG VÀO PHÒNG
+FINDING ROOM %s...,FINDING ROOM %s...,BUSCANDO LA SALA %s...,PROCURANDO A SALA %s...,RECHERCHE DU SALON %s...,SUCHE RAUM %s...,RICERCA STANZA %s...,ИЩЕМ КОМНАТУ %s...,ODA %s ARANIYOR...,SZUKAM POKOJU %s...,KAMER %s ZOEKEN...,ルーム %s を検索中...,방 %s 찾는 중...,正在查找房间 %s...,正在尋找房間 %s...,جارٍ البحث عن الغرفة %s...,מחפש את חדר %s...,रूम %s खोजा जा रहा है...,MENCARI ROOM %s...,กำลังหาห้อง %s...,ĐANG TÌM PHÒNG %s...
+SEARCHING FOR A PILOT,SEARCHING FOR A PILOT,BUSCANDO UN PILOTO,PROCURANDO UM PILOTO,RECHERCHE D'UN PILOTE,SUCHE EINEN PILOTEN,RICERCA DI UN PILOTA,ИЩЕМ ПИЛОТА,PİLOT ARANIYOR,SZUKAM PILOTA,PILOOT ZOEKEN,パイロットを検索中,파일럿 찾는 중,正在搜索飞行员,正在搜尋飛行員,البحث عن طيار,מחפש טייס,पायलट खोजा जा रहा है,MENCARI PILOT,กำลังหานักบิน,ĐANG TÌM PHI CÔNG
+PILOT FOUND,PILOT FOUND,PILOTO ENCONTRADO,PILOTO ENCONTRADO,PILOTE TROUVÉ,PILOT GEFUNDEN,PILOTA TROVATO,ПИЛОТ НАЙДЕН,PİLOT BULUNDU,ZNALEZIONO PILOTA,PILOOT GEVONDEN,パイロット発見,파일럿 발견,找到飞行员,找到飛行員,تم العثور على طيار,נמצא טייס,पायलट मिल गया,PILOT DITEMUKAN,พบนักบินแล้ว,ĐÃ TÌM THẤY PHI CÔNG
+JOINING...,JOINING...,UNIÉNDOSE...,ENTRANDO...,CONNEXION...,TRETE BEI...,INGRESSO...,ПОДКЛЮЧЕНИЕ...,KATILINIYOR...,DOŁĄCZANIE...,MEEDOEN...,参加中...,참가 중...,加入中...,加入中...,جارٍ الانضمام...,מצטרף...,जुड़ रहे हैं...,BERGABUNG...,กำลังเข้าร่วม...,ĐANG VÀO...
+NO PILOT FOUND RIGHT NOW,NO PILOT FOUND RIGHT NOW,NO HAY PILOTOS AHORA,NENHUM PILOTO NO MOMENTO,AUCUN PILOTE POUR LE MOMENT,GERADE KEIN PILOT GEFUNDEN,NESSUN PILOTA AL MOMENTO,ПИЛОТ ПОКА НЕ НАЙДЕН,ŞU AN PİLOT BULUNAMADI,NIE ZNALEZIONO PILOTA,NU GEEN PILOOT GEVONDEN,現在パイロットが見つかりません,지금은 파일럿이 없어요,暂时没有找到飞行员,暫時找不到飛行員,لا يوجد طيار متاح الآن,לא נמצא טייס כרגע,अभी कोई पायलट नहीं मिला,TIDAK ADA PILOT SAAT INI,ยังไม่พบนักบินตอนนี้,CHƯA TÌM THẤY PHI CÔNG
+Nobody else is looking for a partner at the moment.,Nobody else is looking for a partner at the moment.,Nadie más está buscando compañero en este momento.,Ninguém mais está procurando parceiro agora.,Personne d'autre ne cherche de partenaire pour le moment.,Gerade sucht niemand sonst einen Partner.,Nessun altro sta cercando un compagno in questo momento.,Сейчас никто больше не ищет напарника.,Şu anda ortak arayan başka kimse yok.,Nikt inny nie szuka teraz partnera.,Niemand anders zoekt op dit moment een partner.,今はパートナーを探している人がいません。,지금 파트너를 찾는 사람이 없어요.,目前没有其他人在寻找队友。,目前沒有其他人在尋找隊友。,لا أحد يبحث عن شريك في الوقت الحالي.,אף אחד אחר לא מחפש שותף כרגע.,इस समय कोई और पार्टनर नहीं ढूँढ रहा है।,Saat ini tidak ada yang sedang mencari rekan.,ตอนนี้ยังไม่มีใครกำลังหาคู่หู,Hiện không có ai khác đang tìm đồng đội.
+KEEP SEARCHING,KEEP SEARCHING,SEGUIR BUSCANDO,CONTINUAR PROCURANDO,CONTINUER À CHERCHER,WEITERSUCHEN,CONTINUA A CERCARE,ИСКАТЬ ДАЛЬШЕ,ARAMAYA DEVAM,SZUKAJ DALEJ,BLIJF ZOEKEN,検索を続ける,계속 찾기,继续搜索,繼續搜尋,متابعة البحث,המשך לחפש,खोज जारी रखें,TERUS MENCARI,หาต่อ,TIẾP TỤC TÌM
+Could not reach the room.,Could not reach the room.,No se pudo conectar a la sala.,Não foi possível acessar a sala.,Impossible de joindre le salon.,Raum nicht erreichbar.,Impossibile raggiungere la stanza.,Не удалось подключиться к комнате.,Odaya ulaşılamadı.,Nie można połączyć się z pokojem.,Kon de kamer niet bereiken.,ルームに接続できませんでした。,방에 연결할 수 없어요.,无法连接到房间。,無法連線至房間。,تعذّر الوصول إلى الغرفة.,לא ניתן להגיע לחדר.,रूम तक नहीं पहुँच सके।,Room tidak dapat dijangkau.,เข้าห้องไม่ได้,Không thể kết nối đến phòng.
+%s  (YOU),%s  (YOU),%s  (TÚ),%s  (VOCÊ),%s  (TOI),%s  (DU),%s  (TU),%s  (ТЫ),%s  (SEN),%s  (TY),%s  (JIJ),%s  (あなた),%s  (나),%s  （你）,%s  （你）,%s  (أنت),%s  (אתה),%s  (आप),%s  (KAMU),%s  (คุณ),%s  (BẠN)
+YOUR PARTNER IS HERE,YOUR PARTNER IS HERE,TU COMPAÑERO ESTÁ AQUÍ,SEU PARCEIRO CHEGOU,TON PARTENAIRE EST LÀ,DEIN PARTNER IST DA,IL TUO COMPAGNO È QUI,НАПАРНИК НА МЕСТЕ,ORTAĞIN BURADA,PARTNER JEST JUŻ TUTAJ,JE PARTNER IS ER,パートナーが来ました,파트너가 도착했어요,你的队友来了,你的隊友來了,شريكك هنا,השותף שלך כאן,आपका पार्टनर आ गया,REKANMU SUDAH DATANG,คู่หูของคุณมาแล้ว,ĐỒNG ĐỘI ĐÃ ĐẾN
+WAITING FOR YOUR PARTNER...,WAITING FOR YOUR PARTNER...,ESPERANDO A TU COMPAÑERO...,ESPERANDO SEU PARCEIRO...,EN ATTENTE DE TON PARTENAIRE...,WARTE AUF DEINEN PARTNER...,IN ATTESA DEL TUO COMPAGNO...,ЖДЁМ НАПАРНИКА...,ORTAĞIN BEKLENİYOR...,CZEKAM NA PARTNERA...,WACHTEN OP JE PARTNER...,パートナーを待っています...,파트너 기다리는 중...,正在等待队友...,正在等待隊友...,في انتظار شريكك...,ממתין לשותף שלך...,आपके पार्टनर का इंतज़ार...,MENUNGGU REKANMU...,กำลังรอคู่หูของคุณ...,ĐANG CHỜ ĐỒNG ĐỘI...
+STARTING IN %d,STARTING IN %d,EMPIEZA EN %d,COMEÇANDO EM %d,DÉPART DANS %d,START IN %d,SI PARTE TRA %d,СТАРТ ЧЕРЕЗ %d,BAŞLIYOR: %d,START ZA %d,START OVER %d,%d 秒後に開始,%d초 후 시작,%d 秒后开始,%d 秒後開始,البدء خلال %d,מתחילים בעוד %d,%d में शुरू,MULAI DALAM %d,เริ่มใน %d,BẮT ĐẦU SAU %d
+Lost the connection to the room.,Lost the connection to the room.,Se perdió la conexión con la sala.,A conexão com a sala caiu.,Connexion au salon perdue.,Verbindung zum Raum verloren.,Connessione alla stanza persa.,Связь с комнатой потеряна.,Odayla bağlantı koptu.,Utracono połączenie z pokojem.,Verbinding met de kamer verloren.,ルームとの接続が切れました。,방과의 연결이 끊겼어요.,与房间的连接已断开。,與房間的連線已中斷。,انقطع الاتصال بالغرفة.,החיבור לחדר אבד.,रूम से कनेक्शन टूट गया।,Koneksi ke room terputus.,การเชื่อมต่อกับห้องขาดหาย,Mất kết nối với phòng.
+,,,,,,,,,,,,,,,,,,,,
+"Earth orbit. 03:47 UTC.
+A signal from a dead colony.","Earth orbit. 03:47 UTC.
+A signal from a dead colony.","Órbita terrestre. 03:47 UTC.
+Una señal de una colonia muerta.","Órbita da Terra. 03:47 UTC.
+Um sinal de uma colônia morta.","Orbite terrestre. 03:47 UTC.
+Un signal d'une colonie morte.","Erdorbit. 03:47 UTC.
+Ein Signal einer toten Kolonie.","Orbita terrestre. 03:47 UTC.
+Un segnale da una colonia morta.","Орбита Земли. 03:47 UTC.
+Сигнал из мёртвой колонии.","Dünya yörüngesi. 03:47 UTC.
+Ölü bir koloniden bir sinyal.","Orbita Ziemi. 03:47 UTC.
+Sygnał z martwej kolonii.","Baan om de aarde. 03:47 UTC.
+Een signaal van een dode kolonie.","地球軌道。03:47 UTC。
+死んだコロニーからの信号。","지구 궤도. 03:47 UTC.
+죽은 식민지에서 온 신호.","地球轨道。03:47 UTC。
+来自一个死寂殖民地的信号。","地球軌道。03:47 UTC。
+來自一個死寂殖民地的訊號。","مدار الأرض. 03:47 UTC.
+إشارة من مستعمرة ميتة.","מסלול סביב כדור הארץ. 03:47 UTC.
+אות ממושבה מתה.","पृथ्वी की कक्षा। 03:47 UTC।
+एक मृत कॉलोनी से एक सिग्नल।","Orbit Bumi. 03:47 UTC.
+Sinyal dari koloni yang mati.","วงโคจรโลก 03:47 UTC
+สัญญาณจากอาณานิคมที่ตายแล้ว","Quỹ đạo Trái Đất. 03:47 UTC.
+Tín hiệu từ một thuộc địa đã chết."
+"Forty years of silence.
+And one word, repeating.","Forty years of silence.
+And one word, repeating.","Cuarenta años de silencio.
+Y una palabra que se repite.","Quarenta anos de silêncio.
+E uma palavra, se repetindo.","Quarante ans de silence.
+Et un mot, qui se répète.","Vierzig Jahre Stille.
+Und ein Wort, immer wieder.","Quarant'anni di silenzio.
+E una parola, ripetuta.","Сорок лет тишины.
+И одно слово, снова и снова.","Kırk yıllık sessizlik.
+Ve tekrarlanan tek bir kelime.","Czterdzieści lat ciszy.
+I jedno słowo, powtarzane w kółko.","Veertig jaar stilte.
+En één woord, steeds opnieuw.","40年間の沈黙。
+そして繰り返される、ひとつの言葉。","40년간의 침묵.
+그리고 반복되는 한 단어.","四十年的沉默。
+和一个不断重复的词。","四十年的沉默。
+和一個不斷重複的詞。","أربعون عامًا من الصمت.
+وكلمة واحدة تتكرر.","ארבעים שנות שתיקה.
+ומילה אחת, שחוזרת.","चालीस साल की खामोशी।
+और एक शब्द, बार-बार।","Empat puluh tahun hening.
+Dan satu kata, berulang-ulang.","สี่สิบปีแห่งความเงียบ
+และคำเดียวที่ซ้ำไปซ้ำมา","Bốn mươi năm im lặng.
+Và một từ, lặp đi lặp lại."
+SKYBREAKER.,SKYBREAKER.,SKYBREAKER.,SKYBREAKER.,SKYBREAKER.,SKYBREAKER.,SKYBREAKER.,SKYBREAKER.,SKYBREAKER.,SKYBREAKER.,SKYBREAKER.,SKYBREAKER。,SKYBREAKER.,SKYBREAKER。,SKYBREAKER。,SKYBREAKER.,SKYBREAKER.,SKYBREAKER.,SKYBREAKER.,SKYBREAKER.,SKYBREAKER.
+"You're the only pilot close enough.
+Launch.","You're the only pilot close enough.
+Launch.","Eres el único piloto lo bastante cerca.
+Despega.","Você é o único piloto perto o bastante.
+Decole.","Tu es le seul pilote assez proche.
+Décolle.","Du bist der einzige Pilot in Reichweite.
+Start.","Sei l'unico pilota abbastanza vicino.
+Decolla.","Ближе тебя нет ни одного пилота.
+На взлёт.","Yeterince yakın tek pilot sensin.
+Kalkış.","Tylko ty jesteś dość blisko.
+Startuj.","Jij bent de enige piloot dichtbij genoeg.
+Lanceer.","近くにいるパイロットはあなただけ。
+発進せよ。","가까이 있는 파일럿은 당신뿐.
+출격하라.","只有你离得够近。
+出发。","只有你離得夠近。
+出發。","أنت الطيار الوحيد القريب بما يكفي.
+انطلق.","אתה הטייס היחיד שקרוב מספיק.
+המראה.","सिर्फ आप ही इतने करीब हैं।
+उड़ान भरो।","Hanya kamu pilot yang cukup dekat.
+Luncurkan.","คุณคือนักบินคนเดียวที่อยู่ใกล้พอ
+ออกบิน","Bạn là phi công duy nhất ở đủ gần.
+Cất cánh."
+"The pirates aren't attacking.
+They're running.","The pirates aren't attacking.
+They're running.","Los piratas no están atacando.
+Están huyendo.","Os piratas não estão atacando.
+Estão fugindo.","Les pirates n'attaquent pas.
+Ils fuient.","Die Piraten greifen nicht an.
+Sie fliehen.","I pirati non stanno attaccando.
+Stanno scappando.","Пираты не нападают.
+Они бегут.","Korsanlar saldırmıyor.
+Kaçıyorlar.","Piraci nie atakują.
+Oni uciekają.","De piraten vallen niet aan.
+Ze vluchten.","海賊は攻撃していない。
+逃げているのだ。","해적들은 공격하는 게 아니다.
+도망치는 것이다.","海盗不是在进攻。
+他们在逃命。","海盜不是在進攻。
+他們在逃命。","القراصنة لا يهاجمون.
+إنهم يهربون.","הפיראטים לא תוקפים.
+הם בורחים.","समुद्री डाकू हमला नहीं कर रहे।
+वे भाग रहे हैं।","Para bajak laut tidak menyerang.
+Mereka melarikan diri.","โจรสลัดไม่ได้โจมตี
+พวกมันกำลังหนี","Bọn hải tặc không tấn công.
+Chúng đang bỏ chạy."
+"One pilot transmits a final word
+before her ship cracks apart:","One pilot transmits a final word
+before her ship cracks apart:","Una piloto transmite una última palabra
+antes de que su nave se parta:","Uma piloto transmite uma última palavra
+antes de sua nave se partir:","Une pilote transmet un dernier mot
+avant que son vaisseau ne se brise :","Eine Pilotin funkt ein letztes Wort,
+bevor ihr Schiff zerbricht:","Una pilota trasmette un'ultima parola
+prima che la sua nave vada in pezzi:","Пилот передаёт последнее слово,
+прежде чем её корабль разваливается:","Bir pilot, gemisi parçalanmadan önce
+son bir kelime gönderiyor:","Jedna pilotka nadaje ostatnie słowo,
+zanim jej statek pęka:","Eén piloot zendt een laatste woord
+voordat haar schip uiteenvalt:","一人のパイロットが最後の言葉を送る
+機体が砕け散る直前に:","한 파일럿이 마지막 말을 보낸다
+기체가 부서지기 직전에:","一名飞行员发出最后一句话，
+就在她的战机碎裂之前：","一名飛行員送出最後一句話，
+就在她的戰機碎裂之前：","طيارة واحدة تبث كلمة أخيرة
+قبل أن تتحطم سفينتها:","טייסת אחת משדרת מילה אחרונה
+לפני שהספינה שלה מתפרקת:","एक पायलट आखिरी शब्द भेजती है
+इससे पहले कि उसका शिप टूट जाए:","Seorang pilot mengirim kata terakhir
+sebelum kapalnya hancur:","นักบินหญิงคนหนึ่งส่งคำสุดท้าย
+ก่อนยานของเธอจะแตกสลาย:","Một phi công gửi lời cuối cùng
+trước khi tàu cô ấy vỡ tan:"
+It's awake.,It's awake.,Está despierto.,Está acordado.,Il est réveillé.,Es ist wach.,È sveglio.,Оно проснулось.,Uyandı.,To się obudziło.,Het is wakker.,目覚めた。,깨어났어.,它醒了。,它醒了。,لقد استيقظ.,זה התעורר.,वह जाग गया है।,Ia sudah bangun.,มันตื่นแล้ว,Nó đã thức dậy.
+"The colony isn't dead.
+It's been waiting.","The colony isn't dead.
+It's been waiting.","La colonia no está muerta.
+Ha estado esperando.","A colônia não está morta.
+Ela estava esperando.","La colonie n'est pas morte.
+Elle attendait.","Die Kolonie ist nicht tot.
+Sie hat gewartet.","La colonia non è morta.
+Stava aspettando.","Колония не мертва.
+Она ждала.","Koloni ölü değil.
+Bekliyordu.","Kolonia nie jest martwa.
+Ona czekała.","De kolonie is niet dood.
+Ze heeft gewacht.","コロニーは死んでいない。
+待っていたのだ。","식민지는 죽지 않았다.
+기다리고 있었다.","殖民地没有死。
+它一直在等待。","殖民地沒有死。
+它一直在等待。","المستعمرة لم تمت.
+كانت تنتظر.","המושבה לא מתה.
+היא חיכתה.","कॉलोनी मरी नहीं है।
+वह इंतज़ार कर रही थी।","Koloni itu tidak mati.
+Ia sedang menunggu.","อาณานิคมยังไม่ตาย
+มันรอคอยอยู่","Thuộc địa chưa chết.
+Nó vẫn đang chờ."
+"The air smells wrong.
+The walls aren't metal anymore.","The air smells wrong.
+The walls aren't metal anymore.","El aire huele raro.
+Las paredes ya no son de metal.","O ar tem um cheiro estranho.
+As paredes não são mais de metal.","L'air a une odeur étrange.
+Les murs ne sont plus en métal.","Die Luft riecht falsch.
+Die Wände sind kein Metall mehr.","L'aria ha un odore strano.
+Le pareti non sono più di metallo.","Воздух пахнет не так.
+Стены больше не из металла.","Havanın kokusu tuhaf.
+Duvarlar artık metal değil.","Powietrze pachnie dziwnie.
+Ściany nie są już z metalu.","De lucht ruikt verkeerd.
+De muren zijn geen metaal meer.","空気の匂いがおかしい。
+壁はもう金属ではない。","공기 냄새가 이상하다.
+벽은 더 이상 금속이 아니다.","空气的味道不对。
+墙壁已不再是金属。","空氣的味道不對。
+牆壁已不再是金屬。","رائحة الهواء غريبة.
+الجدران لم تعد معدنية.","האוויר מריח לא נכון.
+הקירות כבר לא ממתכת.","हवा की गंध अजीब है।
+दीवारें अब धातु की नहीं रहीं।","Udaranya berbau aneh.
+Dindingnya bukan logam lagi.","อากาศมีกลิ่นผิดปกติ
+ผนังไม่ใช่โลหะอีกต่อไป","Không khí có mùi lạ.
+Các bức tường không còn là kim loại."
+"They were human, once.
+Something rewrote them.","They were human, once.
+Something rewrote them.","Una vez fueron humanos.
+Algo los reescribió.","Já foram humanos.
+Algo os reescreveu.","Ils étaient humains, autrefois.
+Quelque chose les a réécrits.","Sie waren einst Menschen.
+Etwas hat sie umgeschrieben.","Un tempo erano umani.
+Qualcosa li ha riscritti.","Когда-то они были людьми.
+Что-то переписало их.","Bir zamanlar insandılar.
+Bir şey onları yeniden yazdı.","Kiedyś byli ludźmi.
+Coś ich przepisało.","Ze waren ooit mensen.
+Iets heeft ze herschreven.","彼らもかつては人間だった。
+何かが彼らを書き換えた。","그들도 한때는 인간이었다.
+무언가가 그들을 다시 썼다.","他们曾经是人类。
+某种东西改写了他们。","他們曾經是人類。
+某種東西改寫了他們。","كانوا بشرًا ذات يوم.
+شيء ما أعاد كتابتهم.","פעם הם היו בני אדם.
+משהו כתב אותם מחדש.","वे कभी इंसान थे।
+किसी चीज़ ने उन्हें बदल डाला।","Dulu mereka manusia.
+Sesuatu menulis ulang mereka.","ครั้งหนึ่งพวกเขาเคยเป็นมนุษย์
+บางสิ่งเขียนพวกเขาขึ้นใหม่","Họ từng là con người.
+Thứ gì đó đã viết lại họ."
+"The swarm wasn't attacking you.
+It was guarding.","The swarm wasn't attacking you.
+It was guarding.","El enjambre no te atacaba.
+Estaba vigilando.","O enxame não estava te atacando.
+Estava protegendo algo.","L'essaim ne t'attaquait pas.
+Il montait la garde.","Der Schwarm griff dich nicht an.
+Er hat etwas bewacht.","Lo sciame non ti stava attaccando.
+Stava facendo la guardia.","Рой не нападал на тебя.
+Он охранял.","Sürü sana saldırmıyordu.
+Nöbet tutuyordu.","Rój cię nie atakował.
+On strzegł.","De zwerm viel je niet aan.
+Hij stond op wacht.","群れはあなたを攻撃していたのではない。
+守っていたのだ。","무리는 당신을 공격한 게 아니었다.
+지키고 있었다.","虫群并不是在攻击你。
+而是在守护。","蟲群並不是在攻擊你。
+而是在守護。","السرب لم يكن يهاجمك.
+كان يحرس.","הנחיל לא תקף אותך.
+הוא שמר.","झुंड आप पर हमला नहीं कर रहा था।
+वह पहरा दे रहा था।","Kawanan itu tidak menyerangmu.
+Ia sedang berjaga.","ฝูงนั้นไม่ได้โจมตีคุณ
+มันกำลังเฝ้าบางอย่าง","Bầy đàn không tấn công bạn.
+Nó đang canh giữ."
+"The firewall is falling.
+You helped it fall.","The firewall is falling.
+You helped it fall.","El cortafuegos está cayendo.
+Tú lo ayudaste a caer.","O firewall está caindo.
+Você ajudou a derrubá-lo.","Le pare-feu s'effondre.
+Tu l'as aidé à tomber.","Die Firewall fällt.
+Du hast ihr dabei geholfen.","Il firewall sta cedendo.
+Tu l'hai aiutato a cadere.","Файрвол рушится.
+И ты помог ему рухнуть.","Güvenlik duvarı çöküyor.
+Çökmesine sen yardım ettin.","Zapora upada.
+Ty pomogłeś jej upaść.","De firewall valt.
+Jij hebt hem helpen vallen.","防壁が崩れていく。
+あなたがそれを崩した。","방화벽이 무너진다.
+당신이 무너뜨렸다.","防火墙正在崩塌。
+是你让它崩塌的。","防火牆正在崩塌。
+是你讓它崩塌的。","جدار الحماية ينهار.
+وأنت ساعدته على الانهيار.","חומת האש קורסת.
+עזרת לה לקרוס.","फ़ायरवॉल गिर रही है।
+आपने उसे गिराने में मदद की।","Firewall mulai runtuh.
+Kamu membantunya runtuh.","ไฟร์วอลล์กำลังพังทลาย
+คุณช่วยให้มันพัง","Tường lửa đang sụp đổ.
+Bạn đã giúp nó sụp đổ."
+The weapon was buried for a reason.,The weapon was buried for a reason.,El arma estaba enterrada por una razón.,A arma estava enterrada por um motivo.,L'arme était enterrée pour une bonne raison.,Die Waffe war nicht ohne Grund begraben.,L'arma era sepolta per un motivo.,Это оружие похоронили не просто так.,Silah boşuna gömülmemişti.,Ta broń nie bez powodu została pogrzebana.,Het wapen was niet voor niets begraven.,その兵器が埋められたのには理由がある。,그 무기가 묻힌 데는 이유가 있었다.,那件武器被埋藏，是有原因的。,那件武器被埋藏，是有原因的。,دُفن السلاح لسبب وجيه.,הנשק נקבר מסיבה טובה.,वह हथियार किसी वजह से दफ़नाया गया था।,Senjata itu dikubur karena suatu alasan.,อาวุธนั้นถูกฝังไว้ด้วยเหตุผล,Vũ khí ấy bị chôn vùi là có lý do.
+"Inside the heart.
+Ancient. Listening.","Inside the heart.
+Ancient. Listening.","Dentro del corazón.
+Antiguo. Escuchando.","Dentro do coração.
+Antigo. Ouvindo.","Au cœur de tout.
+Ancien. À l'écoute.","Im Inneren des Herzens.
+Uralt. Lauschend.","Dentro il cuore.
+Antico. In ascolto.","Внутри сердца.
+Древнее. Слушает.","Kalbin içinde.
+Kadim. Dinliyor.","Wewnątrz serca.
+Pradawne. Nasłuchuje.","In het hart.
+Oeroud. Luisterend.","心臓の内部。
+太古の存在が、耳を澄ましている。","심장의 내부.
+태고의 존재가, 귀 기울인다.","在心脏内部。
+古老之物，正在聆听。","在心臟內部。
+古老之物，正在聆聽。","داخل القلب.
+قديم. يُصغي.","בתוך הלב.
+עתיק. מקשיב.","दिल के अंदर।
+प्राचीन। सुनता हुआ।","Di dalam jantung.
+Kuno. Mendengarkan.","ภายในหัวใจ
+โบราณ กำลังฟังอยู่","Bên trong trái tim.
+Cổ xưa. Đang lắng nghe."
+"It knows your name.
+It was built from hers.","It knows your name.
+It was built from hers.","Sabe tu nombre.
+Fue creado a partir del suyo.","Ele sabe seu nome.
+Foi criado a partir do dela.","Il connaît ton nom.
+Il a été bâti à partir du sien.","Es kennt deinen Namen.
+Es wurde aus ihrem gebaut.","Conosce il tuo nome.
+È stato creato dal suo.","Оно знает твоё имя.
+Оно создано из её имени.","Adını biliyor.
+Onunkinden yapıldı.","Zna twoje imię.
+Zbudowano je z jej imienia.","Het kent je naam.
+Het is gebouwd uit de hare.","それはあなたの名前を知っている。
+彼女から造られたのだから。","그것은 당신의 이름을 안다.
+그녀로부터 만들어졌으니까.","它知道你的名字。
+它是用她造出来的。","它知道你的名字。
+它是用她造出來的。","إنه يعرف اسمك.
+لقد صُنع من اسمها.","הוא יודע את שמך.
+הוא נבנה משלה.","वह आपका नाम जानता है।
+उसे उसी से बनाया गया था।","Ia tahu namamu.
+Ia dibuat dari dirinya.","มันรู้จักชื่อของคุณ
+มันถูกสร้างจากชื่อของเธอ","Nó biết tên bạn.
+Nó được tạo ra từ cô ấy."
+"""If you're reading this, kill it.
+I'm sorry.""","""If you're reading this, kill it.
+I'm sorry.""","""Si estás leyendo esto, destrúyelo.
+Lo siento.""","""Se você está lendo isto, destrua-o.
+Sinto muito.""","""Si tu lis ceci, détruis-le.
+Pardon.""","""Wenn du das liest, töte es.
+Es tut mir leid.""","""Se stai leggendo questo, distruggilo.
+Mi dispiace.""","""Если ты это читаешь, убей его.
+Прости.""","""Bunu okuyorsan, onu öldür.
+Üzgünüm.""","""Jeśli to czytasz, zniszcz to.
+Przepraszam.""","""Als je dit leest, vernietig het.
+Het spijt me.""","「これを読んでいるなら、それを壊して。
+ごめんなさい。」","""이걸 읽고 있다면, 그걸 죽여.
+미안해.""","“如果你在读这段话，就消灭它。
+对不起。”","「如果你在讀這段話，就消滅它。
+對不起。」","""إن كنت تقرأ هذا، فاقتله.
+أنا آسفة.""","""אם אתה קורא את זה, תהרוג אותו.
+אני מצטערת.""","""अगर आप यह पढ़ रहे हैं, तो उसे मार दीजिए।
+मुझे माफ़ करना।""","""Kalau kamu membaca ini, bunuh ia.
+Maafkan aku.""","""ถ้าคุณกำลังอ่านสิ่งนี้ จงฆ่ามันซะ
+ฉันขอโทษ""","""Nếu bạn đọc được điều này, hãy giết nó.
+Tôi xin lỗi."""
+"The heart is empty.
+It was never asleep.","The heart is empty.
+It was never asleep.","El corazón está vacío.
+Nunca estuvo dormido.","O coração está vazio.
+Ele nunca esteve dormindo.","Le cœur est vide.
+Il n'a jamais dormi.","Das Herz ist leer.
+Es hat nie geschlafen.","Il cuore è vuoto.
+Non ha mai dormito.","Сердце пусто.
+Оно никогда не спало.","Kalp boş.
+Hiç uyumamıştı.","Serce jest puste.
+Ono nigdy nie spało.","Het hart is leeg.
+Het heeft nooit geslapen.","心臓は空っぽだ。
+眠ってなどいなかった。","심장은 비어 있다.
+잠든 적이 없었다.","心脏是空的。
+它从未沉睡。","心臟是空的。
+它從未沉睡。","القلب فارغ.
+لم يكن نائمًا قط.","הלב ריק.
+הוא מעולם לא ישן.","दिल खाली है।
+वह कभी सोया ही नहीं था।","Jantung itu kosong.
+Ia tak pernah tertidur.","หัวใจว่างเปล่า
+มันไม่เคยหลับเลย","Trái tim trống rỗng.
+Nó chưa từng ngủ."
+"It climbed out while you fought.
+Trailing the dead behind it.","It climbed out while you fought.
+Trailing the dead behind it.","Salió mientras luchabas.
+Arrastrando a los muertos tras de sí.","Ele saiu enquanto você lutava.
+Arrastando os mortos atrás de si.","Il est sorti pendant que tu te battais.
+Traînant les morts derrière lui.","Es kroch hinaus, während du gekämpft hast.
+Die Toten zog es hinter sich her.","È uscito mentre combattevi.
+Trascinando i morti dietro di sé.","Оно выбралось, пока ты сражался.
+Волоча за собой мёртвых.","Sen savaşırken dışarı tırmandı.
+Arkasında ölüleri sürükleyerek.","Wypełzło, gdy ty walczyłeś.
+Ciągnąc za sobą umarłych.","Het klom naar buiten terwijl jij vocht.
+Met de doden in zijn kielzog.","あなたが戦う間に這い出した。
+死者を引き連れて。","당신이 싸우는 동안 기어 나왔다.
+죽은 자들을 끌고서.","你战斗时，它爬了出来。
+身后拖着亡者。","你戰鬥時，它爬了出來。
+身後拖著亡者。","تسلّق إلى الخارج بينما كنت تقاتل.
+يجرّ الموتى خلفه.","הוא טיפס החוצה בזמן שנלחמת.
+וגרר את המתים אחריו.","आप लड़ रहे थे, तब वह बाहर निकल आया।
+पीछे मुर्दों को घसीटते हुए।","Ia merangkak keluar saat kamu bertarung.
+Menyeret yang mati di belakangnya.","มันปีนออกมาขณะที่คุณต่อสู้
+ลากซากศพตามหลังมา","Nó trèo ra khi bạn chiến đấu.
+Kéo theo những kẻ đã chết."
+"Past the last beacon there is no map.
+Follow it anyway.","Past the last beacon there is no map.
+Follow it anyway.","Tras la última baliza no hay mapa.
+Síguelo de todos modos.","Depois do último farol não há mapa.
+Siga-o mesmo assim.","Après la dernière balise, plus de carte.
+Suis-le quand même.","Hinter dem letzten Leuchtfeuer gibt es keine Karte.
+Folge ihm trotzdem.","Oltre l'ultimo faro non c'è mappa.
+Seguilo comunque.","За последним маяком карты нет.
+Всё равно лети за ним.","Son işaretçinin ötesinde harita yok.
+Yine de izle.","Za ostatnią latarnią nie ma mapy.
+Leć za nim mimo to.","Voorbij het laatste baken is er geen kaart.
+Volg het toch.","最後のビーコンの先に地図はない。
+それでも追え。","마지막 비컨 너머엔 지도가 없다.
+그래도 따라가라.","越过最后的信标，就没有地图了。
+但还是跟上去。","越過最後的信標，就沒有地圖了。
+但還是跟上去。","بعد آخر منارة لا توجد خريطة.
+اتبعه على أي حال.","מעבר למשואה האחרונה אין מפה.
+עקוב אחריו בכל זאת.","आखिरी बीकन के आगे कोई नक्शा नहीं।
+फिर भी उसके पीछे जाओ।","Lewat suar terakhir tak ada peta.
+Ikuti saja.","เลยประภาคารสุดท้ายไปไม่มีแผนที่
+ตามมันไปอยู่ดี","Qua ngọn hải đăng cuối không còn bản đồ.
+Cứ đi theo nó."
+"It falls.
+The stars go quiet.","It falls.
+The stars go quiet.","Cae.
+Las estrellas se quedan en silencio.","Ele cai.
+As estrelas se calam.","Il tombe.
+Les étoiles se taisent.","Es fällt.
+Die Sterne verstummen.","Cade.
+Le stelle tacciono.","Оно падает.
+Звёзды затихают.","Düşüyor.
+Yıldızlar susuyor.","Upada.
+Gwiazdy milkną.","Het valt.
+De sterren worden stil.","それは墜ちる。
+星々が静まる。","그것이 추락한다.
+별들이 고요해진다.","它坠落了。
+群星归于寂静。","它墜落了。
+群星歸於寂靜。","إنه يسقط.
+وتصمت النجوم.","הוא נופל.
+הכוכבים משתתקים.","वह गिरता है।
+तारे शांत हो जाते हैं।","Ia jatuh.
+Bintang-bintang terdiam.","มันร่วงลง
+ดวงดาวเงียบสงัด","Nó gục ngã.
+Các vì sao lặng im."
+"You turn for home.
+The signal is gone.","You turn for home.
+The signal is gone.","Pones rumbo a casa.
+La señal ha desaparecido.","Você volta para casa.
+O sinal sumiu.","Tu mets le cap sur la maison.
+Le signal a disparu.","Du nimmst Kurs auf die Heimat.
+Das Signal ist fort.","Fai rotta verso casa.
+Il segnale è sparito.","Ты берёшь курс домой.
+Сигнал исчез.","Eve dönüyorsun.
+Sinyal kayboldu.","Zawracasz do domu.
+Sygnał zniknął.","Je keert terug naar huis.
+Het signaal is weg.","あなたは帰路につく。
+信号は消えた。","당신은 귀환한다.
+신호는 사라졌다.","你调头返航。
+信号消失了。","你調頭返航。
+訊號消失了。","تستدير عائدًا إلى الوطن.
+اختفت الإشارة.","אתה פונה הביתה.
+האות נעלם.","आप घर की ओर मुड़ते हैं।
+सिग्नल गायब है।","Kamu berbalik pulang.
+Sinyal itu hilang.","คุณหันหัวยานกลับบ้าน
+สัญญาณหายไปแล้ว","Bạn quay về nhà.
+Tín hiệu đã biến mất."
+"And then, from deeper out...","And then, from deeper out...","Y entonces, desde más lejos...","E então, de mais longe...","Et puis, de plus loin encore...","Und dann, von weiter draußen...","E poi, da più lontano...","А затем, из глубины...","Ve sonra, daha derinlerden...","A potem, z głębi kosmosu...","En dan, van verder weg...",そして、さらに深い宇宙から...,"그리고, 더 깊은 곳에서...",然后，从更深处传来……,然後，從更深處傳來……,ثم، من أعماق أبعد...,"ואז, מעמוק יותר בחלל...","और फिर, और गहराई से...","Lalu, dari tempat yang lebih jauh...",แล้วจากที่ที่ลึกกว่านั้น...,"Và rồi, từ nơi xa hơn..."

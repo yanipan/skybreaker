@@ -1,0 +1,49 @@
+x%d %s	Combo callout: kill count + word
+NICE!	Combo callout word, tier 1
+SWEET!	Combo callout word, tier 1
+BOOM!	Combo callout word, tier 1
+GREAT!	Combo callout word, tier 2
+ON FIRE!	Combo callout word, tier 2
+SMASH!	Combo callout word, tier 2
+AWESOME!	Combo callout word, tier 3
+WILD!	Combo callout word, tier 3
+SAVAGE!	Combo callout word, tier 3
+UNSTOPPABLE!	Combo callout word, top tier
+RAMPAGE!	Combo callout word, top tier
+LEGEND!	Combo callout word, top tier
+DESTROYED!	Floating word when a boss dies
+POWER UP!	Pickup collected: weapon power up
+REPAIR	Pickup collected: hull partly repaired
+FULL REPAIR!	Pickup collected: hull fully repaired
++1 TORPEDO	Pickup collected: one extra torpedo
+1UP!	Pickup collected: extra life, SHORT
+WINGMAN!	Pickup collected: companion ship joins
+SHELL CRACKED!	Boss banner: armour shell destroyed
+BREAK THE SHELL!	Boss banner: shoot the armour plates
+ENRAGED!	Boss banner: boss gets angrier (phase)
+ESCORTS INCOMING!	Boss banner: boss calls helper enemies
+%s  ·  SHELL %d	Boss bar label: name + plates left
+Boss	Fallback boss name on health bar
+HORNET QUEEN	Boss name on health bar
+IRON TORTOISE	Boss name on health bar
+HIVE MOTHER	Boss name on health bar
+CRYSTAL PRISM	Boss name on health bar
+VOID REAPER	Boss name on health bar
+THE SKYBREAKER	Final boss name (game title pun)
+NULL ARCHON	Boss name on health bar
+THE HERALD	Boss name on health bar
+RED ALERT	Hazard alert headline, SHORT
+MEGA ASTEROID INBOUND	Hazard alert: giant asteroid coming
+METEOR FIELD AHEAD	Hazard alert: meteor shower coming
+TORP	Torpedo button label, SHORT (4 chars)
+BOOM	Torpedo button while firing, SHORT
+TAP!	Torpedo button prompt, SHORT
+x%d	Torpedo count on button, SHORT
+L%d	Weapon level under letter, SHORT
+P	Weapon letter: Phaser, ONE character
+B	Weapon letter: Beam, ONE character
+M	Weapon letter: Missile, ONE character
+DEEP SPACE CALL SIGN	Loading screen tagline under title
+loading	Loading screen word, dots follow
+presents	Splash: studio presents the game
+SKIP  >>	Cutscene skip button, SHORT

@@ -92,6 +92,11 @@ func save_game() -> void:
 		"high_score": GameState.high_score,
 		# --- Story / cutscene state ---
 		"intro_seen": GameState.intro_seen,
+		"won_once": GameState.won_once,
+		"run_deaths": GameState.run_deaths,
+		"sector_deaths": GameState.sector_deaths,
+		"run_secs": GameState.run_secs,
+		"beam_gift_given": GameState.beam_gift_given,
 		# --- Carry slot (persists between sectors) ---
 		"carry_active": GameState.carry_active,
 		"carry_hp": GameState.carry_hp,
@@ -197,6 +202,11 @@ func _apply_save_data() -> void:
 	GameState.high_score = int(_save_data.get("high_score", 0))
 	# --- Story ---
 	GameState.intro_seen = bool(_save_data.get("intro_seen", false))
+	GameState.won_once = bool(_save_data.get("won_once", false))
+	GameState.run_deaths = int(_save_data.get("run_deaths", 0))
+	GameState.sector_deaths = int(_save_data.get("sector_deaths", 0))
+	GameState.run_secs = float(_save_data.get("run_secs", 0.0))
+	GameState.beam_gift_given = bool(_save_data.get("beam_gift_given", false))
 	# --- Carry slot ---
 	GameState.carry_active = bool(_save_data.get("carry_active", false))
 	GameState.carry_hp = int(_save_data.get("carry_hp", 0))

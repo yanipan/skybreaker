@@ -61,7 +61,7 @@ func _partner_name() -> String:
 		for p in main._partners.values():
 			if is_instance_valid(p) and str(p.pilot_name) != "":
 				return str(p.pilot_name)
-	return "PARTNER"
+	return tr("PARTNER")
 
 
 func _player() -> Node:
@@ -85,7 +85,7 @@ func _on_opened(base_id: int, docker: int) -> void:
 		sb.net_shop_opened()
 	_build_strip()
 	if docker != Net.my_peer:
-		_last_buy = "%s docked at the starbase" % _partner_name()
+		_last_buy = tr("%s docked at the starbase") % _partner_name()
 	if _player() == null:
 		# No ship to shop for (down): nothing to buy, do not hold the partner up.
 		_leave()
@@ -104,7 +104,7 @@ func _on_state(peer: int, ready: bool) -> void:
 func _on_bought(peer: int, item: String) -> void:
 	if peer == Net.my_peer:
 		return
-	_last_buy = "%s bought %s" % [_partner_name(), str(ITEM_NAMES.get(item, item)).to_upper().replace("_", " ")]
+	_last_buy = tr("%s bought %s") % [_partner_name(), str(ITEM_NAMES.get(item, item)).to_upper().replace("_", " ")]
 	_refresh_text()
 
 
@@ -220,7 +220,7 @@ func _build_wait() -> void:
 	if _player() != null:
 		var b := Button.new()
 		b.name = "BackToShop"
-		b.text = "BACK TO SHOP"
+		b.text = tr("BACK TO SHOP")
 		b.add_theme_font_override("font", Fonts.HEADLINE)
 		b.add_theme_font_size_override("font_size", 28)
 		b.size = Vector2(360, 84)
@@ -234,8 +234,8 @@ func _refresh_text() -> void:
 	var who: String = _partner_name()
 	var clock: String = "   %d" % int(ceil(_timer_left)) if _timer_left >= 0.0 else ""
 	if _strip_label != null and is_instance_valid(_strip_label):
-		var state: String = "%s: READY" % who if partner_ready else "%s: SHOPPING" % who
+		var state: String = tr("%s: READY") % who if partner_ready else tr("%s: SHOPPING") % who
 		var extra: String = ("\n" + _last_buy) if _last_buy != "" else ""
 		_strip_label.text = state + clock + extra
 	if _wait_label != null and is_instance_valid(_wait_label):
-		_wait_label.text = ("GET READY..." if partner_ready else "WAITING FOR %s..." % who) + clock
+		_wait_label.text = (tr("GET READY...") if partner_ready else tr("WAITING FOR %s...") % who) + clock

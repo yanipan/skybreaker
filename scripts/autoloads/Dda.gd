@@ -2,7 +2,7 @@ extends Node
 ## Adaptive difficulty (20/11): a small, invisible nudge between waves.
 ##
 ## Watches how the run is going in windows of a few waves and moves one level
-## at a time between -3 (easier) and +3 (harder). The player is never told.
+## at a time between -3 (easier) and +5 (harder). The player is never told.
 ##
 ## Deliberately mild. At the extremes enemies hit 12% softer or harder, fire
 ## 9% slower or faster, and drop repairs 60% more or less often. Nothing that
@@ -16,7 +16,8 @@ extends Node
 ## Not saved: a run continued after the app restarts begins again at level 0.
 
 const LEVEL_MIN: int = -3
-const LEVEL_MAX: int = 3
+## 22/11: +5 (was +3). A strong player sat at +3 from sector 3 to the end.
+const LEVEL_MAX: int = 5
 ## How many waves make one judgement. A wave comes every 3.5 to 4.5 s, so a
 ## window is roughly 20 s: slow enough that the game never feels twitchy.
 const WAVES_PER_WINDOW: int = 5
@@ -38,6 +39,10 @@ const CLEAN_WINDOWS_TO_STEP_UP: int = 2
 var level: int = 0
 var _waves_in_window: int = 0
 var _hull_lost_in_window: int = 0
+## 22/11 audit: shields hid every hit, so a shielded player looked "clean" and
+## climbed to the top in minutes. A window with more than one pip lost is not clean.
+var _shield_lost_in_window: int = 0
+const CLEAN_MAX_SHIELD_LOSS: int = 1
 var _clean_streak: int = 0
 
 
@@ -66,9 +71,14 @@ func fire_interval_mul() -> float:
 	return 1.0 - FIRE_INTERVAL_STEP * float(effective_level())
 
 
-## Multiplier on an enemy's repair drop chance (1.6 .. 0.4). Read at spawn.
+## Multiplier on an enemy's repair drop chance (1.6 .. 0.2). Read at spawn.
 func health_drop_mul() -> float:
-	return 1.0 - HEALTH_DROP_STEP * float(effective_level())
+	var m: float = maxf(0.2, 1.0 - HEALTH_DROP_STEP * float(effective_level()))
+	# 22/11 audit: never starve a hurt ship of repairs (below half hull = x1.0 at least).
+	var p: Node = get_tree().get_first_node_in_group(&"player") if is_inside_tree() else null
+	if p != null and "hp" in p and "max_hp" in p and float(p.hp) < float(p.max_hp) * 0.5:
+		m = maxf(m, 1.0)
+	return m
 
 
 ## A new run starts level, with a fresh window.
@@ -81,6 +91,12 @@ func reset_run() -> void:
 func _reset_window() -> void:
 	_waves_in_window = 0
 	_hull_lost_in_window = 0
+	_shield_lost_in_window = 0
+
+
+## Player.gd reports every shield pip a hit cost.
+func note_shield_loss(pips: int) -> void:
+	_shield_lost_in_window += maxi(0, pips)
 
 
 ## Player.gd reports every hit that got through to the hull.
@@ -133,7 +149,10 @@ func on_wave_spawned() -> void:
 	if player != null and is_instance_valid(player) and "hp" in player and "max_hp" in player:
 		hp = int(player.hp)
 		max_hp = int(player.max_hp)
-		apply_verdict(judge(_hull_lost_in_window, hp, max_hp))
+		var v: int = judge(_hull_lost_in_window, hp, max_hp)
+		if v > 0 and _shield_lost_in_window > CLEAN_MAX_SHIELD_LOSS:
+			v = 0
+		apply_verdict(v)
 	_reset_window()
 
 

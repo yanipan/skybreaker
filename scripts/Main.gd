@@ -49,6 +49,12 @@ var _level_data: Dictionary = {}
 var _level_banner: Label
 var _banner_time_left: float = 0.0
 var _level_transitioning: bool = false
+## Finale: the boss is dead, the ending is waiting FINALE_HOLD_SECS (22/11).
+var _finale_hold: bool = false
+const FINALE_HOLD_SECS: float = 2.8
+## Game over card: sector reached and money kept (set at the wipe).
+var _go_sector: int = 1
+var _go_kept: int = 0
 # Warp transition — when a level completes we ramp the starfield's warp_factor
 # from 0 → 1 and fly the player off the top of the screen for ~1.6s before
 # reloading the scene. Way cooler than just snapping to the new sector.
@@ -261,7 +267,7 @@ func _coop_go_down() -> void:
 	_refresh_hud()
 	var l := Label.new()
 	l.name = "CoopDownLabel"
-	l.text = "SHIP DOWN"
+	l.text = tr("SHIP DOWN")
 	l.add_theme_font_override("font", Fonts.HEADLINE)
 	l.add_theme_font_size_override("font_size", 64)
 	l.add_theme_color_override("font_color", Color(1.0, 0.30, 0.25))
@@ -274,7 +280,7 @@ func _coop_go_down() -> void:
 	add_child(l)
 	var s2 := Label.new()
 	s2.name = "CoopDownHint"
-	s2.text = "YOUR PARTNER CAN RESCUE YOU\nYOU RETURN IN THE NEXT SECTOR"
+	s2.text = tr("YOUR PARTNER CAN RESCUE YOU\nYOU RETURN IN THE NEXT SECTOR")
 	s2.add_theme_font_size_override("font_size", 26)
 	s2.add_theme_color_override("font_color", Color(1.0, 0.85, 0.40))
 	s2.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -358,7 +364,7 @@ func _coop_notice(node_name: String, text: String, y_frac: float) -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.z_index = 4000
 		add_child(l)
-	l.text = text
+	l.text = tr(text)
 
 
 ## Co-op is over for this phone: say why and show both pilots' scores, then
@@ -388,11 +394,11 @@ func _coop_end(text: String) -> void:
 	box.size = Vector2(_viewport_size.x * 0.86, _viewport_size.y * 0.5)
 	box.add_theme_constant_override("separation", 14)
 	layer.add_child(box)
-	box.add_child(_coop_result_label(text, 58, Color(0.65, 0.95, 1.0), true))
+	box.add_child(_coop_result_label(tr(text), 58, Color(0.65, 0.95, 1.0), true))
 	var res: Dictionary = Net.client.last_result if Net.client != null and is_instance_valid(Net.client) else {}
 	var players: Array = res.get("players", [])
 	if not players.is_empty():
-		box.add_child(_coop_result_label("SECTOR %d REACHED" % int(res.get("sector", GameState.current_level)), 28, Color(0.78, 0.80, 0.92), false))
+		box.add_child(_coop_result_label(tr("SECTOR %d REACHED") % int(res.get("sector", GameState.current_level)), 28, Color(0.78, 0.80, 0.92), false))
 		var rows: Array = players.duplicate()
 		rows.sort_custom(func(a, b) -> bool: return int(a[2]) > int(b[2]))
 		var total: int = 0
@@ -401,13 +407,13 @@ func _coop_end(text: String) -> void:
 			var mine: bool = int(r[0]) == Net.my_peer
 			# My own score is the one on my HUD (the server's copy can be a moment old).
 			var sc: int = GameState.run_score if mine else int(r[2])
-			var nm: String = str(r[1]) if str(r[1]) != "" else "PILOT"
-			box.add_child(_coop_result_label("%s   %s%s" % [nm, _coop_fmt(sc), "   (YOU)" if mine else ""], 36,
+			var nm: String = str(r[1]) if str(r[1]) != "" else tr("PILOT")
+			box.add_child(_coop_result_label((tr("%s   %s   (YOU)") if mine else "%s   %s") % [nm, _coop_fmt(sc)], 36,
 					Color(1.0, 0.85, 0.40) if mine else Color(1, 1, 1), true))
-		box.add_child(_coop_result_label("TEAM   %s" % _coop_fmt(total), 30, Color(0.55, 1.0, 0.65), true))
+		box.add_child(_coop_result_label(tr("TEAM   %s") % _coop_fmt(total), 30, Color(0.55, 1.0, 0.65), true))
 	var b := Button.new()
 	b.name = "Continue"
-	b.text = "CONTINUE"
+	b.text = tr("CONTINUE")
 	b.add_theme_font_override("font", Fonts.HEADLINE)
 	b.add_theme_font_size_override("font_size", 32)
 	b.custom_minimum_size = Vector2(_viewport_size.x * 0.86, 88)
@@ -485,6 +491,8 @@ func _process(delta: float) -> void:
 		var ticks: int = int(_survival_accumulator)
 		_survival_accumulator -= ticks
 		GameState.add_score(ticks * SURVIVAL_SCORE_PER_SECOND)
+	if not _coop and not _cutscene_active and not _game_over:
+		GameState.run_secs += delta
 	_update_shake(delta)
 	_update_level_banner(delta)
 	_update_warp(delta)
@@ -676,7 +684,7 @@ func _spawn_hud() -> void:
 		ch.add_theme_color_override("font_color", Color(0.55, 1.0, 0.65))
 		ch.add_theme_color_override("font_outline_color", Color.BLACK)
 		ch.add_theme_constant_override("outline_size", 3)
-		ch.text = "BEAT %s  %d" % [GameState.challenge_name, GameState.challenge_target]
+		ch.text = tr("BEAT %s  %d") % [GameState.challenge_name, GameState.challenge_target]
 		add_child(ch)
 
 	# Lives — under money on the left, hearts read instantly across the HUD.
@@ -707,12 +715,12 @@ func _refresh_hud() -> void:
 	if _money_label != null:
 		_money_label.text = "$%d" % GameState.money
 	if _score_label != null:
-		_score_label.text = "SCORE %d" % GameState.run_score
+		_score_label.text = tr("SCORE %d") % GameState.run_score
 	if _high_score_label != null:
 		# Show the higher of saved best vs the current run, so a new record
 		# updates live as the player passes their previous best.
 		var best: int = max(GameState.high_score, GameState.run_score)
-		_high_score_label.text = "BEST %d" % best
+		_high_score_label.text = tr("BEST %d") % best
 	# One heart per remaining life — caps at MAX_LIVES, none on GAME OVER.
 	var shown_lives: int = clamp(0 if _game_over else GameState.lives, 0, GameState.MAX_LIVES)
 	for i in _lives_hearts.size():
@@ -772,7 +780,7 @@ func _on_physics_unrecovered() -> void:
 func _spawn_level_banner() -> void:
 	# Big centered "Sector N: Name" title that fades out after a couple seconds.
 	_level_banner = Label.new()
-	_level_banner.text = String(_level_data.get("name", "Sector"))
+	_level_banner.text = tr(String(_level_data.get("name", "Sector")))
 	_level_banner.add_theme_font_override("font", Fonts.HEADLINE)
 	_level_banner.add_theme_font_size_override("font_size", 56)
 	_level_banner.add_theme_color_override("font_color", Color(1, 1, 1))
@@ -832,7 +840,21 @@ func _check_level_complete() -> void:
 	# story slides → ship flies in and the sector starts (see _ready).
 	var trigger_key: StringName = CutsceneData.TRIGGERS.get(GameState.current_level, &"")
 	if trigger_key == CutsceneData.ENDING_KEY:
-		_begin_cutscene(trigger_key, true)
+		# 22/11 audit (peak-end): the biggest kill of the game got one frame
+		# before the ending cut in. Hold FINALE_HOLD_SECS so the boss death
+		# plays out; the ship cannot be hurt meanwhile.
+		if not _finale_hold:
+			_finale_hold = true
+			_level_transitioning = true
+			for b in get_tree().get_nodes_in_group(&"enemy_bullets"):
+				b.queue_free()
+			var pl := get_tree().get_first_node_in_group(&"player")
+			if pl != null and "_i_frame_timer" in pl:
+				pl._i_frame_timer = FINALE_HOLD_SECS + 1.0
+			if _spawner != null:
+				_spawner.set_process(false)
+			get_tree().create_timer(FINALE_HOLD_SECS, false).timeout.connect(func() -> void:
+				_begin_cutscene(trigger_key, true))
 		return
 	GameState.pending_story_key = trigger_key
 	_begin_warp_transition()
@@ -877,15 +899,30 @@ func _begin_cutscene(key: StringName, then_warp: bool) -> void:
 			_snapshot_and_save()
 		if is_ending:
 			# Ending: wipe the run and bounce to StartScreen. No warp.
+			# The finale never reaches _finish_warp_transition, so the win is
+			# reported here as the last sector_complete (won = true).
+			var fin: Dictionary = Telemetry.snapshot(get_tree().get_first_node_in_group(&"player"))
+			fin["won"] = true
+			Telemetry.track("sector_complete", fin)
+			Telemetry.flush()
+			GameState.won_once = true
 			Online.record_sector(GameState.current_level, _spawner.get_mission_time() if _spawner != null else 0.0)
 			Online.finish_run(true)
+			# 22/11 audits: the win gets its own card, sector 24 counts for
+			# BEST RUN (commit was missing here), and the next run starts with a
+			# veteran bonus instead of the whole bank (that made the replay trivial).
+			var new_best: bool = GameState.run_score > GameState.high_score
+			var card := {"score": GameState.run_score, "best": new_best,
+				"secs": GameState.run_secs, "deaths": GameState.run_deaths}
+			GameState.commit_high_score()
+			GameState.money = GameState.VETERAN_BONUS
 			GameState.has_active_run = false
 			GameState.current_level = 1
 			GameState.lives = GameState.STARTING_LIVES
 			GameState.clear_carry()
 			GameState.clear_respawn()
 			GameState.save_run_state()
-			get_tree().change_scene_to_file("res://scenes/main/StartScreen.tscn")
+			_show_victory(card)
 		elif then_warp:
 			_begin_warp_transition()
 		else:
@@ -921,7 +958,7 @@ func _begin_warp_transition() -> void:
 				n.queue_free()
 	# Big "WARP" headline label
 	_warp_label = Label.new()
-	_warp_label.text = "WARPING TO SECTOR %d" % min(GameState.current_level + 1, GameState.MAX_LEVEL)
+	_warp_label.text = tr("WARPING TO SECTOR %d") % min(GameState.current_level + 1, GameState.MAX_LEVEL)
 	_warp_label.add_theme_font_override("font", Fonts.HEADLINE)
 	_warp_label.add_theme_font_size_override("font_size", 60)
 	_warp_label.add_theme_color_override("font_color", Color(0.65, 0.95, 1.0))
@@ -1004,6 +1041,7 @@ func _finish_warp_transition() -> void:
 	_warp_active = false
 	# Backstop: never carry slow-mo into the next sector.
 	Engine.time_scale = 1.0
+	GameState.sector_deaths = 0
 	GameState.commit_high_score()
 	var player := get_tree().get_first_node_in_group(&"player")
 	Telemetry.track("sector_complete", Telemetry.snapshot(player))
@@ -1127,6 +1165,8 @@ func _on_player_died() -> void:
 		return
 	_death_active = true
 	_death_time_left = DEATH_DURATION
+	GameState.run_deaths += 1
+	GameState.sector_deaths += 1   # boss mercy on the retry (Boss.mercy_cut)
 	# Any mid-level carry snapshot (pause / shop / focus-out) is superseded
 	# by the respawn slot — drop it so its sidekick flag etc. can't leak
 	# into the respawned stage.
@@ -1159,6 +1199,9 @@ func _on_player_died() -> void:
 		var lost: int = GameState.money / 2
 		GameState.money = max(0, GameState.money - lost)
 		print("GAME OVER — lost $%d (50%%)" % lost)
+		# For the game over card (22/11 audit): where you got, what you keep.
+		_go_sector = GameState.current_level
+		_go_kept = GameState.money
 		GameState.has_active_run = false
 		GameState.current_level = 1
 		GameState.lives = GameState.STARTING_LIVES
@@ -1181,7 +1224,7 @@ func _on_player_died() -> void:
 	_shake_duration = DEATH_DURATION
 	# Big centered SHIP DESTROYED label
 	_death_label = Label.new()
-	_death_label.text = "SHIP DESTROYED"
+	_death_label.text = tr("SHIP DESTROYED")
 	_death_label.add_theme_font_override("font", Fonts.HEADLINE)
 	_death_label.add_theme_font_size_override("font_size", 72)
 	_death_label.add_theme_color_override("font_color", Color(1.0, 0.30, 0.25))
@@ -1196,10 +1239,10 @@ func _on_player_died() -> void:
 	# Subtitle — either lives remaining or GAME OVER
 	_death_subtitle = Label.new()
 	if not _game_over:
-		_death_subtitle.text = ("%d LIFE REMAINING" if GameState.lives == 1 else "%d LIVES REMAINING") % GameState.lives
+		_death_subtitle.text = (tr("%d LIFE REMAINING") if GameState.lives == 1 else tr("%d LIVES REMAINING")) % GameState.lives
 		_death_subtitle.add_theme_color_override("font_color", Color(1.0, 0.85, 0.40))
 	else:
-		_death_subtitle.text = "GAME OVER"
+		_death_subtitle.text = tr("GAME OVER")
 		_death_subtitle.add_theme_color_override("font_color", Color(0.85, 0.85, 0.95))
 	_death_subtitle.add_theme_font_size_override("font_size", 38)
 	_death_subtitle.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -1261,7 +1304,7 @@ func _begin_resume_countdown() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	layer.add_child(dim)
 	var ready_lbl := Label.new()
-	ready_lbl.text = "GET READY"
+	ready_lbl.text = tr("GET READY")
 	ready_lbl.add_theme_font_override("font", Fonts.HEADLINE)
 	ready_lbl.add_theme_font_size_override("font_size", 44)
 	ready_lbl.add_theme_color_override("font_color", Color(0.65, 0.95, 1.0))
@@ -1283,7 +1326,7 @@ func _begin_resume_countdown() -> void:
 	num.pivot_offset = num.size * 0.5
 	layer.add_child(num)
 	for step in ["3", "2", "1", "GO!"]:
-		num.text = step
+		num.text = tr(step)
 		num.scale = Vector2(1.5, 1.5)
 		num.modulate.a = 1.0
 		var tw := create_tween()
@@ -1390,7 +1433,7 @@ func _open_pause() -> void:
 	_pause_layer.add_child(dim)
 
 	var title := Label.new()
-	title.text = "PAUSED"
+	title.text = tr("PAUSED")
 	title.add_theme_font_size_override("font_size", 72)
 	title.add_theme_color_override("font_color", Color(0.65, 0.95, 1.0))
 	title.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -1406,18 +1449,18 @@ func _open_pause() -> void:
 	var col_y: float = _viewport_size.y * 0.42
 	var gap: float = 24
 
-	var resume_btn := _make_pause_button("RESUME", btn_w, btn_h, Color(0.55, 1.0, 0.65))
+	var resume_btn := _make_pause_button(tr("RESUME"), btn_w, btn_h, Color(0.55, 1.0, 0.65))
 	resume_btn.position = Vector2(col_x, col_y)
 	resume_btn.pressed.connect(_close_pause)
 	_pause_layer.add_child(resume_btn)
 
-	var menu_btn := _make_pause_button("MAIN MENU", btn_w, btn_h, Color(0.65, 0.95, 1.0))
+	var menu_btn := _make_pause_button(tr("MAIN MENU"), btn_w, btn_h, Color(0.65, 0.95, 1.0))
 	menu_btn.position = Vector2(col_x, col_y + (btn_h + gap))
 	menu_btn.pressed.connect(_on_main_menu)
 	_pause_layer.add_child(menu_btn)
 
 	if GameState.app_can_quit:
-		var quit_btn := _make_pause_button("QUIT", btn_w, btn_h, Color(1.0, 0.55, 0.55))
+		var quit_btn := _make_pause_button(tr("QUIT"), btn_w, btn_h, Color(1.0, 0.55, 0.55))
 		quit_btn.name = "QuitButton"
 		quit_btn.position = Vector2(col_x, col_y + (btn_h + gap) * 2)
 		quit_btn.pressed.connect(_on_quit_app)
@@ -1513,6 +1556,63 @@ func _finish_death_sequence() -> void:
 ## AGAIN starts a fresh run at once, without the trip through the main menu.
 ## The run was already wiped and saved in _on_player_died, so closing the app
 ## here loses nothing.
+## Victory card (22/11): after the ending, a real "you did it" moment with the
+## run's numbers, the veteran bonus and a hint that more is coming. CONTINUE
+## goes to the start screen (where the online result shows as before).
+func _show_victory(card: Dictionary) -> void:
+	get_tree().paused = true
+	var layer := CanvasLayer.new()
+	layer.layer = 120
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.03, 0.08, 0.94)
+	dim.size = _viewport_size
+	layer.add_child(dim)
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.position = Vector2(_viewport_size.x * 0.05, 0)
+	box.size = Vector2(_viewport_size.x * 0.90, _viewport_size.y)
+	box.add_theme_constant_override("separation", 14)
+	layer.add_child(box)
+	var secs: int = int(card.get("secs", 0.0))
+	var rows: Array = [
+		[tr("VICTORY!"), 80, Color(1.0, 0.85, 0.35), Fonts.HEADLINE],
+		[tr("ALL %d SECTORS CLEARED") % GameState.MAX_LEVEL, 30, Color(0.7, 0.95, 1.0), null],
+		["", 10, Color.WHITE, null],
+		[(tr("NEW BEST!  %d") if card.get("best", false) else tr("SCORE  %d")) % int(card.get("score", 0)), 42, Color(1.0, 0.9, 0.5), null],
+		[tr("TIME  %s") % ("%d:%02d" % [secs / 60, secs % 60]), 30, Color(0.9, 0.95, 1.0), null],
+		[tr("DEATHS  %d") % int(card.get("deaths", 0)), 30, Color(0.9, 0.95, 1.0), null],
+		["", 10, Color.WHITE, null],
+		[tr("VETERAN BONUS: $%d FOR YOUR NEXT RUN") % GameState.VETERAN_BONUS, 26, Color(0.6, 1.0, 0.7), null],
+		[tr("HARDER CHALLENGES ARE COMING. STAY SHARP, PILOT."), 24, Color(0.8, 0.82, 0.95), null],
+	]
+	for r in rows:
+		var l := Label.new()
+		l.text = r[0]
+		if r[3] != null:
+			l.add_theme_font_override("font", r[3])
+		l.add_theme_font_size_override("font_size", int(r[1]))
+		l.add_theme_color_override("font_color", r[2])
+		l.add_theme_color_override("font_outline_color", Color.BLACK)
+		l.add_theme_constant_override("outline_size", 6)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(_viewport_size.x * 0.90, 0)
+		box.add_child(l)
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(0, 24)
+	box.add_child(spacer)
+	var btn := _make_pause_button(tr("CONTINUE"), 460, 92, Color(0.55, 1.0, 0.65))
+	btn.custom_minimum_size = Vector2(460, 92)
+	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	btn.pressed.connect(func() -> void:
+		get_tree().paused = false
+		get_tree().change_scene_to_file("res://scenes/main/StartScreen.tscn"))
+	box.add_child(btn)
+	Juice.flash(Color(1.0, 0.9, 0.6), 0.5, 0.6)
+
+
 func _show_game_over() -> void:
 	if _game_over_layer != null:
 		return
@@ -1533,7 +1633,7 @@ func _show_game_over() -> void:
 	_game_over_layer.add_child(dim)
 
 	var title := Label.new()
-	title.text = "GAME OVER"
+	title.text = tr("GAME OVER")
 	title.add_theme_font_override("font", Fonts.HEADLINE)
 	title.add_theme_font_size_override("font_size", 72)
 	title.add_theme_color_override("font_color", Color(1.0, 0.30, 0.25))
@@ -1547,7 +1647,7 @@ func _show_game_over() -> void:
 
 	var score := Label.new()
 	var best: bool = GameState.run_score > 0 and GameState.run_score >= GameState.high_score
-	score.text = ("NEW BEST!  %d" if best else "SCORE  %d") % GameState.run_score
+	score.text = (tr("NEW BEST!  %d") if best else tr("SCORE  %d")) % GameState.run_score
 	score.add_theme_font_size_override("font_size", 40)
 	score.add_theme_color_override("font_color", Color(1.0, 0.85, 0.40))
 	score.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -1556,17 +1656,28 @@ func _show_game_over() -> void:
 	score.position = Vector2(0, _viewport_size.y * 0.25 + 104)
 	score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_game_over_layer.add_child(score)
+	# 22/11 audit: a near miss, not a blank wipe: how far you got and what you keep.
+	var info := Label.new()
+	info.text = tr("SECTOR %d REACHED") % _go_sector + "\n" + tr("YOU KEEP $%d (HALF YOUR FUNDS)") % _go_kept
+	info.add_theme_font_size_override("font_size", 26)
+	info.add_theme_color_override("font_color", Color(0.85, 0.92, 1.0))
+	info.add_theme_color_override("font_outline_color", Color.BLACK)
+	info.add_theme_constant_override("outline_size", 4)
+	info.size = Vector2(_viewport_size.x, 70)
+	info.position = Vector2(0, _viewport_size.y * 0.25 + 162)
+	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_game_over_layer.add_child(info)
 
 	var btn_w: float = 460
 	var btn_h: float = 92
 	var col_x: float = (_viewport_size.x - btn_w) * 0.5
 	var col_y: float = _viewport_size.y * 0.42
-	var again_btn := _make_pause_button("PLAY AGAIN", btn_w, btn_h, Color(0.55, 1.0, 0.65))
+	var again_btn := _make_pause_button(tr("PLAY AGAIN"), btn_w, btn_h, Color(0.55, 1.0, 0.65))
 	again_btn.name = "PlayAgainButton"
 	again_btn.position = Vector2(col_x, col_y)
 	again_btn.pressed.connect(_on_play_again)
 	_game_over_layer.add_child(again_btn)
-	var menu_btn := _make_pause_button("MAIN MENU", btn_w, btn_h, Color(0.65, 0.95, 1.0))
+	var menu_btn := _make_pause_button(tr("MAIN MENU"), btn_w, btn_h, Color(0.65, 0.95, 1.0))
 	menu_btn.position = Vector2(col_x, col_y + btn_h + 24)
 	menu_btn.pressed.connect(_on_game_over_menu)
 	_game_over_layer.add_child(menu_btn)
