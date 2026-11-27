@@ -46,6 +46,8 @@ Last update: 27/11/2026.
 - Art style: A "Arcade Cel" in the game (kids voted C 6/10 by 0.6 points, art director A 40 vs 23); Yaniv asked A or C three times, no answer; he saw the art.
 - Yaniv 27/11 evening: "use opus and grok and codex if available". Codex account is small: one precise lane at a time. Grok cannot open images and stalls on diffs over about 500 lines per turn.
 - Briefs from the Space Bananas session (owner's requests): asteroids, splash, purchase feel, upgrade feel. All in work.
+- Yaniv 27/11 night: saw styles A and C, said "the rest please decide" and on ore glint "decide all, move on". Decided: style A stays (warmer faces from C in the next art batch); ore glint NOT built (changes seeded drop order, low value; revisit only if he asks); fire mode stays HOLD; boss fight changes (calm before boss, untouchable entrance, volley pauses, per-boss entrances) not in this release; splash stays as built (cut full version to about 3.5 s if 10 s feels long on TestFlight). Still his: read of docs/quality/POLICY_AND_STORE_TEXT_DRAFT.md and a listen to docs/audio_preview.
+- Committed 27/11 night: asteroids 8bbae1b, shop feel 62c09cd, kit hold fixes from Codex review 04380be (KitTest 185), policy draft 7da8dbb, splash 3fde52c. Running: boss entrance wiring (Opus; brief docs/quality/REEL_BOSSES_BRIEF.md; audio files made, uncommitted in assets/audio/music/boss_* and assets/audio/sfx/boss, preview docs/audio_preview/boss/boss_flow_demo.wav). Known small: shop gain chip covers the item description for about 2 s.
 - Free-text names stay; privacy policy wording to be corrected at release.
 - Parked 1.0.1 work committed as base 8796069 on quality-pass; master untouched, nothing pushed.
 
