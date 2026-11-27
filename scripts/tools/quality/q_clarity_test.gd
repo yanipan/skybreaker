@@ -279,7 +279,7 @@ func t_pickup_words() -> bool:
 	var cases := {
 		Pickup.Type.HEALTH_SMALL: tr("REPAIR"), Pickup.Type.HEALTH_MEDIUM: tr("REPAIR"), Pickup.Type.HEALTH_FULL: tr("FULL REPAIR!"),
 		Pickup.Type.POWER_PHASER: tr("LV %d") % 4, Pickup.Type.POWER_BEAM: tr("LV %d") % 3, Pickup.Type.POWER_MISSILE: tr("LV %d") % 6,
-		Pickup.Type.TORPEDO: tr("+1 TORPEDO"), Pickup.Type.LIFE: tr("1UP!"), Pickup.Type.SIDEKICK: tr("WINGMAN!"),
+		Pickup.Type.TORPEDO: tr("+1 TORPEDO"), Pickup.Type.LIFE: tr("1UP!"), Pickup.Type.SIDEKICK: tr("PEPPER IS HERE!"),
 	}
 	for t in cases.keys():
 		var pk: Pickup = load("res://scripts/Pickup.gd").new()

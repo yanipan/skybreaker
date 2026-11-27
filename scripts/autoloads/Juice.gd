@@ -288,7 +288,7 @@ func pickup_feedback(player: Node2D, pickup_type: int, value: int, color: Color)
 			text = tr("1UP!")
 			size = 34
 		Pickup.Type.SIDEKICK:
-			text = tr("WINGMAN!")
+			text = tr("PEPPER IS HERE!")
 			size = 32
 	var big: bool = size >= 28
 	# A bigger kick for the big ones; Player's own light buzz is then dropped.

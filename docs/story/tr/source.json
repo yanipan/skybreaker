@@ -1,0 +1,115 @@
+{
+ "i1": {
+  "speaker": "KAI",
+  "en": "Sky on your head, Orbi! The big race begins."
+ },
+ "i2": {
+  "speaker": "ORBI",
+  "en": "Race to the Skybreaker! The winner's shape shines over every home."
+ },
+ "i3": {
+  "speaker": "VEX",
+  "en": "Captain Vex here, already first! My hat will shine over your home!"
+ },
+ "i4": {
+  "speaker": "KAI",
+  "en": "Not over my home, Vex. Orbi, go, I will get there first!"
+ },
+ "a1_1": {
+  "speaker": "VEX",
+  "en": "My Hornet Queen! Fine, that was only my practice ship."
+ },
+ "a1_2": {
+  "speaker": "PEPPER",
+  "en": "Vex's hat is in our sky, Kai! You shoot ahead, I shoot behind."
+ },
+ "a1_3": {
+  "speaker": "KAI",
+  "en": "Thanks, Pepper, but I am faster alone. Watch me pass his Iron Tortoise."
+ },
+ "a2_1": {
+  "speaker": "ZIBBO",
+  "en": "Friend, Vex came through the wormhole first. Right into my window!"
+ },
+ "a2_2": {
+  "speaker": "ZIBBO",
+  "en": "My toaster also shows old races. Blue ship, red ship, side by side."
+ },
+ "a2_3": {
+  "speaker": "KAI",
+  "en": "Blue looks in front, so blue won. Me next, through the bug hive!"
+ },
+ "a3_1": {
+  "speaker": "VEX",
+  "en": "First in the Hive Mother's honey! I got stuck on purpose."
+ },
+ "a3_2": {
+  "speaker": "PEPPER",
+  "en": "Hold still, Kai! You are very fast for someone stuck to a wall."
+ },
+ "a3_3": {
+  "speaker": "KAI",
+  "en": "Fine, you can stay, and do not smile. Next, the Crystal Prism!"
+ },
+ "a4_1": {
+  "speaker": "ORBI",
+  "en": "Kai, that is not a moon. It is the Skybreaker, still asleep!"
+ },
+ "a4_2": {
+  "speaker": "VEX",
+  "en": "First! Wake up, big one, the winner is here!"
+ },
+ "a4_3": {
+  "speaker": "KAI",
+  "en": "Vex needs one more star! Stay safe here, I am faster alone."
+ },
+ "a5_1": {
+  "speaker": "VEX",
+  "en": "Welcome to first place, Kai. Now the giant is falling asleep!"
+ },
+ "a5_2": {
+  "speaker": "NULL ARCHON",
+  "en": "Blue pilot, fly home alone. Only your stars will shine, never his."
+ },
+ "a5_3": {
+  "speaker": "KAI",
+  "en": "Keep your stars. Vex, fly in with me, and Pepper, tow him!"
+ },
+ "a5_4": {
+  "speaker": "VEX",
+  "en": "Fine, together. But I shoot the first gold lock!"
+ },
+ "e1": {
+  "speaker": "SKYBREAKER",
+  "en": "Every lock is open, Skybreakers. Now, break the sky!"
+ },
+ "e2": {
+  "speaker": "ZIBBO",
+  "en": "Friend, a whole new sky! And still nobody fixed my window."
+ },
+ "e3": {
+  "speaker": "VEX",
+  "en": "Fine, we were both first. But next race, I am first!"
+ },
+ "name_KAI": {
+  "en": "KAI"
+ },
+ "name_ORBI": {
+  "en": "ORBI"
+ },
+ "name_PEPPER": {
+  "en": "PEPPER"
+ },
+ "name_ZIBBO": {
+  "en": "ZIBBO"
+ },
+ "name_VEX": {
+  "en": "VEX"
+ },
+ "name_NULL_ARCHON": {
+  "en": "NULL ARCHON"
+ },
+ "name_SKYBREAKER": {
+  "en": "SKYBREAKER"
+ }
+}

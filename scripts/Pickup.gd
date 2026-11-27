@@ -690,7 +690,7 @@ static func collect_word(t: int, level: int = 1) -> String:
 		Type.LIFE:
 			return TranslationServer.translate("1UP!")
 		Type.SIDEKICK:
-			return TranslationServer.translate("WINGMAN!")
+			return TranslationServer.translate("PEPPER IS HERE!")
 	return ""
 
 
@@ -708,7 +708,7 @@ static func feedback_words(t: int) -> Array[String]:
 		Type.LIFE:
 			return [TranslationServer.translate("1UP!")]
 		Type.SIDEKICK:
-			return [TranslationServer.translate("WINGMAN!")]
+			return [TranslationServer.translate("PEPPER IS HERE!")]
 	return []
 
 

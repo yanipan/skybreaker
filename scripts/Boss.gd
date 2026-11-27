@@ -663,7 +663,7 @@ func _process(delta: float) -> void:
 		# Position, HP and every shot come from the server.
 		var dp: int = Boss.phase_for(hp, max_hp)
 		if dp >= 2 and _disp_phase < 2 and shown_arrived:
-			_banner(tr("ENRAGED!"), 1.8, SbTheme.DANGER, SbTheme.HEADING)   # display only (the server runs the phase)
+			_banner(tr("THE LOCKS FIGHT BACK!") if type == Type.FINAL else tr("ENRAGED!"), 1.8, SbTheme.DANGER, SbTheme.HEADING)   # display only (the server runs the phase)
 		_disp_phase = dp
 		if not shown_arrived and position.y >= _target_y - 4.0:
 			_on_arrived()
@@ -845,7 +845,7 @@ func _on_phase_up(new_phase: int) -> void:
 	if not mini:
 		types = Boss.escort_types(GameState.current_level, new_phase)
 	if new_phase >= 2:
-		_banner(tr("ENRAGED!"), 1.8, SbTheme.DANGER, SbTheme.HEADING)
+		_banner(tr("THE LOCKS FIGHT BACK!") if type == Type.FINAL else tr("ENRAGED!"), 1.8, SbTheme.DANGER, SbTheme.HEADING)
 	elif types.has(Enemy.Type.REAPER):
 		_banner(tr("KAMIKAZES INCOMING!"))
 	else:

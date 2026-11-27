@@ -1,7 +1,7 @@
 extends Node
 ## Static data table for the story cutscenes.
 ##
-## This is a plain Node (not an autoload) used as a const container — the
+## This is a plain Node (not an autoload) used as a const container, the
 ## table is accessed directly via `CutsceneData.INTRO`, `CutsceneData.ACT_1`,
 ## etc. from Cutscene.gd and Main.gd. No instance state, no _ready logic.
 ##
@@ -9,39 +9,52 @@ extends Node
 ##   * INTRO plays ONCE on first-ever entry to sector 1, gated by
 ##     GameState.intro_seen. Triggered in Main._ready.
 ##   * ACT_1..ACT_5 play immediately after the player completes sectors
-##     5, 10, 15, 19, 21 — intercepted inside Main._check_level_complete
+##     5, 10, 15, 19, 21, intercepted inside Main._check_level_complete
 ##     before the warp transition starts.
 ##   * ENDING plays after the player completes sector 24, the final
 ##     sector. After ending, the run state is wiped and the player is
 ##     bounced back to StartScreen.
 ##
-## Caption copy is the draft approved in Track B (see
-## assets/cutscenes/mockups/). Edit here to change dialog — the playback
-## code reads these lists with no string literals of its own.
+## Caption copy is the locked script of docs/story/STORY_RACE2.md section 7
+## ("The Sky Race", 28/11/2026): 23 beats, 4, 3, 3, 3, 3, 4, 3. Edit here to
+## change dialog; the playback code reads these lists with no string
+## literals of its own. scripts/tools/narration_tts.mjs (voices) and
+## scripts/tools/i18n_build.py (caption keys) read the _beat() lines with a
+## regex, so keep each call on one line in the form
+## _beat("image_file", "caption", seconds, "SPEAKER").
 
 class_name CutsceneData
 
 ## One beat of a cutscene. `image_file` is the filename (no `.png`
-## extension) inside `res://assets/cutscenes/`. If a matching `.mp4`
+## extension) inside `res://assets/cutscenes/`. If a matching `.ogv`
 ## exists at the same path, Cutscene.gd plays the video instead; it
-## falls back to the still. `caption` is the line shown under the
-## gradient panel. `duration` is how long the beat stays on screen
-## before auto-advancing (the player can tap early to skip).
+## falls back to the still. `caption` is the line shown on the caption
+## panel. `duration` is how long the beat stays on screen before
+## auto-advancing (the player can tap early to skip). `speaker` is who says
+## the line (one of SPEAKERS); Cutscene.gd shows it as a name tag and the
+## narration tool picks that character's voice.
 class Beat:
 	var image_file: String
 	var caption: String
 	var duration: float
-	func _init(img: String, cap: String, dur: float = 5.0) -> void:
+	var speaker: String
+	func _init(img: String, cap: String, dur: float = 5.0, who: String = "") -> void:
 		image_file = img
 		caption = cap
 		duration = dur
+		speaker = who
 
 
-static func _beat(img: String, cap: String, dur: float = 5.0) -> Dictionary:
-	return {"image_file": img, "caption": cap, "duration": dur}
+static func _beat(img: String, cap: String, dur: float = 5.0, who: String = "") -> Dictionary:
+	return {"image_file": img, "caption": cap, "duration": dur, "speaker": who}
 
 
-## Intro — cold open, plays before sector 1 on first launch.
+## Everyone who speaks a line. Also the English keys of the name tags
+## (Cutscene.gd shows tr(speaker)).
+const SPEAKERS: Array[String] = ["KAI", "ORBI", "PEPPER", "ZIBBO", "VEX", "NULL ARCHON", "SKYBREAKER"]
+
+
+## Intro: the race begins, plays before sector 1 on first launch.
 const INTRO_KEY: StringName = &"intro"
 ## Plays after player completes sector 5 (the sector transition that
 ## would have taken them from 5 → 6 instead plays this cutscene first).
@@ -49,12 +62,12 @@ const ACT_1_KEY: StringName = &"act1"
 const ACT_2_KEY: StringName = &"act2"
 const ACT_3_KEY: StringName = &"act3"
 const ACT_4_KEY: StringName = &"act4"
-## Plays after sector 21: the heart is empty, the Skybreaker climbed out.
+## Plays after sector 21: Kai and Vex flattened at the door, the Archon's offer.
 const ACT_5_KEY: StringName = &"act5"
 ## Plays after player completes sector 24, the final sector.
 const ENDING_KEY: StringName = &"ending"
 
-## Map of "which sector completion triggers which cutscene key" — read
+## Map of "which sector completion triggers which cutscene key", read
 ## by Main._check_level_complete.
 const TRIGGERS: Dictionary = {
 	5: ACT_1_KEY,
@@ -69,52 +82,57 @@ const TRIGGERS: Dictionary = {
 ## Returns the beat list for a given cutscene key, or an empty array if
 ## unknown. Each beat is a Dictionary with image_file / caption / duration
 ## keys (see _beat helper above). Arrays are constructed per-call to keep
-## the data co-located with the doc comments — cost is negligible, these
+## the data co-located with the doc comments, cost is negligible, these
 ## play at most once per sector transition.
 static func beats_for(key: StringName) -> Array:
 	match key:
 		INTRO_KEY:
 			return [
-				_beat("cutscene_00_intro_01_relay_station", "Earth orbit. 03:47 UTC.\nA signal from a dead colony."),
-				_beat("cutscene_00_intro_02_signal_console", "Forty years of silence.\nAnd one word, repeating."),
-				_beat("cutscene_00_intro_03_decoded_sigil", "SKYBREAKER.", 4.0),
-				_beat("cutscene_00_intro_04_launch", "You're the only pilot close enough.\nLaunch."),
+				_beat("cutscene_00_intro_01_sky_cracks", "Sky on your head, Orbi!\nThe big race begins.", 6.0, "KAI"),
+				_beat("cutscene_00_intro_02_orbi_legend", "Race to the Skybreaker!\nThe winner's shape shines over every home.", 7.0, "ORBI"),
+				_beat("cutscene_00_intro_03_vex_on_screen", "Captain Vex here, already first!\nMy hat will shine over your home!", 7.5, "VEX"),
+				_beat("cutscene_00_intro_04_kai_launch", "Not over my home, Vex.\nOrbi, go, I will get there first!", 8.0, "KAI"),
 			]
 		ACT_1_KEY:
 			return [
-				_beat("cutscene_01_act1_01_pirate_dogfight", "The pirates aren't attacking.\nThey're running."),
-				_beat("cutscene_01_act1_02_dying_pilot", "One pilot transmits a final word\nbefore her ship cracks apart:"),
-				_beat("cutscene_01_act1_03_drifting_wreckage", "It's awake.", 4.0),
+				_beat("cutscene_01_act1_01_vex_practice_ship", "My Hornet Queen!\nFine, that was only my practice ship.", 6.5, "VEX"),
+				_beat("cutscene_01_act1_02_hat_in_sky", "Vex's hat is in our sky, Kai!\nYou shoot ahead, I shoot behind.", 8.0, "PEPPER"),
+				_beat("cutscene_01_act1_03_pepper_follows", "Thanks, Pepper, but I am faster alone.\nWatch me pass his Iron Tortoise.", 8.0, "KAI"),
 			]
 		ACT_2_KEY:
 			return [
-				_beat("cutscene_02_act2_01_dead_colony", "The colony isn't dead.\nIt's been waiting."),
-				_beat("cutscene_02_act2_02_docking_tunnel", "The air smells wrong.\nThe walls aren't metal anymore."),
-				_beat("cutscene_02_act2_03_rewritten_survivors", "They were human, once.\nSomething rewrote them."),
+				_beat("cutscene_02_act2_01_vex_in_window", "Friend, Vex came through the wormhole first.\nRight into my window!", 7.0, "ZIBBO"),
+				_beat("cutscene_02_act2_02_zibbo_toaster", "My toaster also shows old races.\nBlue ship, red ship, side by side.", 8.0, "ZIBBO"),
+				_beat("cutscene_02_act2_03_blue_wins", "Blue looks in front, so blue won.\nMe next, through the bug hive!", 8.0, "KAI"),
 			]
 		ACT_3_KEY:
 			return [
-				_beat("cutscene_03_act3_01_hive_artifact", "The swarm wasn't attacking you.\nIt was guarding."),
-				_beat("cutscene_03_act3_02_bugs_falling", "The firewall is falling.\nYou helped it fall."),
-				_beat("cutscene_03_act3_03_skybreaker_awake", "The weapon was buried for a reason.", 5.5),
+				_beat("cutscene_03_act3_01_vex_honey", "First in the Hive Mother's honey!\nI got stuck on purpose.", 7.0, "VEX"),
+				_beat("cutscene_03_act3_02_pepper_tow", "Hold still, Kai!\nYou are very fast for someone stuck to a wall.", 8.0, "PEPPER"),
+				_beat("cutscene_03_act3_03_crystal_sky", "Fine, you can stay, and do not smile.\nNext, the Crystal Prism!", 7.5, "KAI"),
 			]
 		ACT_4_KEY:
 			return [
-				_beat("cutscene_04_act4_01_heart_chamber", "Inside the heart.\nAncient. Listening."),
-				_beat("cutscene_04_act4_02_grandmother_hologram", "It knows your name.\nIt was built from hers.", 6.0),
-				_beat("cutscene_04_act4_03_chamber_waking", "\"If you're reading this, kill it.\nI'm sorry.\"", 6.0),
+				_beat("cutscene_04_act4_01_giant_found", "Kai, that is not a moon.\nIt is the Skybreaker, still asleep!", 7.5, "ORBI"),
+				_beat("cutscene_04_act4_02_vex_snore", "First!\nWake up, big one, the winner is here!", 6.0, "VEX"),
+				_beat("cutscene_04_act4_03_kai_goes_alone", "Vex needs one more star!\nStay safe here, I am faster alone.", 7.5, "KAI"),
 			]
 		ACT_5_KEY:
 			return [
-				_beat("cutscene_05_act5_01_empty_heart", "The heart is empty.\nIt was never asleep."),
-				_beat("cutscene_05_act5_02_skybreaker_rising", "It climbed out while you fought.\nTrailing the dead behind it.", 5.5),
-				_beat("cutscene_05_act5_03_null_reach", "Past the last beacon there is no map.\nFollow it anyway.", 5.5),
+				_beat("cutscene_05_act5_01_both_flat", "Welcome to first place, Kai.\nNow the giant is falling asleep!", 7.0, "VEX"),
+				_beat("cutscene_05_act5_02_archon_offer", "Blue pilot, fly home alone.\nOnly your stars will shine, never his.", 7.5, "NULL ARCHON"),
+				_beat("cutscene_05_act5_03_kai_refuses", "Keep your stars.\nVex, fly in with me, and Pepper, tow him!", 7.5, "KAI"),
+				_beat("cutscene_05_act5_04_locks_fight", "Fine, together.\nBut I shoot the first gold lock!", 6.0, "VEX"),
 			]
 		ENDING_KEY:
 			return [
-				_beat("cutscene_05_ending_01_skybreaker_falling", "It falls.\nThe stars go quiet."),
-				_beat("cutscene_05_ending_02_homeward", "You turn for home.\nThe signal is gone."),
-				_beat("cutscene_05_ending_03_new_signal", "And then, from deeper out...", 6.0),
+				_beat("cutscene_06_ending_01_locks_open", "Every lock is open, Skybreakers.\nNow, break the sky!", 6.0, "SKYBREAKER"),
+				_beat("cutscene_06_ending_02_sky_opens", "Friend, a whole new sky!\nAnd still nobody fixed my window.", 7.0, "ZIBBO"),
+				_beat("cutscene_06_ending_03_next_race", "Fine, we were both first.\nBut next race, I am first!", 8.0, "VEX"),
 			]
 		_:
 			return []
+
+
+## Every cutscene key in play order (tests and tools walk the whole story).
+const ALL_KEYS: Array[StringName] = [INTRO_KEY, ACT_1_KEY, ACT_2_KEY, ACT_3_KEY, ACT_4_KEY, ACT_5_KEY, ENDING_KEY]

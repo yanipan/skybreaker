@@ -25,11 +25,31 @@ class_name Cutscene
 ## generated MP4s are converted with scripts/tools/clip_to_ogv.sh. The clip is
 ## scaled to COVER the screen (like the stills), plays once and holds its last
 ## frame. No clip = the still, with no code change.
+##
+## The Sky Race (28/11): every beat names its speaker (CutsceneData SPEAKERS);
+## a name tag in that character's colour sits on the caption panel. A beat
+## whose still is missing shows the start key art darkened instead of black,
+## and a missing still, clip or voice never stops the cutscene.
 
 signal finished
 
 ## Palette matches the rest of the HUD (kit token).
 const COL_CYAN := SbTheme.SECONDARY
+## Name tag colour per speaker (kit tokens only; the art bible's colours:
+## Kai blue, Vex red, Pepper orange, Orbi yellow, Zibbo green). Unknown = TEXT.
+const SPEAKER_COLORS: Dictionary = {
+	"KAI": SbTheme.SECONDARY,
+	"VEX": SbTheme.DANGER,
+	"PEPPER": SbTheme.WARNING,
+	"ORBI": SbTheme.PRIMARY,
+	"ZIBBO": SbTheme.GOOD,
+	"NULL ARCHON": SbTheme.MUTED,
+	"SKYBREAKER": SbTheme.MEDAL_SILVER,
+}
+## Shown when a beat's still is missing: the start key art, darkened, so the
+## screen is never black and the caption still reads on top of it.
+const FALLBACK_BACKDROP: String = "res://assets/sprites/ui/keyart_start.png"
+const FALLBACK_DARKEN: float = 0.55
 
 const CUTSCENE_DIR: String = "res://assets/cutscenes/"
 ## Fade duration at the start of a cutscene (black→visible) and at the
@@ -38,7 +58,7 @@ const EDGE_FADE_SECONDS: float = 0.55
 ## Crossfade between beats. Short enough to not drag, long enough to read
 ## as intentional.
 const BEAT_CROSSFADE_SECONDS: float = 0.7
-## Ken Burns zoom range — 1.0 → 1.08 over each beat's duration.
+## Ken Burns zoom range, 1.0 → 1.08 over each beat's duration.
 const KB_SCALE_START: float = 1.0
 const KB_SCALE_END: float = 1.08
 ## How far the image slides horizontally over a beat (in viewport pixels).
@@ -52,7 +72,7 @@ const VIDEO_FALLBACK_ASPECT: float = 720.0 / 1096.0
 var _beats: Array = []
 var _current_index: int = -1
 var _viewport_size: Vector2
-## Two TextureRects are kept so we can crossfade — one holds the "current"
+## Two TextureRects are kept so we can crossfade, one holds the "current"
 ## beat, the other slides in on the next advance.
 var _rect_a: TextureRect
 var _rect_b: TextureRect
@@ -63,6 +83,14 @@ var _using_a: bool = true
 var _gradient: ColorRect
 var _caption: Label
 var _caption_panel: PanelContainer
+var _caption_style: StyleBoxFlat
+## Speaker name tag on the caption panel (row keeps it at the start side, RTL aware).
+var _tag_row: HBoxContainer
+var _tag_panel: PanelContainer
+var _tag_style: StyleBoxFlat
+var _tag_label: Label
+## Which beats fell back to the key art (tests read it).
+var fallback_beats: Array[int] = []
 var _edge_fade: ColorRect   ## Black curtain for intro/outro fade
 var _skip_btn: Control
 var _advance_timer: float = 0.0
@@ -76,7 +104,7 @@ var _dismissing: bool = false
 func play(beats: Array) -> void:
 	_beats = beats
 	if _beats.is_empty():
-		# Nothing to show — emit done on the next frame and self-destruct.
+		# Nothing to show, emit done on the next frame and self-destruct.
 		call_deferred("_finish")
 		return
 	_viewport_size = get_viewport().get_visible_rect().size
@@ -86,7 +114,7 @@ func play(beats: Array) -> void:
 	_build_ui()
 	# Freeze gameplay behind us while the cutscene plays.
 	get_tree().paused = true
-	# Story music (9/11): dark ambient loop under the slides, narration per beat.
+	# Story music: the bright race cue under the slides (28/11), narration per beat.
 	var am: Node = get_node_or_null("/root/AudioManager")
 	if am != null and am.has_method("play_cutscene_music"):
 		am.play_cutscene_music()
@@ -108,7 +136,7 @@ func _build_ui() -> void:
 	add_child(bg)
 
 	# Two image slots for crossfading. Stretch_mode covers the viewport
-	# keeping aspect — same behavior as the mockup generator uses.
+	# keeping aspect, same behavior as the mockup generator uses.
 	_rect_a = _make_image_rect()
 	_rect_b = _make_image_rect()
 	_rect_b.modulate.a = 0.0
@@ -166,15 +194,47 @@ func _build_ui() -> void:
 	cs.content_margin_right = SbTheme.SPACE_M
 	cs.content_margin_top = SbTheme.SPACE_S
 	cs.content_margin_bottom = SbTheme.SPACE_S
+	_caption_style = cs
 	_caption_panel.add_theme_stylebox_override(&"panel", cs)
 	_caption_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_caption_panel.size_flags_horizontal = Control.SIZE_FILL
 	cap_col.add_child(_caption_panel)
+	var cap_box := VBoxContainer.new()
+	cap_box.name = "CaptionBox"
+	cap_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cap_box.add_theme_constant_override(&"separation", SbTheme.SPACE_XS)
+	_caption_panel.add_child(cap_box)
+	# Name tag: a small pill in the speaker's colour at the start of the line
+	# (left, or right in he / ar). The row is laid out left to right on purpose
+	# and the side is picked here, so the result is the same in every locale.
+	_tag_row = HBoxContainer.new()
+	_tag_row.name = "SpeakerRow"
+	_tag_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tag_row.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	_tag_row.alignment = BoxContainer.ALIGNMENT_END if SbTheme.is_rtl() else BoxContainer.ALIGNMENT_BEGIN
+	cap_box.add_child(_tag_row)
+	_tag_panel = PanelContainer.new()
+	_tag_panel.name = "SpeakerTag"
+	_tag_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tag_style = SbKit.panel_style("inset")
+	_tag_style.set_corner_radius_all(SbTheme.RADIUS)
+	_tag_style.content_margin_left = SbTheme.SPACE_S
+	_tag_style.content_margin_right = SbTheme.SPACE_S
+	_tag_style.content_margin_top = 0
+	_tag_style.content_margin_bottom = 0
+	_tag_panel.add_theme_stylebox_override(&"panel", _tag_style)
+	_tag_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_tag_row.add_child(_tag_panel)
+	_tag_label = SbKit.label("", SbTheme.SMALL, SbTheme.OUTLINE, "center", "line")
+	_tag_label.name = "SpeakerName"
+	_tag_label.add_theme_font_override(&"font", SbTheme.strong_font())
+	_tag_label.autowrap_mode = TextServer.AUTOWRAP_OFF		# the pill hugs the name (see _fit_tag)
+	_tag_panel.add_child(_tag_label)
 	_caption = SbKit.label("", SbTheme.HEADING, SbTheme.TEXT, "center", "para")
 	_caption.name = "Caption"
 	_caption.add_theme_font_override(&"font", SbTheme.strong_font())
 	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_caption_panel.add_child(_caption)
+	cap_box.add_child(_caption)
 
 	# Fullscreen transparent overlay catches taps anywhere else on screen
 	# to trigger _advance. Sits above images + gradient + caption but
@@ -259,15 +319,61 @@ func _make_skip_button() -> Control:
 	return btn
 
 
-## Display only: new caption text, refit, and a short kit arrival.
-func _show_caption(text: String) -> void:
+## Display only: new caption text and speaker tag, refit, and a short kit arrival.
+func _show_caption(text: String, speaker: String = "") -> void:
 	SbKit.set_text(_caption, text)
+	var col: Color = speaker_color(speaker)
+	_tag_row.visible = speaker != ""
+	if speaker != "":
+		_fit_tag(tr(speaker))
+		_tag_style.bg_color = col
+		_tag_style.border_color = SbTheme.OUTLINE
+	_caption_style.border_color = Color(col if speaker != "" else SbTheme.SECONDARY, 0.5)
 	_caption_panel.visible = text != ""
 	if text != "":
 		SbKit.pop_in(_caption_panel, 0.0, 0.96, SbTheme.POP_SEC)
 
 
+## Name tag text: one line hugging the name at SMALL; a name too long for the
+## caption panel (a long translation) takes the full width and wraps instead.
+func _fit_tag(name_text: String) -> void:
+	var font: Font = _tag_label.get_theme_font(&"font")
+	var need: float = font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, SbTheme.SMALL).x \
+			+ float(_tag_label.get_theme_constant(&"outline_size")) \
+			+ _tag_style.content_margin_left + _tag_style.content_margin_right + 2.0 * SbTheme.OUTLINE_W
+	var room: float = _caption.size.x
+	if room <= 4.0:
+		var ins: Dictionary = SbKit.safe_insets(get_viewport())
+		room = _viewport_size.x - float(ins.left) - float(ins.right) - 2.0 * SbTheme.SPACE_M \
+				- _caption_style.content_margin_left - _caption_style.content_margin_right
+	var wide: bool = need > room
+	_tag_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wide else TextServer.AUTOWRAP_OFF
+	_tag_panel.size_flags_horizontal = Control.SIZE_FILL | Control.SIZE_EXPAND if wide else Control.SIZE_SHRINK_BEGIN
+	SbKit.set_text(_tag_label, name_text)
+
+
+## The name tag colour of a speaker (TEXT for an unknown one).
+static func speaker_color(speaker: String) -> Color:
+	return SPEAKER_COLORS.get(speaker, SbTheme.TEXT)
+
+
 # --- Beat advance / crossfade / Ken Burns ---
+
+## The beat's still, or the darkened key art when the still is missing (never
+## the previous beat's picture left in the slot, never black).
+func _set_still(rect: TextureRect, png_path: String, idx: int) -> void:
+	var tex: Texture2D = null
+	if ResourceLoader.exists(png_path):
+		tex = load(png_path) as Texture2D
+	if tex != null:
+		rect.texture = tex
+		rect.self_modulate = SbTheme.TEXT
+		return
+	if not fallback_beats.has(idx):
+		fallback_beats.append(idx)
+	rect.texture = load(FALLBACK_BACKDROP) as Texture2D if ResourceLoader.exists(FALLBACK_BACKDROP) else null
+	rect.self_modulate = SbTheme.TEXT.darkened(FALLBACK_DARKEN)
+
 
 func _advance_to_beat(idx: int, is_first: bool) -> void:
 	if idx < 0 or idx >= _beats.size():
@@ -277,7 +383,7 @@ func _advance_to_beat(idx: int, is_first: bool) -> void:
 	_current_index = idx
 	_beat_duration = float(beat.get("duration", 5.0))
 	_advance_timer = 0.0
-	_show_caption(tr(String(beat.get("caption", ""))))
+	_show_caption(tr(String(beat.get("caption", ""))), String(beat.get("speaker", "")))
 
 	var image_file: String = String(beat.get("image_file", ""))
 	# Narration: the slide holds until the line has been spoken (plus a tail),
@@ -305,10 +411,13 @@ func _advance_to_beat(idx: int, is_first: bool) -> void:
 	target_rect.position = Vector2.ZERO
 	target_rect.pivot_offset = _viewport_size * 0.5
 
-	# Load video if available, otherwise still image.
-	var use_video: bool = ResourceLoader.exists(mp4_path)
+	# Load video if available, otherwise still image. A clip that exists but
+	# does not load counts as missing (the still, or the fallback, shows).
+	var stream: VideoStream = null
+	if ResourceLoader.exists(mp4_path):
+		stream = load(mp4_path) as VideoStream
+	var use_video: bool = stream != null
 	if use_video:
-		var stream: VideoStream = load(mp4_path) as VideoStream
 		target_video.stream = stream
 		target_video.visible = true
 		target_video.modulate.a = 0.0
@@ -323,8 +432,7 @@ func _advance_to_beat(idx: int, is_first: bool) -> void:
 	else:
 		target_video.visible = false
 		target_video.stop()
-		if ResourceLoader.exists(png_path):
-			target_rect.texture = load(png_path)
+		_set_still(target_rect, png_path, idx)
 		target_rect.visible = true
 		target_rect.modulate.a = 0.0
 
@@ -424,7 +532,7 @@ func _on_advance_requested() -> void:
 # --- Dismiss / finish ---
 
 ## Fade to black then emit `finished`. Caller (Main) handles what happens
-## next — usually a warp transition or a StartScreen switch.
+## next, usually a warp transition or a StartScreen switch.
 func _dismiss() -> void:
 	if _dismissing:
 		return

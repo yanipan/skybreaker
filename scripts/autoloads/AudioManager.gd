@@ -31,10 +31,13 @@ const SFX_POOL_SIZE: int = 16
 # Asset paths — kept as constants so the file is the single source of
 # truth, but the actual AudioStream resources are loaded on demand.
 const _PATH_BG_MUSIC: String = "res://assets/audio/music/basic-bg-music.mp3"
-## Story cutscenes (9/11): dark ambient loop made by
-## scripts/tools/make_cutscene_music.py. Crossfaded in while the slides
-## play, back to the game track when they end.
-const _PATH_CUTSCENE_MUSIC: String = "res://assets/audio/music/cutscene_mystery.mp3"
+## Story cutscenes (28/11, "The Sky Race"): bright G major race cue made by
+## scripts/tools/make_cutscene_race.py (16 bars, pre-roll + tail like the boss
+## loops). Crossfaded in while the slides play, back to the game track when
+## they end. The old dark loop cutscene_mystery.mp3 stays on disk, unused.
+const _PATH_CUTSCENE_MUSIC: String = "res://assets/audio/music/cutscene_race.mp3"
+## Loop point of the race cue: pre-roll 0.25 s + tail 0.45 s (seamless wrap).
+const CUTSCENE_LOOP_OFFSET_SEC: float = 0.70
 ## Narration clips live here as <beat image_file>.mp3 (scripts/tools/narration_tts.mjs).
 const NARRATION_DIR: String = "res://assets/audio/narration/"
 const _PATH_PLAYER_SHOT: String = "res://assets/audio/sfx/playershot1.mp3"
@@ -1170,15 +1173,16 @@ func crossfade_music(stream: AudioStream, duration: float = 1.5) -> void:
 	_music_tween.tween_callback(_refresh_music_level.bind(0.1))
 
 
-## Story slides: swap to the dark ambient loop.
+## Story slides: swap to the race cue.
 func play_cutscene_music() -> void:
 	if _cutscene_music_on:
 		return
-	var stream: AudioStream = CUTSCENE_MUSIC
+	var stream: AudioStream = CUTSCENE_MUSIC if ResourceLoader.exists(_PATH_CUTSCENE_MUSIC) else null
 	if stream == null:
 		return
 	if stream is AudioStreamMP3:
 		(stream as AudioStreamMP3).loop = true
+		(stream as AudioStreamMP3).loop_offset = CUTSCENE_LOOP_OFFSET_SEC
 	_cutscene_music_on = true
 	_pending_music = false
 	crossfade_music(stream, 1.2)

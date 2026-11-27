@@ -2653,7 +2653,7 @@ func _show_victory(card: Dictionary) -> void:
 	bonus.name = "VeteranBonus"
 	box.add_child(bonus)
 	bonus.set_value(GameState.VETERAN_BONUS)
-	box.add_child(SbKit.label(tr("HARDER CHALLENGES ARE COMING. STAY SHARP, PILOT."), SbTheme.SMALL, SbTheme.MUTED, "center", "para"))
+	box.add_child(SbKit.label(tr("VEX WANTS A REMATCH. BEAT YOUR TIME!"), SbTheme.SMALL, SbTheme.MUTED, "center", "para"))
 	var btn := SbKit.button(tr("CONTINUE"), "primary")
 	btn.name = "VictoryContinue"
 	btn.pressed.connect(_on_victory_continue)

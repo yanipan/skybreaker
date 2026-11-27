@@ -1,0 +1,34 @@
+Sky on your head, Orbi!\nThe big race begins.	Story caption i1, said by Kai; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Race to the Skybreaker!\nThe winner's shape shines over every home.	Story caption i2, said by Orbi; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Captain Vex here, already first!\nMy hat will shine over your home!	Story caption i3, said by Vex; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Not over my home, Vex.\nOrbi, go, I will get there first!	Story caption i4, said by Kai; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+My Hornet Queen!\nFine, that was only my practice ship.	Story caption a1_1, said by Vex; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Vex's hat is in our sky, Kai!\nYou shoot ahead, I shoot behind.	Story caption a1_2, said by Pepper; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Thanks, Pepper, but I am faster alone.\nWatch me pass his Iron Tortoise.	Story caption a1_3, said by Kai; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Friend, Vex came through the wormhole first.\nRight into my window!	Story caption a2_1, said by Zibbo; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+My toaster also shows old races.\nBlue ship, red ship, side by side.	Story caption a2_2, said by Zibbo; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Blue looks in front, so blue won.\nMe next, through the bug hive!	Story caption a2_3, said by Kai; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+First in the Hive Mother's honey!\nI got stuck on purpose.	Story caption a3_1, said by Vex; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Hold still, Kai!\nYou are very fast for someone stuck to a wall.	Story caption a3_2, said by Pepper; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Fine, you can stay, and do not smile.\nNext, the Crystal Prism!	Story caption a3_3, said by Kai; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Kai, that is not a moon.\nIt is the Skybreaker, still asleep!	Story caption a4_1, said by Orbi; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+First!\nWake up, big one, the winner is here!	Story caption a4_2, said by Vex; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Vex needs one more star!\nStay safe here, I am faster alone.	Story caption a4_3, said by Kai; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Welcome to first place, Kai.\nNow the giant is falling asleep!	Story caption a5_1, said by Vex; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Blue pilot, fly home alone.\nOnly your stars will shine, never his.	Story caption a5_2, said by Null Archon; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Keep your stars.\nVex, fly in with me, and Pepper, tow him!	Story caption a5_3, said by Kai; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Fine, together.\nBut I shoot the first gold lock!	Story caption a5_4, said by Vex; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Every lock is open, Skybreakers.\nNow, break the sky!	Story caption e1, said by Skybreaker; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Friend, a whole new sky!\nAnd still nobody fixed my window.	Story caption e2, said by Zibbo; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+Fine, we were both first.\nBut next race, I am first!	Story caption e3, said by Vex; also spoken; keep the line break between the two sentences; see Translator notes in docs/story/STORY_RACE2.md
+KAI	Cutscene speaker name tag, SHORT, girl pilot (the player); transliterate the name
+ORBI	Cutscene speaker name tag, SHORT, Kai's little robot, neutral; transliterate the name
+PEPPER	Cutscene speaker name tag, SHORT, girl pilot, Kai's friend; transliterate the name
+ZIBBO	Cutscene speaker name tag, SHORT, alien shop owner, says Friend; transliterate the name
+VEX	Cutscene speaker name tag, SHORT, boy rival pilot, Captain Vex; transliterate the name
+NULL ARCHON	Cutscene speaker name tag, SHORT, boss name, same as the boss; transliterate the name
+SKYBREAKER	Cutscene speaker name tag, SHORT, the giant; must match the boss name THE SKYBREAKER and the start screen, without THE; transliterate the name
+VEX WANTS A REMATCH. BEAT YOUR TIME!	Victory card line under the bonus (Vex = boy rival pilot)
+Pepper flies with you, even if you say no.	Shop item description of the sidekick ship (Pepper = girl pilot), playful
+PEPPER IS HERE!	Pickup popup when the sidekick joins, SHORT (Pepper = girl pilot)
+THE LOCKS FIGHT BACK!	Boss phase banner of THE SKYBREAKER only (its gold locks fire), SHORT

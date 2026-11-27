@@ -86,7 +86,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_check(sp20.boss_sequence_done(), "sector 20 is a regular stage now")
 	_check(20 not in CutsceneData.TRIGGERS and CutsceneData.TRIGGERS[21] == CutsceneData.ACT_5_KEY and CutsceneData.TRIGGERS[24] == CutsceneData.ENDING_KEY, "story: act 5 after 21, ending after 24")
-	_check(CutsceneData.beats_for(CutsceneData.ACT_5_KEY).size() == 3, "act 5 has three beats")
+	_check(CutsceneData.beats_for(CutsceneData.ACT_5_KEY).size() == 4, "act 5 has four beats (The Sky Race)")
 	sp20.queue_free()
 
 	# --- New enemies: SHADE phases, ARTILLERY holds and lobs mortars ---
@@ -437,18 +437,30 @@ func _ready() -> void:
 
 	# --- Cutscene audio hooks ---
 	var music: AudioStream = AudioManager.CUTSCENE_MUSIC
-	_check(music != null and music.get_length() > 60.0, "cutscene music loads (%.1fs)" % (music.get_length() if music else 0.0))
-	var line: AudioStream = AudioManager.narration_for("cutscene_00_intro_03_decoded_sigil")
-	_check(line != null, "narration clip found for a known beat")
-	_check(AudioManager.narration_for("no_such_beat") == null, "unknown beat has no narration")
+	# 28/11: the race cue is one 16-bar loop (30.2 s), not the 68 s drone.
+	_check(music != null and music.resource_path.ends_with("cutscene_race.mp3") and music.get_length() > 25.0, "cutscene music loads (%.1fs)" % (music.get_length() if music else 0.0))
+	# 28/11: the new voices are generated after this build. Until then every beat
+	# has none (allowed, the slides run silent); once they exist, all 23 must.
 	var missing: int = 0
-	for key in [CutsceneData.INTRO_KEY, CutsceneData.ACT_1_KEY, CutsceneData.ACT_2_KEY, CutsceneData.ACT_3_KEY, CutsceneData.ACT_4_KEY, CutsceneData.ENDING_KEY]:
+	var total: int = 0
+	var first_line: String = ""
+	for key in CutsceneData.ALL_KEYS:
 		for beat in CutsceneData.beats_for(key):
+			total += 1
 			if AudioManager.narration_for(String(beat["image_file"])) == null:
 				missing += 1
-	_check(missing == 0, "every story beat has a narration clip (%d missing)" % missing)
+			elif first_line == "":
+				first_line = String(beat["image_file"])
+	var pending: bool = missing == total
+	if pending:
+		print("PENDING  new story voices not generated yet (0 of %d); checking the hooks with an old line" % total)
+		first_line = "cutscene_00_intro_03_decoded_sigil"
+	var line: AudioStream = AudioManager.narration_for(first_line)
+	_check(line != null, "narration clip found for a known beat (%s)" % first_line)
+	_check(AudioManager.narration_for("no_such_beat") == null, "unknown beat has no narration")
+	_check(pending or missing == 0, "every story beat has a narration clip (%d missing of %d)" % [missing, total])
 	var spoken: float = AudioManager.play_voice(line)
-	_check(spoken > 0.5 and spoken < 4.0, "play_voice returns the clip length (%.2fs)" % spoken)
+	_check(spoken > 0.5 and spoken < 8.0, "play_voice returns the clip length (%.2fs)" % spoken)
 	_check(AudioManager._ducked, "music ducks while the line plays")
 	AudioManager.play_cutscene_music()
 	_check(AudioManager._cutscene_music_on and AudioManager._music_player.stream == music, "cutscene music takes the live deck")

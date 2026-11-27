@@ -64,7 +64,7 @@ const ITEMS: Array = [
 	[&"torp_power", "Bigger torpedo blasts.", TEX_WARHEAD],
 	[&"speed", "Your ship flies faster.", TEX_SPEED],
 	[&"charge", "Your weapons fire for longer.", TEX_ENERGY],
-	[&"sidekick", "A helper ship flies with you.", TEX_SIDEKICK],
+	[&"sidekick", "Pepper flies with you, even if you say no.", TEX_SIDEKICK],
 ]
 ## Never the suggested item: they are not upgrades.
 const NOT_SUGGESTED: Array[StringName] = [&"repair", &"torp_refill"]
