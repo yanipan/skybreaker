@@ -1,18 +1,24 @@
 extends Node2D
 class_name StartScreen
-## Pre-game start menu — first scene the player sees on launch.
+## Pre-game start menu, the first scene after Boot.
 ##
-## Three options:
-##   NEW GAME — fully resets GameState and switches to the gameplay scene.
-##   CONTINUE — resumes an in-progress run if one exists.
-##   EXIT     — quits the application.
+## Built on the UI kit (SbKit / SbTheme / SbPrefs, docs/UI_KIT.md) on 27/11/2026. Display only: what each
+## button does, what is saved and when, and every network call are the same as before the restyle.
 ##
-## Layout is fully proportional to the actual viewport size returned by
-## get_viewport_rect() so the menu fits portrait phones, tablet aspect, and
-## the desktop window the editor opens at — the project uses
-## stretch_mode="canvas_items" so this can be any size at runtime.
+##   CONTINUE: SECTOR n  primary when a run is saved (_on_continue, unchanged)
+##   NEW GAME            primary for a new player; with a saved run it asks first, then _on_new_game (unchanged)
+##   LEADERBOARD, CO-OP  staged: shown after the first finished run, each with a NEW badge once (one per visit);
+##                       players who already had a save, a best score or a pilot name see them at once
+##   gear                settings popup (language, controls side, joystick, vibration, reduce motion, tips, play stats)
+##   EXIT                only where the app can close itself (not iOS)
+##
+## The layout is containers inside the kit's safe frame, so it fills a tall phone and a tablet with no empty band.
+## The hero is a key-art slot: KEYART_PATH when that file exists, else the clean logo over the player ship.
+## The run result card and the first-launch pilot name prompt are OnlineUI's (open_last_run / open_name_prompt,
+## moved to the kit by the online screen pass); this screen only opens them, with the same triggers as before.
 
 const StarfieldScript := preload("res://scripts/Starfield.gd")
+const OnlineUIScript := preload("res://scripts/OnlineUI.gd")
 const MAIN_SCENE_PATH: String = "res://scenes/main/Main.tscn"
 ## Preloaded so the new-game / continue transition swaps in instantly. With
 ## a runtime change_scene_to_file() call, Godot does the disk load + parse on
@@ -20,38 +26,58 @@ const MAIN_SCENE_PATH: String = "res://scenes/main/Main.tscn"
 ## clear color) for several seconds while Main.tscn instantiates. Preloading
 ## moves all of that cost to script-compile time so the transition is snappy.
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/Main.tscn")
-# Loaded at runtime so a freshly added image (whose .import sidecar Godot
-# may not have generated yet) doesn't crash the parser.
-const HERO_PATH: String = "res://assets/sprites/ui/mainmenuphotoskybreaker.png"
+## New key art (not made yet). When this file exists it fills the screen behind the menu.
+const KEYART_PATH: String = "res://assets/sprites/ui/keyart_start.png"
+## Temporary hero, made of existing art: the clean emblem over the player ship.
+const LOGO_PATH: String = "res://assets/sprites/ui/gamelogo.png"
+const SHIP_PATH: String = "res://assets/sprites/playership.png"
+## The emblem sits in the middle band of its 1024x1024 image: only that band is drawn.
+const LOGO_REGION := Rect2(0, 176, 1024, 672)
 
-# Game palette — same hues used by HUD, bullets and pickups so the menu
-# reads as part of the same world.
-const COL_CYAN := Color(0.55, 0.95, 1.0)
-const COL_GREEN := Color(0.55, 1.0, 0.65)
-const COL_RED := Color(1.0, 0.55, 0.55)
-const COL_GOLD := Color(1.0, 0.85, 0.40)
-const COL_PANEL_BG := Color(0.04, 0.06, 0.12, 0.78)
+## SbPrefs keys of the staged reveal (display only, never in settings.cfg or the save).
+const PREF_STAGE := "menu_stage"			## "" (never opened), "new" (simple menu), "full" (had played before)
+const PREF_RUN_DONE := "menu_run_done"		## true once a finished run has been seen
+const PREF_LB_NEW_SHOWN := "menu_lb_new_shown"
+const PREF_COOP_NEW_SHOWN := "menu_coop_new_shown"
 
 var _viewport_size: Vector2
 var _starfield: Node2D
 var _continue_btn: Button
+var _new_btn: Button
+var _lb_btn: Button
+var _coop_btn: Button
+var _exit_btn: Button
+var _gear_btn: Button
 var _side_btn: Button
+## The CanvasLayer of the open settings popup (null when settings are closed). Read by tools.
 var _settings_layer: CanvasLayer
+var _settings_popup: SbKit.SbPopup
+var _lang_popup: SbKit.SbPopup
+var _lang_scroll: DragScroll
 var _stats_btn: Button
 var _joy_btn: Button
 var _haptic_btn: Button
+var _motion_btn: Button
+var _tips_btn: Button
 var _online_ui: CanvasLayer
-var _hero_sprite: Sprite2D
-var _hero_base_pos: Vector2
-var _time: float = 0.0
-## CanvasLayer that holds the menu chrome (panel, hero, buttons, footer).
-## Stored as a member so the start-game handlers can animate the whole layer
-## off-screen before switching scenes.
+var _coop_ui: Node = null
+## CanvasLayer that holds the menu (hero, buttons). Slides away when a run starts.
 var _menu_layer: CanvasLayer
-## True after the player has clicked NEW GAME / CONTINUE — blocks further
+var _menu_root: Control
+## Layer for this screen's own kit popups (new-game and exit confirms).
+var _popup_layer: CanvasLayer
+var _hero: Control
+var _ship_holder: Control
+var _ship: TextureRect
+var _logo: TextureRect
+var _confirm_popup: SbKit.SbPopup
+## True after the player has clicked NEW GAME / CONTINUE: blocks further
 ## input so the player can't double-trigger the transition.
 var _transitioning: bool = false
-var _coop_ui: Node = null
+## Staged reveal of this visit (tests read them).
+var show_leaderboard: bool = true
+var show_coop: bool = true
+var new_badge_on: String = ""		## "leaderboard", "coop" or ""
 
 
 ## DEV (debug builds, desktop): drive the co-op lobby from the command line.
@@ -119,155 +145,213 @@ func _spawn_starfield() -> void:
 	if "warp_factor" in _starfield:
 		_starfield.warp_factor = 0.0
 	add_child(_starfield)
+	# The sector nebula band is sized for the gameplay field and shows as a stripe across the tall menu: off here.
+	for k in ["_nebula_top", "_nebula_bottom"]:
+		if k in _starfield:
+			_starfield.set(k, Color(0, 0, 0, 0))
 
 
-func _process(delta: float) -> void:
-	_time += delta
-	if _hero_sprite != null:
-		# Gentle float + very subtle breathing-scale so the hero feels alive.
-		var bob: float = sin(_time * 1.4) * 6.0
-		_hero_sprite.position = _hero_base_pos + Vector2(0, bob)
-		var base_scale: float = _hero_sprite.get_meta("base_scale", 1.0)
-		var breathe: float = 1.0 + sin(_time * 1.1) * 0.012
-		_hero_sprite.scale = Vector2(base_scale * breathe, base_scale * breathe)
+## The menu hides while an OnlineUI / co-op overlay is open, so no ghost of it shows through their dim.
+## (Kit popups need nothing: their veil is opaque.)
+func _process(_delta: float) -> void:
+	if _menu_root == null:
+		return
+	var covered := false
+	if _online_ui != null and is_instance_valid(_online_ui) and _online_ui.is_open():
+		covered = true
+	if _coop_ui != null and is_instance_valid(_coop_ui) and _coop_ui.get("_root") != null:
+		covered = true
+	if _menu_root.visible == covered:
+		_menu_root.visible = not covered
+
+
+# --- Staged reveal ---
+
+## Which optional buttons this visit shows. Reads game state, writes only SbPrefs display flags.
+func _decide_reveal() -> void:
+	var stage := str(SbPrefs.get_value(PREF_STAGE, ""))
+	var played_before: bool = GameState.has_active_run or GameState.high_score > 0 or Online.has_custom_name() \
+			or not GameState.last_run.is_empty() or GameState.won_once
+	if stage == "":
+		# First visit since the kit menu: anyone who already played keeps the whole menu, with no badges.
+		stage = "full" if played_before else "new"
+		SbPrefs.set_value(PREF_STAGE, stage)
+		if stage == "full":
+			SbPrefs.set_value(PREF_LB_NEW_SHOWN, true)
+			SbPrefs.set_value(PREF_COOP_NEW_SHOWN, true)
+	var run_done: bool = bool(SbPrefs.get_value(PREF_RUN_DONE, false))
+	if not run_done and (GameState.high_score > 0 or not GameState.last_run.is_empty() or GameState.won_once):
+		run_done = true
+		SbPrefs.set_value(PREF_RUN_DONE, true)
+	var open := stage == "full" or run_done
+	show_leaderboard = open
+	show_coop = open and LobbyApi.available()
+	new_badge_on = ""
+	# One NEW badge per visit: the leaderboard first, co-op on a later visit.
+	if show_leaderboard and not bool(SbPrefs.get_value(PREF_LB_NEW_SHOWN, false)):
+		new_badge_on = "leaderboard"
+		SbPrefs.set_value(PREF_LB_NEW_SHOWN, true)
+	elif show_coop and not bool(SbPrefs.get_value(PREF_COOP_NEW_SHOWN, false)):
+		new_badge_on = "coop"
+		SbPrefs.set_value(PREF_COOP_NEW_SHOWN, true)
 
 
 # --- Foreground UI ---
-#
-# Built once. Everything is sized as a fraction of the actual viewport so
-# nothing falls off the bottom on shorter windows. The hero photo is added
-# to the same CanvasLayer (after the panel background, before the buttons)
-# so it draws on TOP of the dark slab — fixing the "image behind overlay"
-# bug from the Sprite2D-in-world version.
-func _build_ui() -> void:
-	var vw: float = _viewport_size.x
-	var vh: float = _viewport_size.y
 
+func _build_ui() -> void:
+	_decide_reveal()
 	var layer := CanvasLayer.new()
 	layer.layer = 10
 	add_child(layer)
 	_menu_layer = layer
+	_menu_root = Control.new()
+	_menu_root.name = "MenuRoot"
+	_menu_root.theme = SbTheme.make_theme()
+	_menu_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_menu_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_menu_root)
 
-	# --- Panel ---  near-fullscreen with small margins, so we always have
-	# room for title + hero + 3 buttons + footer regardless of aspect.
-	var panel_w: float = vw * 0.92
-	var panel_h: float = vh * 0.94
-	var panel_x: float = (vw - panel_w) * 0.5
-	var panel_y: float = (vh - panel_h) * 0.5
-	var panel := Panel.new()
-	panel.position = Vector2(panel_x, panel_y)
-	panel.size = Vector2(panel_w, panel_h)
-	panel.add_theme_stylebox_override("panel", _panel_style())
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(panel)
+	var keyart: Texture2D = load(KEYART_PATH) as Texture2D if ResourceLoader.exists(KEYART_PATH) else null
+	if keyart != null:
+		var art := TextureRect.new()
+		art.name = "KeyArt"
+		art.texture = keyart
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_menu_root.add_child(art)
+		_menu_root.add_child(_bottom_scrim())
 
-	_add_corner_accents(layer, panel.position, panel.size, COL_CYAN)
+	var frame := SbKit.safe_frame(SbTheme.SPACE_M)
+	_menu_root.add_child(frame)
+	var col := VBoxContainer.new()
+	col.name = "Column"
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
+	frame.add_child(col)
 
-	# --- Vertical layout (no title text — it's baked into the hero art) ---
-	# Hero band:   top 0.03 .. 0.60   (photo + tagline + divider)
-	# Button band: 0.60 .. 0.96       (3 buttons + spacing)
-	# Footer band: 0.96 .. 1.00       (high score)
-	var hero_top: float = panel_y + panel_h * 0.03
-	var hero_bottom: float = panel_y + panel_h * 0.58
-	_spawn_hero_in_layer(layer, panel_x, panel_w, hero_top, hero_bottom - hero_top)
+	# Top bar: the gear on the right (start side in a right-to-left language is still the right: layout is LTR).
+	var top := HBoxContainer.new()
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(top)
+	var top_space := Control.new()
+	top_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(top_space)
+	_gear_btn = SbKit.icon_button("gear", "SettingsButton")
+	_gear_btn.pressed.connect(_open_settings)
+	top.add_child(_gear_btn)
 
-	# Tagline sits just under the hero art
-	var subtitle_font: int = int(clamp(panel_h * 0.026, 14, 28))
-	var subtitle := Label.new()
-	# Count comes from the game, so the menu can never disagree with the campaign again.
-	subtitle.text = tr("%d SECTORS  ·  ONE SHIP  ·  BREAK THE SKY") % GameState.MAX_LEVEL
-	subtitle.add_theme_font_override("font", Fonts.SUBHEAD)
-	subtitle.add_theme_font_size_override("font_size", subtitle_font)
-	subtitle.add_theme_color_override("font_color", COL_GOLD)
-	subtitle.add_theme_color_override("font_outline_color", Color.BLACK)
-	subtitle.add_theme_constant_override("outline_size", 4)
-	subtitle.size = Vector2(panel_w, subtitle_font + 8)
-	subtitle.position = Vector2(panel_x, hero_bottom + 2)
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	layer.add_child(subtitle)
+	# Hero: fills whatever height the buttons leave, so there is never an empty band.
+	_hero = Control.new()
+	_hero.name = "Hero"
+	_hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hero.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_hero.custom_minimum_size = Vector2(0, 240)
+	_hero.clip_contents = false
+	col.add_child(_hero)
+	_build_hero(keyart != null)
 
-	# Neon divider under the tagline — flanked by two tiny diamond accents
-	# for a proper arcade-cabinet feel.
-	var div_y: float = hero_bottom + subtitle_font + 14
-	var div_w: float = panel_w * 0.68
-	var div_x: float = panel_x + (panel_w - div_w) * 0.5
-	var divider := ColorRect.new()
-	divider.color = Color(COL_CYAN.r, COL_CYAN.g, COL_CYAN.b, 0.75)
-	divider.size = Vector2(div_w, 2)
-	divider.position = Vector2(div_x, div_y)
-	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(divider)
-	for dx in [-6.0, div_w - 2.0]:
-		var diamond := ColorRect.new()
-		diamond.color = COL_CYAN
-		diamond.size = Vector2(8, 8)
-		diamond.position = Vector2(div_x + dx, div_y - 3)
-		diamond.rotation = PI * 0.25
-		diamond.pivot_offset = Vector2(4, 4)
-		diamond.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		layer.add_child(diamond)
+	var tagline := SbKit.label(tr("%d SECTORS  ·  ONE SHIP  ·  BREAK THE SKY") % GameState.MAX_LEVEL,
+			SbTheme.SMALL, SbTheme.PRIMARY, "center", "line")
+	tagline.name = "Tagline"
+	col.add_child(tagline)
 
-	# --- Button column ---
-	var btn_h: float = clamp(panel_h * 0.075, 56, 92)
-	var gap: float = clamp(panel_h * 0.018, 10, 22)
-	var btn_w: float = panel_w * 0.84
-	var col_x: float = panel_x + (panel_w - btn_w) * 0.5
-	# Anchor the button column to the bottom of the panel (above the footer
-	# band) so all three buttons are guaranteed visible.
-	var footer_h: float = panel_h * 0.06
-	# Fourth, slimmer row under EXIT: the touch fire-mode toggle.
-	var opt_h: float = btn_h * 0.68
-	var col_y: float = panel_y + panel_h - footer_h - (btn_h * 3 + gap * 3 + opt_h) - 10
-	var btn_font: int = int(clamp(btn_h * 0.42, 22, 36))
+	var best: Control = null
+	if GameState.high_score > 0:
+		best = HBoxContainer.new()
+		best.name = "BestRow"
+		best.alignment = BoxContainer.ALIGNMENT_CENTER
+		best.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		best.add_theme_constant_override(&"separation", SbTheme.SPACE_XS)
+		best.add_child(SbKit.icon("star", SbTheme.SMALL + 8, SbTheme.PRIMARY))
+		var bl := SbKit.label(tr("BEST RUN: %s") % SbKit.fmt_int(GameState.high_score), SbTheme.BODY, SbTheme.TEXT, "center", "line")
+		bl.name = "BestLabel"
+		# kit labels have no width of their own (min 1): give it its text width so the row does not squeeze it
+		var bt_w: float = SbTheme.body_font().get_string_size(bl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, SbTheme.BODY).x + 2.0
+		bl.custom_minimum_size.x = minf(bt_w, _viewport_size.x - 2.0 * SbTheme.SPACE_XL - SbTheme.SMALL)
+		best.add_child(bl)
+		col.add_child(best)
 
-	var new_btn := _make_button(tr("NEW GAME"), btn_w, btn_h, COL_GREEN, btn_font)
-	new_btn.position = Vector2(col_x, col_y)
-	new_btn.pressed.connect(_on_new_game)
-	layer.add_child(new_btn)
+	# Buttons, at most 720 wide, centred (a tablet gets a column, not a stretched bar).
+	var avail: float = _viewport_size.x - 2.0 * SbTheme.SPACE_M - _side_insets()
+	var bw: float = minf(720.0, avail)
+	var buttons := VBoxContainer.new()
+	buttons.name = "Buttons"
+	buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	buttons.custom_minimum_size = Vector2(bw, 0)
+	buttons.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	buttons.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
+	col.add_child(buttons)
+	var arrive: Array = [_logo, _ship_holder, tagline, best]
 
-	_continue_btn = _make_button(tr("CONTINUE"), btn_w, btn_h, COL_CYAN, btn_font)
-	_continue_btn.position = Vector2(col_x, col_y + (btn_h + gap) * 1)
-	_continue_btn.pressed.connect(_on_continue)
-	_continue_btn.disabled = not GameState.has_active_run
-	if _continue_btn.disabled:
-		_continue_btn.modulate = Color(0.55, 0.55, 0.65, 0.6)
-	layer.add_child(_continue_btn)
+	if GameState.has_active_run:
+		_continue_btn = SbKit.button(tr("CONTINUE: SECTOR %d") % GameState.current_level, "primary")
+		_continue_btn.name = "ContinueButton"
+		_continue_btn.pressed.connect(_on_continue)
+		buttons.add_child(_continue_btn)
+		arrive.append(_continue_btn)
+	_new_btn = SbKit.button(tr("NEW GAME"), "secondary" if GameState.has_active_run else "primary")
+	_new_btn.name = "NewGameButton"
+	_new_btn.pressed.connect(_on_new_game_pressed)
+	buttons.add_child(_new_btn)
+	arrive.append(_new_btn)
 
-	# Third row: EXIT alone, or CO-OP + EXIT where a co-op lobby exists.
-	var exit_w: float = btn_w
-	var exit_x: float = col_x
-	if LobbyApi.available():
-		# Where the app cannot close itself (iOS) there is no EXIT: CO-OP takes the row.
-		var coop_w: float = (btn_w - gap) * 0.62 if GameState.app_can_quit else btn_w
-		exit_w = btn_w - gap - coop_w
-		exit_x = col_x + coop_w + gap
-		var coop_btn := _make_button(tr("CO-OP"), coop_w, btn_h, Color(0.80, 0.62, 1.00), btn_font)
-		coop_btn.name = "CoopButton"
-		coop_btn.position = Vector2(col_x, col_y + (btn_h + gap) * 2)
-		coop_btn.pressed.connect(func() -> void:
-			if not _transitioning:
-				_coop_ui.open_menu())
-		layer.add_child(coop_btn)
+	if show_leaderboard or show_coop:
+		var row := HBoxContainer.new()
+		row.name = "OnlineRow"
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
+		buttons.add_child(row)
+		if show_leaderboard:
+			_lb_btn = SbKit.button(tr("LEADERBOARD"), "secondary")
+			_lb_btn.name = "LeaderboardButton"
+			_lb_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_lb_btn.pressed.connect(func() -> void:
+				if not _transitioning:
+					_drop_badge(_lb_btn)
+					_online_ui.open_leaderboard())
+			row.add_child(_lb_btn)
+			arrive.append(_lb_btn)
+		if show_coop:
+			_coop_btn = SbKit.button(tr("CO-OP"), "secondary")
+			_coop_btn.name = "CoopButton"
+			_coop_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_coop_btn.pressed.connect(func() -> void:
+				if not _transitioning:
+					_drop_badge(_coop_btn)
+					_coop_ui.open_menu())
+			row.add_child(_coop_btn)
+			arrive.append(_coop_btn)
 	if GameState.app_can_quit:
-		var exit_btn := _make_button(tr("EXIT"), exit_w, btn_h, COL_RED, btn_font)
-		exit_btn.name = "ExitButton"
-		exit_btn.position = Vector2(exit_x, col_y + (btn_h + gap) * 2)
-		exit_btn.pressed.connect(_on_exit)
-		layer.add_child(exit_btn)
+		_exit_btn = SbKit.button(tr("EXIT"), "quiet")
+		_exit_btn.name = "ExitButton"
+		_exit_btn.add_theme_color_override(&"font_color", SbTheme.DANGER)
+		_exit_btn.add_theme_color_override(&"font_hover_color", SbTheme.DANGER)
+		_exit_btn.add_theme_color_override(&"font_pressed_color", SbTheme.DANGER)
+		_exit_btn.add_theme_color_override(&"font_focus_color", SbTheme.DANGER)
+		_exit_btn.custom_minimum_size.x = maxf(SbTheme.MIN_TOUCH.x, bw * 0.5 - SbTheme.SPACE_S * 0.5)
+		_exit_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_exit_btn.pressed.connect(_on_exit)
+		buttons.add_child(_exit_btn)
+		arrive.append(_exit_btn)
+	arrive.append(_gear_btn)
 
-	var opt_font: int = int(clamp(opt_h * 0.40, 16, 26))
-	var half_w: float = (btn_w - gap) * 0.5
-	var lb_btn := _make_button(tr("LEADERBOARD"), half_w, opt_h, COL_GOLD, opt_font)
-	lb_btn.position = Vector2(col_x, col_y + (btn_h + gap) * 3)
-	lb_btn.pressed.connect(func() -> void:
-		if not _transitioning:
-			_online_ui.open_leaderboard())
-	layer.add_child(lb_btn)
-	var settings_btn := _make_button(tr("SETTINGS"), half_w, opt_h, COL_GOLD, opt_font)
-	settings_btn.position = Vector2(col_x + half_w + gap, col_y + (btn_h + gap) * 3)
-	settings_btn.pressed.connect(_open_settings)
-	layer.add_child(settings_btn)
-	_online_ui = preload("res://scripts/OnlineUI.gd").new()
+	if new_badge_on == "leaderboard" and _lb_btn != null:
+		SbKit.badge(_lb_btn, tr("NEW!"), SbTheme.GOOD)
+	elif new_badge_on == "coop" and _coop_btn != null:
+		SbKit.badge(_coop_btn, tr("NEW!"), SbTheme.GOOD)
+
+	_popup_layer = CanvasLayer.new()
+	_popup_layer.name = "PopupLayer"
+	_popup_layer.layer = 40
+	add_child(_popup_layer)
+	var back := SbKit.back_catcher()
+	back.back_unhandled.connect(_on_back)
+	add_child(back)
+
+	_online_ui = OnlineUIScript.new()
 	_online_ui.host = self
 	add_child(_online_ui)
 	_coop_ui = preload("res://scripts/net/CoopLobbyUI.gd").new()
@@ -282,132 +366,194 @@ func _build_ui() -> void:
 		# leaderboard screen.
 		_online_ui.call_deferred("open_name_prompt", Callable(), true)
 
-	# Footer high score
-	if GameState.high_score > 0:
-		var hs := Label.new()
-		hs.text = tr("★ BEST RUN  %d ★") % GameState.high_score
-		var hs_font: int = int(clamp(footer_h * 0.55, 14, 24))
-		hs.add_theme_font_override("font", Fonts.HEADLINE)
-		hs.add_theme_font_size_override("font_size", hs_font)
-		hs.add_theme_color_override("font_color", COL_GOLD)
-		hs.add_theme_color_override("font_outline_color", Color.BLACK)
-		hs.add_theme_constant_override("outline_size", 3)
-		hs.size = Vector2(panel_w, footer_h)
-		hs.position = Vector2(panel_x, panel_y + panel_h - footer_h - 4)
-		hs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		layer.add_child(hs)
+	var list: Array = []
+	for n in arrive:
+		if n != null:
+			list.append(n)
+	SbKit.arrive(list)
+	_start_hero_motion()
 
 
-func _spawn_hero_in_layer(layer: CanvasLayer, region_x: float, region_w: float, region_y: float, region_h: float) -> void:
-	if region_h <= 20.0:
+func _side_insets() -> float:
+	var ins := SbKit.safe_insets(get_viewport())
+	return float(ins.left) + float(ins.right)
+
+
+## Key art: only the emblem in the slot. No key art yet: emblem over the player ship with a soft blue glow.
+func _build_hero(has_keyart: bool) -> void:
+	var logo_tex: Texture2D = load(LOGO_PATH) as Texture2D
+	if not has_keyart:
+		var ship_tex: Texture2D = load(SHIP_PATH) as Texture2D
+		if ship_tex != null:
+			_ship_holder = Control.new()
+			_ship_holder.name = "ShipHolder"
+			_ship_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_hero.add_child(_ship_holder)
+			var glow := TextureRect.new()
+			glow.name = "Glow"
+			glow.texture = _glow_texture()
+			glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			glow.stretch_mode = TextureRect.STRETCH_SCALE
+			glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			_ship_holder.add_child(glow)
+			_ship = TextureRect.new()
+			_ship.name = "Ship"
+			_ship.texture = ship_tex
+			_ship.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			_ship.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			_ship.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_ship.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			_ship_holder.add_child(_ship)
+	if logo_tex != null:
+		var at := AtlasTexture.new()
+		at.atlas = logo_tex
+		at.region = LOGO_REGION
+		_logo = TextureRect.new()
+		_logo.name = "Logo"
+		_logo.texture = at
+		_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_hero.add_child(_logo)
+	_hero.resized.connect(_layout_hero)
+
+
+## Emblem at the top of the hero; the ship fills the rest and tucks under the emblem's lower edge.
+func _layout_hero() -> void:
+	if _hero == null:
 		return
-	var hero_tex: Texture2D = load(HERO_PATH) as Texture2D
-	if hero_tex == null:
+	var w: float = _hero.size.x
+	var h: float = _hero.size.y
+	var ratio: float = LOGO_REGION.size.x / LOGO_REGION.size.y
+	var logo_h: float = 0.0
+	if _logo != null:
+		var lw: float = minf(minf(w, 760.0), h * (0.42 if _ship_holder != null else 0.9) * ratio)
+		logo_h = lw / ratio
+		_logo.position = Vector2((w - lw) * 0.5, 0.0)
+		_logo.size = Vector2(lw, logo_h)
+		_logo.pivot_offset = _logo.size * 0.5
+	if _ship_holder != null:
+		var top: float = logo_h * 0.72
+		var s: float = minf(w * 1.1, h - top)		# the ship image has a wide empty margin
+		_ship_holder.position = Vector2((w - s) * 0.5, top + (h - top - s) * 0.5)
+		_ship_holder.size = Vector2(s, s)
+		_ship_holder.pivot_offset = _ship_holder.size * 0.5
+	if _logo != null:
+		_logo.move_to_front()
+
+
+## Radial glow in the ship blue, fading to nothing.
+func _glow_texture() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(SbTheme.SECONDARY, 0.45), Color(SbTheme.SECONDARY, 0.0)])
+	g.offsets = PackedFloat32Array([0.0, 1.0])
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(0.5, 0.0)
+	t.width = 128
+	t.height = 128
+	return t
+
+
+## Darkens the bottom of the key art so the buttons stay readable.
+func _bottom_scrim() -> TextureRect:
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(SbTheme.BG, 0.0), Color(SbTheme.BG, 0.85)])
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill_from = Vector2(0.5, 0.45)
+	t.fill_to = Vector2(0.5, 1.0)
+	var r := TextureRect.new()
+	r.name = "Scrim"
+	r.texture = t
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return r
+
+
+## Slow float of the ship (none with reduce motion).
+func _start_hero_motion() -> void:
+	if _ship == null:
 		return
-	_hero_sprite = Sprite2D.new()
-	_hero_sprite.texture = hero_tex
-	_hero_sprite.centered = true
-	var tex_size: Vector2 = hero_tex.get_size()
-	var sx: float = (region_w * 0.86) / tex_size.x
-	var sy: float = (region_h * 0.95) / tex_size.y
-	# Hero gets a bit more room now that there's no redundant title text.
-	var s: float = min(sx, sy) * 1.05
-	_hero_sprite.scale = Vector2(s, s)
-	_hero_sprite.set_meta("base_scale", s)
-	_hero_base_pos = Vector2(region_x + region_w * 0.5, region_y + region_h * 0.5)
-	_hero_sprite.position = _hero_base_pos
-	_hero_sprite.modulate = Color(0.98, 1.0, 1.05)
-	layer.add_child(_hero_sprite)
+	SbKit._stop(_ship, &"_bob")
+	_ship.position.y = 0.0
+	var tw := SbKit.tween(_ship)
+	if tw == null:
+		if not _ship.is_inside_tree():
+			_ship.tree_entered.connect(_start_hero_motion, CONNECT_ONE_SHOT)
+		return
+	_ship.set_meta(&"_bob", tw)
+	tw.set_loops()
+	tw.tween_property(_ship, "position:y", -float(SbTheme.SPACE_S), 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(_ship, "position:y", 0.0, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
-func _panel_style() -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = COL_PANEL_BG
-	s.border_color = COL_CYAN
-	s.border_width_left = 3
-	s.border_width_right = 3
-	s.border_width_top = 3
-	s.border_width_bottom = 3
-	s.corner_radius_top_left = 18
-	s.corner_radius_top_right = 18
-	s.corner_radius_bottom_left = 18
-	s.corner_radius_bottom_right = 18
-	s.shadow_color = Color(COL_CYAN.r, COL_CYAN.g, COL_CYAN.b, 0.35)
-	s.shadow_size = 12
-	return s
+func _drop_badge(b: Control) -> void:
+	if b == null:
+		return
+	for c in b.get_children():
+		if c.name == "SbBadge":
+			c.queue_free()
 
 
-# Tiny neon "L" brackets at each corner of the panel — pure ColorRects.
-func _add_corner_accents(parent: CanvasLayer, pos: Vector2, size: Vector2, col: Color) -> void:
-	var arm: float = 28.0
-	var thick: float = 4.0
-	var c := Color(col.r, col.g, col.b, 0.95)
-	var corners: Array = [
-		Vector2(pos.x, pos.y),
-		Vector2(pos.x + size.x, pos.y),
-		Vector2(pos.x, pos.y + size.y),
-		Vector2(pos.x + size.x, pos.y + size.y),
-	]
-	var dirs: Array = [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]
-	for i in corners.size():
-		var p: Vector2 = corners[i]
-		var d: Vector2 = dirs[i]
-		var h := ColorRect.new()
-		h.color = c
-		h.size = Vector2(arm, thick)
-		h.position = Vector2(p.x if d.x > 0 else p.x - arm, p.y if d.y > 0 else p.y - thick)
-		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		parent.add_child(h)
-		var v := ColorRect.new()
-		v.color = c
-		v.size = Vector2(thick, arm)
-		v.position = Vector2(p.x if d.x > 0 else p.x - thick, p.y if d.y > 0 else p.y - arm)
-		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		parent.add_child(v)
+## Android back / Escape with no kit popup open.
+func _on_back() -> void:
+	if _transitioning:
+		return
+	if _online_ui != null and _online_ui.is_open():
+		_online_ui.close()
+		return
+	if _coop_ui != null and _coop_ui.get("_root") != null:
+		return		# the co-op screens own their way out (a room may be open)
+	if GameState.app_can_quit:
+		_confirm_exit()
 
 
-func _make_button(text: String, w: float, h: float, color: Color, font_size: int) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.add_theme_font_override("font", Fonts.HEADLINE)
-	b.add_theme_font_size_override("font_size", font_size)
-	b.add_theme_color_override("font_color", color)
-	b.add_theme_color_override("font_hover_color", Color(1, 1, 1))
-	b.add_theme_color_override("font_pressed_color", Color(1, 1, 1))
-	b.add_theme_color_override("font_outline_color", Color.BLACK)
-	b.add_theme_constant_override("outline_size", 5)
-	b.size = Vector2(w, h)
-	var normal := _btn_style(color, 0.18)
-	var hover := _btn_style(color, 0.32)
-	var pressed := _btn_style(color, 0.46)
-	var disabled := _btn_style(Color(0.5, 0.5, 0.55), 0.10)
-	b.add_theme_stylebox_override("normal", normal)
-	b.add_theme_stylebox_override("hover", hover)
-	b.add_theme_stylebox_override("pressed", pressed)
-	b.add_theme_stylebox_override("disabled", disabled)
-	b.add_theme_stylebox_override("focus", hover)
-	return b
+func _confirm_exit() -> void:
+	if _confirm_popup != null and is_instance_valid(_confirm_popup) and not _confirm_popup.closing:
+		return
+	var p := SbKit.popup(_popup_layer, tr("LEAVE THE GAME?"))
+	p.name = "ExitConfirm"
+	_confirm_popup = p
+	var stay := SbKit.button(tr("KEEP PLAYING"), "primary")
+	stay.name = "StayButton"
+	stay.pressed.connect(func() -> void: p.close("button"))
+	p.body.add_child(stay)
+	var leave := SbKit.button(tr("EXIT"), "danger")
+	leave.name = "ExitConfirmButton"
+	leave.pressed.connect(_on_exit)
+	p.body.add_child(leave)
 
 
-func _btn_style(color: Color, fill_alpha: float) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(color.r * 0.25, color.g * 0.25, color.b * 0.25, fill_alpha + 0.35)
-	s.border_color = color
-	s.border_width_left = 3
-	s.border_width_right = 3
-	s.border_width_top = 3
-	s.border_width_bottom = 3
-	s.corner_radius_top_left = 14
-	s.corner_radius_top_right = 14
-	s.corner_radius_bottom_left = 14
-	s.corner_radius_bottom_right = 14
-	s.shadow_color = Color(color.r, color.g, color.b, 0.45)
-	s.shadow_size = 8
-	s.content_margin_left = 18
-	s.content_margin_right = 18
-	s.content_margin_top = 8
-	s.content_margin_bottom = 8
-	return s
+## Display-level guard (27/11): with a saved run, NEW GAME asks first. Confirming calls _on_new_game unchanged.
+func _on_new_game_pressed() -> void:
+	if _transitioning:
+		return
+	if not GameState.has_active_run:
+		_on_new_game()
+		return
+	if _confirm_popup != null and is_instance_valid(_confirm_popup) and not _confirm_popup.closing:
+		return
+	var p := SbKit.popup(_popup_layer, tr("START A NEW GAME?"))
+	p.name = "NewGameConfirm"
+	_confirm_popup = p
+	p.body.add_child(SbKit.label(tr("Your saved run at sector %d will end.") % GameState.current_level,
+			SbTheme.BODY, SbTheme.TEXT, "center", "para"))
+	var keep := SbKit.button(tr("KEEP MY RUN"), "primary")
+	keep.name = "KeepRunButton"
+	keep.pressed.connect(func() -> void: p.close("button"))
+	p.body.add_child(keep)
+	var go := SbKit.button(tr("NEW GAME"), "danger")
+	go.name = "ConfirmNewGameButton"
+	go.pressed.connect(func() -> void:
+		p.close("button")
+		_on_new_game())
+	p.body.add_child(go)
 
 
 func _on_new_game() -> void:
@@ -515,26 +661,24 @@ func _on_continue() -> void:
 	_animate_menu_out()
 
 
-## Slide the entire menu CanvasLayer up off the screen (TRANS_BACK overshoot
-## gives it a snappy "whoosh" feel) while fading it out, then switch to the
-## gameplay scene. The starfield underneath stays visible during the slide so
-## the transition reads as "the menu peels away to reveal the cockpit."
+## Slide the menu layer up off the screen, then switch to the gameplay scene. Through the kit: with reduce
+## motion the switch is immediate.
 func _animate_menu_out() -> void:
 	if _menu_layer == null or not is_instance_valid(_menu_layer):
 		get_tree().change_scene_to_packed(MAIN_SCENE)
 		return
 	# Block button clicks during the animation so the user can't re-trigger
-	for child in _menu_layer.get_children():
-		if child is Control:
-			(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for c in _menu_layer.find_children("*", "Control", true, false):
+		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tween: Tween = SbKit.tween(_menu_layer)
+	if tween == null:
+		get_tree().change_scene_to_packed(MAIN_SCENE)
+		return
 	var slide_dur: float = 0.55
-	var tween: Tween = create_tween()
 	tween.set_parallel(true)
 	tween.set_ease(Tween.EASE_IN)
 	tween.set_trans(Tween.TRANS_BACK)
-	# Slide the whole canvas layer upward off the top edge
 	tween.tween_property(_menu_layer, "offset:y", -_viewport_size.y, slide_dur)
-	# Tiny rotation tilt for a bit of "ripped away" character
 	tween.tween_property(_menu_layer, "rotation", -0.06, slide_dur)
 	tween.set_parallel(false)
 	tween.tween_callback(func() -> void:
@@ -542,73 +686,90 @@ func _animate_menu_out() -> void:
 	)
 
 
-# --- Settings page ---
-# Full-screen overlay above the menu: weapon-button side + fire mode.
+# --- Settings popup ---
 
 func _open_settings() -> void:
 	if _transitioning or _settings_layer != null:
 		return
-	var vw: float = _viewport_size.x
-	var vh: float = _viewport_size.y
 	_settings_layer = CanvasLayer.new()
+	_settings_layer.name = "SettingsLayer"
 	_settings_layer.layer = 20
 	add_child(_settings_layer)
-	var dim := ColorRect.new()
-	dim.color = Color(0.01, 0.02, 0.05, 0.96)
-	dim.size = Vector2(vw, vh)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	_settings_layer.add_child(dim)
-	var pw: float = vw * 0.86
-	var bh: float = clamp(vh * 0.07, 54, 86)
-	var gap: float = clamp(vh * 0.02, 12, 24)
-	var font: int = int(clamp(bh * 0.36, 18, 30))
-	var title := Label.new()
-	title.text = tr("SETTINGS")
-	title.add_theme_font_override("font", Fonts.HEADLINE)
-	title.add_theme_font_size_override("font_size", int(font * 1.6))
-	title.add_theme_color_override("font_color", COL_CYAN)
-	title.add_theme_color_override("font_outline_color", Color.BLACK)
-	title.add_theme_constant_override("outline_size", 6)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.size = Vector2(vw, font * 2.2)
-	var top: float = vh * 0.5 - (bh * 6 + gap * 5) * 0.5
-	title.position = Vector2(0, top - font * 3.0)
-	_settings_layer.add_child(title)
-	var x: float = (vw - pw) * 0.5
-	# 22/11: LANGUAGE first, then the old rows one step lower.
-	var lang_btn := _make_button(_lang_text(), pw, bh, COL_CYAN, font)
-	lang_btn.position = Vector2(x, top)
-	lang_btn.pressed.connect(_open_language_picker)
-	_settings_layer.add_child(lang_btn)
-	top += bh + gap
-	_side_btn = _make_button(_side_text(), pw, bh, COL_GOLD, font)
-	_side_btn.position = Vector2(x, top)
-	_side_btn.pressed.connect(_on_side)
-	_settings_layer.add_child(_side_btn)
-	_joy_btn = _make_button(_joy_text(), pw, bh, COL_GOLD, font)
-	_joy_btn.position = Vector2(x, top + bh + gap)
-	_joy_btn.pressed.connect(_on_joy)
-	_settings_layer.add_child(_joy_btn)
-	_haptic_btn = _make_button(_haptic_text(), pw, bh, COL_GOLD, font)
-	_haptic_btn.position = Vector2(x, top + (bh + gap) * 2)
-	_haptic_btn.pressed.connect(_on_haptic)
-	_settings_layer.add_child(_haptic_btn)
-	_stats_btn = _make_button(_stats_text(), pw, bh, COL_GOLD, font)
-	_stats_btn.position = Vector2(x, top + (bh + gap) * 3)
-	_stats_btn.pressed.connect(_on_stats)
-	_settings_layer.add_child(_stats_btn)
-	var note := Label.new()
-	note.text = tr("Anonymous play stats help balance the game.\nNo name, no account, no ads.  ID %s") % Telemetry.player_id.substr(0, 8)
-	note.add_theme_font_size_override("font_size", int(font * 0.7))
-	note.add_theme_color_override("font_color", Color(0.78, 0.80, 0.92, 0.85))
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	note.size = Vector2(vw, font * 2.4)
-	note.position = Vector2(0, top + (bh + gap) * 4 - gap * 0.5)
-	_settings_layer.add_child(note)
-	var back := _make_button(tr("BACK"), pw, bh, COL_CYAN, font)
-	back.position = Vector2(x, top + (bh + gap) * 4 + font * 2.4)
-	back.pressed.connect(_close_settings)
-	_settings_layer.add_child(back)
+	var p := SbKit.popup(_settings_layer, tr("SETTINGS"))
+	p.name = "SettingsPopup"
+	_settings_popup = p
+	p.closed.connect(func(_how: String) -> void: _close_settings())
+	var rows := VBoxContainer.new()
+	rows.name = "Rows"
+	rows.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
+	var lang_btn := _setting_row(rows, "LanguageButton", _lang_text(), _open_language_picker)
+	lang_btn.set_meta(&"lang_row", true)
+	_side_btn = _setting_row(rows, "SideButton", _side_text(), _on_side)
+	_joy_btn = _setting_row(rows, "JoystickButton", _joy_text(), _on_joy)
+	_haptic_btn = _setting_row(rows, "VibrationButton", _haptic_text(), _on_haptic)
+	_motion_btn = _setting_row(rows, "ReduceMotionButton", _motion_text(), _on_motion)
+	_tips_btn = _setting_row(rows, "TipsButton", _tips_text(), _on_tips)
+	_stats_btn = _setting_row(rows, "StatsButton", _stats_text(), _on_stats)
+	var note := SbKit.label(tr("Play stats help us make the game better. They never include your name. No account, no ads."),
+			SbTheme.SMALL, SbTheme.TEXT, "center", "para")
+	note.name = "StatsNote"
+	rows.add_child(note)
+	var pid := SbKit.label(tr("Player ID: %s") % Telemetry.player_id.substr(0, 8), SbTheme.SMALL, SbTheme.MUTED, "center", "line")
+	pid.name = "PlayerId"
+	rows.add_child(pid)
+	var scroll := _scroll_box(rows, _popup_body_room(p))
+	scroll.name = "SettingsScroll"
+	p.body.add_child(scroll)
+	_tint_toggles()
+	SbKit.arrive(rows.get_children())
+
+
+## ON rows read green, OFF rows grey, so a child sees the state without reading the word.
+func _tint_toggles() -> void:
+	var states := [[_joy_btn, GameState.joystick_enabled], [_haptic_btn, GameState.haptics_enabled],
+		[_motion_btn, SbPrefs.reduce_motion()], [_tips_btn, SbPrefs.tips_on()], [_stats_btn, Telemetry.enabled]]
+	for st in states:
+		var b: Button = st[0]
+		if b == null:
+			continue
+		var col: Color = SbTheme.GOOD if bool(st[1]) else SbTheme.MUTED
+		for k in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color"]:
+			b.add_theme_color_override(k, col)
+
+
+func _setting_row(rows: VBoxContainer, node_name: String, text: String, cb: Callable, kind: String = "quiet") -> Button:
+	var b := SbKit.button(text, kind)
+	b.name = node_name
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(func() -> void:
+		var sc := rows.get_parent() as DragScroll
+		if sc != null and sc.blocked():
+			return
+		cb.call())
+	rows.add_child(b)
+	return b
+
+
+## Height a scroll list may take inside a popup: the screen minus the safe insets, the popup's margins, its
+## padding and its title row.
+func _popup_body_room(_p: Node) -> float:
+	var ins := SbKit.safe_insets(get_viewport())
+	var h: float = _viewport_size.y - float(ins.top) - float(ins.bottom)
+	return h - 2.0 * SbTheme.SPACE_M - 2.0 * SbTheme.SPACE_M - 12.0 - SbTheme.ICON_BUTTON.y - SbTheme.SPACE_M - SbTheme.SPACE_M
+
+
+## A drag-scrollable box around `content`: as tall as the content, never taller than `max_h`.
+func _scroll_box(content: Control, max_h: float) -> DragScroll:
+	var scroll := DragScroll.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(content)
+	var fit := func() -> void:
+		if is_instance_valid(scroll) and is_instance_valid(content):
+			scroll.custom_minimum_size.y = minf(content.get_combined_minimum_size().y, max_h)
+	content.minimum_size_changed.connect(fit)
+	fit.call()
+	return scroll
 
 
 func _lang_text() -> String:
@@ -618,47 +779,32 @@ func _lang_text() -> String:
 
 ## Scrollable list of languages, each shown in its own script. Picking one
 ## applies it at once and reopens the start screen so every label is rebuilt.
+## The list scrolls by finger drag from anywhere on it (a drag never picks a language).
 func _open_language_picker() -> void:
 	if _settings_layer == null:
 		return
-	var vw: float = _viewport_size.x
-	var vh: float = _viewport_size.y
-	var layer := CanvasLayer.new()
-	layer.layer = 30
-	add_child(layer)
-	var dim := ColorRect.new()
-	dim.color = Color(0.01, 0.02, 0.05, 0.98)
-	dim.size = Vector2(vw, vh)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	layer.add_child(dim)
-	var bh: float = clamp(vh * 0.06, 50, 76)
-	var font: int = int(clamp(bh * 0.40, 18, 30))
-	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(vw * 0.07, vh * 0.08)
-	scroll.size = Vector2(vw * 0.86, vh * 0.80)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	layer.add_child(scroll)
+	var p := SbKit.popup(_settings_layer, tr("LANGUAGE"))
+	p.name = "LanguagePopup"
+	_lang_popup = p
 	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(vw * 0.86, 0)
-	box.add_theme_constant_override("separation", int(bh * 0.18))
-	scroll.add_child(box)
+	box.name = "Languages"
+	box.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
 	var codes: Array[String] = [""]
 	codes.append_array(Lang.SUPPORTED)
 	for code in codes:
 		var label: String = tr("AUTO (%s)") % Lang.display_name(Lang.detect()) if code == "" else Lang.display_name(code)
-		var b := _make_button(label, vw * 0.86, bh, COL_GOLD if code != GameState.language else COL_CYAN, font)
-		# Body font: the headline font has no accents; fallbacks carry the rest.
-		b.add_theme_font_override("font", Fonts.BODY)
-		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		b.custom_minimum_size = Vector2(vw * 0.86, bh)
+		var b := SbKit.button(label, "secondary" if code == GameState.language else "quiet")
+		b.name = "Lang_" + (code if code != "" else "auto")
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func() -> void:
+			if _lang_scroll != null and _lang_scroll.blocked():
+				return
 			Lang.set_language(code)
 			get_tree().reload_current_scene())
 		box.add_child(b)
-	var back := _make_button(tr("BACK"), vw * 0.86, bh, COL_CYAN, font)
-	back.position = Vector2(vw * 0.07, vh * 0.90)
-	back.pressed.connect(func() -> void: layer.queue_free())
-	layer.add_child(back)
+	_lang_scroll = _scroll_box(box, _popup_body_room(p))
+	_lang_scroll.name = "LanguageScroll"
+	p.body.add_child(_lang_scroll)
 
 
 func _haptic_text() -> String:
@@ -668,7 +814,8 @@ func _haptic_text() -> String:
 func _on_haptic() -> void:
 	GameState.set_haptics_enabled(not GameState.haptics_enabled)
 	if _haptic_btn != null:
-		_haptic_btn.text = _haptic_text()
+		SbKit.set_text(_haptic_btn, _haptic_text())
+		_tint_toggles()
 	# Turning it on answers with a buzz, so the player feels what it does.
 	AudioManager.haptic_medium()
 
@@ -680,7 +827,8 @@ func _joy_text() -> String:
 func _on_joy() -> void:
 	GameState.set_joystick_enabled(not GameState.joystick_enabled)
 	if _joy_btn != null:
-		_joy_btn.text = _joy_text()
+		SbKit.set_text(_joy_btn, _joy_text())
+		_tint_toggles()
 
 
 func _stats_text() -> String:
@@ -693,7 +841,33 @@ func _on_stats() -> void:
 		Telemetry.flush()
 	Telemetry.set_enabled(not Telemetry.enabled)
 	if _stats_btn != null:
-		_stats_btn.text = _stats_text()
+		SbKit.set_text(_stats_btn, _stats_text())
+		_tint_toggles()
+
+
+## Display preference (SbPrefs only): menus, popups and kit motion stand still.
+func _motion_text() -> String:
+	return tr("REDUCE MOTION: ON") if SbPrefs.reduce_motion() else tr("REDUCE MOTION: OFF")
+
+
+func _on_motion() -> void:
+	SbPrefs.set_reduce_motion(not SbPrefs.reduce_motion())
+	if _motion_btn != null:
+		SbKit.set_text(_motion_btn, _motion_text())
+		_tint_toggles()
+	_start_hero_motion()
+
+
+## Display preference (SbPrefs only): the one-time guides (SbCoach).
+func _tips_text() -> String:
+	return tr("TIPS: ON") if SbPrefs.tips_on() else tr("TIPS: OFF")
+
+
+func _on_tips() -> void:
+	SbPrefs.set_tips_on(not SbPrefs.tips_on())
+	if _tips_btn != null:
+		SbKit.set_text(_tips_btn, _tips_text())
+		_tint_toggles()
 
 
 func _close_settings() -> void:
@@ -706,9 +880,22 @@ func _close_settings() -> void:
 		_haptic_btn = null
 		_stats_btn = null
 		_joy_btn = null
-		_settings_layer.queue_free()
+		_motion_btn = null
+		_tips_btn = null
+		var layer := _settings_layer
 		_settings_layer = null
 		_side_btn = null
+		_lang_scroll = null
+		if _lang_popup != null and is_instance_valid(_lang_popup) and not _lang_popup.closing:
+			_lang_popup.close("code")
+		if _settings_popup != null and is_instance_valid(_settings_popup) and not _settings_popup.closing:
+			_settings_popup.close("code")
+		_lang_popup = null
+		_settings_popup = null
+		# The popups play their leave; the layer goes once they are gone.
+		get_tree().create_timer(SbTheme.LEAVE_SEC + 0.1, true, false, true).timeout.connect(func() -> void:
+			if is_instance_valid(layer):
+				layer.queue_free())
 
 
 func _side_text() -> String:
@@ -721,8 +908,81 @@ func _on_side() -> void:
 	var next: int = GameState.ControlsSide.RIGHT if GameState.controls_side == GameState.ControlsSide.LEFT else GameState.ControlsSide.LEFT
 	GameState.set_controls_side(next)
 	if _side_btn != null:
-		_side_btn.text = _side_text()
+		SbKit.set_text(_side_btn, _side_text())
 
 
 func _on_exit() -> void:
 	get_tree().quit()
+
+
+## ScrollContainer that also scrolls by a finger (or mouse) drag that starts on one of its buttons. Buttons
+## swallow drags, so a plain ScrollContainer moved only from the gaps (audit Q-055). A drag past DRAG_PX
+## becomes a scroll; a row whose release ends a drag checks blocked() and does nothing.
+class DragScroll extends ScrollContainer:
+	const DRAG_PX := 14.0
+	var _idx := -1
+	var _start := 0.0
+	var _last := 0.0
+	var _pos := 0.0
+	var _dragging := false
+	var _blocked_until := 0
+
+	func _init() -> void:
+		horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		follow_focus = true
+		mouse_filter = Control.MOUSE_FILTER_PASS
+
+	func blocked() -> bool:
+		return _dragging or Time.get_ticks_msec() < _blocked_until
+
+	func _input(event: InputEvent) -> void:
+		if not is_visible_in_tree():
+			return
+		if event is InputEventScreenTouch:
+			var t := event as InputEventScreenTouch
+			if t.pressed:
+				if _idx == -1 and get_global_rect().has_point(t.position):
+					_begin(t.index, t.position.y)
+			elif t.index == _idx:
+				_end()
+		elif event is InputEventScreenDrag:
+			var d := event as InputEventScreenDrag
+			if d.index == _idx and _move(d.position.y):
+				get_viewport().set_input_as_handled()
+		elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
+			var mb := event as InputEventMouseButton
+			if mb.button_index == MOUSE_BUTTON_LEFT:
+				if mb.pressed:
+					if _idx == -1 and get_global_rect().has_point(mb.position):
+						_begin(100, mb.position.y)
+				elif _idx == 100:
+					_end()
+		elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and _idx == 100:
+			if _move((event as InputEventMouseMotion).position.y):
+				get_viewport().set_input_as_handled()
+
+	func _begin(idx: int, y: float) -> void:
+		_idx = idx
+		_start = y
+		_last = y
+		_pos = float(scroll_vertical)
+		_dragging = false
+
+	func _end() -> void:
+		if _dragging:
+			_blocked_until = Time.get_ticks_msec() + 250
+		_idx = -1
+		_dragging = false
+
+	func _move(y: float) -> bool:
+		if not _dragging and absf(y - _start) > DRAG_PX:
+			_dragging = true
+			_last = y
+		if not _dragging:
+			return false
+		var bar := get_v_scroll_bar()
+		var max_y: float = maxf(0.0, bar.max_value - bar.page)
+		_pos = clampf(_pos - (y - _last), 0.0, max_y)
+		_last = y
+		scroll_vertical = int(round(_pos))
+		return true

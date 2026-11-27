@@ -1,0 +1,16 @@
+BEST RUN: %s	Start screen, best score, number follows
+CONTINUE: SECTOR %d	Start screen main button, SHORT
+KEEP MY RUN	Confirm popup button: do not start a new game, SHORT
+KEEP PLAYING	Exit confirm button: stay in the game, SHORT
+LANGUAGE	Language picker title
+LEAVE THE GAME?	Exit confirm title (Android back)
+NEW!	Badge on a button that just appeared, VERY SHORT
+Play stats help us make the game better. They never include your name. No account, no ads.	Settings note under PLAY STATS
+Player ID: %s	Settings, small line, 8 hex characters follow
+REDUCE MOTION: OFF	Settings toggle (less animation), SHORT
+REDUCE MOTION: ON	Settings toggle (less animation), SHORT
+START A NEW GAME?	Confirm title when a saved run exists
+TAP TO SKIP	Boot screen hint
+TIPS: OFF	Settings toggle (help bubbles), SHORT
+TIPS: ON	Settings toggle (help bubbles), SHORT
+Your saved run at sector %d will end.	Confirm text before a new game

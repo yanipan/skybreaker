@@ -68,3 +68,4 @@ config/online_keys.gd.uid
 /i18n/fonts_src/
 /docs/quality/kit/
 /docs/art/**/*.png
+/docs/quality/after/
