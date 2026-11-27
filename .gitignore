@@ -66,3 +66,5 @@ config/online_keys.gd.uid
 /docs/quality/after_*/
 # Full source fonts for the i18n pipeline (51 MB), kept local
 /i18n/fonts_src/
+/docs/quality/kit/
+/docs/art/**/*.png
