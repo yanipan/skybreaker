@@ -119,6 +119,8 @@ func _ready() -> void:
 	# 9-21: the 27/11 sound pass (docs/AUDIO_PASS.md)
 	await get_tree().create_timer(0.2).timeout
 	_sound_pass_checks()
+	# 22. rock feel pass (27/11): files, notes, the streak ladder, levels, limits
+	_rock_checks()
 
 	print("SfxTest: %d checks, %d failed" % [_checks, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
@@ -528,3 +530,62 @@ func _goertzel(seg: PackedFloat32Array, freq: float) -> float:
 		s2 = s1
 		s1 = s0
 	return s1 * s1 + s2 * s2 - c * s1 * s2
+
+
+## Rock sounds (27/11, rock feel pass, scripts/tools/make_rock_sfx.py).
+const ROCK_NOTES: Array[int] = [67, 69, 71, 74, 76, 79, 81, 83, 86]   ## G4 A4 B4 D5 E5 G5 A5 B5 D6
+const ROCK_TICK_NOTES: Array[int] = [83, 86, 88]                       ## B5 D6 E6
+
+
+func _rock_checks() -> void:
+	var am = AudioManager
+	var all: Array = []
+	all.append_array(am.ROCK_TICK_FILES)
+	all.append_array(am.ROCK_CRUNCH_FILES)
+	for i in am.ROCK_STEP_COUNT:
+		all.append("rock_step_%d" % i)
+	for f in all:
+		var st: AudioStream = am.rock_stream(f)
+		_check(st != null and st.get_length() > 0.02 and st.get_length() < 0.6, "rocks/%s.wav loads, short" % f)
+	# notes: the streak is the G major pentatonic in exact semitone steps; ticks sit on key notes
+	var prev: float = -1.0
+	for i in am.ROCK_STEP_COUNT:
+		var m: float = _strongest_midi(_read_wav(am.ROCK_DIR + "rock_step_%d.wav" % i))
+		_check(absf(m - ROCK_NOTES[i]) <= 0.2, "rock_step_%d is midi %d (measured %.2f)" % [i, ROCK_NOTES[i], m])
+		if prev > 0.0:
+			var stp: float = m - prev
+			_check(absf(stp - float(ROCK_NOTES[i] - ROCK_NOTES[i - 1])) <= 0.2, "rock step %d climbs %d semitones (%.2f)" % [i, ROCK_NOTES[i] - ROCK_NOTES[i - 1], stp])
+		prev = m
+	for i in am.ROCK_TICK_FILES.size():
+		var mt: float = _strongest_midi(_read_wav(am.ROCK_DIR + am.ROCK_TICK_FILES[i] + ".wav"))
+		_check(absf(mt - ROCK_TICK_NOTES[i]) <= 0.2 and G_PENTA.has(roundi(mt) % 12), "%s body on a key note (%.2f)" % [am.ROCK_TICK_FILES[i], mt])
+	# played levels: tick very quiet, crunch and last hit under the break
+	var brk: float = _phone_level(_read_wav(am.ARCADE_DIR + "rock_break_1.wav")) + float(am.EXPLOSION_SFX[&"rock"][1])
+	var tick: float = _phone_level(_read_wav(am.ROCK_DIR + "rock_tick_1.wav")) + am.ROCK_TICK_DB
+	var crunch: float = _phone_level(_read_wav(am.ROCK_DIR + "rock_crunch_1.wav")) + am.ROCK_CRUNCH_DB
+	var step0: float = _phone_level(_read_wav(am.ROCK_DIR + "rock_step_0.wav")) + am.ROCK_STEP_DB
+	_check(tick <= brk - 10.0, "tick %.1f dB is at least 10 dB under the break %.1f dB" % [tick, brk])
+	_check(crunch < brk and crunch > tick + 6.0, "crunch %.1f dB between tick and break" % crunch)
+	_check(step0 <= brk + 1.0 and step0 >= brk - 6.0, "last-hit note %.1f dB sits with the break %.1f dB" % [step0, brk])
+	# limits with a driven clock
+	am.reset_voices_for_test()
+	var t0: int = am.rock_ticks_played
+	var now: int = 7000000
+	for i in 20:
+		am.play_rock_tick(now + i * 15)
+	var nt: int = am.rock_ticks_played - t0
+	_check(nt >= 5 and nt <= 285 / am.ROCK_TICK_ALL_GAP_MS + 1, "20 ticks in 0.3 s from many rocks: %d start (shared gap %d ms)" % [nt, am.ROCK_TICK_ALL_GAP_MS])
+	var c0: int = am.rock_crunches_played
+	am.play_rock_crunch(now)
+	am.play_rock_crunch(now + 10)
+	am.play_rock_crunch(now + am.ROCK_CRUNCH_GAP_MS)
+	_check(am.rock_crunches_played - c0 == 2, "crunch cooldown %d ms" % am.ROCK_CRUNCH_GAP_MS)
+	# a tick never steals: fill the impact pool with breaks, then tick
+	am.reset_voices_for_test()
+	var boom: AudioStream = load(am.ARCADE_DIR + "rock_break_1.wav")
+	for i in am.POOL_SIZES[am.POOL_IMPACT]:
+		am.play_on(boom, -8.0, 1.0, am.POOL_IMPACT, am.PRIO_NORMAL, now)
+	var dropped: int = am.voices_dropped
+	am.play_rock_tick(now + 100)
+	_check(am.voices_dropped == dropped + 1 and not am.voice_holding(am.rock_stream(am.ROCK_TICK_FILES[am._rock_tick_i]), now + 101), "a tick is dropped rather than cut a rock break")
+	am.reset_voices_for_test()

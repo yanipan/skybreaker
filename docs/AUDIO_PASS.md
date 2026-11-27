@@ -136,3 +136,18 @@ Mix (simulated with the real files, the new pools, cooldowns, ducks; `make_audio
 - No limiter on Master: stacked hits and kills still reach +3.6 dBFS in the missile mix. `default_bus_layout.tres` (owned by another agent) should add Music, SFX, Voice buses and a Limiter at -1 dB on Master (review finding 5).
 - Player.gd: the beam start sound is not stopped on release (rings 3 s, finding 13); enemy beam wind-up has no sound; the phaser shot (`playershot1.mp3`, 2 s, 44% below 150 Hz) and the enemy shots / torpedo MP3s still break the phone rule (finding 7, 8); DC offset in five arcade pickups (finding 9, `lead()`); narration loudness (finding 10).
 - CLAUDE.md audio section should point to this file (not edited here).
+
+## Rock sounds (27/11, rock feel pass)
+
+Made by `scripts/tools/make_rock_sfx.py` (numpy, the arcade kit, seeded) into `assets/audio/sfx/rocks/`; played by `AudioManager.play_rock_tick / play_rock_crunch / play_rock_last_hit` from `Asteroid.gd`, impact pool. None of them use the explosion window or the global RNG (variants rotate, the streak climbs by rule), so a seeded run is unchanged (QRockTest). Every file normalised to -10 dB phone level (a 45 ms tick reads lower in a 100 ms window), then:
+
+| Name | Files | Dur s | Peak dBFS | RMS dB | Phone dB | Volume dB | Played dB | <150 Hz | 2-5 kHz | >6 kHz | Note |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| hit tick | rock_tick_1..3 | 0.045 | -0.9 | -12.0 to -12.2 | -15.5 to -15.7 | -11.5 | -27.1 | 0% | 5-6% | 1% | stone body B5 -0c, D6 +0c, E6 +0c |
+| crack crunch | rock_crunch_1..3 | 0.18-0.21 | -0.9 | -12.6 to -13.1 | -10.5 to -10.8 | -6.0 | -16.6 | 0% | 25-30% | 6-7% | unpitched (grit + grains) |
+| last hit (streak) | rock_step_0..8 | 0.51 | -2.6 to -4.4 | -15.4 to -16.8 | -10.0 | -6.0 - 0.25 x step | -16.0 to -18.0 | 0% | 0-2% | 0% | G4 A4 B4 D5 E5 G5 A5 B5 D6, all within 2 cents |
+| (existing) rock break | arcade/rock_break_1..3 | 0.29-0.38 | -0.9 | -10.6 | -6.0 to -6.8 | -8.0 | -14.3 | 3% | 25% | 17-23% | unpitched |
+
+Limits: a tick at most once per 70 ms per rock and once per 35 ms for all rocks, priority LOW (never takes a voice from an explosion or a hit; dropped instead). Crunch once per crack stage (MEDIUM / LARGE only; a SMALL rock's stage plays a tick), 60 ms cooldown. Last-hit note on MEDIUM / LARGE breaks, a pentatonic step up for each rock broken within 900 ms of the one before, then the top three turn over (same rule as the coins), 50 ms cooldown. SfxTest checks files, notes, the ladder steps (2 2 3 2 3 2 2 3 semitones), levels against the break and the limits.
+
+Only ears can judge: whether the tick is audible at all over gunfire on a phone (it is 13 dB under a break on purpose), whether the crunch reads as stone, and whether a long streak (top notes repeating) gets tiresome in a meteor shower.

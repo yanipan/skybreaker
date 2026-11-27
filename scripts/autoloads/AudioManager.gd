@@ -338,6 +338,9 @@ func warm_assets() -> void:
 		ARCADE_DIR + "explosion_small_3.wav", ARCADE_DIR + "explosion_small_4.wav",
 		ARCADE_DIR + "explosion_medium_1.wav", ARCADE_DIR + "explosion_medium_2.wav",
 		ARCADE_DIR + "explosion_medium_3.wav",
+		ROCK_DIR + "rock_tick_1.wav", ROCK_DIR + "rock_tick_2.wav", ROCK_DIR + "rock_tick_3.wav",
+		ROCK_DIR + "rock_crunch_1.wav", ROCK_DIR + "rock_crunch_2.wav", ROCK_DIR + "rock_crunch_3.wav",
+		ROCK_DIR + "rock_step_0.wav", ROCK_DIR + "rock_step_1.wav", ROCK_DIR + "rock_step_2.wav",
 	]:
 		if not _stream_cache.has(path):
 			_stream_cache[path] = load(path)
@@ -466,6 +469,93 @@ func play_explosion(kind: StringName = &"auto", radius: float = 40.0, gain_db: f
 		volume -= 2.0 * float(_explosion_in_window - 1)
 	var pitch: float = 1.0 if kind == &"boss" else randf_range(0.92, 1.08)
 	play_sfx(_arcade_stream(files[pick_variant(kind, files.size())]), volume, pitch)
+	return true
+
+
+# ── rocks (27/11, rock feel pass) ─────────────────────────────────────────────────
+# Files from scripts/tools/make_rock_sfx.py, each normalised to -10 dB phone level
+# (the sound pass rule); the volumes below set the played level. Measured numbers in
+# docs/AUDIO_PASS.md ("Rock sounds"). None of these touch the explosion window or the
+# global RNG: variants rotate, the streak climbs by rule, so a seeded run's random
+# draws (explosion pitch and variant included) stay exactly as before.
+const ROCK_DIR: String = "res://assets/audio/sfx/rocks/"
+## Dry tick on a rock hit: very quiet, unpitched click with a short stone body.
+const ROCK_TICK_FILES: Array[String] = ["rock_tick_1", "rock_tick_2", "rock_tick_3"]
+const ROCK_TICK_DB: float = -11.5          ## played about -27 dB, 13 dB under a rock break (-14)
+## A rock may tick at most once per this gap (Asteroid keeps the clock per rock) ...
+const ROCK_TICK_GAP_MS: int = 70
+## ... and all rocks together at most once per this gap.
+const ROCK_TICK_ALL_GAP_MS: int = 35
+## Crunch when a crack stage is crossed (MEDIUM and LARGE rocks). Unpitched.
+const ROCK_CRUNCH_FILES: Array[String] = ["rock_crunch_1", "rock_crunch_2", "rock_crunch_3"]
+const ROCK_CRUNCH_DB: float = -6.0         ## played about -16 dB
+const ROCK_CRUNCH_GAP_MS: int = 60
+## Last hit on a MEDIUM or LARGE rock: a stone note on top of the break sound,
+## one step up the G major pentatonic for every rock broken within
+## ROCK_STREAK_GAP_MS of the one before (G4 A4 B4 D5 E5 G5 A5 B5 D6), then the
+## top three turn over, like the coin ladder.
+const ROCK_STEP_COUNT: int = 9
+const ROCK_STEP_DB: float = -6.0           ## played about -16 dB
+const ROCK_STREAK_GAP_MS: int = 900
+const ROCK_LAST_GAP_MS: int = 50
+var _rock_tick_i: int = 0
+var _rock_crunch_i: int = 0
+var _rock_streak: int = 0
+var _rock_streak_ms: int = -100000
+## Counters read by the tests: sounds the rate limits let through.
+var rock_ticks_played: int = 0
+var rock_crunches_played: int = 0
+var rock_last_hits_played: int = 0
+
+
+func rock_stream(file_name: String) -> AudioStream:
+	return _get_stream(ROCK_DIR + file_name + ".wav")
+
+
+## Rock hit tick (low priority: it never takes a voice from an explosion or a hit).
+func play_rock_tick(now_ms: int = -1) -> bool:
+	if now_ms < 0:
+		now_ms = Time.get_ticks_msec()
+	if not cooldown_allows(&"rock_tick", ROCK_TICK_ALL_GAP_MS, now_ms):
+		return false
+	rock_ticks_played += 1
+	_rock_tick_i = (_rock_tick_i + 1) % ROCK_TICK_FILES.size()
+	play_on(rock_stream(ROCK_TICK_FILES[_rock_tick_i]), ROCK_TICK_DB, 1.0, POOL_IMPACT, PRIO_LOW, now_ms)
+	return true
+
+
+## Crack-stage crunch.
+func play_rock_crunch(now_ms: int = -1) -> bool:
+	if now_ms < 0:
+		now_ms = Time.get_ticks_msec()
+	if not cooldown_allows(&"rock_crunch", ROCK_CRUNCH_GAP_MS, now_ms):
+		return false
+	rock_crunches_played += 1
+	_rock_crunch_i = (_rock_crunch_i + 1) % ROCK_CRUNCH_FILES.size()
+	play_on(rock_stream(ROCK_CRUNCH_FILES[_rock_crunch_i]), ROCK_CRUNCH_DB, 1.0, POOL_IMPACT, PRIO_NORMAL, now_ms)
+	return true
+
+
+## Advances the rock streak; returns the step file index for this break.
+func next_rock_step(now_ms: int) -> int:
+	if now_ms - _rock_streak_ms <= ROCK_STREAK_GAP_MS:
+		_rock_streak += 1
+	else:
+		_rock_streak = 0
+	_rock_streak_ms = now_ms
+	return coin_step_for_streak(_rock_streak, ROCK_STEP_COUNT)
+
+
+## Last-hit note of a MEDIUM / LARGE rock (the break sound itself still comes from
+## EnemyExplosion through play_explosion, unchanged).
+func play_rock_last_hit(now_ms: int = -1) -> bool:
+	if now_ms < 0:
+		now_ms = Time.get_ticks_msec()
+	var step: int = next_rock_step(now_ms)
+	if not cooldown_allows(&"rock_last", ROCK_LAST_GAP_MS, now_ms):
+		return false
+	rock_last_hits_played += 1
+	play_on(rock_stream("rock_step_%d" % step), ROCK_STEP_DB - 0.25 * float(step), 1.0, POOL_IMPACT, PRIO_NORMAL, now_ms)
 	return true
 
 

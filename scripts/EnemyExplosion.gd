@@ -17,6 +17,19 @@ class_name EnemyExplosion
 var sound: StringName = &"auto"
 ## Added to the sound's volume, e.g. a negative value for a partner's kill.
 var sound_gain_db: float = 0.0
+## Rocks only (27/11): the break throws this many pieces cut from the rock's own
+## outline (`chunk_outline`, local space, turned by `chunk_rotation`), in
+## `base_color`, that tumble out and fade on top of the small debris. 0 = none.
+## Drawn from their own RNG: the global draws above stay exactly as they were.
+var chunk_count: int = 0
+var chunk_outline: PackedVector2Array = PackedVector2Array()
+var chunk_rotation: float = 0.0
+static var _chunk_rng := RandomNumberGenerator.new()
+var _chunk_polys: Array[PackedVector2Array] = []   ## closed outline, around its own centre
+var _chunk_dirs: Array[Vector2] = []
+var _chunk_dist: Array[float] = []
+var _chunk_spin: Array[float] = []
+var _chunk_start: Array[float] = []    ## distance from the centre where the piece sat
 
 var _time: float = 0.0
 
@@ -112,6 +125,40 @@ func _ready() -> void:
 		_debris_rot[i] = randf() * TAU
 		_debris_spin[i] = randf_range(-14.0, 14.0)
 
+	if chunk_count > 0 and chunk_outline.size() >= chunk_count * 2:
+		_build_chunks()
+
+
+## Cuts the outline into `chunk_count` wedges from a point near the middle.
+func _build_chunks() -> void:
+	var n: int = chunk_outline.size()
+	var r: float = 0.0
+	for p in chunk_outline:
+		r = maxf(r, p.length())
+	var core := Vector2(_chunk_rng.randf_range(-0.12, 0.12), _chunk_rng.randf_range(-0.12, 0.12)) * r
+	var off: int = _chunk_rng.randi_range(0, n - 1)
+	for c in chunk_count:
+		var i0: int = off + c * n / chunk_count
+		var i1: int = off + (c + 1) * n / chunk_count
+		var pts := PackedVector2Array([core])
+		for i in range(i0, i1 + 1):
+			pts.append(chunk_outline[posmod(i, n)])
+		var mid := Vector2.ZERO
+		for p in pts:
+			mid += p
+		mid /= float(pts.size())
+		var poly := PackedVector2Array()
+		for p in pts:
+			poly.append(((p - mid) * 0.9).rotated(chunk_rotation))
+		poly.append(poly[0])
+		_chunk_polys.append(poly)
+		var d: Vector2 = mid.rotated(chunk_rotation)
+		_chunk_dirs.append(d.normalized() if d.length_squared() > 0.01 else Vector2.UP.rotated(TAU * c / chunk_count))
+		# start where the piece sat in the rock, then fly out
+		_chunk_dist.append(_chunk_rng.randf_range(0.9, 1.6) * r)
+		_chunk_spin.append(_chunk_rng.randf_range(2.0, 6.0) * (1.0 if _chunk_rng.randf() < 0.5 else -1.0))
+		_chunk_start.append(d.length())
+
 
 func _process(delta: float) -> void:
 	_time += delta
@@ -174,6 +221,20 @@ func _draw() -> void:
 		draw_circle(_after_offsets[i], pr * 1.3, Color(1.0, 0.7, 0.25, pa * 0.35))
 		draw_circle(_after_offsets[i], pr, Color(1.0, 0.9, 0.55, pa * 0.9))
 		draw_arc(_after_offsets[i], pr * 1.6, 0.0, TAU, 20, Color(1.0, 0.95, 0.7, pa * 0.6), 1.5, true)
+
+	# 3d. Rock pieces (rocks only): the rock comes apart instead of blowing up
+	if not _chunk_polys.is_empty():
+		var fade: float = clampf((1.0 - t) / 0.45, 0.0, 1.0)
+		var fill := Color(base_color.r, base_color.g, base_color.b, fade)
+		var rim := Color(0.06, 0.05, 0.04, 0.8 * fade)
+		var sc: float = 1.0 - 0.25 * t
+		for i in _chunk_polys.size():
+			var poly: PackedVector2Array = _chunk_polys[i]
+			var pos: Vector2 = _chunk_dirs[i] * (_chunk_start[i] + _chunk_dist[i] * ease(t, 0.5))
+			draw_set_transform(pos, _chunk_spin[i] * _time, Vector2(sc, sc))
+			draw_colored_polygon(poly, fill)
+			draw_polyline(poly, rim, 2.0, true)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# 4. Sparks — bright streaks with trails. Drawn as a line from past pos to current pos.
 	for i in spark_count:
