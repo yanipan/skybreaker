@@ -61,6 +61,24 @@ Last update: 27/11/2026.
 | Parents: trust / ads clear / purchases clear / online safety / keep it | 5.4 / 5.8 / 4.8 / 4.6 / 5.2 |
 | Art director: consistency / readability / charm / craft | 4 / 4 / 3 / 5 (Space Bananas 8 / 7 / 8 / 7) |
 
+## Scores after the main pass (27/11 night, fresh panels on docs/quality/after_r2, reports in docs/quality/audits_after)
+| Panel | Before | After |
+|---|---|---|
+| Kids A / B: know what to tap | 5.8 / 5.8 | 5.8 / 6.0 |
+| Kids A / B: understand numbers and icons | 4.2 / 4.2 | 4.0 / 4.0 |
+| Kids A / B: exciting | 6.5 / 6.7 | 6.8 / 6.7 |
+| Kids A / B: would show a friend | 4.8 / 5.2 | 5.5 / 5.2 |
+| Parents: trust / ads clear / purchases clear / online safety / keep it | 5.4 / 5.8 / 4.8 / 4.6 / 5.2 | 6.0 / 8.6 / 7.6 / 4.4 / 5.2 |
+| Art director: consistency / readability / charm / craft | 4 / 4 / 3 / 5 | 5.5 / 6.5 / 6 / 6.5 |
+
+Reading: parents (money look) and art improved by more than a point. Kids did NOT improve: both panels blame the in-fight HUD (unlabelled bars, weapon numbers, pickups, torpedo button, guide bubbles over the ship). Parents' "keep it" is held down by non-display items (no online off switch, unlabelled computer partners, store and privacy text).
+
+## Running 27/11 late night
+- Opus HUD clarity round (Phase 7 round 1, lens: readability): Main.gd HUD, Mobile*.gd, WeaponMeters.gd, Pickup.gd, Starbase.gd, StarbaseShop.gd view, OnlineUI.gd, Boss.gd hints; test QClarityTest; frames docs/quality/after/clarity. Judged by "understand numbers and icons".
+- Opus story writer: Yaniv asked for a NEW story with new stills, animated clips and speech, in style A, panel tested (story AND style). Step 1 writing only: docs/story/STORY_V2.md (same 7 cutscenes, same beat counts). Then: kid + parent panel on the script; show Yaniv script + 3 voice samples; first 4 to 5 stills judged by kids + art director before the rest; 22 stills + 7 clips (art.mjs, grok --video for clips, clip_to_ogv.sh); captions into CutsceneData.gd, translate x19, narration_tts.mjs --lang all (Inworld key from env, never printed).
+- Done since last update: boss feel 6b6c35e; capture docs/quality/after_r2 (129 states x 3 sizes); full suite 55 tests, 53 green, BossNet + NetClient old failures (OldSaveLoadTest 69 with a correct copy of the backup: copy the INNER Skybreaker folder).
+- Still to do before the gate: verify + commit clarity round and story; translate new keys; re-capture; smoke incl. release stage; simulator pass; gate message; internal TestFlight on his go.
+
 ## Waiting on Yaniv (Gate 1)
 1. Scope: the three releases proposed in the Gate 1 message.
 2. Commit the parked 1.0.1 work as a base commit on quality-pass (master untouched)? Until then nothing is committed.
