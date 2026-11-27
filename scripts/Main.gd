@@ -388,8 +388,14 @@ func _coop_end(text: String) -> void:
 	var box: VBoxContainer = pop.body
 	var res: Dictionary = Net.client.last_result if Net.client != null and is_instance_valid(Net.client) else {}
 	var players: Array = res.get("players", [])
-	if not players.is_empty():
-		box.add_child(SbKit.label(tr("SECTOR %d REACHED") % int(res.get("sector", GameState.current_level)), SbTheme.BODY, SbTheme.MUTED, "center", "line"))
+	# Kai beside the result (art pass): happy on a won run, sad-but-determined otherwise.
+	var kai_mood: String = "happy" if text == "RUN COMPLETE" else ("surprised" if text == "CONNECTION LOST" else "sad")
+	if players.is_empty():
+		var kp := SbKit.portrait(kai_mood, SbTheme.PORTRAIT_SMALL)
+		if kp != null:
+			box.add_child(kp)
+	else:
+		box.add_child(_kai_row(kai_mood, SbKit.label(tr("SECTOR %d REACHED") % int(res.get("sector", GameState.current_level)), SbTheme.BODY, SbTheme.MUTED, "start", "line"), SbTheme.PORTRAIT_SMALL))
 		var rows: Array = players.duplicate()
 		rows.sort_custom(func(a, b) -> bool: return int(a[2]) > int(b[2]))
 		var total: int = 0
@@ -1936,9 +1942,9 @@ func _open_pause() -> void:
 	var p := SbKit.popup(_pause_layer, tr("PAUSED"))
 	p.name = "PausePopup"
 	p.close_button.name = "PauseCloseButton"
-	var where := SbKit.label(tr(String(_level_data.get("name", "Sector"))), SbTheme.BODY, SbTheme.TEXT, "center", "line")
+	var where := SbKit.label(tr(String(_level_data.get("name", "Sector"))), SbTheme.BODY, SbTheme.TEXT, "start", "line")
 	where.name = "PauseSector"
-	p.body.add_child(where)
+	p.body.add_child(_kai_row("neutral", where, SbTheme.PORTRAIT_SMALL))
 	if not _coop:
 		var note := SbKit.label(tr("YOUR RUN IS SAVED. IF YOU LEAVE, THIS SECTOR STARTS AGAIN."), SbTheme.SMALL, SbTheme.MUTED, "center", "para")
 		note.name = "PauseNote"
@@ -2062,7 +2068,7 @@ func _show_victory(card: Dictionary) -> void:
 	box.move_child(stars, 0)
 	SbKit.arrive(stars.get_children())
 	p.panel_box.add_theme_stylebox_override(&"panel", _victory_panel_style())
-	box.add_child(SbKit.label(tr("ALL %d SECTORS CLEARED") % GameState.MAX_LEVEL, SbTheme.BODY, SbTheme.SECONDARY, "center", "line"))
+	box.add_child(_kai_row("happy", SbKit.label(tr("ALL %d SECTORS CLEARED") % GameState.MAX_LEVEL, SbTheme.BODY, SbTheme.SECONDARY, "start", "para")))
 	var score: int = int(card.get("score", 0))
 	var new_best: bool = bool(card.get("best", false))
 	var sc := SbKit.label("", SbTheme.HEADING, SbTheme.PRIMARY, "center", "line")
@@ -2132,14 +2138,19 @@ func _show_game_over() -> void:
 	p.name = "GameOverPopup"
 	var box: VBoxContainer = p.body
 	box.name = "GameOverCard"
-	box.add_child(SbKit.label(tr("GOOD FLYING, PILOT!"), SbTheme.BUTTON, SbTheme.SECONDARY, "center", "line"))
-	box.add_child(SbKit.label(tr("SECTOR %d REACHED") % _go_sector, SbTheme.BODY, SbTheme.TEXT, "center", "line"))
 	var score: int = _final_score()
 	# NEW BEST by the high score commit's own rule: commit_high_score (already
 	# run, after the death dwell) keeps run_score when it beats the record, so
 	# this run holds the record when its run_score is the saved best. Not the
 	# shown number: the dwell may have added a few survival points to it.
 	var best: bool = GameState.run_score > 0 and GameState.run_score >= GameState.high_score
+	# Kai beside the kind headline (art pass): sad but determined, happy on a new best.
+	var head := VBoxContainer.new()
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_theme_constant_override(&"separation", 0)
+	head.add_child(SbKit.label(tr("GOOD FLYING, PILOT!"), SbTheme.BUTTON, SbTheme.SECONDARY, "start", "para"))
+	head.add_child(SbKit.label(tr("SECTOR %d REACHED") % _go_sector, SbTheme.BODY, SbTheme.TEXT, "start", "line"))
+	box.add_child(_kai_row("happy" if best else "sad", head))
 	var sc := SbKit.label("", SbTheme.HEADING, SbTheme.PRIMARY, "center", "line")
 	sc.name = "GameOverScore"
 	sc.add_theme_font_override(&"font", SbTheme.strong_font())
@@ -2182,6 +2193,26 @@ func _show_game_over() -> void:
 	_feel_game_over()
 	if best:
 		_new_best_sound_later(p)
+
+
+## Kai's portrait beside a card's text (art pass 27/11): a row inside the card, portrait at most about 22% of
+## the card's height, popping in with the kit. Without the portrait file the text stands alone, as before.
+func _kai_row(mood: String, text: Control, px: float = SbTheme.PORTRAIT_CARD) -> Control:
+	var kp := SbKit.portrait(mood, px)
+	if kp == null:
+		return text
+	var row := HBoxContainer.new()
+	row.name = "KaiRow"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
+	row.add_child(kp)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(text)
+	if SbTheme.is_rtl():
+		row.move_child(kp, -1)		# layout stays left to right: Kai goes on the reading start side (right)
+	return row
 
 
 ## NEW BEST! plays about 1.5 s after its card appears (after the game over /

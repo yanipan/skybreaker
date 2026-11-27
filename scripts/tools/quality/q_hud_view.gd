@@ -166,6 +166,18 @@ func _run() -> void:
 	m._on_game_over_menu()
 	await _wait(1.0)
 
+	# --- game over with a new best (art pass: Kai happy) ---
+	m = await _start(6, 1, 0)
+	GameState.money = 380
+	GameState.high_score = 52310
+	GameState.run_score = 61480
+	m._on_player_died()
+	await _until(func() -> bool: return m._game_over_layer != null, 8.0)
+	await _wait(1.3)
+	await _snap("13b_game_over_new_best")
+	m._on_game_over_menu()
+	await _wait(1.0)
+
 	# --- victory ---
 	m = await _start(24, 3, 0)
 	GameState.money = GameState.VETERAN_BONUS

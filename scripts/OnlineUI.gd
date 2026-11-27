@@ -42,6 +42,8 @@ var _flex_square: bool = false
 var _scroll: SbKit.SbScroll = null
 var _state_box: VBoxContainer = null
 var _state_art: Control = null
+## Holds Kai's portrait in the empty (neutral) and offline (surprised) board states, in place of the drawn picture.
+var _state_kai: CenterContainer = null
 var _retry_holder: Control = null
 var _hint: Label = null
 var _pin: VBoxContainer = null
@@ -283,6 +285,11 @@ func open_leaderboard() -> void:
 	_state_art = StateArt.new()
 	_state_art.custom_minimum_size = Vector2(0, 170)
 	_state_box.add_child(_state_art)
+	_state_kai = CenterContainer.new()
+	_state_kai.name = "BoardKai"
+	_state_kai.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_state_kai.visible = false
+	_state_box.add_child(_state_kai)
 	_status = SbKit.label("", SbTheme.BODY, SbTheme.TEXT, "center", "para")
 	_status.name = "BoardStatus"
 	_state_box.add_child(_status)
@@ -375,7 +382,18 @@ func _board_state(state: String, text: String) -> void:
 		var retry := _kbutton("TRY AGAIN", "primary", func() -> void: _load_board.call_deferred(_board_kind))
 		retry.name = "RetryButton"
 		_retry_holder.add_child(retry)
-	SbKit.pop_in(_state_art, 0.0, 0.8)
+	# Kai instead of the drawn picture where it helps: an empty board (neutral) and offline (surprised).
+	var mood: String = {"empty": "neutral", "offline": "surprised"}.get(state, "")
+	for c in _state_kai.get_children():
+		_state_kai.remove_child(c)
+		c.queue_free()
+	var kai: Control = SbKit.portrait(mood, SbTheme.PORTRAIT_CARD + SbTheme.SPACE_L) if mood != "" else null
+	_state_kai.visible = kai != null
+	_state_art.visible = kai == null
+	if kai != null:
+		_state_kai.add_child(kai)
+	else:
+		SbKit.pop_in(_state_art, 0.0, 0.8)
 	_fit_flex_later()
 
 

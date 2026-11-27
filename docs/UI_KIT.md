@@ -137,6 +137,12 @@ A cutscene root should `add_to_group(SbCoach.CUTSCENE_GROUP)` (scripts named `Cu
 
 Kit requests from the four screen agents, now in the kit: badge above the corner + scroll clipping, centred popup titles, heavy rounded titles, `SbCounter.set_value` no-op on the same value (Main's `_set_counter` removed), `text_field` (OnlineUI) and `scroll_list` (StartScreen's `DragScroll` and OnlineUI's row input removed; the shop's scroll guard is untouched), coach `while_paused` (the shop's `_ShopCoach` removed) and `budget` (Main's `session_new` juggling removed), popup `back` / `silent`, `popup_replace` (OnlineUI's veil workaround removed), icons shield / flag / clock / minus (OnlineUI's `FlagGlyph` removed), medal tokens, rank rule. KitTest checks each with real input. Sound wiring per `docs/AUDIO_PASS.md`; MUSIC / SOUND 5-step rows in SETTINGS; limiter on Master (`AudioManager.ensure_buses`).
 
+## Art pass (27/11)
+
+- **Painted icons**: `draw_glyph` (so `icon`, counters, `fly_to`, icon buttons) draws `SbTheme.ICON_DIR/<kind>.png` for `SbKit.PAINTED` (coin, heart, star, shield, torpedo, repair) when the icon is at least `SbTheme.PAINTED_MIN_PX` (24) across, else the drawn shape. One coin look in the HUD, shop and cards. The star is the pale blue painted star (art bible: never reads as the coin). `SbKit.painted_on = false` forces the drawn shapes. The kit's own icon nodes sample with mipmaps (the icon `.import` files generate them).
+- **Portrait**: `SbKit.portrait(mood, px)` = Kai's bust in a round frame (`neutral`, `happy`, `sad`, `surprised`; unknown = neutral; null without the files), pops in. Sizes `SbTheme.PORTRAIT_CARD` (128) and `PORTRAIT_SMALL` (88); a card portrait stays under about 22% of the card.
+- Tokens: `ART_BACKING` (text backing on art), `KEYART_DRIFT_SEC` / `KEYART_DRIFT` (start art's slow zoom, off with reduce motion), `PORTRAIT_BG`, `KAI_PORTRAIT_PATH`.
+
 ## Not verified yet
 
 Real device safe areas (only faked insets), Android back on a phone, the click sound (no file yet), the look of emboldened Noto in ar / hi / th / ko / zh (only ja, he, de, en were captured), and screen-reader names.

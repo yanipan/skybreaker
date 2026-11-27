@@ -442,6 +442,7 @@ class SbButton extends Button:
 		button_down.connect(_down)
 		button_up.connect(_up)
 		pressed.connect(SbKit._click_soon)
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS		# painted icon glyphs
 		resized.connect(func() -> void: pivot_offset = Vector2(size.x * 0.5, size.y * 0.62))
 
 	func _exit_tree() -> void:
@@ -1100,6 +1101,7 @@ class SbFx extends Control:
 		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		z_index = 100
 		process_mode = Node.PROCESS_MODE_ALWAYS
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		set_process(false)
 
 	func in_air() -> int:
@@ -1591,7 +1593,82 @@ class SbSafe extends MarginContainer:
 
 ## Every icon draw_glyph knows (anything else draws a plain dot).
 const GLYPHS: Array[String] = ["close", "back", "pause", "play", "check", "plus", "minus", "gear", "coin", "heart",
-	"star", "info", "shield", "flag", "clock"]
+	"star", "info", "shield", "flag", "clock", "torpedo", "repair"]
+## Glyphs that have a painted icon (SbTheme.ICON_DIR/<kind>.png). One look for each everywhere: the HUD, the
+## shop and the cards all draw through draw_glyph.
+const PAINTED: Array[String] = ["coin", "heart", "star", "shield", "torpedo", "repair"]
+## false = always the drawn shapes (tests, look checks).
+static var painted_on := true
+static var _painted: Dictionary = {}
+
+
+## The painted texture of `kind`, or null (no painted icon, the file is missing, or painted_on is false).
+static func painted_tex(kind: String) -> Texture2D:
+	if not painted_on or not PAINTED.has(kind):
+		return null
+	if not _painted.has(kind):
+		var path := SbTheme.ICON_DIR + kind + ".png"
+		_painted[kind] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _painted[kind]
+
+
+## The painted texture draw_glyph uses for `kind` at radius `r`, or null (drawn shape).
+static func painted_for(kind: String, r: float) -> Texture2D:
+	return painted_tex(kind) if r * 2.0 >= SbTheme.PAINTED_MIN_PX else null
+
+
+## Kai's bust portrait in a round frame (mood: neutral, happy, sad, surprised; a missing file falls back to
+## neutral, then to nothing: returns null). Display only. It pops in with the kit (none with reduce-motion).
+static func portrait(mood: String, px: float = SbTheme.PORTRAIT_CARD) -> Control:
+	var path := SbTheme.KAI_PORTRAIT_PATH % mood
+	if not ResourceLoader.exists(path):
+		path = SbTheme.KAI_PORTRAIT_PATH % "neutral"
+		if not ResourceLoader.exists(path):
+			return null
+	var tex := load(path) as Texture2D
+	if tex == null:
+		return null
+	var holder := Control.new()
+	holder.name = "KaiPortrait"
+	holder.set_meta(&"mood", mood)
+	holder.custom_minimum_size = Vector2(px, px)
+	holder.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var disc := Panel.new()
+	disc.name = "Disc"
+	disc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	disc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = SbTheme.PORTRAIT_BG
+	bg.set_corner_radius_all(int(px * 0.5))
+	bg.anti_aliasing = true
+	disc.add_theme_stylebox_override(&"panel", bg)
+	disc.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	holder.add_child(disc)
+	var pic := TextureRect.new()
+	pic.name = "Picture"
+	pic.texture = tex
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	disc.add_child(pic)
+	var ring := Panel.new()
+	ring.name = "Ring"
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var rs := StyleBoxFlat.new()
+	rs.draw_center = false
+	rs.border_color = SbTheme.SECONDARY
+	rs.set_border_width_all(SbTheme.OUTLINE_W)
+	rs.set_corner_radius_all(int(px * 0.5))
+	rs.anti_aliasing = true
+	ring.add_theme_stylebox_override(&"panel", rs)
+	holder.add_child(ring)
+	pop_in(holder, 0.08)
+	return holder
 
 
 ## A drawn icon (no font glyph needed: "✕" is in none of the bundled fonts).
@@ -1609,12 +1686,22 @@ class SbGlyph extends Control:
 	var kind := "coin"
 	var tint := SbTheme.TEXT
 
+	func _init() -> void:
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS		# painted icons shrink cleanly
+
 	func _draw() -> void:
 		SbKit.draw_glyph(self, kind, size * 0.5, minf(size.x, size.y) * 0.42, tint)
 
 
 ## Draws icon `kind` centred at `c` with radius `r` on any CanvasItem.
 static func draw_glyph(ci: CanvasItem, kind: String, c: Vector2, r: float, col: Color) -> void:
+	var tex := painted_for(kind, r)
+	if tex != null:
+		# the drawn shapes reach r + 3 (outline); the painted art fills about 93% of its square
+		var s := (r + 3.0) * 2.0 / 0.93
+		var dim := Color(1, 1, 1, 0.55) if col == SbTheme.MUTED else Color.WHITE
+		ci.draw_texture_rect(tex, Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), false, dim)
+		return
 	var w := maxf(4.0, r * 0.28)
 	var ow := w + 6.0
 	match kind:
@@ -1688,6 +1775,19 @@ static func draw_glyph(ci: CanvasItem, kind: String, c: Vector2, r: float, col: 
 			ci.draw_rect(pole, col)
 			var cloth := PackedVector2Array([c + Vector2(-r * 0.5, -r * 0.85), c + Vector2(r * 0.75, -r * 0.5), c + Vector2(-r * 0.5, -r * 0.12)])
 			_outlined(ci, cloth, SbTheme.WARNING)
+		"torpedo":
+			var ax := Vector2(1, -1).normalized()
+			var nx := Vector2(ax.y, -ax.x)
+			var body := PackedVector2Array([c + ax * r * 0.9, c + ax * r * 0.55 + nx * r * 0.3, c - ax * r * 0.55 + nx * r * 0.3,
+				c - ax * r * 0.55 - nx * r * 0.3, c + ax * r * 0.55 - nx * r * 0.3])
+			var flame := PackedVector2Array([c - ax * r * 0.55 + nx * r * 0.22, c - ax * r * 0.95, c - ax * r * 0.55 - nx * r * 0.22])
+			_outlined(ci, flame, SbTheme.WARNING)
+			_outlined(ci, body, SbTheme.DANGER)
+		"repair":
+			for d in [Vector2(1, 0), Vector2(0, 1)]:
+				ci.draw_line(c - d * r * 0.75, c + d * r * 0.75, SbTheme.OUTLINE, r * 0.5 + 6.0, true)
+			for d in [Vector2(1, 0), Vector2(0, 1)]:
+				ci.draw_line(c - d * r * 0.75, c + d * r * 0.75, SbTheme.GOOD, r * 0.5, true)
 		"clock":
 			ci.draw_circle(c, r + 3.0, SbTheme.OUTLINE)
 			ci.draw_circle(c, r, col)

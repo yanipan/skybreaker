@@ -464,6 +464,7 @@ func t_no_clipping() -> bool:
 			var bad: Array[String] = []
 			var seen := [0]
 			_scan(vp, bad, seen, "menu")
+			_check_key_art(ss, vp, "%s %s" % [size_name, code])
 			ss._open_settings()
 			await _frames(4)
 			_scan(vp, bad, seen, "settings")
@@ -488,6 +489,45 @@ func t_no_clipping() -> bool:
 	SbKit.fake_insets = null
 	Lang.apply("en")
 	return true
+
+
+## Art pass 27/11: the key art fills the screen, Kai's face and the ship are on screen and nothing covers the face;
+## the logo stays off the ship; the old hero slot (ship, glow, square art) is gone.
+func _check_key_art(ss: Node, vp: SubViewport, where: String) -> void:
+	var art := ss.get("_art") as TextureRect
+	if art == null:
+		_check(not ResourceLoader.exists(ss.KEYART_PATH), "key art: shown when the file exists (%s)" % where)
+		return
+	var screen := Rect2(Vector2.ZERO, Vector2(vp.size))
+	var ar: Rect2 = ss.get("art_rect")
+	var face: Rect2 = ss.get("face_rect")
+	var ship: Rect2 = ss.get("ship_rect")
+	_check(ar.grow(0.5).encloses(screen) and art.get_global_rect().grow(0.5).encloses(screen), "key art: covers the whole screen (%s)" % where, str(ar))
+	_check(screen.grow(1.0).encloses(face) and screen.grow(1.0).encloses(ship), "key art: Kai's face and the ship are on screen (%s)" % where, "%s %s" % [face, ship])
+	var hits: Array[String] = []
+	var covers: Array = vp.find_children("*", "BaseButton", true, false)
+	for n in ["Logo", "TaglinePill", "BestPill"]:
+		var c := ss.find_child(n, true, false)
+		if c != null:
+			covers.append(c)
+	for c in covers:
+		var cc := c as Control
+		if cc.is_visible_in_tree() and cc.get_global_rect().intersects(face.grow(-2.0)):
+			hits.append("%s %s" % [cc.name, cc.get_global_rect()])
+	_check(hits.is_empty(), "key art: no button, logo or text backing crosses Kai's face (%s)" % where, "; ".join(PackedStringArray(hits)))
+	var logo := ss.find_child("Logo", true, false) as Control
+	_check(logo != null and logo.size.y >= 120.0 and not logo.get_global_rect().intersects(ship.grow(-4.0)) and screen.encloses(logo.get_global_rect()),
+			"key art: logo on screen, at least 120 tall, off the ship (%s)" % where, str(logo.get_global_rect()) if logo != null else "none")
+	var pills_ok := true
+	var where_pills := ""
+	for n in ["TaglinePill", "BestPill"]:
+		var pl := ss.find_child(n, true, false) as Control
+		if pl != null:
+			where_pills += "%s %s " % [n, pl.get_global_rect()]
+			if not screen.encloses(pl.get_global_rect()):
+				pills_ok = false
+	_check(pills_ok and ss.find_child("TaglinePill", true, false) != null, "key art: tagline and best ride on backings inside the screen (%s)" % where, where_pills)
+	_check(ss.get("_ship_holder") == null and (ss.get("_hero") as Control).get_child_count() == 0, "key art: the old hero slot (ship, glow, square art) is gone (%s)" % where)
 
 
 func _scan(vp: SubViewport, bad: Array[String], seen: Array, where: String) -> void:

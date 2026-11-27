@@ -240,6 +240,7 @@ func t_buy_suggested() -> bool:
 	_setup(18450, 0.5)
 	var shop := await _open()
 	_check(shop._suggested == &"repair", "hull damaged: HULL REPAIR is the suggested card", str(shop._suggested))
+	_check(shop._alien_sprite.texture.resource_path.ends_with("keeper_idle.png"), "art pass: Zibbo is idle when the shop opens", shop._alien_sprite.texture.resource_path)
 	var first := shop._items_root.get_child(0) as Control
 	_check(first.name == "ShopCard_repair", "the suggested card comes first in the list", first.name)
 	var buy := _n(shop, "ShopBuy_repair")
@@ -253,10 +254,15 @@ func t_buy_suggested() -> bool:
 	_check(player.hp == player.max_hp, "HULL REPAIR restores the hull, as before")
 	_check(_save_bytes() != save0 and _save_bytes().size() > 0, "the purchase was saved")
 	_check(closed[0] == 0 and is_instance_valid(shop) and shop.is_inside_tree(), "buying does not close the shop")
+	_check(shop._alien_sprite.texture == shop._keeper_tex("happy") and shop._keeper_tex("happy").resource_path.ends_with("keeper_happy.png"),
+			"art pass: Zibbo is happy right after a purchase", shop._alien_sprite.texture.resource_path)
 	var counter: SbKit.SbCounter = shop._money
 	_check(counter.shown_value() != GameState.money, "the coin counter counts down (not there at once)", "shown %d" % counter.shown_value())
 	await _secs(0.8)
 	_check(counter.shown_value() == GameState.money, "the counter lands exactly on the new money", "%d vs %d" % [counter.shown_value(), GameState.money])
+	await _secs(StarbaseShop.MOOD_SEC)
+	_check(shop._alien_sprite.texture == shop._keeper_tex("idle") and shop._keeper_tex("idle").resource_path.ends_with("keeper_idle.png"),
+			"art pass: Zibbo goes back to idle about a second later", shop._alien_sprite.texture.resource_path)
 	_check(_n(shop, "ShopState_repair").visible and not buy.visible, "after the repair the card reads FULL, not a button")
 	shop.queue_free()
 	return true
@@ -309,6 +315,7 @@ func t_cannot_afford() -> bool:
 	for l in StarbaseShop.ALIEN_LINES_BROKE:
 		broke.append(tr(l))
 	_check(broke.has(said), "the keeper says how to get more coins", said)
+	_check(shop._alien_sprite.texture.resource_path.ends_with("keeper_sorry.png"), "art pass: Zibbo looks sorry on a need-more tap", shop._alien_sprite.texture.resource_path)
 	shop.queue_free()
 	return true
 
@@ -328,6 +335,7 @@ func t_full_and_maxed() -> bool:
 	var money0 := GameState.money
 	await _tap(pic)
 	_check(GameState.money == money0 and player.speed_tier == 3, "tapping a maxed picture buys nothing")
+	_check(shop._alien_sprite.texture.resource_path.ends_with("keeper_sorry.png"), "art pass: Zibbo looks sorry on a maxed tap", shop._alien_sprite.texture.resource_path)
 	shop.queue_free()
 	return true
 

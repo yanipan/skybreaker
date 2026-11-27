@@ -345,6 +345,7 @@ func t_pause_back_and_x() -> bool:
 	_check(m._pause_layer == null and not get_tree().paused, "Android back closes pause")
 	m._open_pause()
 	await _frames(3)
+	_check_kai(m._pause_layer, "PausePopup", "neutral", "pause")
 	var x := m._pause_layer.find_child("PauseCloseButton", true, false) as Control
 	await _tap(x)
 	await _frames(3)
@@ -400,6 +401,9 @@ func t_game_over_play_again() -> bool:
 	_check(tip != null and tip.text.begins_with("TIP"), "a tip is shown", tip.text if tip != null else "")
 	var again := m._game_over_layer.find_child("PlayAgainButton", true, false) as Button
 	_check(again != null and again.text == "PLAY AGAIN", "PLAY AGAIN keeps its text and name")
+	_check_kai(m._game_over_layer, "GameOverPopup", "", "game over")		# mood by record: t_game_over_new_best
+	var vr := get_viewport().get_visible_rect()
+	_check(again != null and vr.encloses(again.get_global_rect()), "art pass: PLAY AGAIN stays on screen with Kai on the card", str(again.get_global_rect()) if again != null else "")
 	var n := [0]
 	again.pressed.connect(func() -> void: n[0] += 1)
 	var old_id := m.get_instance_id()
@@ -433,6 +437,7 @@ func t_victory_continue() -> bool:
 	_check(b != null and b.text == "CONTINUE", "victory CONTINUE (kit primary)")
 	var bonus := m.find_child("VeteranBonus", true, false)
 	_check(bonus != null and int(bonus.value) == GameState.VETERAN_BONUS, "veteran bonus shown in coins")
+	_check_kai(m, "VictoryPopup", "happy", "victory")
 	await _tap(b)
 	var ok := await _until(_scene_is_start, 4.0)
 	_check(ok and not get_tree().paused, "victory CONTINUE goes to the start screen")
@@ -455,6 +460,7 @@ func t_coop_continue() -> bool:
 	await _frames(4)
 	var b := m.find_child("Continue", true, false) as Button
 	_check(b != null and b.text == "CONTINUE", "co-op end card CONTINUE (kit primary)")
+	_check_kai(m, "CoopResultPopup", "sad", "co-op run over")
 	await _wait(0.9)
 	var rows := m.find_child("CoopResultPopup", true, false)
 	var txt := ""
@@ -587,6 +593,7 @@ func t_game_over_new_best() -> bool:
 		await _frames(3)
 		var sc := m._game_over_layer.find_child("GameOverScore", true, false) as Label
 		var txt: String = sc.text if sc != null else ""
+		_check_kai(m._game_over_layer, "GameOverPopup", "happy" if rec else "sad", "game over, new best" if rec else "game over, no record")
 		if rec:
 			_check(txt.begins_with("NEW BEST") and txt.contains("4,321") and GameState.high_score >= 4324, "record run: NEW BEST with the RUN OVER number", txt)
 		else:
@@ -595,6 +602,20 @@ func t_game_over_new_best() -> bool:
 		await _until(_scene_is_start, 3.0)
 	SbPrefs.set_tips_on(true)
 	return true
+
+
+## Art pass 27/11: Kai's portrait sits inside the card with the right mood and is at most about 22% of the card.
+func _check_kai(host: Node, popup_name: String, mood: String, where: String) -> void:
+	var pop := host.find_child(popup_name, true, false) as Control
+	var kai := pop.find_child("KaiPortrait", true, false) as Control if pop != null else null
+	var panel: Control = pop.get("panel_box") if pop != null else null
+	var ok := kai != null and panel != null and (mood == "" or str(kai.get_meta(&"mood", "")) == mood)
+	var ratio := 0.0
+	if ok:
+		ratio = kai.size.y / maxf(1.0, panel.size.y)
+		ok = ratio <= 0.22 and panel.get_global_rect().grow(1.0).encloses(kai.get_global_rect())
+	_check(ok, "art pass: %s card shows Kai %s inside the card, %d%% of its height" % [where, mood, int(ratio * 100.0)],
+			"kai %s panel %s" % [kai.get_global_rect() if kai != null else "none", panel.get_global_rect() if panel != null else "none"])
 
 
 ## Bug pass 27/11: low hull. The edge glow pulses through its alpha and is drawn once, not every frame; with

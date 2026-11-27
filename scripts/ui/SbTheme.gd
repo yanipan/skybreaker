@@ -67,6 +67,23 @@ const COUNT_MAX_SEC := 0.6
 const FLY_SEC := 0.5
 const TOAST_SEC := 1.8
 
+# ---------------------------------------------------------------- art (art bible v1, 27/11)
+## Painted icons (256 px, art round 2). The kit draws these instead of its shapes for coin, heart, star, shield,
+## torpedo and repair when the icon is at least PAINTED_MIN_PX across; smaller ones keep the drawn shape.
+const ICON_DIR := "res://assets/sprites/ui/icons_q/"
+const PAINTED_MIN_PX := 24.0
+## Kai's bust portraits (moods neutral, happy, sad, surprised) and their flat background.
+const KAI_PORTRAIT_PATH := "res://assets/sprites/pilot/kai_portrait_%s.png"
+const PORTRAIT_BG := Color("#2b2f6b")
+## Result-card portrait: at most about 22 percent of a card's height (art integration brief).
+const PORTRAIT_CARD := 128.0
+const PORTRAIT_SMALL := 88.0
+## Start screen key art: one slow drift (seconds, there and back) and how far it zooms in (a soft parallax).
+const KEYART_DRIFT_SEC := 7.0
+const KEYART_DRIFT := 0.018
+## Backing behind text that sits on art (start screen tagline and best score).
+const ART_BACKING := Color(BG, 0.78)
+
 # ---------------------------------------------------------------- sound
 ## UI click. The sound agent drops a file here; until then buttons are silent (haptic tick still comes from
 ## AudioManager, which wires every BaseButton on node_added).

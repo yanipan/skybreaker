@@ -793,6 +793,25 @@ func t_popup_replace() -> bool:
 func t_icons_medals_rank() -> bool:
 	for k in ["shield", "flag", "clock", "minus"]:
 		_check(SbKit.GLYPHS.has(k), "icon %s is drawn by the kit" % k)
+	# art pass 27/11: painted icons for coin, heart, star, shield, torpedo, repair; drawn below PAINTED_MIN_PX
+	for k in SbKit.PAINTED:
+		var t := SbKit.painted_tex(k)
+		_check(SbKit.GLYPHS.has(k) and t != null and t.get_width() >= 128, "painted icon %s is loaded (%s)" % [k, str(t.get_size()) if t != null else "missing"])
+	_check(SbKit.painted_for("coin", SbTheme.PAINTED_MIN_PX * 0.5) != null and SbKit.painted_for("coin", SbTheme.PAINTED_MIN_PX * 0.5 - 1.0) == null,
+			"a coin at least PAINTED_MIN_PX across is painted, a smaller one is drawn")
+	SbKit.painted_on = false
+	_check(SbKit.painted_tex("coin") == null, "painted_on = false gives the drawn shapes")
+	SbKit.painted_on = true
+	_check(SbKit.painted_tex("close") == null, "glyphs without a painting stay drawn (close)")
+	var g := SbKit.icon("heart", 40.0)
+	_check(g.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "kit icons sample painted art with mipmaps (no shimmer when small)")
+	g.free()
+	var kp := SbKit.portrait("happy", SbTheme.PORTRAIT_CARD)
+	_check(kp != null and str(kp.get_meta(&"mood")) == "happy" and kp.custom_minimum_size.y == SbTheme.PORTRAIT_CARD, "portrait builder: Kai happy at the card size")
+	var kq := SbKit.portrait("no_such_mood", 60.0)
+	_check(kq != null and (kq.find_child("Picture", true, false) as TextureRect).texture.resource_path.ends_with("kai_portrait_neutral.png"), "portrait builder: an unknown mood falls back to neutral")
+	kp.free()
+	kq.free()
 	var ib := SbKit.icon_button("shield", "ShieldButton")
 	_place(ib, Vector2(300, 300), 96)
 	ib.size = SbTheme.ICON_BUTTON
@@ -1165,3 +1184,4 @@ func t_wiggle_twice() -> bool:
 	await _secs(0.4)
 	_check(is_equal_approx(b.position.x, home), "wiggle: two quick shakes leave the control at home", "dx %.2f" % (b.position.x - home))
 	return true
+

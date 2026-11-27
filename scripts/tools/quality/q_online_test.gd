@@ -234,6 +234,17 @@ func t_board() -> bool:
 	_check(status.get_theme_color(&"font_color") == SbTheme.WARNING, "offline line in the warning colour")
 	await _tap(retry)
 	_check(_find(ui.get("_root"), "RetryButton") != null and _find(ui.get("_root"), "RetryButton") != retry, "TRY AGAIN reloads the board (offline again, new state)")
+	var kai_box := ui.get("_state_kai") as Control
+	var kai := kai_box.find_child("KaiPortrait", true, false) if kai_box != null else null
+	_check(kai != null and kai_box.is_visible_in_tree() and str(kai.get_meta(&"mood", "")) == "surprised" and not (ui.get("_state_art") as Control).visible,
+			"art pass: offline board shows Kai surprised instead of the drawn dish")
+	ui.call("_board_result", "all", {"success": true, "rows": []})
+	await _frames(4)
+	kai = kai_box.find_child("KaiPortrait", true, false)
+	_check(kai != null and str(kai.get_meta(&"mood", "")) == "neutral" and kai_box.get_child_count() == 1, "art pass: an empty board shows Kai neutral (one portrait, the old one freed)")
+	ui.call("_board_state", "loading", "...")
+	await _frames(2)
+	_check(not kai_box.visible and (ui.get("_state_art") as Control).visible, "art pass: loading keeps the drawn picture, no Kai")
 	# tabs: a clear two-state control
 	await _tap(_find(ui.get("_root"), "TabWeek"))
 	var tw := _find(ui.get("_root"), "TabWeek")

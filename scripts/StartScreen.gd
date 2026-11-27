@@ -13,7 +13,10 @@ class_name StartScreen
 ##   EXIT                only where the app can close itself (not iOS)
 ##
 ## The layout is containers inside the kit's safe frame, so it fills a tall phone and a tablet with no empty band.
-## The hero is a key-art slot: KEYART_PATH when that file exists, else the clean logo over the player ship.
+## Key art (art integration 27/11): KEYART_PATH fills the whole screen behind everything (cover fit, placed so
+## Kai's face and the ship stay clear of the buttons at every size), the logo sits in the clear sky above the
+## ship, the tagline and best score ride on soft backings that never cross Kai's face, and the buttons sit on a
+## scrim. Without the file: the clean logo over the player ship in the hero slot, as before.
 ## The run result card and the first-launch pilot name prompt are OnlineUI's (open_last_run / open_name_prompt,
 ## moved to the kit by the online screen pass); this screen only opens them, with the same triggers as before.
 
@@ -26,8 +29,15 @@ const MAIN_SCENE_PATH: String = "res://scenes/main/Main.tscn"
 ## clear color) for several seconds while Main.tscn instantiates. Preloading
 ## moves all of that cost to script-compile time so the transition is snappy.
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/Main.tscn")
-## New key art (not made yet). When this file exists it fills the screen behind the menu.
+## Start key art (1080x1920, art round 2). When this file exists it fills the screen behind the menu.
 const KEYART_PATH: String = "res://assets/sprites/ui/keyart_start.png"
+## Where things are in the key art, as fractions of the image (measured on the 1080x1920 file).
+const KEYART_FACE := Rect2(0.13, 0.405, 0.37, 0.20)		## Kai: hair top to chin, hair to headset
+const KEYART_SHIP := Rect2(0.51, 0.32, 0.36, 0.215)		## the player ship, nose to engine glow
+const KEYART_RAIDER := Rect2(0.06, 0.30, 0.11, 0.06)		## the small red raider top left of Kai
+const KEYART_KAI_RIGHT := 0.6		## right edge of Kai's raised hand and headset antenna
+## How the art's spare width / height is cropped (0 = keep the left / top, 1 = keep the right / bottom).
+const KEYART_ANCHOR := Vector2(0.4, 0.3)
 ## Temporary hero, made of existing art: the clean emblem over the player ship.
 const LOGO_PATH: String = "res://assets/sprites/ui/gamelogo.png"
 const SHIP_PATH: String = "res://assets/sprites/playership.png"
@@ -74,6 +84,17 @@ var _ship_holder: Control
 var _ship: TextureRect
 var _logo: TextureRect
 var _confirm_popup: SbKit.SbPopup
+## Key-art layout (null without the key art). Tests read the rects.
+var _art: TextureRect
+var _art_over: Control
+var _scrim: TextureRect
+var _buttons: Control
+var _tag_pill: Control
+var _best_pill: Control
+var art_rect := Rect2()			## where the key art is drawn (canvas)
+var face_rect := Rect2()		## Kai's face on screen
+var ship_rect := Rect2()		## the ship on screen
+var art_mode := ""				## "stack" (logo, tagline and best above the ship) or "side" (short screens)
 ## True after the player has clicked NEW GAME / CONTINUE: blocks further
 ## input so the player can't double-trigger the transition.
 var _transitioning: bool = false
@@ -216,15 +237,24 @@ func _build_ui() -> void:
 
 	var keyart: Texture2D = load(KEYART_PATH) as Texture2D if ResourceLoader.exists(KEYART_PATH) else null
 	if keyart != null:
-		var art := TextureRect.new()
-		art.name = "KeyArt"
-		art.texture = keyart
-		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_menu_root.add_child(art)
-		_menu_root.add_child(_bottom_scrim())
+		_art = TextureRect.new()
+		_art.name = "KeyArt"
+		_art.texture = keyart
+		_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_art.stretch_mode = TextureRect.STRETCH_SCALE		# sized and placed by _layout_art (cover fit)
+		_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_menu_root.add_child(_art)
+		_scrim = _bottom_scrim()
+		_menu_root.add_child(_scrim)
+		_art_over = Control.new()
+		_art_over.name = "ArtOverlay"
+		_art_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_art_over.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_menu_root.add_child(_art_over)
+		# the drifting stars are drawn under the art and never seen: stop them
+		if _starfield != null:
+			_starfield.visible = false
+			_starfield.process_mode = Node.PROCESS_MODE_DISABLED
 
 	var frame := SbKit.safe_frame(SbTheme.SPACE_M)
 	_menu_root.add_child(frame)
@@ -259,7 +289,10 @@ func _build_ui() -> void:
 	var tagline := SbKit.label(tr("%d SECTORS  ·  ONE SHIP  ·  BREAK THE SKY") % GameState.MAX_LEVEL,
 			SbTheme.SMALL, SbTheme.PRIMARY, "center", "line")
 	tagline.name = "Tagline"
-	col.add_child(tagline)
+	if _art_over != null:
+		_tag_pill = _art_pill("TaglinePill", tagline)
+	else:
+		col.add_child(tagline)
 
 	var best: Control = null
 	if GameState.high_score > 0:
@@ -275,7 +308,10 @@ func _build_ui() -> void:
 		var bt_w: float = SbTheme.body_font().get_string_size(bl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, SbTheme.BODY).x + 2.0
 		bl.custom_minimum_size.x = minf(bt_w, _viewport_size.x - 2.0 * SbTheme.SPACE_XL - SbTheme.SMALL)
 		best.add_child(bl)
-		col.add_child(best)
+		if _art_over != null:
+			_best_pill = _art_pill("BestPill", best)
+		else:
+			col.add_child(best)
 
 	# Buttons, at most 720 wide, centred (a tablet gets a column, not a stretched bar).
 	var avail: float = _viewport_size.x - 2.0 * SbTheme.SPACE_M - _side_insets()
@@ -287,7 +323,13 @@ func _build_ui() -> void:
 	buttons.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	buttons.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
 	col.add_child(buttons)
+	_buttons = buttons
 	var arrive: Array = [_logo, _ship_holder, tagline, best]
+	if _art_over != null:
+		arrive = [_logo, _tag_pill, _best_pill]
+		_menu_root.resized.connect(_layout_art)
+		buttons.resized.connect(_layout_art)
+		_layout_art.call_deferred()
 
 	if GameState.has_active_run:
 		_continue_btn = SbKit.button(tr("CONTINUE: SECTOR %d") % GameState.current_level, "primary")
@@ -418,6 +460,9 @@ func _build_hero(has_keyart: bool) -> void:
 		_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if has_keyart and _art_over != null:
+			_art_over.add_child(_logo)		# placed by _layout_art, in the clear sky
+			return
 		_hero.add_child(_logo)
 	_hero.resized.connect(_layout_hero)
 
@@ -461,13 +506,14 @@ func _glow_texture() -> GradientTexture2D:
 	return t
 
 
-## Darkens the bottom of the key art so the buttons stay readable.
+## Darkens the bottom of the key art so the buttons stay readable (placed from just above the buttons down).
 func _bottom_scrim() -> TextureRect:
 	var g := Gradient.new()
-	g.colors = PackedColorArray([Color(SbTheme.BG, 0.0), Color(SbTheme.BG, 0.85)])
+	g.colors = PackedColorArray([Color(SbTheme.BG, 0.0), Color(SbTheme.BG, 0.55), Color(SbTheme.BG, 0.8)])
+	g.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
 	var t := GradientTexture2D.new()
 	t.gradient = g
-	t.fill_from = Vector2(0.5, 0.45)
+	t.fill_from = Vector2(0.5, 0.0)
 	t.fill_to = Vector2(0.5, 1.0)
 	var r := TextureRect.new()
 	r.name = "Scrim"
@@ -479,8 +525,9 @@ func _bottom_scrim() -> TextureRect:
 	return r
 
 
-## Slow float of the ship (none with reduce motion).
+## Slow float of the ship, or the key art's slow drift (none with reduce motion).
 func _start_hero_motion() -> void:
+	_start_art_drift()
 	if _ship == null:
 		return
 	SbKit._stop(_ship, &"_bob")
@@ -494,6 +541,191 @@ func _start_hero_motion() -> void:
 	tw.set_loops()
 	tw.tween_property(_ship, "position:y", -float(SbTheme.SPACE_S), 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_property(_ship, "position:y", 0.0, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+# --- Key art layout ---
+
+## A soft dark backing behind text that sits on the key art.
+func _art_pill(node_name: String, content: Control) -> PanelContainer:
+	var pill := PanelContainer.new()
+	pill.name = node_name
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var st := StyleBoxFlat.new()
+	st.bg_color = SbTheme.ART_BACKING
+	st.set_corner_radius_all(SbTheme.RADIUS)
+	st.content_margin_left = SbTheme.SPACE_M
+	st.content_margin_right = SbTheme.SPACE_M
+	st.content_margin_top = SbTheme.SPACE_XS
+	st.content_margin_bottom = SbTheme.SPACE_XS
+	pill.add_theme_stylebox_override(&"panel", st)
+	pill.add_child(content)
+	_art_over.add_child(pill)
+	return pill
+
+
+## Gives a pill the width its text needs on one line, at most `room`; the text wraps inside when it must.
+## Returns the width. The pill's height is right one frame later (read it with get_combined_minimum_size).
+func _pill_width(pill: Control, room: float) -> float:
+	var pad: float = 2.0 * SbTheme.SPACE_M
+	var want := 0.0
+	var tl := pill.find_child("Tagline", true, false) as Label
+	if tl != null:
+		want = SbTheme.body_font().get_string_size(tl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, SbTheme.SMALL).x + SbTheme.SPACE_XS
+		tl.custom_minimum_size.x = minf(want, room - pad)
+	else:
+		want = pill.get_child(0).get_combined_minimum_size().x
+	var w: float = minf(room, want + pad)
+	pill.size = Vector2(w, 0.0)
+	return w
+
+
+## Cover-fits the key art, keeps Kai's face above the buttons, and puts the logo and the two pills in the clear
+## parts of the picture. Runs on every resize; the pills' heights are read one frame later (their text wraps).
+func _layout_art() -> void:
+	if _art == null or _art.texture == null or _buttons == null or not is_inside_tree():
+		return
+	var vs: Vector2 = _menu_root.size
+	if vs.x < 2.0 or vs.y < 2.0:
+		return
+	var img: Vector2 = _art.texture.get_size()
+	var k: float = maxf(vs.x / img.x, vs.y / img.y)
+	var sz: Vector2 = img * k
+	var pos := (vs - sz) * KEYART_ANCHOR
+	var btn_top: float = _buttons.get_global_rect().position.y - _menu_root.get_global_rect().position.y
+	# Kai's chin stays a gap above the first button (only possible where the art is taller than the screen)
+	var chin_room: float = btn_top - float(SbTheme.SPACE_L)
+	var chin: float = pos.y + (KEYART_FACE.end.y) * sz.y
+	if chin > chin_room:
+		pos.y = maxf(vs.y - sz.y, chin_room - KEYART_FACE.end.y * sz.y)
+	art_rect = Rect2(pos, sz)
+	_art.position = pos
+	_art.size = sz
+	_art.pivot_offset = Vector2(KEYART_SHIP.get_center().x * sz.x, KEYART_SHIP.get_center().y * sz.y)
+	face_rect = Rect2(pos + KEYART_FACE.position * sz, KEYART_FACE.size * sz)
+	ship_rect = Rect2(pos + KEYART_SHIP.position * sz, KEYART_SHIP.size * sz)
+	# scrim: from a little above the buttons to the bottom
+	var scrim_top: float = maxf(face_rect.end.y - float(SbTheme.SPACE_XL), btn_top - float(SbTheme.SPACE_XL) * 2.0)
+	_scrim.position = Vector2(0.0, scrim_top)
+	_scrim.size = Vector2(vs.x, vs.y - scrim_top)
+	_place_gen += 1
+	_place_art_items.call_deferred(_place_gen)
+
+
+var _place_gen := 0
+
+
+## Waits a frame after giving each pill its width (wrapped text settles), then places by real heights.
+func _settle() -> bool:
+	await get_tree().process_frame
+	return is_inside_tree()
+
+
+func _place_art_items(gen: int) -> void:
+	if _art_over == null or not is_inside_tree() or gen != _place_gen:
+		return
+	var vs: Vector2 = _menu_root.size
+	var ins := SbKit.safe_insets(get_viewport())
+	var m := float(SbTheme.SPACE_M)
+	var top_y: float = float(ins.top) + m
+	var gap := float(SbTheme.SPACE_S)
+	var ratio: float = LOGO_REGION.size.x / LOGO_REGION.size.y
+	var gear_w: float = SbTheme.ICON_BUTTON.x + m + gap
+	var pills: Array = []
+	for pl in [_tag_pill, _best_pill]:
+		if pl != null:
+			pills.append(pl)
+	# heights of the pills at full width (one line each where it fits)
+	var full_w: float = vs.x - 2.0 * m - float(ins.left) - float(ins.right)
+	var pills_h := 0.0
+	for pl in pills:
+		_pill_width(pl, full_w)
+	if not await _settle() or gen != _place_gen:
+		return
+	for pl in pills:
+		pills_h += pl.get_combined_minimum_size().y + float(SbTheme.SPACE_XS)
+	var band_h: float = ship_rect.position.y - gap - top_y
+	var logo_h_stack: float = minf(band_h - pills_h - gap, (vs.x - 2.0 * gear_w) / ratio)
+	art_mode = "stack" if logo_h_stack >= 150.0 else "side"
+	if art_mode == "stack":
+		# logo centred in the sky between the gear and the ship, pills right under it
+		var lh: float = minf(logo_h_stack, 340.0)
+		var y: float = top_y + maxf(0.0, (band_h - pills_h - gap - lh) * 0.35)
+		if _logo != null:
+			_set_box(_logo, Rect2((vs.x - lh * ratio) * 0.5, y, lh * ratio, lh))
+			y += lh + gap
+		for pl in pills:
+			var w: float = pl.size.x
+			var h: float = pl.get_combined_minimum_size().y
+			_set_box(pl, Rect2((vs.x - w) * 0.5, y, w, h))
+			y += h + float(SbTheme.SPACE_XS)
+		return
+	# Short screen (tablet): logo top left above Kai's hair with the tagline under it, the best score under the
+	# ship (one short line: it fits beside Kai's hand without wrapping; kid panel 27/11).
+	var left_w: float = ship_rect.position.x - gap - m - float(ins.left)
+	var left_bottom: float = face_rect.position.y - gap
+	var rx: float = art_rect.position.x + KEYART_KAI_RIGHT * art_rect.size.x		# right of Kai's raised hand
+	var right := Rect2(rx, ship_rect.end.y + gap, vs.x - m - float(ins.right) - rx,
+			_buttons.get_global_rect().position.y - _menu_root.get_global_rect().position.y - gap - ship_rect.end.y - gap)
+	var under_logo: Array = []
+	var in_right: Array = []
+	for pl in pills:
+		_pill_width(pl, right.size.x)
+	if not await _settle() or gen != _place_gen:
+		return
+	for pl in pills:
+		var need: Vector2 = pl.get_combined_minimum_size()
+		if pl == _best_pill and need.y <= right.size.y and need.x <= right.size.x:
+			in_right.append(pl)
+		else:
+			under_logo.append(pl)
+	for pl in under_logo:
+		_pill_width(pl, left_w)
+	if not await _settle() or gen != _place_gen:
+		return
+	var below := 0.0
+	for pl in under_logo:
+		below += pl.get_combined_minimum_size().y + float(SbTheme.SPACE_XS)
+	# keep the left column above the small raider in the art when that still leaves a good logo
+	var raider_top: float = art_rect.position.y + KEYART_RAIDER.position.y * art_rect.size.y - gap
+	if raider_top - top_y - below - gap >= 150.0:
+		left_bottom = minf(left_bottom, raider_top)
+	var lh2: float = clampf(minf(left_bottom - top_y - below - gap, left_w / ratio), 60.0, 340.0)
+	var y2: float = top_y
+	var lx: float = m + float(ins.left)
+	if _logo != null:
+		_set_box(_logo, Rect2(lx + (left_w - lh2 * ratio) * 0.5, y2, lh2 * ratio, lh2))
+		y2 += lh2 + gap
+	for pl in under_logo:
+		var h2: float = pl.get_combined_minimum_size().y
+		_set_box(pl, Rect2(lx + (left_w - pl.size.x) * 0.5, y2, pl.size.x, h2))
+		y2 += h2 + float(SbTheme.SPACE_XS)
+	for pl in in_right:
+		var h3: float = pl.get_combined_minimum_size().y
+		_set_box(pl, Rect2(right.position.x + (right.size.x - pl.size.x) * 0.5, right.position.y + (right.size.y - h3) * 0.5, pl.size.x, h3))
+
+
+func _set_box(c: Control, r: Rect2) -> void:
+	c.position = r.position
+	c.size = r.size
+	c.pivot_offset = r.size * 0.5
+
+
+## A very slow zoom towards the ship and back: a soft parallax. Off with reduce motion.
+func _start_art_drift() -> void:
+	if _art == null:
+		return
+	SbKit._stop(_art, &"_drift")
+	_art.scale = Vector2.ONE
+	var tw := SbKit.tween(_art)
+	if tw == null:
+		if not _art.is_inside_tree():
+			_art.tree_entered.connect(_start_art_drift, CONNECT_ONE_SHOT)
+		return
+	_art.set_meta(&"_drift", tw)
+	tw.set_loops()
+	var z := Vector2.ONE * (1.0 + SbTheme.KEYART_DRIFT)
+	tw.tween_property(_art, "scale", z, SbTheme.KEYART_DRIFT_SEC * 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(_art, "scale", Vector2.ONE, SbTheme.KEYART_DRIFT_SEC * 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func _drop_badge(b: Control) -> void:
