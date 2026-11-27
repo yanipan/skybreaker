@@ -398,8 +398,9 @@ func _on_splash_faded() -> void:
 ## Tap or click anywhere: during the splash it ends the splash; after it, it ends the title hold.
 ## _input (not _unhandled_input) because the full-screen background stops GUI mouse events.
 func _input(event: InputEvent) -> void:
+	# A left click or a touch; a mouse wheel notch is not a tap.
 	var pressed: bool = (event is InputEventScreenTouch and event.pressed) \
-		or (event is InputEventMouseButton and event.pressed)
+		or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT)
 	if not pressed or _switched:
 		return
 	get_viewport().set_input_as_handled()

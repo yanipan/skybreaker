@@ -43,7 +43,8 @@ var _dir := Vector2.DOWN
 ## Shows guide `guide_id` now if every rule allows it. `at`: a Control or a Vector2 (canvas point).
 ## options: "action" (Signal that means "done"), "side" ("above" / "below" / "auto"), "timeout" (sec),
 ## "while_paused" (true: may show and stay while the tree is paused, for a screen that holds the pause itself,
-## such as the shop), "budget" (false: does not count toward MAX_NEW_PER_SESSION and is not refused by it, for a
+## such as the shop), "info" (true: a pure info bubble, the tap that closes it is eaten; default false: a "do
+## this" guide, taps outside the bubble go through so the player can do the thing), "budget" (false: does not count toward MAX_NEW_PER_SESSION and is not refused by it, for a
 ## guide the game needs, such as the fire guide).
 static func offer(host: Control, guide_id: String, text: String, at: Variant, options: Dictionary = {}) -> bool:
 	return try_offer(host, guide_id, text, at, options) == "shown"
@@ -162,7 +163,7 @@ func _ready() -> void:
 	position = Vector2.ZERO
 	size = get_viewport_rect().size
 	_bubble = PanelContainer.new()
-	_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bubble.mouse_filter = Control.MOUSE_FILTER_STOP		# a tap on the bubble never reaches what is under it
 	var s := SbKit.panel_style("panel")
 	s.border_color = SbTheme.PRIMARY
 	s.set_content_margin_all(SbTheme.SPACE_S)
@@ -213,16 +214,32 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## A tap anywhere closes it and is NOT eaten: it still reaches what is under it.
+## Taps, per guide type (a press is a left click or a touch; the mouse wheel never counts):
+## - On the bubble itself: always eaten (it looks like a panel, so nothing under it may fire). It closes the
+##   guide once HOLD_SEC has passed.
+## - Elsewhere, a "do this" guide (the default: every guide in the game points at what to do) lets the tap
+##   through, so doing the thing works and also closes it.
+## - Elsewhere, a pure info bubble (option "info": true) eats the tap that closes it.
 func _input(event: InputEvent) -> void:
-	if _closing or _age < HOLD_SEC:
+	if _closing:
 		return
 	var down := false
+	var at := Vector2.ZERO
 	if event is InputEventMouseButton:
-		down = (event as InputEventMouseButton).pressed
+		var mb := event as InputEventMouseButton
+		down = mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT
+		at = mb.position
 	elif event is InputEventScreenTouch:
-		down = (event as InputEventScreenTouch).pressed
-	if down:
+		var st := event as InputEventScreenTouch
+		down = st.pressed
+		at = st.position
+	if not down:
+		return
+	var on_bubble := _bubble != null and _bubble.get_global_rect().has_point(get_canvas_transform().affine_inverse() * at)
+	var info := bool(opts.get("info", false))
+	if on_bubble or (info and _age >= HOLD_SEC):
+		get_viewport().set_input_as_handled()
+	if _age >= HOLD_SEC:
 		close.call_deferred("tap")
 
 

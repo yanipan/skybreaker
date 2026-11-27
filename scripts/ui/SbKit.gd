@@ -19,6 +19,7 @@ static var click_count := 0
 static var fake_insets: Variant = null
 
 static var _popups: Array = []		# open SbPopup, oldest first
+static var _catchers: Array = []	# SbBackCatcher in the tree, oldest first
 static var _back_frame := -1
 static var _back_result := false
 static var _toast: WeakRef = null
@@ -411,11 +412,28 @@ static func _play_click() -> void:
 		am.call("play_sfx", click_stream, SbTheme.CLICK_DB)
 
 
+## true when `c` sits in an SbScroll whose finger is dragging (or just dragged): a release there is a scroll.
+static func scroll_blocked(c: Node) -> bool:
+	var n: Node = c.get_parent() if c != null else null
+	while n != null:
+		if n is SbScroll:
+			return (n as SbScroll).blocked()
+		n = n.get_parent()
+	return false
+
+
 class SbButton extends Button:
 	var kind := "primary"
 	var icon_kind := ""
 	var preview_pressed := false
+	## Who holds this button: -1 nobody, a touch index (a finger the engine does not turn into a mouse click),
+	## or MOUSE_OWNER (the mouse, real or emulated from the first finger). Only that pointer can press it:
+	## every other finger or click is ignored until it lets go, so one gesture fires `pressed` at most once and
+	## a second press needs its own full press and release.
+	const MOUSE_OWNER := -100
 	var _finger := -1
+	var _emu_frame := -1		# frame an emulated mouse press arrived: the touch behind it comes right after
+	var _emu_index := -1		# touch index whose emulated mouse click holds the button
 	var _no_ms := -100000
 
 	func _init() -> void:
@@ -430,32 +448,75 @@ class SbButton extends Button:
 		SbKit._stop(self, &"_sb_press")
 		scale = Vector2.ONE
 		_finger = -1
+		_emu_index = -1
 
-	## A second finger (the first one is on the stick or the wheel) is not turned into a mouse click by the
-	## engine, so it is handled here; the first finger arrives as the emulated mouse click and the Button does it.
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+			_finger = -1
+			_emu_index = -1
+
+	## The first finger arrives as the engine's emulated mouse click (sent just before its touch) and the Button
+	## does it; any other finger is handled here. Whoever pressed first owns the button until it lets go.
 	func _gui_input(event: InputEvent) -> void:
-		if event is InputEventScreenTouch:
-			var t := event as InputEventScreenTouch
-			if t.index == 0 and Input.emulate_mouse_from_touch:
+		if event is InputEventMouseButton:
+			var mb := event as InputEventMouseButton
+			if mb.button_index != MOUSE_BUTTON_LEFT:
 				return
-			if t.pressed:
+			if mb.pressed:
 				if disabled:
 					_no()
-				elif _finger < 0:
+					return
+				if _finger == MOUSE_OWNER:
+					_finger = -1		# its release was lost: there is only one mouse
+				if _finger != -1:
+					accept_event()		# another finger holds it
+					return
+				_finger = MOUSE_OWNER
+				_emu_frame = Engine.get_process_frames() if mb.device == InputEvent.DEVICE_ID_EMULATION else -1
+				_emu_index = -1
+			else:
+				if _finger != MOUSE_OWNER:
+					accept_event()		# not the pointer that pressed it
+					return
+				_finger = -1
+				if SbKit.scroll_blocked(self):
+					accept_event()		# the press became a list scroll: never a tap
+					_cancel_press()
+			return
+		if event is InputEventScreenTouch:
+			var t := event as InputEventScreenTouch
+			if t.pressed:
+				if _finger == MOUSE_OWNER and _emu_index == -1 and _emu_frame == Engine.get_process_frames():
+					_emu_index = t.index		# the finger behind the emulated click: the mouse path does it
+					return
+				accept_event()
+				if _finger == t.index:
+					_finger = -1		# its release was lost: one finger cannot be down twice
+				if disabled:
+					_no()
+				elif _finger == -1:
 					_finger = t.index
 					_down()
-			elif t.index == _finger:
-				_finger = -1
-				_up()
-				if not disabled and Rect2(Vector2.ZERO, size).has_point(t.position):
-					if toggle_mode:
-						button_pressed = not button_pressed
-					pressed.emit()
+				return
+			if t.index == _emu_index:
+				_emu_index = -1
+				return
 			accept_event()
-		elif disabled and event is InputEventMouseButton:
-			var mb := event as InputEventMouseButton
-			if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-				_no()
+			if t.index != _finger:
+				return
+			_finger = -1
+			_up()
+			if not disabled and not SbKit.scroll_blocked(self) and Rect2(Vector2.ZERO, size).has_point(t.position):
+				if toggle_mode:
+					button_pressed = not button_pressed
+				pressed.emit()
+
+	## Ends a mouse press without `pressed` (BaseButton forgets the press when it is disabled for a moment).
+	func _cancel_press() -> void:
+		var was := disabled
+		disabled = true
+		disabled = was
+		_up()
 
 	func _down() -> void:
 		if disabled:
@@ -656,6 +717,16 @@ static func back_catcher() -> SbBackCatcher:
 	return SbBackCatcher.new()
 
 
+## The catcher that gets a back press no popup used: the one that entered the tree last (the screen on top,
+## such as the shop over the game). Only it emits `back_unhandled`; every other catcher stays quiet.
+static func top_catcher() -> SbBackCatcher:
+	for i in range(_catchers.size() - 1, -1, -1):
+		var c: Variant = _catchers[i]
+		if is_instance_valid(c) and (c as Node).is_inside_tree():
+			return c as SbBackCatcher
+	return null
+
+
 class SbBackCatcher extends Node:
 	signal back_unhandled
 
@@ -663,13 +734,26 @@ class SbBackCatcher extends Node:
 		name = "SbBackCatcher"
 		process_mode = Node.PROCESS_MODE_ALWAYS
 
+	func _enter_tree() -> void:
+		SbKit._catchers.erase(self)
+		SbKit._catchers.append(self)
+
+	func _exit_tree() -> void:
+		SbKit._catchers.erase(self)
+
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-			if not SbKit.os_back():
+			# The notification reaches every node: the popup check runs once per frame (os_back), and only
+			# the top catcher does the screen's own back.
+			if not SbKit.os_back() and SbKit.top_catcher() == self:
 				back_unhandled.emit()
+		elif what == NOTIFICATION_PREDELETE:
+			SbKit._catchers.erase(self)
 
 	func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed(&"ui_cancel") and not event.is_echo():
+			if SbKit.top_popup() == null and SbKit.top_catcher() != self:
+				return		# not the top screen: leave the key for the top catcher
 			get_viewport().set_input_as_handled()
 			if not SbKit.os_back():
 				back_unhandled.emit()
@@ -757,23 +841,24 @@ class SbPopup extends ColorRect:
 		tw.tween_property(self, "color:a", _alpha, SbTheme.POP_SEC * 0.6)
 		SbKit.pop_in(panel_box, 0.0, 0.86)
 
-	## Closes this popup (how: "button", "back", "code"). Taps go through to the screen below at once.
+	## Closes this popup (how: "button", "back", "code"). The veil keeps swallowing taps (and keeps guides
+	## away) while the leave plays; taps reach the screen below once the popup is gone.
 	func close(how: String = "code") -> void:
 		if closing:
 			return
 		if not silent and how != "replace":
 			SbKit.ui_sound(&"back" if how == "back" else &"close")
 		closing = true
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panel_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		for b in find_children("*", "BaseButton", true, false):
 			(b as BaseButton).disabled = true
 			(b as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		remove_from_group(&"sb_modal")
 		SbKit._forget_popup(self)
 		closed.emit(how)
 		var tw := SbKit.tween(self)
 		if tw == null:
+			mouse_filter = Control.MOUSE_FILTER_IGNORE
+			remove_from_group(&"sb_modal")
 			queue_free()
 			return
 		panel_box.pivot_offset = panel_box.size * 0.5
@@ -832,6 +917,17 @@ static func toast(host: Node, text: String, kind: String = "info") -> PanelConta
 	t.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	host.add_child(t)
 	_toast = weakref(t)
+	if not t.is_inside_tree():
+		# the host is not on screen yet: place and time the toast once it is
+		t.tree_entered.connect(_toast_show.bind(t), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+		return t
+	_toast_show(t)
+	return t
+
+
+static func _toast_show(t: PanelContainer) -> void:
+	if not is_instance_valid(t) or not t.is_inside_tree():
+		return
 	var view := t.get_viewport_rect().size
 	var ins := safe_insets(t.get_viewport())
 	var w := minf(680.0, view.x - 2.0 * SbTheme.SPACE_M - float(ins.left) - float(ins.right))
@@ -844,7 +940,7 @@ static func toast(host: Node, text: String, kind: String = "info") -> PanelConta
 	if tw == null:
 		# bound to the toast itself: the connection goes away if the screen frees it first
 		t.get_tree().create_timer(SbTheme.TOAST_SEC, true, false, true).timeout.connect(t.queue_free)
-		return t
+		return
 	t.modulate.a = 0.0
 	t.offset_top = top - 30.0
 	tw.tween_property(t, "offset_top", top, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -852,7 +948,6 @@ static func toast(host: Node, text: String, kind: String = "info") -> PanelConta
 	tw.tween_interval(SbTheme.TOAST_SEC)
 	tw.tween_property(t, "modulate:a", 0.0, 0.2)
 	tw.tween_callback(t.queue_free)
-	return t
 
 
 # ================================================================ counters and rewards
@@ -1080,11 +1175,15 @@ static func wiggle(node: Control) -> void:
 	if node == null or not is_instance_valid(node):
 		return
 	_stop(node, &"_sb_wiggle")
+	# a shake cut short leaves its offset: put the control home before the next one starts
+	var left := float(node.get_meta(&"_sb_dx", 0.0))
+	if left != 0.0:
+		node.position.x -= left
+	node.set_meta(&"_sb_dx", 0.0)
 	var tw := tween(node)
 	if tw == null:
 		return
 	node.set_meta(&"_sb_wiggle", tw)
-	node.set_meta(&"_sb_dx", 0.0)
 	var from := 0.0
 	for dx in [12.0, -10.0, 6.0, 0.0]:
 		tw.tween_method(func(v: float) -> void:

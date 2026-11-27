@@ -314,7 +314,7 @@ func open_leaderboard() -> void:
 	well.add_child(pin_layer)
 	_pin = VBoxContainer.new()
 	_pin.name = "PinnedRow"
-	_pin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pin.mouse_filter = Control.MOUSE_FILTER_STOP		# a tap on the pin never reaches a flag under it
 	_pin.visible = false
 	pin_layer.add_child(_pin)
 	box.add_child(_kbutton("ENTER CHALLENGE CODE", "secondary", open_code_entry))
@@ -516,7 +516,14 @@ func _on_row_long_press(at: Vector2) -> void:
 		_confirm_report(str(row.get("who")))
 
 
+## The row under a point. The pinned own row covers the list rows under it: a point on it is that row
+## (never the pilot hidden underneath).
 func _row_at(p: Vector2) -> Control:
+	if _pin != null and is_instance_valid(_pin) and _pin.is_visible_in_tree() and _pin.get_global_rect().has_point(p):
+		for c in _pin.get_children():
+			if c is BoardRow:
+				return c as Control
+		return null
 	for c in _list.get_children():
 		if c is BoardRow and (c as Control).get_global_rect().has_point(p):
 			return c as Control
@@ -699,6 +706,7 @@ func open_last_run() -> void:
 	var lr: Dictionary = GameState.last_run
 	if lr.is_empty():
 		return
+	# CLOSE and Android back / Escape run this same callable.
 	var leave := func() -> void:
 		GameState.last_run = {}
 		close()
@@ -740,7 +748,7 @@ func open_last_run() -> void:
 		var r: Dictionary = GameState.last_run
 		var rank_text: String
 		if str(r.get("token", "")) == "":
-			rank_text = tr("Your score is saved on this phone. Play online to get on the board.")
+			rank_text = tr("Not ranked: this run started offline.")		# nothing is kept to send later
 		elif r.get("ranked", false):
 			rank_text = tr("Rank #%d all time  ·  #%d this week") % [int(r.get("rank_all", 0)), int(r.get("rank_week", 0))]
 		elif r.get("queued", false):
@@ -779,9 +787,7 @@ func open_last_run() -> void:
 		made.append(_kbutton("LEADERBOARD", "secondary", func() -> void:
 			GameState.last_run = {}
 			open_leaderboard()))
-		made.append(_kbutton("CLOSE", "quiet", func() -> void:
-			GameState.last_run = {}
-			close()))
+		made.append(_kbutton("CLOSE", "quiet", leave))
 		for b in made:
 			actions.add_child(b)
 		SbKit.arrive(made)

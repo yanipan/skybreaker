@@ -86,5 +86,95 @@ func _ready() -> void:
 	var after_save := FileAccess.get_file_as_string("user://savegame.dat")
 	_check(after_save == before_save and after_save.find("1234") >= 0, "save file money unchanged (still 1234)")
 	_check(msg.text == tr("Could not start the challenge. Check your connection."), "message shows the failure text (got %s)" % msg.text)
+	await _bad_seed_case(screen, msg)
 	print("%d passed, %d failed" % [_passes, _fails])
 	get_tree().quit(_fails)
+
+
+## The server says success but sends no usable seed. Online.start_run has already saved the wiped run
+## (money 400, the challenge code): the menu must put the solo run back in memory AND in the save file.
+## A tiny local HTTP server plays the server; no real network.
+func _bad_seed_case(screen: StartScreen, msg: Label) -> void:
+	var srv := FakeServer.new()
+	srv.body = '{"success":true,"run_token":"tok-bad-seed","seed":0}'
+	add_child(srv)
+	if not srv.listening():
+		_check(false, "bad seed: local test server listens")
+		return
+	var old_endpoint: String = Online.endpoint
+	Online.endpoint = "http://127.0.0.1:%d/lb.php" % srv.port
+	Online.allow_debug = true
+	GameState.money = 1234
+	GameState.run_seed = 42
+	GameState.run_token = "solo-token"
+	GameState.challenge_code = ""
+	GameState.challenge_target = 0
+	GameState.challenge_name = ""
+	GameState.has_active_run = true
+	GameState.save_run_state()
+	screen._transitioning = false
+	msg.text = ""
+	await screen.start_challenge("BAD777", 5000, "Rival", msg)
+	Online.allow_debug = false
+	Online.endpoint = old_endpoint
+	_check(srv.requests >= 1, "bad seed: the start request reached the local server (%d)" % srv.requests)
+	_check(GameState.money == 1234 and GameState.challenge_code == "" and GameState.run_seed == 42, "bad seed: memory restored (money %d, code '%s', seed %d)" % [GameState.money, GameState.challenge_code, GameState.run_seed])
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://savegame.dat"))
+	var ok_file: bool = data is Dictionary
+	_check(ok_file, "bad seed: the save file reads")
+	if ok_file:
+		var d: Dictionary = data
+		_check(int(d.get("money", -1)) == 1234, "bad seed: the save has the solo money back (got %s)" % str(d.get("money")))
+		_check(str(d.get("challenge_code", "?")) == "" and int(d.get("challenge_target", -1)) == 0 and str(d.get("challenge_name", "?")) == "", "bad seed: the save has no challenge left in it (code '%s')" % str(d.get("challenge_code")))
+		_check(int(d.get("run_seed", -1)) == 42 and str(d.get("run_token", "")) == "solo-token", "bad seed: the save has the solo seed and token back")
+	_check(msg.text == tr("Could not start the challenge. Check your connection."), "bad seed: message shows the failure text")
+	srv.queue_free()
+
+
+## Answers every HTTP request with `body` (one request per connection).
+class FakeServer extends Node:
+	var body := "{}"
+	var port := 0
+	var requests := 0
+	var _tcp := TCPServer.new()
+	var _peers: Array = []
+
+	func _init() -> void:
+		for p in range(18731, 18760):
+			if _tcp.listen(p, "127.0.0.1") == OK:
+				port = p
+				return
+
+	func listening() -> bool:
+		return _tcp.is_listening()
+
+	func _process(_d: float) -> void:
+		while _tcp.is_connection_available():
+			_peers.append({"peer": _tcp.take_connection(), "buf": PackedByteArray()})
+		for c in _peers.duplicate():
+			var peer: StreamPeerTCP = c["peer"]
+			peer.poll()
+			var n := peer.get_available_bytes()
+			if n > 0:
+				var got: Array = peer.get_data(n)
+				if got[0] == OK:
+					c["buf"] = (c["buf"] as PackedByteArray) + (got[1] as PackedByteArray)
+			var text := (c["buf"] as PackedByteArray).get_string_from_utf8()
+			var head_end := text.find("\r\n\r\n")
+			if head_end < 0:
+				continue
+			var need := 0
+			for line in text.substr(0, head_end).split("\r\n"):
+				if line.to_lower().begins_with("content-length:"):
+					need = int(line.substr(15).strip_edges())
+			if (c["buf"] as PackedByteArray).size() - (head_end + 4) < need:
+				continue
+			requests += 1
+			var out := body.to_utf8_buffer()
+			var resp := "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" % out.size()
+			peer.put_data(resp.to_utf8_buffer() + out)
+			peer.disconnect_from_host()
+			_peers.erase(c)
+
+	func _exit_tree() -> void:
+		_tcp.stop()

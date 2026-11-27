@@ -627,6 +627,10 @@ func start_challenge(code: String, target: int, who: String, msg: Label) -> void
 		Dda._shield_lost_in_window = snap_dda_shield
 		Juice.combo = snap_juice_combo
 		Juice._combo_last_ms = snap_juice_last_ms
+		if r.get("success", false):
+			# The server answered but the seed is no good: Online.start_run already saved the wiped run,
+			# so the restored solo run goes back on disk through the normal save.
+			GameState.save_run_state()
 		if is_instance_valid(msg):
 			msg.text = tr("Could not start the challenge. Check your connection.")
 		return
@@ -966,9 +970,10 @@ func _close_settings() -> void:
 		_lang_popup = null
 		_settings_popup = null
 		# The popups play their leave; the layer goes once they are gone.
-		get_tree().create_timer(SbTheme.LEAVE_SEC + 0.1, true, false, true).timeout.connect(func() -> void:
-			if is_instance_valid(layer):
-				layer.queue_free())
+		# Bound to the layer itself, not to this screen: if the screen (and the layer) go first, the
+		# connection goes with them.
+		if layer != null and is_instance_valid(layer):
+			get_tree().create_timer(SbTheme.LEAVE_SEC + 0.1, true, false, true).timeout.connect(layer.queue_free)
 
 
 func _side_text() -> String:

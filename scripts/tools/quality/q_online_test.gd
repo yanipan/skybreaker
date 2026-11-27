@@ -269,6 +269,29 @@ func t_board() -> bool:
 	await _frames(3)
 	await _swipe(area.get_center() + Vector2(-100, 200), area.get_center() + Vector2(-100, -260))
 	_check(pin.visible, "own row scrolled away: pinned copy shows")
+	# the pinned own row covers list rows: a gesture on it never acts on the pilot underneath
+	await _frames(3)
+	var pr := pin.get_global_rect()
+	var under_pin: Control = null
+	for r in list.get_children():
+		if "who" in r and bool(r.get("reportable")) and (r as Control).get_global_rect().intersects(pr):
+			under_pin = r
+	_check(under_pin != null, "pin check setup: a reportable row sits under the pinned row", "pin %s" % str(pr))
+	var opens_p: int = ui.get("report_opens")
+	var at_pin := Vector2(pr.position.x + pr.size.x * 0.4, pr.get_center().y)
+	_touch(at_pin, true)
+	await _secs(0.8)
+	_touch(at_pin, false)
+	await _frames(4)
+	_check(int(ui.get("report_opens")) == opens_p and _heading(ui) == tr("LEADERBOARD"), "long-press on the pinned own row reports nobody (not the row under it)")
+	var under_flag: Control = under_pin.find_child("ReportFlag", false, false) as Control if under_pin != null else null
+	var slot := Vector2(under_flag.get_global_rect().get_center().x if under_flag != null else pr.end.x - 40.0, pr.get_center().y)
+	await _tap_at(slot)
+	_check(int(ui.get("report_opens")) == opens_p and _heading(ui) == tr("LEADERBOARD"), "a tap on the pinned row's empty flag slot does not press the flag under it")
+	var taps_p: int = ui.get("row_taps")
+	await _tap_at(at_pin)
+	_check(int(ui.get("row_taps")) == taps_p + 1 and int(ui.get("report_opens")) == opens_p, "a still tap on the pinned row counts as a tap on your own row")
+	taps0 = int(ui.get("row_taps"))		# the next checks count from here
 	# swipe that starts on a report flag and comes back to it
 	var flag := _find_visible_flag(list, area)
 	var fc := flag.get_global_rect().get_center()
@@ -434,9 +457,23 @@ func t_last_run() -> bool:
 	GameState.last_run = {"score": 84251, "sector": 6, "won": false, "ranked": false, "token": ""}
 	ui.call("open_last_run")
 	await _frames(3)
-	_check((_find(ui.get("_root"), "RankLine") as Label).text == tr("Your score is saved on this phone. Play online to get on the board."), "offline-started run: kinder line (Q-016)")
+	_check((_find(ui.get("_root"), "RankLine") as Label).text == tr("Not ranked: this run started offline."), "offline-started run: says only what is true (not ranked, nothing kept to send)")
 	await _os_back()
 	_check(GameState.last_run.is_empty() and not ui.call("is_open"), "back on the run panel = CLOSE (clears last_run)")
+	# CLOSE itself, then back and CLOSE side by side on the same card: the same end state
+	GameState.last_run = {"score": 84251, "sector": 6, "won": false, "ranked": false, "token": ""}
+	ui.call("open_last_run")
+	await _frames(3)
+	await _tap(_find(ui.get("_root"), "CloseButton"))
+	await _frames(3)
+	var after_close := [GameState.last_run.is_empty(), ui.call("is_open")]
+	GameState.last_run = {"score": 84251, "sector": 6, "won": false, "ranked": false, "token": ""}
+	ui.call("open_last_run")
+	await _frames(3)
+	await _key(KEY_ESCAPE)
+	await _frames(3)
+	var after_back := [GameState.last_run.is_empty(), ui.call("is_open")]
+	_check(after_close == [true, false] and after_back == after_close, "Escape on the run panel ends exactly like CLOSE", "close %s back %s" % [str(after_close), str(after_back)])
 	await _free_ui(ui)
 	return true
 

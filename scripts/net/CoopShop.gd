@@ -274,13 +274,19 @@ func _build_wait() -> void:
 	_wait_label.name = "WaitText"
 	_wait_label.add_theme_font_override(&"font", SbTheme.strong_font())
 	col.add_child(_wait_label)
+	var to_shop: Control = null
 	if _player() != null:
 		var b := SbKit.button(tr("BACK TO SHOP"), "secondary")
 		b.name = "BackToShop"
 		b.pressed.connect(_back_to_shop)
 		col.add_child(b)
+		to_shop = b
+	# Android back changes nothing here (it is the top screen, so the game under it stays quiet too); it only
+	# nudges BACK TO SHOP when there is one.
 	var back := SbKit.back_catcher()
-	back.back_unhandled.connect(func() -> void: pass)
+	back.back_unhandled.connect(func() -> void:
+		if to_shop != null and is_instance_valid(to_shop):
+			SbKit.bump(to_shop, 0.12))
 	_wait.add_child(back)
 	get_tree().root.add_child(_wait)
 	SbKit.pop_in(panel)

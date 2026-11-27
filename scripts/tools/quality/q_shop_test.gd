@@ -72,7 +72,8 @@ func _run() -> void:
 	get_tree().paused = true		# as in the game: the starbase pauses the world
 	for t in ["t_buy_suggested", "t_buy_picture", "t_second_finger", "t_cannot_afford", "t_full_and_maxed",
 			"t_swipe_never_buys", "t_back_never_leaves", "t_close_and_leave", "t_suggestion", "t_coach",
-			"t_reduce_motion", "t_coop_flow", "t_beacon", "t_layout"]:
+			"t_reduce_motion", "t_coop_flow", "t_beacon", "t_layout", "t_two_fingers_buy", "t_two_fingers_leave",
+			"t_no_buy_path_when_full_or_short", "t_cannot_afford_twice", "t_back_nudges_leave", "t_resize_guard"]:
 		SbKit.motion_override = 1.0
 		SbCoach.reset_session()
 		SbPrefs.set_tips_on(false)		# the guide only in t_coach
@@ -639,3 +640,185 @@ func t_layout() -> bool:
 	if lang != null:
 		lang.call("apply", "en")
 	return true
+
+
+# ---------------------------------------------------------------- review fixes (27/11)
+
+## Two fingers down on BUY together (both real touches; finger 0 is also the engine's emulated mouse):
+## exactly one purchase per gesture, coins down by one price only, whichever finger lifts first.
+func t_two_fingers_buy() -> bool:
+	_setup(18450, 1.0)
+	var shop := await _open()
+	var buy := _n(shop, "ShopBuy_power_beam")
+	await _reveal(shop, buy)
+	var c := buy.get_global_rect().get_center()
+	var price: int = shop._price_for(&"power_beam")
+	var money0 := GameState.money
+	var lvl0 := int(player.weapon_levels[1])
+	_touch(0, c, true)
+	_touch(1, c + Vector2(30, 0), true)
+	await _frames(2)
+	_touch(1, c + Vector2(30, 0), false)
+	await _frames(1)
+	_touch(0, c, false)
+	await _frames(3)
+	_check(GameState.money == money0 - price and int(player.weapon_levels[1]) == lvl0 + 1, "two fingers on BUY at once (second lifts first): exactly one purchase, coins down by one price", "money %d -> %d (price %d), level %d -> %d" % [money0, GameState.money, price, lvl0, int(player.weapon_levels[1])])
+	await _secs(0.3)
+	var price2: int = shop._price_for(&"power_beam")
+	var money1 := GameState.money
+	_touch(0, c, true)
+	_touch(1, c + Vector2(-30, 0), true)
+	await _frames(2)
+	_touch(0, c, false)
+	await _frames(1)
+	_touch(1, c + Vector2(-30, 0), false)
+	await _frames(3)
+	_check(GameState.money == money1 - price2 and int(player.weapon_levels[1]) == lvl0 + 2, "two fingers on BUY at once (first lifts first): exactly one more purchase", "money %d -> %d (price %d)" % [money1, GameState.money, price2])
+	shop.queue_free()
+	return true
+
+
+## Two fingers on LEAVE and on the X: the shop closes once.
+func t_two_fingers_leave() -> bool:
+	for btn_name in ["LeaveButton", "CloseButton"]:
+		_setup(18450, 1.0)
+		var shop := await _open()
+		var closed := _closed_counter(shop)
+		var b := _n(shop, btn_name)
+		var c := b.get_global_rect().get_center()
+		_touch(0, c, true)
+		_touch(1, c + Vector2(6, 0), true)
+		await _frames(2)
+		_touch(1, c + Vector2(6, 0), false)
+		_touch(0, c, false)
+		await _frames(3)
+		_check(closed[0] == 1, "two fingers on %s: closed emitted exactly once" % btn_name, "closed=%d" % closed[0])
+		if is_instance_valid(shop):
+			shop.queue_free()
+		await _frames(2)
+	return true
+
+
+## A full item's picture and a BUY the player cannot afford give only their answer: the purchase path is not
+## run (seen from outside: the game's random numbers are not touched, money and the save do not change).
+func t_no_buy_path_when_full_or_short() -> bool:
+	_setup(18450, 1.0)
+	player.speed_tier = 3
+	var shop := await _open()
+	var pic := _n(shop, "ShopPic_speed")
+	await _reveal(shop, pic)
+	var money0 := GameState.money
+	var save0 := _save_bytes()
+	seed(4242)
+	var expect := randi()
+	seed(4242)
+	await _tap(pic)
+	var got := randi()
+	_check(got == expect, "maxed picture: the tap does not run the purchase path (no random draw)")
+	_check(GameState.money == money0 and _save_bytes() == save0, "maxed picture: no money change, no save")
+	var maxed: Array = []
+	for l in StarbaseShop.ALIEN_LINES_MAXED:
+		maxed.append(tr(l))
+	_check(maxed.has(shop._bubble_label.text), "maxed picture: the keeper says it is full", shop._bubble_label.text)
+	shop.queue_free()
+	await _frames(2)
+	_setup(35, 1.0)
+	shop = await _open()
+	var buy := _n(shop, "ShopBuy_shield")
+	await _reveal(shop, buy)
+	save0 = _save_bytes()
+	seed(777)
+	expect = randi()
+	seed(777)
+	await _tap(buy)
+	got = randi()
+	_check(got == expect, "cannot afford: the BUY tap does not run the purchase path (no random draw)")
+	_check(GameState.money == 35 and _save_bytes() == save0 and (_n(buy, "Word") as Label).visible, "cannot afford: no money change, no save, NEED MORE still shown")
+	shop.queue_free()
+	return true
+
+
+## Two quick "cannot afford" taps: BUY ends where it started.
+func t_cannot_afford_twice() -> bool:
+	_setup(35, 1.0)
+	var shop := await _open()
+	var buy := _n(shop, "ShopBuy_shield")
+	await _reveal(shop, buy)
+	await _frames(2)
+	var home := buy.position.x
+	var c := buy.get_global_rect().get_center()
+	_touch(0, c, true)
+	await _frames(1)
+	_touch(0, c, false)
+	await _secs(0.07)
+	_touch(0, c, true)
+	await _frames(1)
+	_touch(0, c, false)
+	await _secs(0.6)
+	_check(is_equal_approx(buy.position.x, home), "two quick cannot-afford taps leave BUY where it was", "dx %.2f" % (buy.position.x - home))
+	shop.queue_free()
+	return true
+
+
+## Android back and Escape in the shop: still never leave, but nudge LEAVE (sound, colour flash, bump),
+## with and without reduce motion. On the co-op wait screen back nudges BACK TO SHOP.
+func t_back_nudges_leave() -> bool:
+	for motion in [1.0, 0.0]:
+		SbKit.motion_override = motion
+		_setup(18450, 1.0)
+		var shop := await _open()
+		var closed := _closed_counter(shop)
+		var leave := _n(shop, "LeaveButton")
+		SbKit.sound_log.clear()
+		get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+		await _frames(1)
+		var flashed := leave.modulate != Color.WHITE
+		_check(shop.back_nudges == 1 and flashed and closed[0] == 0, "back (motion %.0f): LEAVE flashes, the shop stays" % motion, "nudges %d flashed %s" % [shop.back_nudges, flashed])
+		var said: bool = not SbKit.sound_log.is_empty() and SbKit.sound_log.back()[0] == &"back"
+		_check(said, "back (motion %.0f): the back sound answers the press" % motion)
+		await _escape()
+		await _frames(1)
+		_check(shop.back_nudges == 2 and closed[0] == 0, "Escape (motion %.0f): nudges LEAVE once, the shop stays" % motion, "nudges %d" % shop.back_nudges)
+		await _secs(0.5)
+		_check(leave.modulate == Color.WHITE, "back (motion %.0f): the flash ends" % motion)
+		shop.queue_free()
+		await _frames(2)
+	SbKit.motion_override = 1.0
+	return true
+
+
+## A card resize after the ship is gone, or while the shop is out of the tree, prices nothing and does not fail.
+func t_resize_guard() -> bool:
+	_setup(18450, 1.0)
+	var temp: Player = load("res://scripts/Player.gd").new() as Player
+	temp.position = Vector2(-600, -600)
+	add_child(temp)
+	await _frames(2)
+	temp.process_mode = Node.PROCESS_MODE_DISABLED
+	var shop: StarbaseShop = SHOP.new()
+	shop.player_ref = temp
+	add_child(shop)
+	await _frames(4)
+	temp.free()
+	var errs := ErrCount.new()
+	OS.add_logger(errs)
+	for k in [&"sidekick", &"shield", &"power_beam"]:
+		shop._on_buy_resized(k)
+	var e1 := errs.n
+	_check(e1 == 0, "resize with the ship freed: no script or engine error", "%d errors" % e1)
+	remove_child(shop)
+	shop.player_ref = player
+	for k in [&"sidekick", &"shield"]:
+		shop._on_buy_resized(k)
+	_check(errs.n == e1, "resize with the shop out of the tree: no script or engine error", "%d errors" % (errs.n - e1))
+	OS.remove_logger(errs)
+	shop.free()
+	return true
+
+
+## Counts errors the engine reports (script errors included) while it is added.
+class ErrCount extends Logger:
+	var n := 0
+
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String, _editor_notify: bool, _error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		n += 1

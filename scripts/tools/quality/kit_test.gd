@@ -37,7 +37,9 @@ func _run() -> void:
 	for t in ["t_press_once", "t_disabled", "t_squash_and_click", "t_popup_blocks", "t_back_top_only",
 			"t_counter", "t_fly", "t_reduce_motion", "t_coach", "t_prefs", "t_touch_targets", "t_no_clipping",
 			"t_badge_corner", "t_badge_scroll", "t_popup_title", "t_counter_same", "t_text_field", "t_scroll_list",
-			"t_coach_options", "t_popup_back_option", "t_popup_replace", "t_icons_medals_rank", "t_sounds_once"]:
+			"t_coach_options", "t_popup_back_option", "t_popup_replace", "t_icons_medals_rank", "t_sounds_once",
+			"t_two_fingers_once", "t_back_one_catcher", "t_coach_bubble_eats_tap", "t_veil_blocks_while_leaving",
+			"t_scroll_drag_kit_button", "t_prefs_replace_never_deletes", "t_toast_before_tree", "t_wiggle_twice"]:
 		_clear_host()
 		SbKit.motion_override = 1.0
 		if SbPrefs.current_file() != PREFS:
@@ -878,6 +880,288 @@ func t_sounds_once() -> bool:
 
 
 func _wipe_prefs() -> void:
-	for p in [PREFS, PREFS + ".tmp", PREFS + ".corrupt"]:
+	for p in [PREFS, PREFS + ".tmp", PREFS + ".corrupt", PREFS + ".bak"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+
+# ---------------------------------------------------------------- review fixes (27/11)
+
+## Two fingers on one kit button: whichever finger pressed first owns it; the other is ignored, press and
+## release, so one gesture fires once and a second press needs its own full press and release.
+func t_two_fingers_once() -> bool:
+	var b := SbKit.button("BUY", "primary")
+	_place(b, Vector2(200, 300))
+	var n := _counted(b)
+	await _frames(2)
+	var c := b.get_global_rect().get_center()
+	# finger 0 (emulated mouse) holds it, finger 1 taps it, then finger 0 lifts
+	_touch(0, c, true)
+	await _frames(1)
+	_touch(1, c + Vector2(20, 0), true)
+	await _frames(1)
+	_touch(1, c + Vector2(20, 0), false)
+	await _frames(1)
+	_check(n[0] == 0, "two fingers: the second finger's tap does not fire while the first holds the button", "fired %d" % n[0])
+	_touch(0, c, false)
+	await _frames(2)
+	_check(n[0] == 1, "two fingers: finger 0 then finger 1 on one button fires exactly once", "fired %d" % n[0])
+	await _secs(0.1)
+	# finger 0 holds it, finger 1 presses it, finger 0 lifts first, finger 1 lifts after
+	_touch(0, c, true)
+	await _frames(1)
+	_touch(1, c, true)
+	await _frames(1)
+	_touch(0, c, false)
+	await _frames(1)
+	_touch(1, c, false)
+	await _frames(2)
+	_check(n[0] == 2, "two fingers: the finger still down after the first lifts does not fire again", "fired %d" % n[0])
+	await _secs(0.1)
+	# a non-mouse finger owns it (finger 0 rests elsewhere), then the mouse finger lands on it too
+	var far := Vector2(4, get_viewport().get_visible_rect().size.y - 4)
+	_touch(0, far, true)
+	await _frames(1)
+	_touch(1, c, true)
+	await _frames(1)
+	_touch(0, far, false)
+	await _frames(1)
+	_touch(0, c, true)		# a new first finger: the engine turns it into a mouse click on the same button
+	await _frames(1)
+	_touch(0, c, false)
+	await _frames(1)
+	_check(n[0] == 2, "two fingers: a mouse-finger tap on a button another finger holds does not fire", "fired %d" % n[0])
+	_touch(1, c, false)
+	await _frames(2)
+	_check(n[0] == 3, "two fingers: the finger that pressed first fires once on release", "fired %d" % n[0])
+	return true
+
+
+## One OS back with two screens open (Main and the shop): only the top catcher acts. Same for Escape.
+func t_back_one_catcher() -> bool:
+	var under := SbKit.back_catcher()
+	host.add_child(under)
+	var top := SbKit.back_catcher()
+	host.add_child(top)
+	var nu := [0]
+	var nt := [0]
+	under.back_unhandled.connect(func() -> void: nu[0] += 1)
+	top.back_unhandled.connect(func() -> void: nt[0] += 1)
+	await _frames(2)
+	get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _frames(2)
+	_check(nt[0] == 1 and nu[0] == 0, "back: one OS back runs only the top screen's catcher", "top %d under %d" % [nt[0], nu[0]])
+	await _key(KEY_ESCAPE)
+	await _frames(2)
+	_check(nt[0] == 2 and nu[0] == 0, "back: Escape runs only the top screen's catcher", "top %d under %d" % [nt[0], nu[0]])
+	top.queue_free()
+	await _frames(2)
+	get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _frames(2)
+	_check(nu[0] == 1 and nt[0] == 2, "back: once the top screen is gone the one under it gets back", "top %d under %d" % [nt[0], nu[0]])
+	var p := SbKit.popup(host, "P")
+	await _secs(0.3)
+	get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _frames(2)
+	_check(nu[0] == 1 and (not is_instance_valid(p) or p.closing), "back: an open popup still takes the back first")
+	await _secs(0.3)
+	return true
+
+
+## A guide bubble eats a tap on itself (it looks like a panel); a "do this" guide lets taps elsewhere through;
+## a pure info guide eats the tap that closes it; the mouse wheel never closes a guide.
+func t_coach_bubble_eats_tap() -> bool:
+	SbPrefs.set_tips_on(true)
+	SbPrefs.reset_seen()
+	SbCoach.reset_session()
+	var target := SbKit.button("TARGET", "primary")
+	_place(target, Vector2(200, 900))
+	await _frames(2)
+	_check(SbCoach.try_offer(host, "gb1", "A guide bubble with some words", target) == "shown", "coach bubble: guide shows")
+	await _frames(2)
+	var bub: Control = SbCoach.current()._bubble
+	var under := SbKit.button("UNDER", "secondary")
+	host.add_child(under)
+	under.global_position = bub.get_global_rect().position
+	under.size = bub.get_global_rect().size
+	var nu := _counted(under)
+	await _secs(SbCoach.HOLD_SEC + 0.1)
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.position = _pt(Vector2(40, 60))
+	wheel.global_position = wheel.position
+	wheel.pressed = true
+	_send(wheel)
+	await _frames(2)
+	_check(SbCoach.is_up(), "coach bubble: a mouse wheel tick does not close the guide")
+	await _tap_at(bub.get_global_rect().get_center())
+	await _frames(2)
+	_check(not SbCoach.is_up() and nu[0] == 0, "coach bubble: a tap on the bubble closes the guide and never presses what is under it", "under fired %d" % nu[0])
+	under.queue_free()
+	# "do this" guide: a tap on another button closes it and still presses that button
+	var other := SbKit.button("OTHER", "quiet")
+	_place(other, Vector2(200, 300))
+	var no := _counted(other)
+	await _frames(2)
+	_check(SbCoach.try_offer(host, "gb2", "Do this", target, {"budget": false}) == "shown", "coach bubble: a do-this guide shows")
+	await _secs(SbCoach.HOLD_SEC + 0.1)
+	await _tap(other)
+	await _frames(2)
+	_check(not SbCoach.is_up() and no[0] == 1, "coach bubble: a do-this guide lets a tap elsewhere through (and closes)", "other fired %d" % no[0])
+	# pure info guide: the closing tap is eaten
+	_check(SbCoach.try_offer(host, "gb3", "Just so you know", target, {"budget": false, "info": true}) == "shown", "coach bubble: an info guide shows")
+	await _secs(SbCoach.HOLD_SEC + 0.1)
+	await _tap(other)
+	await _frames(2)
+	_check(not SbCoach.is_up() and no[0] == 1, "coach bubble: an info guide eats the tap that closes it", "other fired %d" % no[0])
+	await _tap(other)
+	_check(no[0] == 2, "coach bubble: after the info guide is gone taps work again", "other fired %d" % no[0])
+	SbPrefs.reset_seen()
+	return true
+
+
+## A closing popup keeps its veil (and keeps guides away) until it is gone.
+func t_veil_blocks_while_leaving() -> bool:
+	var behind := SbKit.button("BEHIND", "secondary")
+	_place(behind, Vector2(30, 40), 300)
+	var n := _counted(behind)
+	await _frames(2)
+	var p := SbKit.popup(host, "LEAVING")
+	await _secs(0.4)
+	p.close("button")
+	_touch(0, behind.get_global_rect().get_center(), true)
+	await _frames(1)
+	_touch(0, behind.get_global_rect().get_center(), false)
+	await _frames(1)
+	_check(is_instance_valid(p) and n[0] == 0, "veil: a tap during the leave fade does not reach the screen behind", "fired %d alive %s" % [n[0], is_instance_valid(p)])
+	_check(is_instance_valid(p) and SbCoach.modal_up(get_tree()), "veil: a guide cannot show over a popup that is still fading out")
+	await _secs(SbTheme.LEAVE_SEC + 0.2)
+	_check(not is_instance_valid(p), "veil: the popup is gone after the leave")
+	await _tap(behind)
+	_check(n[0] == 1, "veil: once it is gone the screen behind takes taps", "fired %d" % n[0])
+	SbKit.motion_override = 0.0
+	var q := SbKit.popup(host, "INSTANT")
+	await _frames(2)
+	q.close("button")
+	await _frames(2)
+	await _tap(behind)
+	_check(n[0] == 2, "veil: with reduce motion the popup goes at once and taps work right away", "fired %d" % n[0])
+	SbKit.motion_override = 1.0
+	return true
+
+
+## A drag in an SbScroll that ends back inside a kit button never presses it, even when its handler does not
+## check blocked().
+func t_scroll_drag_kit_button() -> bool:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
+	var sc := SbKit.scroll_list(col, 400.0)
+	var fired := [0]
+	for i in 12:
+		var b := SbKit.button("ROW %d" % i, "quiet")
+		b.name = "Row%d" % i
+		b.custom_minimum_size.y = 200
+		b.pressed.connect(func() -> void: fired[0] += 1)		# no blocked() check here on purpose
+		col.add_child(b)
+	host.add_child(sc)
+	sc.position = Vector2(100, 300)
+	sc.size = Vector2(520, 400)
+	await _frames(3)
+	var b0 := col.get_node("Row0") as Control
+	var from := b0.get_global_rect().get_center()
+	_touch(0, from, true)
+	await _frames(1)
+	await _drag_path(from, from + Vector2(0, 40), 4)
+	await _drag_path(from + Vector2(0, 40), from + Vector2(0, 2), 4)
+	_touch(0, from + Vector2(0, 2), false)
+	await _frames(3)
+	_check(fired[0] == 0, "scroll drag: finger 0 drag that ends inside the button presses nothing", "fired %d" % fired[0])
+	await _secs(0.35)
+	var far := Vector2(4, get_viewport().get_visible_rect().size.y - 4)
+	_touch(0, far, true)
+	await _frames(1)
+	from = b0.get_global_rect().get_center()
+	_touch(1, from, true)
+	await _frames(1)
+	await _drag_path(from, from + Vector2(0, 40), 4, 1)
+	await _drag_path(from + Vector2(0, 40), from + Vector2(0, 2), 4, 1)
+	_touch(1, from + Vector2(0, 2), false)
+	await _frames(1)
+	_touch(0, far, false)
+	await _frames(3)
+	_check(fired[0] == 0, "scroll drag: a second-finger drag that ends inside the button presses nothing", "fired %d" % fired[0])
+	await _secs(0.35)
+	await _tap(b0)
+	_check(fired[0] == 1, "scroll drag: a still tap still presses it once", "fired %d" % fired[0])
+	await _frames(2)
+	_check(not (b0 as BaseButton).is_pressed(), "scroll drag: a cancelled press does not leave the button looking held")
+	return true
+
+
+## Prefs replace: the live file is never deleted before the new one is in place.
+func t_prefs_replace_never_deletes() -> bool:
+	_wipe_prefs()
+	SbPrefs.reread()
+	SbPrefs.set_tips_on(false)		# a live file with tips_on = false
+	var cfg := ConfigFile.new()
+	_check(cfg.load(PREFS) == OK and cfg.get_value("ui", "tips_on", true) == false, "prefs replace: live file written")
+	# the rename over the live file fails once: the fallback moves the live file aside, then the new one in
+	SbPrefs.test_fail_moves = [true]
+	SbPrefs.set_reduce_motion(true)
+	cfg = ConfigFile.new()
+	_check(cfg.load(PREFS) == OK and cfg.get_value("ui", "reduce_motion", false) == true and cfg.get_value("ui", "tips_on", true) == false, "prefs replace: rename over fails once, the fallback puts the new file in place")
+	_check(not FileAccess.file_exists(PREFS + ".bak") and not FileAccess.file_exists(PREFS + ".tmp"), "prefs replace: no .bak or .tmp left after a good fallback")
+	# both moves of the new file fail: the old file must still be there, unchanged
+	SbPrefs.test_fail_moves = [true, false, true]
+	SbPrefs.set_value("probe", 7)
+	cfg = ConfigFile.new()
+	_check(FileAccess.file_exists(PREFS) and cfg.load(PREFS) == OK and cfg.get_value("ui", "reduce_motion", false) == true and not cfg.has_section_key("ui", "probe"), "prefs replace: when the new file cannot move in, the last good file is still the live file")
+	# a stop half way (live moved aside, nothing moved in) still reads the last good values
+	SbPrefs.test_fail_moves = []
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(PREFS), ProjectSettings.globalize_path(PREFS + ".bak"))
+	SbPrefs.reread()
+	_check(SbPrefs.reduce_motion() and not SbPrefs.tips_on(), "prefs replace: with only the .bak on disk the last good values are read")
+	SbPrefs.test_fail_moves = []
+	_wipe_prefs()
+	SbPrefs.reread()
+	return true
+
+
+## A toast asked for before its host is on screen: no error, placed and timed once the host arrives.
+func t_toast_before_tree() -> bool:
+	var off := Control.new()
+	off.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	off.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var t := SbKit.toast(off, "HELLO", "good")
+	_check(t != null and not t.is_inside_tree(), "toast: made for a host not in the tree, no error")
+	host.add_child(off)
+	await _frames(3)
+	_check(is_instance_valid(t) and t.is_inside_tree() and t.custom_minimum_size.x > 100.0, "toast: placed once the host is on screen", "w %.0f" % t.custom_minimum_size.x)
+	await _secs(SbTheme.TOAST_SEC + 0.8)
+	_check(not is_instance_valid(t), "toast: still goes away on its own")
+	SbKit.motion_override = 0.0
+	var off2 := Control.new()
+	var t2 := SbKit.toast(off2, "HI")
+	host.add_child(off2)
+	await _frames(3)
+	_check(is_instance_valid(t2) and t2.is_inside_tree(), "toast: reduce motion, made before the tree, shows")
+	await _secs(SbTheme.TOAST_SEC + 0.3)
+	_check(not is_instance_valid(t2), "toast: reduce motion, still goes away on its own")
+	SbKit.motion_override = 1.0
+	return true
+
+
+## Two quick "no" wiggles: the control ends exactly where it started.
+func t_wiggle_twice() -> bool:
+	var b := SbKit.button("NO", "quiet")
+	_place(b, Vector2(200, 300))
+	await _frames(2)
+	var home := b.position.x
+	SbKit.wiggle(b)
+	await _secs(0.06)
+	SbKit.wiggle(b)
+	await _secs(0.03)
+	SbKit.wiggle(b)
+	await _secs(0.4)
+	_check(is_equal_approx(b.position.x, home), "wiggle: two quick shakes leave the control at home", "dx %.2f" % (b.position.x - home))
+	return true

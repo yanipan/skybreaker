@@ -146,6 +146,9 @@ var _mood_gen: int = 0
 var _item_rows: Array = []   ## original item order; each a Dictionary of the card's nodes (see _add_item)
 var _suggested: StringName = &""
 var _pending_msg: String = ""
+## Back presses answered with the LEAVE nudge (tests read it).
+var back_nudges: int = 0
+var _no_line: int = 0		## next keeper line for a full / too expensive tap (view only)
 var _first_refresh: bool = true
 
 
@@ -643,6 +646,10 @@ func _make_tag(text: String) -> PanelContainer:
 
 
 func _on_buy_resized(kind: StringName) -> void:
+	# A resize can arrive while the shop leaves the tree or after the ship is gone: pricing then needs
+	# get_tree() and a live Player, so it waits for the next refresh instead.
+	if not is_inside_tree() or _player() == null:
+		return
 	var row: Dictionary = _row(kind)
 	if not row.is_empty() and row["look"] != "need" and row["look"] != "max" and row["look"] != "":
 		_fit_buy_row(row, _price_for(kind))
@@ -874,6 +881,7 @@ func _refresh_all() -> void:
 		var icon_btn: TextureButton = row.get("icon_btn")
 		if icon_btn != null:
 			icon_btn.modulate = Color(1, 1, 1, 0.75) if look == "max" else Color.WHITE
+			icon_btn.set_meta(&"sb_max", look == "max")
 	_first_refresh = false
 
 
@@ -965,17 +973,24 @@ func _set_level(row: Dictionary) -> void:
 
 # ================================================================ purchase handling (unchanged money code)
 
-## BUY and the picture both come here. The money path is _on_buy, untouched; this only adds the visual answer.
+## BUY and the picture both come here. The money path is _on_buy, untouched. A full item or one the player
+## cannot afford never reaches it (at 8796069 those controls were disabled): it only gets the "maxed" or
+## "need more" answer, with a keeper line picked in turn (no call on the game's random numbers).
 func _on_card_pressed(kind: StringName) -> void:
 	if _buy_blocked():
 		return
 	var price: int = _price_for(kind)
-	var money_before: int = GameState.money
-	_on_buy(kind)
 	if price < 0:
+		_say_line(ALIEN_LINES_MAXED[_no_line % ALIEN_LINES_MAXED.size()])
+		_no_line += 1
 		_feel_maxed(kind)
-	elif money_before < price:
+		return
+	if GameState.money < price:
+		_say_line(ALIEN_LINES_BROKE[_no_line % ALIEN_LINES_BROKE.size()])
+		_no_line += 1
 		_feel_cannot_afford(kind)
+		return
+	_on_buy(kind)
 
 
 func _on_buy(kind: StringName) -> void:
@@ -1104,12 +1119,17 @@ func _on_leave() -> void:
 
 
 ## Android back / Escape: never leaves (leaving starts the countdown). It closes the guide if one is up,
-## else points at LEAVE.
+## else nudges LEAVE: the back sound, a colour flash (kept with reduce-motion) and a bump.
 func _on_back() -> void:
 	if SbCoach.is_up():
 		SbCoach.dismiss_all()
 		return
+	if _leave_btn == null or not is_instance_valid(_leave_btn):
+		return
+	SbKit.ui_sound(&"back")
+	_tint(_leave_btn, SbTheme.PRIMARY)
 	SbKit.bump(_leave_btn, 0.12)
+	back_nudges += 1
 
 
 # ================================================================ feel (visual part; sound hooks for the audio pass)
@@ -1225,6 +1245,8 @@ func _untint(ref: WeakRef) -> void:
 func _pic_squash(b: Control, down: bool) -> void:
 	if not is_instance_valid(b):
 		return
+	if down and bool(b.get_meta(&"sb_max", false)):
+		return		# a full item's picture is not a button any more: only the "maxed" answer on release
 	SbKit._stop(b, &"_sb_press")
 	b.pivot_offset = b.size * 0.5
 	var tw := SbKit.tween(b)

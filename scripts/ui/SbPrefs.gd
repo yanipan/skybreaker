@@ -99,9 +99,12 @@ static func _ensure() -> void:
 	_cfg = ConfigFile.new()
 	_loaded_from = file_path
 	_was_corrupt = false
-	if not FileAccess.file_exists(file_path):
-		return
-	var err := _cfg.load(file_path)
+	var from := file_path
+	if not FileAccess.file_exists(from):
+		from = file_path + ".bak"		# a replace stopped half way: the last good file stepped aside
+		if not FileAccess.file_exists(from):
+			return
+	var err := _cfg.load(from)
 	if err != OK:
 		_was_corrupt = true
 		_cfg = ConfigFile.new()		# defaults; the bad file stays until the next write moves it aside
@@ -126,16 +129,37 @@ static func _write() -> bool:
 		push_warning("SbPrefs: could not write %s" % tmp)
 		return false
 	var abs_path := ProjectSettings.globalize_path(file_path)
+	var abs_tmp := ProjectSettings.globalize_path(tmp)
+	var abs_bak := abs_path + ".bak"
 	if _was_corrupt and FileAccess.file_exists(file_path):
-		DirAccess.rename_absolute(abs_path, abs_path + ".corrupt")
+		if _move(abs_path, abs_path + ".corrupt") == OK:
+			_was_corrupt = false
+	else:
 		_was_corrupt = false
-	var err := DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), abs_path)
-	if err != OK:
-		# some platforms refuse to rename over an existing file: remove, then move
-		DirAccess.remove_absolute(abs_path)
-		err = DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), abs_path)
+	# The new file is complete on disk; rename it over the live one (atomic where the OS allows it).
+	var err := _move(abs_tmp, abs_path)
+	if err != OK and FileAccess.file_exists(file_path):
+		# Some platforms refuse to rename over an existing file. The live file is never deleted: it steps
+		# aside as .bak (read at launch if the live file is missing), the new one moves in, and the .bak goes
+		# only once that worked. If the move fails, the .bak comes back.
+		if _move(abs_path, abs_bak) == OK:
+			err = _move(abs_tmp, abs_path)
+			if err == OK:
+				DirAccess.remove_absolute(abs_bak)
+			else:
+				_move(abs_bak, abs_path)
 	if err != OK:
 		push_warning("SbPrefs: could not move %s into place (%d)" % [tmp, err])
 		return false
 	writes += 1
 	return true
+
+
+## Tests: the next renames fail in this order (true = that rename fails), to drive the fallback path.
+static var test_fail_moves: Array = []
+
+
+static func _move(from: String, to: String) -> Error:
+	if not test_fail_moves.is_empty() and bool(test_fail_moves.pop_front()):
+		return ERR_CANT_CREATE
+	return DirAccess.rename_absolute(from, to)

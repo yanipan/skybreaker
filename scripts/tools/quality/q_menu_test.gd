@@ -349,9 +349,19 @@ func t_settings_rows() -> bool:
 	await _tap(_btn("JoystickButton"))
 	await _tap(_btn("VibrationButton"))
 	_check(GameState.controls_side == side and GameState.joystick_enabled == joy and GameState.haptics_enabled == hap, "each row pressed once more restores it (no double fire)")
+	var layer: Node = _ss().get("_settings_layer")
 	await _tap(_btn("CloseButton", _btn("SettingsPopup")))
 	await _frames(4)
 	_check(_ss().get("_settings_layer") == null, "X closes SETTINGS")
+	# the timer that frees the settings layer is bound to the layer (it dies with it), not to the screen
+	var bound := false
+	if is_instance_valid(layer):
+		for c in layer.get_incoming_connections():
+			if str((c["signal"] as Signal).get_name()) == "timeout" and (c["callable"] as Callable).get_object() == layer:
+				bound = true
+	_check(bound, "settings close: the layer's free timer is bound to the layer, so it cannot outlive the screen")
+	await get_tree().create_timer(SbTheme.LEAVE_SEC + 0.3, true, false, true).timeout
+	_check(not is_instance_valid(layer), "settings close: the layer is gone after the leave")
 	return true
 
 
