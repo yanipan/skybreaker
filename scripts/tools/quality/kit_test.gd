@@ -40,7 +40,7 @@ func _run() -> void:
 			"t_coach_options", "t_popup_back_option", "t_popup_replace", "t_icons_medals_rank", "t_sounds_once",
 			"t_two_fingers_once", "t_back_one_catcher", "t_coach_bubble_eats_tap", "t_veil_blocks_while_leaving",
 			"t_scroll_drag_kit_button", "t_prefs_replace_never_deletes", "t_toast_before_tree", "t_wiggle_twice",
-			"t_ceremony"]:
+			"t_ceremony", "t_hold_lost"]:
 		_clear_host()
 		SbKit.motion_override = 1.0
 		if SbPrefs.current_file() != PREFS:
@@ -1226,4 +1226,61 @@ func t_ceremony() -> bool:
 	_check(c3.popped and pops[0] == 2 and c3.chip_counter.shown_value() == 4 and face.scale == Vector2.ONE,
 		"ceremony, reduce motion: the end state at once (popped, 4 shown, nothing moved)")
 	SbKit.motion_override = 1.0
+	return true
+
+
+## Codex review 27/11: a held button must lose its press when it is disabled, when the app loses focus, and
+## when the finger lifts somewhere the button never hears about.
+func t_hold_lost() -> bool:
+	var b := SbKit.button("BUY", "primary")
+	_place(b, Vector2(200, 300))
+	var n := _counted(b)
+	await _frames(2)
+	var c := b.get_global_rect().get_center()
+	var far := Vector2(4, get_viewport().get_visible_rect().size.y - 4)
+	_touch(0, far, true)		# finger 0 rests elsewhere so finger 1 is a real second finger
+	await _frames(1)
+	# disabled and enabled again while finger 1 holds it
+	_touch(1, c, true)
+	await _frames(1)
+	b.disabled = true
+	await _frames(2)
+	b.disabled = false
+	await _frames(1)
+	_touch(1, c, false)
+	await _frames(2)
+	_check(n[0] == 0, "hold lost: disabled then enabled mid-press does not fire on release", "fired %d" % n[0])
+	_touch(1, c, true)
+	await _frames(1)
+	_touch(1, c, false)
+	await _frames(2)
+	_check(n[0] == 1, "hold lost: a fresh tap after that fires once", "fired %d" % n[0])
+	await _secs(0.1)
+	# focus goes away while finger 1 holds it; its release never arrives; finger 2 then taps
+	_touch(1, c, true)
+	await _frames(1)
+	b.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await _frames(1)
+	_touch(2, c, true)
+	await _frames(1)
+	_touch(2, c, false)
+	await _frames(2)
+	_check(n[0] == 2, "hold lost: after focus loss another finger can press the button", "fired %d" % n[0])
+	_touch(1, c, false)
+	await _frames(2)
+	_check(n[0] == 2, "hold lost: the late release of the old finger does not fire", "fired %d" % n[0])
+	await _secs(0.1)
+	# finger 1 presses, slides off and lifts outside; finger 2 then taps
+	_touch(1, c, true)
+	await _frames(1)
+	_touch(1, far + Vector2(60, -60), false)
+	await _frames(2)
+	_check(n[0] == 2, "hold lost: a release outside the button does not fire", "fired %d" % n[0])
+	_touch(2, c, true)
+	await _frames(1)
+	_touch(2, c, false)
+	await _frames(2)
+	_check(n[0] == 3, "hold lost: after a release outside, another finger can press the button", "fired %d" % n[0])
+	_touch(0, far, false)
+	await _frames(2)
 	return true

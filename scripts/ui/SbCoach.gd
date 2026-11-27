@@ -197,6 +197,10 @@ func _exit_tree() -> void:
 		_current = null
 
 
+const SCAN_SEC := 0.12
+var _scan_left := 0.0
+
+
 func _process(delta: float) -> void:
 	if _closing:
 		return
@@ -204,9 +208,15 @@ func _process(delta: float) -> void:
 	if target != null and not _target_ok(target):
 		close("target_gone")
 		return
-	if (get_tree().paused and not bool(opts.get("while_paused", false))) or SbCoach.in_cutscene(get_tree()) or SbCoach.modal_up(get_tree()):
+	if get_tree().paused and not bool(opts.get("while_paused", false)):
 		close("interrupted")
 		return
+	_scan_left -= delta		# the cutscene and popup checks walk the tree: a few times a second is enough
+	if _scan_left <= 0.0:
+		_scan_left = SCAN_SEC
+		if SbCoach.in_cutscene(get_tree()) or SbCoach.modal_up(get_tree()):
+			close("interrupted")
+			return
 	if _age >= float(opts.get("timeout", TIMEOUT_SEC)):
 		close("timeout")
 		return

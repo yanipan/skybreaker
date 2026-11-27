@@ -442,6 +442,7 @@ class SbButton extends Button:
 		button_down.connect(_down)
 		button_up.connect(_up)
 		pressed.connect(SbKit._click_soon)
+		set_process(false)
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS		# painted icon glyphs
 		resized.connect(func() -> void: pivot_offset = Vector2(size.x * 0.5, size.y * 0.62))
 
@@ -455,6 +456,39 @@ class SbButton extends Button:
 		if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
 			_finger = -1
 			_emu_index = -1
+		elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or what == NOTIFICATION_PAUSED:
+			_drop_hold()		# the release may never arrive: nobody holds the button any more
+
+	## Forgets whoever holds the button, without `pressed`. A new press needs a fresh touch down.
+	func _drop_hold() -> void:
+		if _finger == -1:
+			return
+		var mouse := _finger == MOUSE_OWNER
+		_finger = -1
+		_emu_index = -1
+		set_process(false)
+		if mouse:
+			_cancel_press()
+		else:
+			_up()
+
+	## Runs only while a finger (not the mouse) holds the button: a button disabled mid-press loses the press,
+	## so enabling it again before the finger lifts cannot fire a stale tap.
+	func _process(_delta: float) -> void:
+		if _finger < 0:
+			set_process(false)
+		elif disabled:
+			_drop_hold()
+
+	## A finger that lifts where this button never hears it (outside it, or over another control) would hold
+	## it for ever: after the frame's own handling, anything still held by that finger is let go.
+	func _input(event: InputEvent) -> void:
+		if _finger >= 0 and event is InputEventScreenTouch and not event.pressed and event.index == _finger:
+			_release_check.call_deferred(event.index)
+
+	func _release_check(index: int) -> void:
+		if _finger == index:
+			_drop_hold()
 
 	## The first finger arrives as the engine's emulated mouse click (sent just before its touch) and the Button
 	## does it; any other finger is handled here. Whoever pressed first owns the button until it lets go.
@@ -497,6 +531,7 @@ class SbButton extends Button:
 					_no()
 				elif _finger == -1:
 					_finger = t.index
+					set_process(true)
 					_down()
 				return
 			if t.index == _emu_index:
