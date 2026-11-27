@@ -69,3 +69,6 @@ config/online_keys.gd.uid
 /docs/quality/kit/
 /docs/art/**/*.png
 /docs/quality/after/
+/docs/quality/sim_r1/*.jpg
+!/docs/quality/sim_r1/CONTACT_*.jpg
+/docs/quality/sim_r1/logs/
