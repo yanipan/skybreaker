@@ -1,6 +1,6 @@
 extends "res://scripts/OnlineUI.gd"
 ## CO-OP lobby screens (docs/MULTIPLAYER_PLAN.md, "Finding a partner"), opened
-## from the CO-OP button on the start screen. Same look and helpers as the
+## from the CO-OP button on the start screen. Same kit popups and helpers as the
 ## leaderboard screens (this script extends OnlineUI).
 ##
 ##   PLAY NOW            -> the lobby service looks for another pilot on the
@@ -9,6 +9,10 @@ extends "res://scripts/OnlineUI.gd"
 ##   JOIN WITH CODE      -> type the friend's code
 ## In a room: both names, then STARTING IN 3-2-1, then the normal game scene.
 ## Leaving any of these screens leaves the room and puts the solo run back.
+## View rebuilt on the UI kit (27/11/2026): waits show the ship flying, dots and
+## rotating tips; errors show a picture, plain words and one action. Matching,
+## bot fill, partner names, every LobbyApi / Net call and the _gen guards are
+## unchanged.
 
 ## The invite page (docs/join/index.html, served by GitHub Pages with the
 ## privacy policy). The code travels as ?c=ABC123.
@@ -17,7 +21,17 @@ const MAIN_SCENE: String = "res://scenes/main/Main.tscn"
 const CONNECT_SECS: float = 8.0
 const PARTNER_WAIT_SECS: float = 15.0   ## A matched room whose partner never shows up
 const START_COUNT: int = 3
-const COL_VIOLET := Color(0.80, 0.62, 1.00)
+const COL_VIOLET := SbTheme.SECONDARY
+## Short gameplay tips shown while waiting (one at a time).
+const TIPS: Array[String] = [
+	"Grab coins to buy upgrades at the starbase.",
+	"Save torpedoes for big waves and bosses.",
+	"Coins one pilot picks up go to both of you.",
+	"Is your partner down? Fly to their pod to save them.",
+	"The beam melts bosses fast.",
+	"Keep moving to dodge enemy shots.",
+]
+const TIP_SECS: float = 3.2
 
 var api: LobbyApi
 ## Bumped on every screen change: an await that comes back to an older number
@@ -28,6 +42,8 @@ var _in_room: bool = false
 var _starting: bool = false
 var _matched_room: bool = false
 var _names: Label = null
+var _tip: Label = null
+var _tip_i: int = 0
 ## (_status, the one-line status label, is inherited from OnlineUI.)
 ## DEV (debug builds): "friend" / "join" / "quick" run that flow by themselves;
 ## "friend" writes its code to user://coop_dev_code.txt and "join" reads it.
@@ -41,26 +57,85 @@ func _ready() -> void:
 	add_child(api)
 
 
-func _screen(title: String) -> VBoxContainer:
+func _exit_tree() -> void:
+	_stop_camera()
+
+
+## `back` = what Android back does on this screen (the screen's own BACK / CANCEL).
+func _screen(title: String, back: Callable = Callable()) -> VBoxContainer:
 	_gen += 1
 	_stop_camera()
 	_names = null
 	_status = null
-	return _open(title)
+	_tip = null
+	return _open(title, back if back.is_valid() else open_menu)
+
+
+func _status_label(text: String, col: Color = SbTheme.GOOD) -> Label:
+	var l := SbKit.label(text, SbTheme.HEADING, col, "center", "para")
+	l.name = "Status"
+	l.add_theme_font_override(&"font", SbTheme.strong_font())
+	return l
+
+
+## The waiting picture: the player's ship flying through stars over a radar sweep.
+func _wait_art(box: VBoxContainer, mode: String) -> WaitArt:
+	var art := WaitArt.new()
+	art.name = "WaitArt"
+	art.mode = mode
+	art.custom_minimum_size = Vector2(0, 300)
+	box.add_child(art)
+	_set_flex(art, 260.0, 520.0)   # a tall phone gets a bigger picture
+	return art
+
+
+## A tip line that changes every TIP_SECS while this screen is open.
+func _tips(box: VBoxContainer) -> void:
+	var card := SbKit.panel("inset")
+	card.name = "TipCard"
+	_tip = SbKit.label("", SbTheme.SMALL, SbTheme.SECONDARY, "center", "para")
+	_tip.name = "Tip"
+	card.add_child(_tip)
+	box.add_child(card)
+	_tip_i = (_tip_i + 1) % TIPS.size()
+	SbKit.set_text(_tip, tr(TIPS[_tip_i]))
+	var gen: int = _gen
+	var t := Timer.new()
+	t.wait_time = TIP_SECS
+	t.autostart = true
+	t.process_mode = Node.PROCESS_MODE_ALWAYS
+	card.add_child(t)
+	t.timeout.connect(func() -> void:
+		if gen != _gen or _tip == null or not is_instance_valid(_tip):
+			return
+		_tip_i = (_tip_i + 1) % TIPS.size()
+		SbKit.set_text(_tip, tr(TIPS[_tip_i]))
+		SbKit.pop_in(_tip, 0.0, 0.94))
 
 
 # --- Menu ---
 
 func open_menu() -> void:
 	_leave_room()
-	var box := _screen(tr("CO-OP"))
-	box.add_child(_label(tr("Fly the whole run with a partner.\nYour solo run is kept as it is."), _font(), COL_MUTED))
-	box.add_child(_spacer(_vh * 0.02))
-	box.add_child(_button(tr("PLAY NOW"), COL_GREEN, _play_now))
-	box.add_child(_button(tr("PLAY WITH A FRIEND"), COL_CYAN, _play_friend))
-	box.add_child(_button(tr("JOIN WITH CODE"), COL_GOLD, _join_screen))
-	box.add_child(_spacer(_vh * 0.02))
-	box.add_child(_button(tr("BACK"), COL_RED, close_lobby))
+	var box := _screen(tr("CO-OP"), close_lobby)
+	box.add_child(SbKit.label(tr("Fly the whole run with a partner.\nYour solo run is kept as it is."), SbTheme.BODY, SbTheme.TEXT, "center", "para"))
+	var cards: Array = []
+	for item in [
+		["PLAY NOW", "primary", _play_now, tr("Team up with another pilot right now.")],
+		["PLAY WITH A FRIEND", "secondary", _play_friend, tr("Get a code and send it to your friend.")],
+		["JOIN WITH CODE", "secondary", _join_screen, tr("Your friend has a code? Type it in here.")],
+	]:
+		var card := SbKit.card("", "card")
+		var cb := SbKit.card_body(card)
+		cb.add_theme_constant_override(&"separation", SbTheme.SPACE_XS)
+		cb.add_child(_kbutton(item[0], item[1], item[2]))
+		cb.add_child(SbKit.label(item[3], SbTheme.SMALL, SbTheme.MUTED, "center", "para"))
+		box.add_child(card)
+		cards.append(card)
+	var back := _kbutton("BACK", "quiet", close_lobby)
+	box.add_child(back)
+	cards.append(back)
+	SbKit.arrive(cards)
 
 
 func close_lobby() -> void:
@@ -81,15 +156,23 @@ func _leave_room() -> void:
 func _error(text: String) -> void:
 	_leave_room()
 	var box := _screen(tr("CO-OP"))
-	box.add_child(_spacer(_vh * 0.04))
-	box.add_child(_label(text, _font() * 1.2, COL_RED))
-	box.add_child(_spacer(_vh * 0.04))
-	box.add_child(_button(tr("BACK"), COL_CYAN, open_menu))
+	var art := StateArt.new()
+	art.name = "ErrorArt"
+	art.kind = "offline" if (text == _api_error({}) or text == tr("Could not reach the room.") or text == tr("Lost the connection to the room.")) else "error"
+	art.custom_minimum_size = Vector2(0, 220)
+	box.add_child(art)
+	var msg := SbKit.label(text, SbTheme.HEADING, SbTheme.WARNING, "center", "para")
+	msg.name = "ErrorText"
+	box.add_child(msg)
+	box.add_child(_spacer(SbTheme.SPACE_S))
+	var back := _kbutton("BACK", "primary", open_menu)
+	box.add_child(back)
+	SbKit.arrive([art, msg, back])
 
 
 static func _api_error(r: Dictionary) -> String:
 	if r.is_empty():
-		return TranslationServer.translate("Could not reach the co-op service.\nCheck your connection.")
+		return TranslationServer.translate("Co-op needs the internet.\nTry again when you are online.")
 	match str(r.get("error", "")):
 		"not_found": return TranslationServer.translate("No room with that code.")
 		"started": return TranslationServer.translate("That run has already started.")
@@ -105,10 +188,9 @@ func _play_friend() -> void:
 	_leave_room()
 	var box := _screen(tr("PLAY WITH A FRIEND"))
 	var gen: int = _gen
-	box.add_child(_spacer(_vh * 0.05))
-	box.add_child(_label(tr("CREATING YOUR ROOM..."), _font() * 1.2, COL_MUTED))
-	box.add_child(_spacer(_vh * 0.05))
-	box.add_child(_button(tr("CANCEL"), COL_RED, open_menu))
+	_wait_art(box, "create")
+	box.add_child(_status_label(tr("CREATING YOUR ROOM..."), SbTheme.TEXT))
+	box.add_child(_kbutton("CANCEL", "quiet", open_menu))
 	var r: Dictionary = await api.call_api("/v1/room/create", {})
 	if gen != _gen:
 		return
@@ -123,54 +205,85 @@ func _play_friend() -> void:
 func _friend_screen() -> void:
 	var code: String = _code
 	var box := _screen(tr("PLAY WITH A FRIEND"))
-	box.add_child(_label(tr("YOUR ROOM CODE"), _font(), COL_MUTED))
-	var code_label := _label(code.left(3) + " " + code.substr(3), _font() * 3.0, COL_GOLD, Fonts.HEADLINE)
-	code_label.name = "RoomCode"
-	box.add_child(code_label)
+	box.add_child(SbKit.label(tr("YOUR ROOM CODE"), SbTheme.BODY, SbTheme.MUTED, "center", "line"))
+	var code_row := _code_tiles(code)
+	box.add_child(code_row)
 	var matrix: Array = QRCode.encode(INVITE_URL + code)
+	var card: Control = null
 	if not matrix.is_empty():
-		var side: float = minf(_vw * 0.46, _vh * 0.26)
 		var tex := TextureRect.new()
 		tex.name = "InviteQR"
 		tex.texture = ImageTexture.create_from_image(QRCode.to_image(matrix, 6, 4))
 		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		tex.custom_minimum_size = Vector2(side, side)
+		tex.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		# Branded: the code itself stays plain black on white (it has to scan
 		# from any phone), the frame and caption carry the game's look.
-		var card := PanelContainer.new()
-		card.name = "InviteCard"
+		var qr_card := PanelContainer.new()
+		qr_card.name = "InviteCard"
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(1, 1, 1)
-		sb.border_color = COL_GOLD
-		sb.set_border_width_all(maxi(3, int(side * 0.022)))
-		sb.set_corner_radius_all(int(side * 0.06))
-		sb.set_content_margin_all(side * 0.03)
-		card.add_theme_stylebox_override("panel", sb)
-		card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		sb.bg_color = SbTheme.TEXT
+		sb.border_color = SbTheme.PRIMARY
+		sb.set_border_width_all(SbTheme.OUTLINE_W + 2)
+		sb.set_corner_radius_all(SbTheme.RADIUS)
+		sb.set_content_margin_all(SbTheme.SPACE_S)
+		qr_card.add_theme_stylebox_override(&"panel", sb)
+		qr_card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		var inner := VBoxContainer.new()
-		inner.add_theme_constant_override("separation", 0)
+		inner.add_theme_constant_override(&"separation", 0)
 		inner.add_child(tex)
-		var cap := _label(tr("SKYBREAKER CO-OP"), _font() * 0.75, Color(0.10, 0.12, 0.20), Fonts.HEADLINE)
+		var cap := SbKit.label(tr("SKYBREAKER CO-OP"), SbTheme.SMALL, SbTheme.OUTLINE, "center", "line")
+		cap.add_theme_font_override(&"font", SbTheme.strong_font())
 		inner.add_child(cap)
-		card.add_child(inner)
-		box.add_child(card)
-	box.add_child(_label(tr("Your friend scans this with the phone camera,\nor opens CO-OP > JOIN WITH CODE and types the code."), _font() * 0.9, COL_MUTED))
-	_names = _label("", _font() * 1.2, COL_CYAN)
+		qr_card.add_child(inner)
+		box.add_child(qr_card)
+		card = qr_card
+		_set_flex(tex, 280.0, 380.0, true)
+	box.add_child(SbKit.label(tr("Your friend scans this with the phone camera,\nor opens CO-OP > JOIN WITH CODE and types the code.").replace("\n", " "), SbTheme.SMALL, SbTheme.MUTED, "center", "para"))
+	_names = SbKit.label("", SbTheme.BODY, SbTheme.SECONDARY, "center", "para")
+	_names.name = "Names"
 	box.add_child(_names)
-	_status = _label(tr("WAITING FOR YOUR FRIEND..."), _font(), COL_GREEN)
+	_status = _status_label(tr("WAITING FOR YOUR FRIEND..."))
 	box.add_child(_status)
-	var copy := _button(tr("COPY INVITE"), COL_GOLD, func() -> void:
+	var copy := _kbutton("COPY INVITE", "primary", func() -> void:
 		DisplayServer.clipboard_set(tr("Join my Skybreaker co-op run! Room code: %s  %s%s") % [code, INVITE_URL, code])
 		if _status != null and is_instance_valid(_status) and not _starting:
-			_status.text = tr("INVITE COPIED. SEND IT TO YOUR FRIEND!"))
-	var cancel := _button(tr("CANCEL"), COL_RED, open_menu)
+			SbKit.set_text(_status, tr("INVITE COPIED. SEND IT TO YOUR FRIEND!"))
+			SbKit.bump(_status, 0.08))
+	var cancel := _kbutton("CANCEL", "quiet", open_menu)
 	box.add_child(_row([copy, cancel]))
+	SbKit.arrive([code_row, card, copy, cancel] if card != null else [code_row, copy, cancel])
 	if dev_auto_action == "friend":
 		var f := FileAccess.open("user://coop_dev_code.txt", FileAccess.WRITE)
 		if f != null:
 			f.store_string(code)
+
+
+## The room code as two groups of three big letter tiles, in the rounded face
+## (7 / T and Q / O read apart).
+func _code_tiles(code: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.name = "RoomCode"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override(&"separation", SbTheme.SPACE_XS)
+	row.set_meta(&"code", code)
+	for i in code.length():
+		if i == 3:
+			var gap := Control.new()
+			gap.custom_minimum_size = Vector2(SbTheme.SPACE_M, 0)
+			row.add_child(gap)
+		var tile := SbKit.panel("card")
+		var ts := SbKit.panel_style("card")
+		ts.border_color = SbTheme.PRIMARY
+		ts.set_content_margin_all(SbTheme.SPACE_XS)
+		tile.add_theme_stylebox_override(&"panel", ts)
+		tile.custom_minimum_size = Vector2(92, 112)
+		var l := SbKit.label(code[i], SbTheme.TITLE, SbTheme.PRIMARY, "center", "line")
+		l.add_theme_font_override(&"font", SbTheme.strong_font())
+		tile.add_child(l)
+		row.add_child(tile)
+	return row
 
 
 # --- Join with a code ---
@@ -178,23 +291,24 @@ func _friend_screen() -> void:
 func _join_screen() -> void:
 	_leave_room()
 	var box := _screen(tr("JOIN WITH CODE"))
-	box.add_child(_label(tr("Type the 6-character code\nyour friend sees on their screen."), _font(), COL_MUTED))
+	box.add_child(SbKit.label(tr("Type the 6-character code\nyour friend sees on their screen.").replace("\n", " "), SbTheme.BODY, SbTheme.TEXT, "center", "para"))
 	var edit := _line_edit(tr("ROOM CODE"), 7)
 	edit.name = "CodeEdit"
 	box.add_child(edit)
-	var msg := _label("", _font(), COL_RED)
+	var msg := _msg_label()
 	box.add_child(msg)
 	var go_join := func() -> void:
 		var code: String = edit.text.to_upper().replace(" ", "").replace("-", "")
 		if code.length() != 6:
-			msg.text = tr("The code has 6 characters.")
+			_say(msg, tr("The code has 6 characters."), SbTheme.WARNING)
+			SbKit.wiggle(edit)
 			return
 		_join(code)
 	edit.text_submitted.connect(func(_t: String) -> void: go_join.call())
-	box.add_child(_button(tr("JOIN"), COL_GREEN, go_join))
+	box.add_child(_kbutton("JOIN", "primary", go_join))
 	if camera_available():
-		box.add_child(_button(tr("SCAN QR CODE"), COL_CYAN, _scan_screen))
-	box.add_child(_button(tr("BACK"), COL_RED, open_menu))
+		box.add_child(_kbutton("SCAN QR CODE", "secondary", _scan_screen))
+	box.add_child(_kbutton("BACK", "quiet", open_menu))
 	if not camera_available():
 		edit.grab_focus.call_deferred()   # on a phone the keyboard would cover SCAN
 
@@ -224,7 +338,7 @@ func _scan_screen() -> void:
 	_leave_room()
 	var box := _screen(tr("SCAN QR CODE"))
 	var gen: int = _gen
-	box.add_child(_label(tr("Point the camera at the QR code\non your friend's screen."), _font(), COL_MUTED))
+	box.add_child(SbKit.label(tr("Point the camera at the QR code\non your friend's screen.").replace("\n", " "), SbTheme.BODY, SbTheme.TEXT, "center", "para"))
 	var side: float = minf(_vw * 0.78, _vh * 0.42)
 	var view := TextureRect.new()
 	view.name = "ScanView"
@@ -244,10 +358,11 @@ func _scan_screen() -> void:
 	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
 	view.add_child(frame)
 	box.add_child(view)
-	_status = _label(tr("STARTING THE CAMERA..."), _font(), COL_GREEN)
+	_set_flex(view, 240.0, side, true)
+	_status = _status_label(tr("STARTING THE CAMERA..."), SbTheme.TEXT)
 	box.add_child(_status)
-	box.add_child(_button(tr("TYPE THE CODE INSTEAD"), COL_GOLD, _join_screen))
-	box.add_child(_button(tr("BACK"), COL_RED, open_menu))
+	box.add_child(_kbutton("TYPE THE CODE INSTEAD", "secondary", _join_screen))
+	box.add_child(_kbutton("BACK", "quiet", open_menu))
 	if OS.get_name() == "Android" and not ("android.permission.CAMERA" in OS.get_granted_permissions()):
 		OS.request_permission("android.permission.CAMERA")
 		var waited: float = 0.0
@@ -266,8 +381,7 @@ func _scan_screen() -> void:
 		if feed == null or (f as CameraFeed).get_position() == CameraFeed.FEED_BACK:
 			feed = f
 	if feed == null:
-		_status.text = tr("NO CAMERA. TYPE THE CODE INSTEAD.")
-		_status.add_theme_color_override("font_color", COL_RED)
+		_say(_status, tr("NO CAMERA. TYPE THE CODE INSTEAD."), SbTheme.WARNING)
 		return
 	# Android lists formats and needs one chosen; take the one nearest 640x480.
 	if feed.has_method("get_formats") and feed.has_method("set_format"):
@@ -290,7 +404,7 @@ func _scan_screen() -> void:
 	tex.which_feed = CameraServer.FEED_Y_IMAGE if y_only else CameraServer.FEED_RGBA_IMAGE
 	mat.set_shader_parameter("y_only", y_only)
 	view.texture = tex
-	_status.text = tr("LOOKING FOR A CODE...")
+	_say(_status, tr("LOOKING FOR A CODE..."), SbTheme.GOOD)
 	while gen == _gen:
 		await get_tree().create_timer(SCAN_EVERY).timeout
 		if gen != _gen:
@@ -305,24 +419,23 @@ func _scan_screen() -> void:
 			return
 
 
-## Gold corner brackets and the game's name over the viewfinder.
+## Corner brackets and the game's name over the viewfinder.
 class ScanFrame extends Control:
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
-		var col := Color(1.0, 0.82, 0.29)
+		var col := SbTheme.PRIMARY
 		var m: float = size.x * 0.12
 		var l: float = size.x * 0.16
-		var w: float = maxf(3.0, size.x * 0.012)
+		var w: float = maxf(6.0, size.x * 0.02)
 		for c in [Vector2(m, m), Vector2(size.x - m, m), Vector2(m, size.y - m), Vector2(size.x - m, size.y - m)]:
 			var dx: float = l if c.x < size.x * 0.5 else -l
 			var dy: float = l if c.y < size.y * 0.5 else -l
 			draw_line(c, c + Vector2(dx, 0), col, w)
 			draw_line(c, c + Vector2(0, dy), col, w)
-		var f: Font = Fonts.HEADLINE
-		var fs: int = int(size.x * 0.055)
-		draw_string(f, Vector2(0, size.y - m * 0.35), tr("SKYBREAKER CO-OP"), HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, Color(col, 0.9))
+		var f: Font = SbTheme.title_font(tr("SKYBREAKER CO-OP"))
+		draw_string(f, Vector2(0, size.y - m * 0.35), tr("SKYBREAKER CO-OP"), HORIZONTAL_ALIGNMENT_CENTER, size.x, SbTheme.SMALL, col)
 
 
 func _join(code: String) -> void:
@@ -342,13 +455,13 @@ func _join(code: String) -> void:
 
 func _play_now() -> void:
 	_leave_room()
-	var box := _screen(tr("PLAY NOW"))
+	var box := _screen(tr("PLAY NOW"), _cancel_quick)
 	var gen: int = _gen
-	box.add_child(_spacer(_vh * 0.05))
-	_status = _label(tr("SEARCHING FOR A PILOT"), _font() * 1.3, COL_GREEN)
+	_wait_art(box, "search")
+	_status = _status_label(tr("SEARCHING FOR A PILOT"))
 	box.add_child(_status)
-	box.add_child(_spacer(_vh * 0.05))
-	box.add_child(_button(tr("CANCEL"), COL_RED, _cancel_quick))
+	_tips(box)
+	box.add_child(_kbutton("CANCEL", "quiet", _cancel_quick))
 	var dots: int = 0
 	while true:
 		var r: Dictionary = await api.call_api("/v1/quick", {})
@@ -382,27 +495,32 @@ func _cancel_quick() -> void:
 func _not_found_screen() -> void:
 	_leave_room()
 	var box := _screen(tr("PLAY NOW"))
-	box.add_child(_spacer(_vh * 0.03))
-	box.add_child(_label(tr("NO PILOT FOUND RIGHT NOW"), _font() * 1.3, COL_GOLD))
-	box.add_child(_label(tr("Nobody else is looking for a partner at the moment."), _font(), COL_MUTED))
-	box.add_child(_spacer(_vh * 0.03))
-	box.add_child(_button(tr("KEEP SEARCHING"), COL_GREEN, _play_now))
-	box.add_child(_button(tr("PLAY WITH A FRIEND"), COL_CYAN, _play_friend))
-	box.add_child(_button(tr("BACK"), COL_RED, open_menu))
+	var art := _wait_art(box, "empty")
+	var head := SbKit.label(tr("NO PILOT FOUND RIGHT NOW"), SbTheme.HEADING, SbTheme.PRIMARY, "center", "para")
+	head.add_theme_font_override(&"font", SbTheme.strong_font())
+	box.add_child(head)
+	box.add_child(SbKit.label(tr("Nobody else is looking for a partner at the moment."), SbTheme.BODY, SbTheme.TEXT, "center", "para"))
+	var b1 := _kbutton("KEEP SEARCHING", "primary", _play_now)
+	var b2 := _kbutton("PLAY WITH A FRIEND", "secondary", _play_friend)
+	var b3 := _kbutton("BACK", "quiet", open_menu)
+	for b in [b1, b2, b3]:
+		box.add_child(b)
+	SbKit.arrive([art, head, b1, b2, b3])
 
 
 # --- In a room ---
 
 func _room_screen(title: String, status: String) -> void:
 	var box := _screen(title)
-	box.add_child(_spacer(_vh * 0.04))
-	_names = _label("", _font() * 1.3, COL_CYAN)
+	var art := _wait_art(box, "room")
+	_names = SbKit.label("", SbTheme.BODY, SbTheme.SECONDARY, "center", "para")
+	_names.name = "Names"
 	box.add_child(_names)
-	box.add_child(_spacer(_vh * 0.02))
-	_status = _label(status, _font() * 1.1, COL_GREEN)
+	art.names = _names
+	_status = _status_label(status)
 	box.add_child(_status)
-	box.add_child(_spacer(_vh * 0.04))
-	box.add_child(_button(tr("CANCEL"), COL_RED, open_menu))
+	_tips(box)
+	box.add_child(_kbutton("CANCEL", "quiet", open_menu))
 
 
 ## Join the room server (ENet). The names and the start come from the room.
@@ -504,3 +622,94 @@ func dev_auto(action: String) -> void:
 				if gen != _gen:
 					return
 			_join(FileAccess.get_file_as_string("user://coop_dev_code.txt").strip_edges())
+
+
+# --- drawn parts (display only) ---
+
+## The wait picture. mode "search" (radar sweep, your ship), "create" (ship
+## launching a room beacon), "room" (your ship and your partner's; the partner
+## is a ghost until a second name arrives), "empty" (empty radar).
+class WaitArt extends Control:
+	const SHIP := "res://assets/sprites/playership.png"
+	const PARTNER := "res://assets/sprites/sidekickship.png"
+	var mode: String = "search"
+	var names: Label = null
+	var _t: float = 0.0
+	var _ship: Texture2D = null
+	var _partner: Texture2D = null
+	var _stars: Array = []
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if ResourceLoader.exists(SHIP):
+			_ship = load(SHIP) as Texture2D
+		if ResourceLoader.exists(PARTNER):
+			_partner = load(PARTNER) as Texture2D
+		var rng := RandomNumberGenerator.new()   # own seed: never the game's random numbers
+		rng.seed = 11
+		for i in 26:
+			_stars.append([rng.randf(), rng.randf(), rng.randf_range(0.6, 1.6)])
+
+	func _process(delta: float) -> void:
+		if SbKit.animating():
+			_t += delta
+			queue_redraw()
+
+	func _partner_here() -> bool:
+		if names == null or not is_instance_valid(names):
+			return false
+		var t := names.text
+		return t.contains("\n") and not t.contains("...")
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var r: float = minf(size.x, size.y) * 0.45
+		# streaking stars
+		for s in _stars:
+			var y: float = fposmod(float(s[1]) * size.y + _t * 220.0 * float(s[2]), size.y)
+			var x: float = (0.5 + (float(s[0]) - 0.5) * 0.9) * size.x
+			draw_line(Vector2(x, y), Vector2(x, y - 10.0 * float(s[2])), Color(SbTheme.TEXT, 0.35 * float(s[2])), 2.0)
+		# radar rings
+		for i in 3:
+			var k: float = fposmod(_t * 0.45 + float(i) / 3.0, 1.0)
+			draw_arc(c, r * (0.35 + 0.65 * k), 0.0, TAU, 64, Color(SbTheme.SECONDARY, 0.55 * (1.0 - k)), 4.0, true)
+		draw_arc(c, r, 0.0, TAU, 64, Color(SbTheme.SECONDARY, 0.25), 3.0, true)
+		if mode == "search" or mode == "empty":
+			var a: float = _t * 1.6
+			var sweep := PackedVector2Array([c])
+			for j in 9:
+				sweep.append(c + Vector2.from_angle(a - float(j) * 0.08) * r)
+			draw_colored_polygon(sweep, Color(SbTheme.SECONDARY, 0.18))
+			draw_line(c, c + Vector2.from_angle(a) * r, Color(SbTheme.SECONDARY, 0.8), 3.0, true)
+		if mode == "empty":
+			return
+		var bob: float = sin(_t * 2.4) * 8.0
+		var ship_h: float = r * 1.25
+		if mode == "room":
+			_draw_ship(_ship, c + Vector2(-r * 0.42, bob), ship_h * 0.8, 1.0)
+			var here := _partner_here()
+			_draw_ship(_partner if _partner != null else _ship, c + Vector2(r * 0.42, -bob), ship_h * 0.8, 1.0 if here else 0.3 + 0.15 * sin(_t * 4.0))
+			if not here:
+				_dots(c + Vector2(r * 0.42, ship_h * 0.55))
+		else:
+			_draw_ship(_ship, c + Vector2(sin(_t * 1.1) * r * 0.25, bob), ship_h, 1.0)
+			_dots(c + Vector2(0, ship_h * 0.62))
+			if mode == "create":
+				var k2: float = fposmod(_t * 0.8, 1.0)
+				draw_circle(c + Vector2(0, -ship_h * 0.6 - k2 * r * 0.4), 8.0, Color(SbTheme.PRIMARY, 1.0 - k2))
+
+	func _draw_ship(tex: Texture2D, at: Vector2, h: float, alpha: float) -> void:
+		# engine flame first, then the ship
+		var flick: float = 0.75 + 0.25 * sin(_t * 23.0)
+		draw_circle(at + Vector2(0, h * 0.5), h * 0.12 * flick, Color(SbTheme.MONEY, 0.8 * alpha))
+		draw_circle(at + Vector2(0, h * 0.5), h * 0.06 * flick, Color(SbTheme.TEXT, 0.9 * alpha))
+		if tex == null:
+			draw_circle(at, h * 0.3, Color(SbTheme.SECONDARY, alpha))
+			return
+		var w: float = h * float(tex.get_width()) / maxf(1.0, float(tex.get_height()))
+		draw_texture_rect(tex, Rect2(at - Vector2(w, h) * 0.5, Vector2(w, h)), false, Color(SbTheme.TEXT, alpha))
+
+	func _dots(at: Vector2) -> void:
+		for i in 3:
+			var up: float = maxf(0.0, sin(_t * 6.0 - float(i) * 0.9)) * 10.0
+			draw_circle(at + Vector2((float(i) - 1.0) * 26.0, -up), 8.0, SbTheme.PRIMARY)

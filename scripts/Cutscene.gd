@@ -28,8 +28,8 @@ class_name Cutscene
 
 signal finished
 
-## Palette matches the rest of the HUD.
-const COL_CYAN := Color(0.55, 0.95, 1.0)
+## Palette matches the rest of the HUD (kit token).
+const COL_CYAN := SbTheme.SECONDARY
 
 const CUTSCENE_DIR: String = "res://assets/cutscenes/"
 ## Fade duration at the start of a cutscene (black→visible) and at the
@@ -62,6 +62,7 @@ var _video_b: VideoStreamPlayer
 var _using_a: bool = true
 var _gradient: ColorRect
 var _caption: Label
+var _caption_panel: PanelContainer
 var _edge_fade: ColorRect   ## Black curtain for intro/outro fade
 var _skip_btn: Control
 var _advance_timer: float = 0.0
@@ -79,6 +80,7 @@ func play(beats: Array) -> void:
 		call_deferred("_finish")
 		return
 	_viewport_size = get_viewport().get_visible_rect().size
+	add_to_group(SbCoach.CUTSCENE_GROUP)
 	layer = 150
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_ui()
@@ -121,35 +123,58 @@ func _build_ui() -> void:
 
 	# Bottom-third gradient for caption legibility. Same as the mockup.
 	_gradient = ColorRect.new()
-	_gradient.color = Color(0, 0, 0, 0.55)
+	_gradient.color = Color(SbTheme.OUTLINE, 0.0)
 	_gradient.size = Vector2(_viewport_size.x, _viewport_size.y * 0.40)
 	_gradient.position = Vector2(0, _viewport_size.y * 0.60)
 	_gradient.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_gradient)
+	# A soft fade (no hard edge across the picture) under the caption.
+	var fade := Gradient.new()
+	fade.set_color(0, Color(SbTheme.OUTLINE, 0.0))
+	fade.set_color(1, Color(SbTheme.OUTLINE, 0.7))
+	var fade_tex := GradientTexture2D.new()
+	fade_tex.gradient = fade
+	fade_tex.fill_from = Vector2(0, 0)
+	fade_tex.fill_to = Vector2(0, 1)
+	fade_tex.width = 4
+	fade_tex.height = 128
+	var fade_rect := TextureRect.new()
+	fade_rect.texture = fade_tex
+	fade_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fade_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_gradient.add_child(fade_rect)
 
-	# Caption label in the bottom quarter. Font + outline size scale with
-	# viewport width so it reads the same on a tablet and a phone.
-	_caption = Label.new()
-	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_caption.size = Vector2(_viewport_size.x * 0.90, _viewport_size.y * 0.22)
-	_caption.position = Vector2(_viewport_size.x * 0.05, _viewport_size.y * 0.72)
-	_caption.add_theme_font_size_override("font_size", int(_viewport_size.x * 0.065))
-	_caption.add_theme_color_override("font_color", Color.WHITE)
-	_caption.add_theme_color_override("font_outline_color", Color.BLACK)
-	_caption.add_theme_constant_override("outline_size", int(_viewport_size.x * 0.012))
-	var fonts_node: Node = get_node_or_null("/root/Fonts")
-	if fonts_node != null and "HEADLINE" in fonts_node:
-		_caption.add_theme_font_override("font", fonts_node.HEADLINE)
+	# Caption (27/11 kit pass): rounded body face at HEADING (never below BODY),
+	# on a dark rounded backing, anchored to the safe bottom so a long line
+	# grows upward and never runs off the screen.
+	var cap_frame := SbKit.safe_frame(SbTheme.SPACE_M)
+	cap_frame.name = "CaptionFrame"
+	cap_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cap_frame)
+	var cap_col := VBoxContainer.new()
+	cap_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cap_col.alignment = BoxContainer.ALIGNMENT_END
+	cap_frame.add_child(cap_col)
+	_caption_panel = PanelContainer.new()
+	_caption_panel.name = "CaptionPanel"
+	var cs := SbKit.panel_style("inset")
+	cs.bg_color = Color(SbTheme.BG, 0.82)
+	cs.border_color = Color(SbTheme.SECONDARY, 0.5)
+	cs.content_margin_left = SbTheme.SPACE_M
+	cs.content_margin_right = SbTheme.SPACE_M
+	cs.content_margin_top = SbTheme.SPACE_S
+	cs.content_margin_bottom = SbTheme.SPACE_S
+	_caption_panel.add_theme_stylebox_override(&"panel", cs)
+	_caption_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_caption_panel.size_flags_horizontal = Control.SIZE_FILL
+	cap_col.add_child(_caption_panel)
+	_caption = SbKit.label("", SbTheme.HEADING, SbTheme.TEXT, "center", "para")
+	_caption.name = "Caption"
+	_caption.add_theme_font_override(&"font", SbTheme.strong_font())
 	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_caption)
-
-	# SKIP button in the top-right. Small, unobtrusive, cyan outline so it
-	# matches HUD chrome. Real Control with STOP filter so its tap doesn't
-	# also count as the "tap-anywhere-to-advance" gesture.
-	_skip_btn = _make_skip_button()
-	add_child(_skip_btn)
+	_caption_panel.add_child(_caption)
 
 	# Fullscreen transparent overlay catches taps anywhere else on screen
 	# to trigger _advance. Sits above images + gradient + caption but
@@ -160,16 +185,28 @@ func _build_ui() -> void:
 	tap_catcher.mouse_filter = Control.MOUSE_FILTER_STOP
 	tap_catcher.gui_input.connect(_on_tap_catcher_input)
 	add_child(tap_catcher)
-	# Re-add SKIP button after tap_catcher so it draws ABOVE the catcher
-	# and its own gui_input wins over the catcher's.
-	move_child(_skip_btn, get_child_count() - 1)
 
-	# Edge fade curtain — topmost, driven by opacity tweens at start / end.
+	# Edge fade curtain, driven by opacity tweens at start / end.
 	_edge_fade = ColorRect.new()
 	_edge_fade.color = Color.BLACK
 	_edge_fade.size = _viewport_size
 	_edge_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_edge_fade)
+
+	# SKIP: a kit button in the top-right of the safe area, above the tap
+	# catcher (its own gui_input wins) and above the curtain, so it can be seen
+	# and used from the first frame.
+	var skip_frame := SbKit.safe_frame(SbTheme.SPACE_M)
+	skip_frame.name = "SkipFrame"
+	skip_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(skip_frame)
+	var skip_row := HBoxContainer.new()
+	skip_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	skip_row.alignment = BoxContainer.ALIGNMENT_END
+	skip_row.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	skip_frame.add_child(skip_row)
+	_skip_btn = _make_skip_button()
+	skip_row.add_child(_skip_btn)
 
 
 func _make_image_rect() -> TextureRect:
@@ -213,37 +250,21 @@ func _make_video_player() -> VideoStreamPlayer:
 
 
 func _make_skip_button() -> Control:
-	var btn := Control.new()
-	var w: float = _viewport_size.x * 0.22
-	var h: float = _viewport_size.y * 0.055
-	btn.size = Vector2(w, h)
-	# Inside the safe area (Dynamic Island / notch), same helper as the HUD.
-	var safe: Rect2 = MobileControls.safe_rect_canvas(get_viewport())
-	btn.position = Vector2(
-		min(_viewport_size.x, safe.position.x + safe.size.x) - w - 20,
-		max(20.0, safe.position.y + 12.0)
-	)
+	var btn := SbKit.button(tr("SKIP  >>"), "quiet")
+	btn.name = "SkipButton"
+	btn.custom_minimum_size = Vector2(220, SbTheme.MIN_TOUCH.y)
+	btn.focus_mode = Control.FOCUS_NONE
 	btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	btn.gui_input.connect(_on_skip_input)
-
-	var bg := ColorRect.new()
-	bg.color = Color(0, 0, 0, 0.45)
-	bg.size = btn.size
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	btn.add_child(bg)
-
-	var label := Label.new()
-	label.text = tr("SKIP  >>")
-	label.size = btn.size
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", int(h * 0.50))
-	label.add_theme_color_override("font_color", COL_CYAN)
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override("outline_size", 3)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	btn.add_child(label)
 	return btn
+
+
+## Display only: new caption text, refit, and a short kit arrival.
+func _show_caption(text: String) -> void:
+	SbKit.set_text(_caption, text)
+	_caption_panel.visible = text != ""
+	if text != "":
+		SbKit.pop_in(_caption_panel, 0.0, 0.96, SbTheme.POP_SEC)
 
 
 # --- Beat advance / crossfade / Ken Burns ---
@@ -256,7 +277,7 @@ func _advance_to_beat(idx: int, is_first: bool) -> void:
 	_current_index = idx
 	_beat_duration = float(beat.get("duration", 5.0))
 	_advance_timer = 0.0
-	_caption.text = tr(String(beat.get("caption", "")))
+	_show_caption(tr(String(beat.get("caption", ""))))
 
 	var image_file: String = String(beat.get("image_file", ""))
 	# Narration: the slide holds until the line has been spoken (plus a tail),
@@ -412,6 +433,13 @@ func _dismiss() -> void:
 	var am: Node = get_node_or_null("/root/AudioManager")
 	if am != null and am.has_method("end_cutscene_music"):
 		am.end_cutscene_music()
+	if _skip_btn != null and is_instance_valid(_skip_btn):
+		_skip_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var stw := SbKit.tween(_skip_btn)
+		if stw != null:
+			stw.tween_property(_skip_btn, "modulate:a", 0.0, SbTheme.LEAVE_SEC)
+		else:
+			_skip_btn.visible = false
 	var tw := create_tween()
 	tw.set_process_mode(Tween.TWEEN_PROCESS_IDLE)
 	tw.tween_property(_edge_fade, "color", Color(0, 0, 0, 1), EDGE_FADE_SECONDS)

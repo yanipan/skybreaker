@@ -1,0 +1,17 @@
+Hold a name or tap the flag to report it.	Leaderboard hint above the list; the flag is a small button on each row
+TRY AGAIN	Button on the offline leaderboard, loads it again
+SECTOR %d	Leaderboard row, the sector the pilot reached, %d = number
+Everyone can see this name. Use a nickname, not your real name.	Pilot name screen, safety advice for kids
+Name saved!	Short message after the pilot name was saved
+No connection. Your name is not saved yet.	Pilot name screen, save failed because the phone is offline
+Your score is saved on this phone. Play online to get on the board.	End of run panel, run started offline so it is not on the leaderboard
+Co-op needs the internet.\nTry again when you are online.	Co-op error, two lines, phone is offline
+Team up with another pilot right now.	Co-op menu, line under PLAY NOW
+Get a code and send it to your friend.	Co-op menu, line under PLAY WITH A FRIEND
+Your friend has a code? Type it in here.	Co-op menu, line under JOIN WITH CODE
+Grab coins to buy upgrades at the starbase.	Co-op waiting screen tip
+Save torpedoes for big waves and bosses.	Co-op waiting screen tip
+Coins one pilot picks up go to both of you.	Co-op waiting screen tip
+Is your partner down? Fly to their pod to save them.	Co-op waiting screen tip
+The beam melts bosses fast.	Co-op waiting screen tip
+Keep moving to dodge enemy shots.	Co-op waiting screen tip
