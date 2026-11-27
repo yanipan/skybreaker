@@ -426,5 +426,10 @@
  "MUSIC": "NHẠC",
  "SOUND": "ÂM THANH",
  "WARNING": "CẢNH BÁO",
- "BOSS DEFEATED!": "ĐÃ HẠ TRÙM!"
+ "BOSS DEFEATED!": "ĐÃ HẠ TRÙM!",
+ "LIVES": "MẠNG",
+ "SHIELD": "KHIÊN",
+ "HEALTH": "MÁU",
+ "LV %d": "LV %d",
+ "BEAT %s NEXT!": "VƯỢT QUA %s!"
 }

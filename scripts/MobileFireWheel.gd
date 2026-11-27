@@ -168,13 +168,55 @@ func _draw() -> void:
 		# 27/11 (Q-002, Q-081): a drawn weapon picture and the level as a plain
 		# number under it, instead of "P / B / M" and "L1" (code, not words,
 		# and the Hebrew "L" tag read backwards). Number at the kit's floor size.
+		# Clarity pass 27/11: a bigger picture and the level as an "LV 3" badge (a bare "1" read as nothing).
 		var at: Vector2 = c + slot_dir(s, right_side) * radius * 0.62
-		var icon_r: float = radius * 0.17
+		var icon_r: float = radius * 0.2
 		var icon_col: Color = col.lightened(0.25) if (held or selected) else col
-		draw_weapon_icon(self, s, at + Vector2(0, -icon_r * 0.55), icon_r, icon_col)
-		var small: int = maxi(SbTheme.SMALL, int(radius * 0.22))
-		_text(font, at + Vector2(0, icon_r * 0.75 + small * 0.42), str(int(_levels[s])), small, Color(1, 1, 1, 1.0 if (held or selected) else 0.85))
+		draw_weapon_icon(self, s, at + Vector2(0, -icon_r * 0.75), icon_r, icon_col)
+		_level_badge(font, at + Vector2(0, icon_r * 0.85), int(_levels[s]), col, held or selected)
 	_draw_hub(c, r_in, pulse)
+
+
+## "LV n" (translated once per language) on a dark pill in the wedge's colour, at the kit's floor size or
+## bigger. If a language makes it wider than the wedge, only the number stays (still on the pill).
+var _lv_fmt: String = ""
+var _badge_sb: StyleBoxFlat = StyleBoxFlat.new()
+
+func level_text(level: int) -> String:
+	if _lv_fmt == "":
+		_lv_fmt = tr("LV %d")
+	return _lv_fmt % level
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_lv_fmt = ""
+		queue_redraw()
+
+
+## Widest a badge may be: the wedge's width at the badge line, less a margin.
+func badge_room() -> float:
+	return radius * 0.62 * 2.0 * sin(deg_to_rad(HALF_WEDGE_DEG)) * 0.86
+
+
+func _level_badge(font: Font, at: Vector2, level: int, col: Color, bright: bool) -> void:
+	var px: int = maxi(SbTheme.SMALL, int(radius * 0.22))
+	var txt: String = level_text(level)
+	var room: float = badge_room()
+	var tw: float = font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	if tw + 20.0 > room:
+		txt = str(level)
+		tw = font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var h: float = float(px) * 1.12
+	var r := Rect2(at - Vector2(tw * 0.5 + 10.0, h * 0.5), Vector2(tw + 20.0, h))
+	var sb := _badge_sb		# one box, reused (the wheel redraws every frame while held)
+	sb.bg_color = Color(SbTheme.OUTLINE, 0.85)
+	sb.set_corner_radius_all(int(h * 0.5))
+	sb.set_border_width_all(3)
+	sb.border_color = Color(col, 1.0 if bright else 0.7)
+	draw_style_box(sb, r)
+	var pos := Vector2(r.position.x + 10.0, at.y + font.get_ascent(px) * 0.5 - font.get_descent(px) * 0.5)
+	draw_string(font, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(1, 1, 1, 1.0 if bright else 0.9))
 
 
 ## A small drawn picture of weapon `slot` (no letters: Q-002, the same in all

@@ -530,31 +530,52 @@ func shell_plates_left() -> int:
 
 ## Short floating callout over the boss (phase changes).
 func _banner(text: String, life: float = 1.4, col: Color = Color(1.0, 0.92, 0.45), px: int = 30) -> void:
-	var l := Label.new()
-	l.text = text
+	# Clarity pass 27/11: hints read at a glance. Heavy rounded face, at least SbTheme.BODY (BREAK THE SHELL!
+	# was a thin 30 px line), a kit label that shrinks to fit the screen width, and placed below where the
+	# boss name card lands, so the title never sits on the instruction (kid panels, frame 89).
+	var size: int = maxi(px, HINT_PX)
+	# a hint still on screen keeps its line; the new one goes on the next line down (they shared one line)
+	var below: float = 0.0
+	for old in get_children():
+		if old is Label and old.name.begins_with("BossHint") and not old.is_queued_for_deletion():
+			below = maxf(below, (old as Label).position.y + (old as Label).size.y * 0.8 - hint_y())
+	var l := SbKit.label(text, size, col, "center", "line")
+	l.name = "BossHint"
 	l.top_level = true
-	l.add_theme_font_size_override("font_size", px)
-	l.add_theme_color_override("font_color", col)
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 6 if px <= 30 else 10)
-	if px > 30:
-		l.add_theme_font_override(&"font", SbTheme.strong_font())
-	l.size = Vector2(_viewport_size.x, 40)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.position = Vector2(0.0, global_position.y + boss_size * 0.55 + 130.0)   # 72 -> 130 (27/11): under the bigger bar label
+	l.add_theme_font_override(&"font", SbTheme.strong_font())
+	l.add_theme_constant_override("outline_size", 12)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var w: float = _viewport_size.x - 2.0 * SbTheme.SPACE_M
+	l.custom_minimum_size = Vector2(w, 0)
+	l.size = Vector2(w, 0)
+	l.position = Vector2(SbTheme.SPACE_M, hint_y() + maxf(0.0, below))
 	l.z_index = 20
 	add_child(l)
 	var tw := l.create_tween()
 	if px > 30 and SbKit.animating():
 		# 27/11: the big banner (ENRAGED!) punches in
-		l.pivot_offset = l.size * 0.5
+		l.pivot_offset = Vector2(w * 0.5, float(size) * 0.6)
 		l.scale = Vector2(1.5, 1.5)
 		tw.tween_property(l, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(l, "position:y", l.position.y - 50.0, life)
+		tw.parallel().tween_property(l, "position:y", l.position.y - 30.0, life)
 	else:
-		tw.tween_property(l, "position:y", l.position.y - 50.0, life)
-	tw.parallel().tween_property(l, "modulate:a", 0.0, life * 0.6).set_delay(life * 0.4)
+		tw.tween_property(l, "position:y", l.position.y - 30.0 * SbKit.motion_scale(), life)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, life * 0.4).set_delay(life * 0.6)
 	tw.tween_callback(l.queue_free)
+
+
+## Smallest boss hint text (clarity pass 27/11).
+const HINT_PX: int = SbTheme.HEADING
+## Room kept under the boss name card (Main._feel_boss_name_card puts its centre at boss + size/2 + 150,
+## clamped to 28-52% of the screen, DISPLAY size).
+const HINT_UNDER_CARD: float = 80.0
+
+
+## Top of a hint line: under the boss bar label and under the name card's place, never in the lower 38%.
+func hint_y() -> float:
+	var card_cy: float = clampf(global_position.y + boss_size * 0.5 + 150.0, _viewport_size.y * 0.28, _viewport_size.y * 0.52)
+	var y: float = maxf(global_position.y + boss_size * 0.55 + 130.0, card_cy + float(SbTheme.DISPLAY) * 0.5 + HINT_UNDER_CARD)
+	return minf(y, _viewport_size.y * 0.62)
 
 
 ## Iron Tortoise (sector 8): three shell plates guard the core (it takes 15%
@@ -857,7 +878,9 @@ func _give_beam_gift() -> void:
 	p.weapon_levels[wt] = mini(int(p.max_power_level), int(p.weapon_levels.get(wt, 1)) + BEAM_GIFT_LEVELS)
 	p._refresh_derived_power()
 	AudioManager.play_pickup(&"power_beam")
-	Juice.popup(p.get_parent(), p.global_position + Vector2(0, -90), tr("BEAM +2! HOLD IT ON THE BOSS"), Color(1.0, 0.45, 0.9), 30, 2.4)
+	# Clarity pass 27/11: the one boss tip that matters, as a big hint line under the boss (was a thin pink
+	# 30 px word at the ship that most kids missed, frame 83). Same text, same moment.
+	_banner(tr("BEAM +2! HOLD IT ON THE BOSS"), 3.0, MobileFireWheel.COLORS[1], HINT_PX)
 
 
 ## Escort types called at a phase change (1 = 66%, 2 = 33%).

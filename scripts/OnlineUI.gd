@@ -266,6 +266,12 @@ func open_leaderboard() -> void:
 	_hint = SbKit.label(tr("Hold a name or tap the flag to report it."), SbTheme.SMALL, SbTheme.MUTED, "center", "para")
 	_hint.name = "ReportHint"
 	box.add_child(_hint)
+	# Clarity pass 27/11: a reachable goal instead of only the far-away top score (kid panel B, frames 16 / 47).
+	_goal = SbKit.label("", SbTheme.SMALL, SbTheme.GOOD, "center", "para")
+	_goal.name = "GoalLine"
+	_goal.add_theme_font_override(&"font", SbTheme.strong_font())
+	_goal.visible = false
+	box.add_child(_goal)
 	var well := SbKit.panel("inset")
 	well.name = "ListWell"
 	var ws := SbKit.panel_style("inset")
@@ -374,6 +380,8 @@ func _board_state(state: String, text: String) -> void:
 	_pin.visible = false
 	_scroll.visible = false
 	_hint.visible = false
+	if _goal != null and is_instance_valid(_goal):
+		_goal.visible = false
 	_state_box.visible = true
 	_state_art.set("kind", state)
 	_tint(_status, SbTheme.WARNING if state == "offline" else SbTheme.TEXT)
@@ -423,7 +431,10 @@ func _board_result(kind: String, r: Dictionary) -> void:
 			if row.get("me", false):
 				_my_row = c
 		_hint.visible = true
+		_show_goal(rows)
 		SbKit.arrive(arrive)
+		if _my_row != null:
+			_scroll_to_me.call_deferred()
 		if me is Dictionary:
 			var room := Control.new()   # lets the last rows scroll clear of the pinned row
 			room.name = "PinRoom"
@@ -441,6 +452,38 @@ func _board_result(kind: String, r: Dictionary) -> void:
 		_pin.add_child(pinned)
 		_update_pin()
 	_fit_flex_later()
+
+
+## The pilot just above the player's own row, as "BEAT <name> NEXT!" (only when the own row is in the list).
+var _goal: Label = null
+
+func _show_goal(rows: Array) -> void:
+	if _goal == null or not is_instance_valid(_goal):
+		return
+	var above: Variant = null
+	for row in rows:
+		if row.get("me", false):
+			break
+		above = row
+	_goal.visible = above != null and rows.any(func(r: Variant) -> bool: return r.get("me", false))
+	if _goal.visible:
+		SbKit.set_text(_goal, tr("BEAT %s NEXT!") % str(above.get("name", "")))
+
+
+## A player far down the list sees their own row and its neighbours first (scores like theirs), not only the
+## top. Rows already in view stay where they are. Display only: the same rows, the same request.
+func _scroll_to_me() -> void:
+	if _my_row == null or not is_instance_valid(_my_row) or _scroll == null or not is_instance_valid(_scroll):
+		return
+	await get_tree().process_frame
+	if _my_row == null or not is_instance_valid(_my_row):
+		return
+	var view_h: float = _scroll.size.y
+	var top: float = _my_row.position.y
+	if top + _my_row.size.y <= view_h and top >= 0.0:
+		return
+	_scroll.scroll_vertical = int(maxf(0.0, top - (view_h - _my_row.size.y) * 0.5))
+	_update_pin()
 
 
 func _update_pin() -> void:

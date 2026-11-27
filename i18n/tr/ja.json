@@ -426,5 +426,10 @@
  "MUSIC": "音楽",
  "SOUND": "効果音",
  "WARNING": "警告",
- "BOSS DEFEATED!": "ボス撃破！"
+ "BOSS DEFEATED!": "ボス撃破！",
+ "LIVES": "ライフ",
+ "SHIELD": "シールド",
+ "HEALTH": "たいりょく",
+ "LV %d": "LV %d",
+ "BEAT %s NEXT!": "つぎは %s をぬこう！"
 }

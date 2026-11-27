@@ -426,5 +426,10 @@
  "MUSIC": "MUSIK",
  "SOUND": "SUARA",
  "WARNING": "AWAS",
- "BOSS DEFEATED!": "BOS KALAH!"
+ "BOSS DEFEATED!": "BOS KALAH!",
+ "LIVES": "NYAWA",
+ "SHIELD": "PERISAI",
+ "HEALTH": "DARAH",
+ "LV %d": "LV %d",
+ "BEAT %s NEXT!": "KALAHKAN %s!"
 }

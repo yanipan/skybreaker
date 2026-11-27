@@ -91,6 +91,9 @@ var _last_weapon_type: int = -1
 ## torpedo button into DETONATE mode (different label, red glow, faster
 ## pulse) so the player knows the next tap will manually burst it.
 var _last_in_flight: bool = false
+var _last_torpedo_max: int = -1
+## Up to this many torpedo slots show as pips on the button (two rows); a bigger bay shows the number left.
+const TORPEDO_PIPS_MAX: int = 12
 
 
 func _ready() -> void:
@@ -507,6 +510,7 @@ func _notification(what: int) -> void:
 		_fmt_ammo_cache = ""
 		_lvl_shown = [-1, -1, -1]
 		_last_torpedo_count = -1
+		_last_torpedo_max = -1
 		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
 		if _joystick != null and is_instance_valid(_joystick):
@@ -718,15 +722,23 @@ func _process(delta: float) -> void:
 	# Sync button readouts to player state
 	if _player != null and is_instance_valid(_player):
 		var tc: int = int(_player.get("torpedo_count")) if "torpedo_count" in _player else 0
+		var tmax: int = int(_player.get("max_torpedoes")) if "max_torpedoes" in _player else tc
 		var wt: int = int(_player.get("weapon_type")) if "weapon_type" in _player else 0
 		var in_flight: bool = _has_torpedo_in_flight()
 
 		# Detonate mode flips precedence — once a torpedo is in flight the
 		# button reads DETONATE regardless of remaining ammo, because the
 		# next tap will burst the live torpedo, not consume an ammo charge.
-		if in_flight != _last_in_flight or tc != _last_torpedo_count:
+		if in_flight != _last_in_flight or tc != _last_torpedo_count or tmax != _last_torpedo_max:
 			_last_in_flight = in_flight
 			_last_torpedo_count = tc
+			_last_torpedo_max = tmax
+			# Clarity pass 27/11: torpedoes left as a row of torpedo pips (full = loaded, hollow = empty
+			# slot) instead of "x3", which kids read as a multiplier. A bay too big for pips shows the plain
+			# number of torpedoes left (no "x").
+			if _torpedo_btn != null:
+				_torpedo_btn.set_meta(&"ammo", tc)
+				_torpedo_btn.set_meta(&"ammo_max", maxi(tmax, tc) if maxi(tmax, tc) <= TORPEDO_PIPS_MAX else 0)
 			if _torpedo_label != null:
 				if in_flight:
 					_torpedo_label.text = tr("BOOM")
@@ -741,7 +753,7 @@ func _process(delta: float) -> void:
 					_torpedo_count_label.text = tr("TAP!")
 					_torpedo_count_label.add_theme_color_override("font_color", COL_RED)
 				else:
-					_torpedo_count_label.text = _fmt_ammo() % tc
+					_torpedo_count_label.text = "" if maxi(tmax, tc) <= TORPEDO_PIPS_MAX else str(tc)
 					_torpedo_count_label.add_theme_color_override(
 						"font_color",
 						Color.WHITE if tc > 0 else COL_RED

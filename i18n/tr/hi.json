@@ -426,5 +426,10 @@
  "MUSIC": "संगीत",
  "SOUND": "ध्वनि",
  "WARNING": "चेतावनी",
- "BOSS DEFEATED!": "बॉस हार गया!"
+ "BOSS DEFEATED!": "बॉस हार गया!",
+ "LIVES": "जीवन",
+ "SHIELD": "ढाल",
+ "HEALTH": "सेहत",
+ "LV %d": "स्तर %d",
+ "BEAT %s NEXT!": "अब %s को हराओ!"
 }

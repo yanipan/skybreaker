@@ -426,5 +426,10 @@
  "MUSIC": "الموسيقى",
  "SOUND": "الصوت",
  "WARNING": "تحذير",
- "BOSS DEFEATED!": "هُزم الزعيم!"
+ "BOSS DEFEATED!": "هُزم الزعيم!",
+ "LIVES": "الأرواح",
+ "SHIELD": "الدرع",
+ "HEALTH": "الصحة",
+ "LV %d": "مستوى %d",
+ "BEAT %s NEXT!": "اهزم %s الآن!"
 }

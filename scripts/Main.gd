@@ -689,6 +689,15 @@ func _spawn_hud() -> void:
 		heart.visible = false
 		hearts.add_child(heart)
 		_lives_hearts.append(heart)
+	# Clarity pass 27/11: the hearts say what they are (kid panels: three life meters, no word).
+	var lives_word := SbKit.label(tr("LIVES"), SbTheme.SMALL, SbTheme.TEXT, "start", "line")
+	lives_word.name = "LivesWord"
+	lives_word.add_theme_font_override(&"font", SbTheme.strong_font())
+	lives_word.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	lives_word.autowrap_mode = TextServer.AUTOWRAP_OFF		# one word: never squeezed by the row
+	lives_word.add_theme_stylebox_override(&"normal", StyleBoxEmpty.new())
+	hearts.add_child(lives_word)
+	hearts.add_theme_constant_override(&"separation", SbTheme.SPACE_XS)
 
 	_hull_gauge = HullGauge.new()
 	_hull_gauge.name = "HullGauge"
@@ -770,10 +779,14 @@ func _layout_hud() -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var ins: Dictionary = SbKit.safe_insets(get_viewport())
 	var top: float = float(ins.top) + SbTheme.SPACE_S
+	var mc := _touch_layer()
+	# Clarity pass 27/11: the weapon levels show ONCE. With the touch layer the fire wheel carries the
+	# picture and "LV n" of each gun, so the top-left chips stand down; without it (desktop) they stay.
+	if _weapon_meters != null and is_instance_valid(_weapon_meters) and _weapon_meters.get_parent() is Control:
+		(_weapon_meters.get_parent() as Control).visible = not (mc != null and mc.visible)
 	_hud_left.position = Vector2(float(ins.left) + SbTheme.SPACE_M, top)
 	_hud_left.size = _hud_left.get_combined_minimum_size()
 	var right_edge: float = vp.x - float(ins.right) - SbTheme.SPACE_M
-	var mc := _touch_layer()
 	var pause_rect := _pause_rect(mc)
 	if pause_rect.size.x > 0.0:
 		right_edge = minf(right_edge, pause_rect.position.x - SbTheme.SPACE_S)
@@ -934,11 +947,27 @@ func _update_hud(delta: float) -> void:
 			_hud_boss_phase[key] = ph
 		if stale:
 			_hud_bosses.clear()		# looked up again next frame
+	_update_score_fade(boss_count > 0, delta)
 	_feel_boss_warning_poll()
 	_update_guides(delta)
 
 
 const LOW_HULL_FRAC: float = 0.3
+
+## Clarity pass 27/11: while a boss is on screen the SCORE / BEST block (top right, where bosses fly in) fades
+## to SCORE_BOSS_ALPHA so it never sits on the boss; it comes back when the boss is gone. Display only.
+const SCORE_BOSS_ALPHA: float = 0.15
+const SCORE_FADE_PER_SEC: float = 3.0
+
+func _update_score_fade(boss_up: bool, delta: float) -> void:
+	if _hud_right == null:
+		return
+	var want: float = SCORE_BOSS_ALPHA if boss_up else 1.0
+	var a: float = _hud_right.modulate.a
+	if is_equal_approx(a, want):
+		return
+	a = want if not SbKit.animating() else move_toward(a, want, SCORE_FADE_PER_SEC * delta)
+	_hud_right.modulate.a = a
 
 
 ## Writes every HUD number at once (screenshot tools call it).
@@ -1503,7 +1532,8 @@ func _update_guides(delta: float) -> void:
 	var touch: bool = mc != null and mc.visible
 	# 1. DRAG TO MOVE, on the ship, a second into the first run.
 	if _guide_play_secs > 1.0 and not SbPrefs.is_seen(GUIDE_MOVE):
-		if _offer(GUIDE_MOVE, tr("DRAG TO MOVE"), p.get_global_transform_with_canvas().origin, {"action": _guide_ship_moved, "side": "above"}) != "budget":
+		var ship_top: Vector2 = p.get_global_transform_with_canvas().origin - Vector2(0, 0.5 * float(p.get("ship_size")) if "ship_size" in p else 30.0)
+		if _offer(GUIDE_MOVE, tr("DRAG TO MOVE"), ship_top, {"action": _guide_ship_moved, "side": "above", "timeout": GUIDE_SHORT_SECS}) != "budget":
 			return
 	# 2. HOLD HERE TO FIRE, on the wheel, until the first shot.
 	if touch and not fired and _guide_play_secs > 1.5:
@@ -1511,30 +1541,167 @@ func _update_guides(delta: float) -> void:
 		return
 	if not touch:
 		return
+	# Clarity pass 27/11: the later guides wait until moving and firing are learned (the weapon-switch tip
+	# could show in the first second, before DRAG TO MOVE; Hebrew panel, he-15).
+	if not fired or not SbPrefs.is_seen(GUIDE_MOVE):
+		return
 	# 3. Torpedo: the first time one is loaded and the screen is busy or a boss is here.
 	if not SbPrefs.is_seen(GUIDE_TORPEDO) and int(p.get("torpedo_count")) > 0 and _guide_play_secs > 8.0:
 		if get_tree().get_node_count_in_group(&"bosses") > 0 or get_tree().get_node_count_in_group(&"enemies") >= 6:
-			_offer(GUIDE_TORPEDO, tr("TAP TO FIRE A TORPEDO"), mc._torpedo_btn, {})
+			_offer(GUIDE_TORPEDO, tr("TAP TO FIRE A TORPEDO"), mc._torpedo_btn, {"timeout": GUIDE_SHORT_SECS})
 			return
 	# 4. Weapon switch: the first time another gun has been powered up.
 	if not SbPrefs.is_seen(GUIDE_SWITCH) and "weapon_levels" in p:
 		var levels: Dictionary = p.weapon_levels
 		for i in 3:
 			if i != wt and int(levels.get(i, 1)) > 1:
-				_offer(GUIDE_SWITCH, tr("SLIDE TO SWITCH GUNS"), mc._pad, {"action": _guide_weapon_switched})
+				_offer(GUIDE_SWITCH, tr("SLIDE TO SWITCH GUNS"), mc._pad, {"action": _guide_weapon_switched, "timeout": GUIDE_SHORT_SECS})
 				return
-	# 5. The shop beacon, the first time a starbase is on screen.
-	if not SbPrefs.is_seen(GUIDE_SHOP) and get_tree().get_node_count_in_group(&"starbases") > 0:
-		for sb in get_tree().get_nodes_in_group(&"starbases"):
-			if sb is Node2D and is_instance_valid(sb):
-				var at: Vector2 = (sb as Node2D).get_global_transform_with_canvas().origin
-				if Rect2(Vector2(40, ScorePopup.hud_bottom + 40), _viewport_size - Vector2(80, ScorePopup.hud_bottom + 300)).has_point(at):
-					_offer(GUIDE_SHOP, tr("FLY HERE TO SHOP"), at, {})
-					return
+	# 5. The shop: clarity pass 27/11, no guide bubble any more. The station's own beacon (Starbase.gd, a green
+	# sign with an arrow) already says it; the second bubble sat half over it (kid panels, frames 71 / 125).
 
 
 func _offer(id: String, text: String, at: Variant, opts: Dictionary) -> String:
-	return SbCoach.try_offer(_guide_root, id, text, at, opts)
+	var got := SbCoach.try_offer(_guide_root, id, text, at, opts)
+	if got == "shown":
+		_ensure_guide_placer()
+	return got
+
+
+## Guides that wait for a tap or a timeout go after this many seconds (the kit's default is 8).
+const GUIDE_SHORT_SECS: float = 4.5
+
+
+func _ensure_guide_placer() -> void:
+	if _guide_placer == null or not is_instance_valid(_guide_placer):
+		_guide_placer = GuidePlacer.new()
+		_guide_placer.name = "GuidePlacer"
+		_guide_placer.main = self
+		add_child(_guide_placer)
+
+
+var _guide_placer: GuidePlacer = null
+
+
+## Rects a guide bubble must never cover, in canvas coordinates: the ship and the space around it where
+## enemy shots come in, the fire wheel, the torpedo button, the stick and the pause button.
+func guide_keep_out() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var p := _hud_player_node()
+	if p != null:
+		out.append(guide_ship_rect(p))
+	var mc := _touch_layer()
+	if mc != null and mc.visible:
+		for c in [mc._pad, mc._torpedo_hit, mc._torpedo_btn, mc._joystick, mc._pause_btn]:
+			if c != null and is_instance_valid(c) and (c as Control).visible:
+				out.append((c as Control).get_global_rect())
+	return out
+
+
+## The ship's rect plus a margin for shots near it (tests read the same rect).
+const GUIDE_SHIP_MARGIN: float = 70.0
+## The arrow may pass through the shot margin around the ship, never over the ship itself.
+const GUIDE_ARROW_SHIP_SLACK: float = 60.0
+
+func guide_ship_rect(p: Node2D) -> Rect2:
+	var half: float = 0.5 * float(p.get("ship_size")) if "ship_size" in p else 48.0
+	var c: Vector2 = p.get_global_transform_with_canvas().origin
+	return Rect2(c - Vector2(half, half), Vector2(half, half) * 2.0).grow(GUIDE_SHIP_MARGIN)
+
+
+## Clarity pass 27/11 (kit request: a "keep out" option for SbCoach): runs after the guide has placed itself
+## each frame (higher process priority) and, when its bubble would cover the ship, the shots around it or a
+## fire control, slides it to the nearest clear spot on the same side of the target. The arrow then runs from
+## the bubble to the same tip. Display only; the guide's rules (when, how long, what closes it) are the kit's.
+class GuidePlacer extends Node:
+	var main: Node = null
+	var _last: Vector2 = Vector2.INF
+	var _last_id: int = 0
+
+	func _init() -> void:
+		process_priority = 1000
+		process_mode = Node.PROCESS_MODE_ALWAYS
+
+	func _process(_delta: float) -> void:
+		var c := SbCoach.current()
+		if c == null or main == null or not is_instance_valid(main) or c._bubble == null:
+			return
+		var keep: Array[Rect2] = main.guide_keep_out()
+		var p: Node2D = main._hud_player_node()
+		_ship = main.guide_ship_rect(p) if p != null else Rect2()
+		var bs: Vector2 = c._bubble.size
+		var view: Vector2 = c.get_viewport_rect().size
+		var ins: Dictionary = SbKit.safe_insets(c.get_viewport())
+		var top_lim: float = maxf(float(ins.top) + SbTheme.SPACE_M, ScorePopup.hud_bottom + SbTheme.SPACE_S)
+		var bot_lim: float = view.y - float(ins.bottom) - SbTheme.SPACE_M
+		var lo: float = float(ins.left) + SbTheme.SPACE_M
+		var hi: float = maxf(lo, view.x - float(ins.right) - SbTheme.SPACE_M - bs.x)
+		var tip: Vector2 = c._tip
+		_tip = tip
+		var above: bool = c._dir == Vector2.DOWN
+		var kit_pos: Vector2 = c._bubble.position
+		if c.get_instance_id() != _last_id:
+			_last_id = c.get_instance_id()
+			_last = Vector2.INF
+		var pick: Vector2 = Vector2.INF
+		if _last != Vector2.INF and _clear(Rect2(_last, bs), keep, top_lim, bot_lim):
+			pick = _last
+		elif _clear(Rect2(kit_pos, bs), keep, top_lim, bot_lim):
+			pick = kit_pos
+		else:
+			pick = _search(kit_pos, bs, keep, top_lim, bot_lim, lo, hi, tip, above, true)
+			if pick == Vector2.INF:
+				pick = _search(kit_pos, bs, keep, top_lim, bot_lim, lo, hi, tip, above, false)
+		if pick == Vector2.INF:
+			return		# nowhere clear: the kit's own place stays
+		_last = pick
+		c._bubble.position = pick
+		var b := Rect2(pick, bs)
+		var tx: float = clampf(tip.x, b.position.x + 34.0, b.end.x - 34.0)
+		c._tail = Vector2(tx, b.end.y if tip.y >= b.end.y else b.position.y)
+		var d: Vector2 = tip - c._tail
+		if d.length() > 1.0:
+			c._dir = d.normalized()
+
+	## Nearest clear spot on the target's side, stepping away from it; `arrow`: the arrow must miss the ship too.
+	func _search(kit_pos: Vector2, bs: Vector2, keep: Array[Rect2], top_lim: float, bot_lim: float, lo: float, hi: float,
+			tip: Vector2, above: bool, arrow: bool) -> Vector2:
+		_check_arrow = arrow
+		var pick := Vector2.INF
+		if true:
+			var xs: Array[float] = [kit_pos.x, lo, hi, clampf(tip.x - bs.x * 0.5, lo, hi), clampf(_ship.position.x - bs.x - SbTheme.SPACE_S, lo, hi), clampf(_ship.end.x + SbTheme.SPACE_S, lo, hi)]
+			var step: float = 24.0
+			for k in 60:
+				var dy: float = step * float(k)
+				var y: float = kit_pos.y - dy if above else kit_pos.y + dy
+				for x in xs:
+					var cand := Vector2(x, y)
+					if _clear(Rect2(cand, bs), keep, top_lim, bot_lim):
+						pick = cand
+						break
+				if pick != Vector2.INF:
+					break
+		_check_arrow = true
+		return pick
+
+	var _check_arrow: bool = true
+	var _ship: Rect2 = Rect2()
+	var _tip: Vector2 = Vector2.ZERO
+
+	func _clear(r: Rect2, keep: Array[Rect2], top_lim: float, bot_lim: float) -> bool:
+		if r.position.y < top_lim - 0.5 or r.end.y > bot_lim + 0.5:
+			return false
+		var g := r.grow(4.0)
+		for k in keep:
+			if g.intersects(k):
+				return false
+		# the arrow from this bubble to the tip must not cross the ship either (unless it points at the ship)
+		if _check_arrow and _ship.size.x > 0.0 and not _ship.has_point(_tip):
+			var tail := Vector2(clampf(_tip.x, r.position.x + 34.0, r.end.x - 34.0), r.end.y if _tip.y >= r.end.y else r.position.y)
+			for i in 13:
+				if _ship.grow(-GUIDE_ARROW_SHIP_SLACK).has_point(tail.lerp(_tip, float(i) / 12.0)):
+					return false
+		return true
 
 
 ## The fire guide stays up until the first shot: no timeout, a stray tap does
@@ -1678,6 +1845,8 @@ func _make_banner(node_name: String, rows: Array, y_frac: float) -> VBoxContaine
 
 ## One big banner at a time (Q-059): the sector title gives way to the warp or
 ## death text.
+const BANNER_YIELD_SECS: float = 0.35
+
 func _drop_level_banner() -> void:
 	if _level_banner != null and is_instance_valid(_level_banner):
 		_level_banner.queue_free()
@@ -1688,6 +1857,10 @@ func _drop_level_banner() -> void:
 func _update_level_banner(delta: float) -> void:
 	if _level_banner == null or _banner_time_left <= 0.0:
 		return
+	# Clarity pass 27/11: a starbase on screen has its own sign; the sector title fades at once instead of
+	# running across it (kid panels, frames 71 / 125). Display only.
+	if _banner_time_left > BANNER_YIELD_SECS and get_tree().get_node_count_in_group(&"starbases") > 0:
+		_banner_time_left = BANNER_YIELD_SECS
 	_banner_time_left = max(0.0, _banner_time_left - delta)
 	# Fade out over the last second
 	var a: float = clamp(_banner_time_left, 0.0, 1.0)
@@ -2679,6 +2852,9 @@ func _on_game_over_menu() -> void:
 ## half, red when low) with the shield pips as blue blocks along its top. Kids
 ## read one thing: blue = shield, the long bar = ship. Drawn, no font needed.
 class HullGauge extends Control:
+	## Clarity pass 27/11: two labelled rows a child can read. Top: the shield picture and the word SHIELD over
+	## the shield pips. Bottom: the green cross (the same cross the repair pickups carry) and the word HEALTH
+	## over the health bar. Words are kit labels (they fit and never clip), the bars are drawn.
 	var hp_frac: float = 1.0
 	var shield: float = 0.0
 	var max_shield: int = 1
@@ -2690,20 +2866,24 @@ class HullGauge extends Control:
 				_pulse.self_modulate.a = _pulse_alpha()
 	var _shield_flash: float = 0.0
 	var _t: float = 0.0
-	const W := 236.0
-	const PIP_H := 14.0
-	const BAR_H := 26.0
-	const ICON_W := 40.0
+	const W := 300.0
+	const PIP_H := 38.0
+	const ROW_GAP := 6.0
+	const BAR_H := 40.0
+	const ICON_W := 46.0
+	const WORD_PAD := 10.0
 	## The low-hull pulse: the cross and the red bar drawn once more in the
 	## text colour on a child, whose alpha is the pulse (0.4 / 0.35 of the
 	## old colour lerp, exactly). The gauge itself does not redraw per frame.
 	const PULSE_CROSS := 0.4
 	const PULSE_BAR := 0.35
 	var _pulse: Control = null
+	var shield_word: Label = null
+	var health_word: Label = null
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		custom_minimum_size = Vector2(W, PIP_H + 6.0 + BAR_H)
+		custom_minimum_size = Vector2(W, PIP_H + ROW_GAP + BAR_H)
 		process_mode = Node.PROCESS_MODE_ALWAYS
 		_pulse = Control.new()
 		_pulse.name = "LowPulse"
@@ -2713,18 +2893,49 @@ class HullGauge extends Control:
 		_pulse.set_anchors_preset(Control.PRESET_FULL_RECT)
 		_pulse.draw.connect(_draw_pulse)
 		draw.connect(_pulse.queue_redraw)
+		shield_word = _word("ShieldWord", TranslationServer.translate("SHIELD"), 0.0, PIP_H)
+		health_word = _word("HealthWord", TranslationServer.translate("HEALTH"), PIP_H + ROW_GAP, BAR_H)
+
+	## A word inside a bar, at the left of it (right in he / ar), never wider than the bar.
+	func _word(n: String, text: String, y: float, h: float) -> Label:
+		var l := SbKit.label(text, SbTheme.SMALL, SbTheme.TEXT, "start", "line")
+		l.name = n
+		l.add_theme_font_override(&"font", SbTheme.strong_font())
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF		# one word on one line, inside the bar
+		l.add_theme_stylebox_override(&"normal", StyleBoxEmpty.new())	# no padding: the word fits its bar row
+		add_child(l)
+		_place_word(l, y, h)
+		return l
+
+	## Centred on its row (a word taller than the row hangs out evenly; the test keeps it inside the gauge).
+	func _place_word(l: Label, y: float, h: float) -> void:
+		var w: float = W - ICON_W - 4.0 - 2.0 * WORD_PAD
+		var mh: float = l.get_combined_minimum_size().y
+		l.size = Vector2(w, mh)
+		l.position = Vector2(ICON_W + 4.0 + WORD_PAD, y + (h - mh) * 0.5)
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_READY and shield_word != null:
+			# measured again in the tree (the font sizes are only final there)
+			(func() -> void:
+				if is_instance_valid(shield_word):
+					_place_word(shield_word, 0.0, PIP_H)
+					_place_word(health_word, PIP_H + ROW_GAP, BAR_H)).call_deferred()
+		if what == NOTIFICATION_TRANSLATION_CHANGED and shield_word != null:
+			SbKit.set_text(shield_word, TranslationServer.translate("SHIELD"))
+			SbKit.set_text(health_word, TranslationServer.translate("HEALTH"))
+			_place_word(shield_word, 0.0, PIP_H)
+			_place_word(health_word, PIP_H + ROW_GAP, BAR_H)
 
 	func _pulse_alpha() -> float:
 		if not low:
 			return 0.0
 		return PULSE_CROSS * (0.5 + 0.5 * sin(_t * TAU * 1.6)) if SbKit.animating() else PULSE_CROSS
 
-	## One style box for every rounded rect (the draw copies it at once), and
-	## the shield badge built once: nothing is allocated per redraw.
+	## One style box for every rounded rect (the draw copies it at once): nothing is allocated per redraw.
 	var _sb: StyleBoxFlat = StyleBoxFlat.new()
-	const BADGE := [Vector2(-9, -8), Vector2(9, -8), Vector2(9, 0), Vector2(0, 9), Vector2(-9, 0)]
-	var _badge: PackedVector2Array = PackedVector2Array()
-	var _badge_ring: PackedVector2Array = PackedVector2Array()
 
 	## A redraw only when a value changes. The low-hull pulse is the alpha of
 	## _pulse (reduce-motion: steady), never a redraw per frame.
@@ -2734,6 +2945,8 @@ class HullGauge extends Control:
 		hp_frac = frac
 		shield = sh
 		max_shield = maxi(0, msh)
+		if shield_word != null:
+			shield_word.visible = max_shield > 0
 		queue_redraw()
 
 	func flash_shield(amount: float) -> void:
@@ -2753,62 +2966,52 @@ class HullGauge extends Control:
 
 	func _inner_bar() -> Rect2:
 		var x0: float = ICON_W + 4.0
-		return Rect2(x0, PIP_H + 6.0, size.x - x0, BAR_H).grow(-3.0)
+		return Rect2(x0, PIP_H + ROW_GAP, size.x - x0, BAR_H).grow(-3.0)
 
 	## The pulse layer (see _pulse): drawn when the gauge draws, faded by alpha.
 	func _draw_pulse() -> void:
 		if not low:
 			return
-		var ic := Vector2(ICON_W * 0.5, PIP_H + 6.0 + BAR_H * 0.5)
-		SbKit.draw_glyph(_pulse, "plus", ic, BAR_H * 0.62, SbTheme.TEXT)
+		var ic := Vector2(ICON_W * 0.5, PIP_H + ROW_GAP + BAR_H * 0.5)
+		SbKit.draw_glyph(_pulse, "plus", ic, BAR_H * 0.5, SbTheme.TEXT)
 		if hp_frac > 0.0 and hp_frac <= 0.3:
 			_sb.bg_color = Color(SbTheme.TEXT, PULSE_BAR / PULSE_CROSS)
-			_sb.set_corner_radius_all(8)
+			_sb.set_corner_radius_all(10)
 			_pulse.draw_style_box(_sb, _bar_fill(_inner_bar()))
 
 	func _draw() -> void:
-		# Health cross icon on the left, red when low (the pulse is _pulse).
-		var ic := Vector2(ICON_W * 0.5, PIP_H + 6.0 + BAR_H * 0.5)
-		var cross_col: Color = SbTheme.DANGER if low else SbTheme.GOOD
-		SbKit.draw_glyph(self, "plus", ic, BAR_H * 0.62, cross_col)
 		var x0: float = ICON_W + 4.0
 		var bw: float = size.x - x0
-		# Shield pips (one per shield level), lit while charged, with a small
-		# shield badge so blue reads as "shield".
+		# Shield row: the kit's shield picture, then one pip per shield level, lit while charged.
 		if max_shield > 0:
-			if _badge.is_empty():
-				var sc := Vector2(ICON_W * 0.5, PIP_H * 0.5)
-				for v in BADGE:
-					_badge.append(sc + v)
-				_badge_ring = _badge.duplicate()
-				_badge_ring.append(_badge[0])
-			draw_colored_polygon(_badge, SbTheme.SECONDARY)
-			draw_polyline(_badge_ring, SbTheme.OUTLINE, 2.5, true)
+			SbKit.draw_glyph(self, "shield", Vector2(ICON_W * 0.5, PIP_H * 0.5), PIP_H * 0.42, SbTheme.SECONDARY)
 			var gap: float = 4.0
 			var pw: float = (bw - gap * float(max_shield - 1)) / float(max_shield)
 			for i in max_shield:
 				var r := Rect2(x0 + float(i) * (pw + gap), 0.0, pw, PIP_H)
-				_round(r, SbTheme.OUTLINE, 5.0)
-				var inner := r.grow(-2.0)
+				_round(r, SbTheme.OUTLINE, 10.0)
+				var inner := r.grow(-3.0)
 				var fill: float = clampf(shield - float(i), 0.0, 1.0)
-				_round(inner, SbTheme.BG.lerp(SbTheme.PANEL, 0.5), 4.0)
+				_round(inner, SbTheme.BG.lerp(SbTheme.PANEL, 0.5), 8.0)
 				if fill > 0.0:
 					var c: Color = SbTheme.SECONDARY if fill >= 1.0 else SbTheme.SECONDARY.darkened(0.45)
 					c = c.lerp(SbTheme.TEXT, _shield_flash * 0.6)
-					_round(Rect2(inner.position, Vector2(inner.size.x * fill, inner.size.y)), c, 4.0)
-		# Hull bar.
-		var bar := Rect2(x0, PIP_H + 6.0, bw, BAR_H)
-		_round(bar, SbTheme.OUTLINE, 10.0)
+					_round(Rect2(inner.position, Vector2(inner.size.x * fill, inner.size.y)), c, 8.0)
+		# Health row: the green cross (red when low; the pulse is _pulse), then the bar.
+		var ic := Vector2(ICON_W * 0.5, PIP_H + ROW_GAP + BAR_H * 0.5)
+		SbKit.draw_glyph(self, "plus", ic, BAR_H * 0.5, SbTheme.DANGER if low else SbTheme.GOOD)
+		var bar := Rect2(x0, PIP_H + ROW_GAP, bw, BAR_H)
+		_round(bar, SbTheme.OUTLINE, 12.0)
 		var inner2 := bar.grow(-3.0)
-		_round(inner2, SbTheme.BG.lerp(SbTheme.PANEL, 0.4), 8.0)
+		_round(inner2, SbTheme.BG.lerp(SbTheme.PANEL, 0.4), 10.0)
 		var col: Color = SbTheme.GOOD
 		if hp_frac <= 0.3:
 			col = SbTheme.DANGER
 		elif hp_frac <= 0.6:
 			col = SbTheme.WARNING
 		if hp_frac > 0.0:
-			_round(_bar_fill(inner2), col, 8.0)
-			_round(Rect2(inner2.position + Vector2(4, 3), Vector2(maxf(0.0, inner2.size.x * hp_frac - 8.0), 4.0)), Color(1, 1, 1, 0.3), 2.0)
+			_round(_bar_fill(inner2), col, 10.0)
+			_round(Rect2(inner2.position + Vector2(5, 4), Vector2(maxf(0.0, inner2.size.x * hp_frac - 10.0), 5.0)), Color(1, 1, 1, 0.3), 2.0)
 
 	func _round(r: Rect2, c: Color, rad: float) -> void:
 		_sb.bg_color = c

@@ -426,5 +426,10 @@
  "MUSIC": "MUSIQUE",
  "SOUND": "SON",
  "WARNING": "ALERTE",
- "BOSS DEFEATED!": "BOSS VAINCU !"
+ "BOSS DEFEATED!": "BOSS VAINCU !",
+ "LIVES": "VIES",
+ "SHIELD": "BOUCLIER",
+ "HEALTH": "SANTÉ",
+ "LV %d": "NV %d",
+ "BEAT %s NEXT!": "BATS %s !"
 }

@@ -841,7 +841,8 @@ func _cers(shop: Node) -> Array:
 
 
 func _gain(shop: StarbaseShop, kind: StringName) -> Control:
-	return (shop._row(kind)["desc_label"] as Control).get_node_or_null("Gain") as Control
+	# clarity pass 27/11: the chip now shows in the card's level slot (only how it is found changed)
+	return (shop._row(kind)["level_slot"] as Control).get_node_or_null("Gain") as Control
 
 
 ## Three BUY taps in a row as fast as real touches go (4 frames each), while the first ceremonies still run:

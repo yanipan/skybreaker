@@ -426,5 +426,10 @@
  "MUSIC": "เพลง",
  "SOUND": "เสียง",
  "WARNING": "คำเตือน",
- "BOSS DEFEATED!": "ชนะบอสแล้ว!"
+ "BOSS DEFEATED!": "ชนะบอสแล้ว!",
+ "LIVES": "ชีวิต",
+ "SHIELD": "โล่",
+ "HEALTH": "พลังชีวิต",
+ "LV %d": "LV %d",
+ "BEAT %s NEXT!": "เอาชนะ %s ให้ได้!"
 }

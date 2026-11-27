@@ -1256,6 +1256,26 @@
   "context": ""
  },
  {
+  "key": "LIVES",
+  "context": ""
+ },
+ {
+  "key": "SHIELD",
+  "context": ""
+ },
+ {
+  "key": "HEALTH",
+  "context": ""
+ },
+ {
+  "key": "LV %d",
+  "context": ""
+ },
+ {
+  "key": "BEAT %s NEXT!",
+  "context": ""
+ },
+ {
   "key": "REDUCE MOTION: ON",
   "context": "Settings toggle, see VIBRATION: ON"
  },

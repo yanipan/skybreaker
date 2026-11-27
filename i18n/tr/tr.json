@@ -426,5 +426,10 @@
  "MUSIC": "MÜZİK",
  "SOUND": "SES",
  "WARNING": "UYARI",
- "BOSS DEFEATED!": "BOSS YENİLDİ!"
+ "BOSS DEFEATED!": "BOSS YENİLDİ!",
+ "LIVES": "CAN",
+ "SHIELD": "KALKAN",
+ "HEALTH": "SAĞLIK",
+ "LV %d": "SV %d",
+ "BEAT %s NEXT!": "SIRADAKİ: %s!"
 }

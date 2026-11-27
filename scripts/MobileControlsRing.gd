@@ -40,7 +40,5 @@ func _draw() -> void:
 	var dot_col := Color(COL_CYAN.r, COL_CYAN.g, COL_CYAN.b, _ring_alpha * 0.20)
 	draw_circle(_ring_pos, 22.0, dot_col)
 
-	# Crosshair hairlines — small "+" at the touch point
-	var line_col := Color(COL_CYAN.r, COL_CYAN.g, COL_CYAN.b, _ring_alpha * 0.65)
-	draw_line(_ring_pos + Vector2(-10, 0), _ring_pos + Vector2(10, 0), line_col, 1.5, true)
-	draw_line(_ring_pos + Vector2(0, -10), _ring_pos + Vector2(0, 10), line_col, 1.5, true)
+	# Clarity pass 27/11: no "+" crosshair any more. Next to the torpedo button it read as a second,
+	# unexplained "+" button (kid panels, frame 57); the rings alone show where the finger is.

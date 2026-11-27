@@ -33,3 +33,12 @@ What earlier test panels of kids said about earlier drafts:
 - Kids of 12 and 13 are the hardest: they call things cringe or babyish. Do not talk down.
 - They must understand WHY they fight each boss and why they shoot the final giant.
 - The ending must give a concrete reason to play again and a last line kids repeat.
+
+More lessons from a blind panel on three earlier stories (a rival race, a mystery, a box comedy):
+- NO words, letters or signs inside any picture, and no plot that depends on reading English words: it breaks in 20 languages. That killed the mystery.
+- Kai must DRIVE the story and change by the end. A hero who only comments on events lost the kids. That hurt the comedy.
+- Kids must feel a clear goal from the first cutscene and know why each boss is in the way.
+- Shooting the final giant must make sense and feel good (for example its lights are locks that must be broken to free something).
+- The middle bosses need a face and a motive, shown in pictures.
+- Kids under 11 want picture gags. Kids of 12 and 13 want a clever hero, a real rival and a twist. The best story serves both.
+- Scores to beat (out of 10): understand 7.7, exciting or funny 7.6, like the characters 7.0, want to play again 6.8.

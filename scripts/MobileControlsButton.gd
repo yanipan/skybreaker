@@ -65,15 +65,58 @@ func _draw() -> void:
 	if icon == "" or not bool(get_meta("icon_on", true)):
 		return
 	if icon == "torpedo":
-		draw_torpedo(self, center + Vector2(0, -radius * 0.30), radius * 0.36, glow_col if ready else Color(0.6, 0.6, 0.65))
+		var ammo_max: int = int(get_meta("ammo_max", 0))
+		var lift: float = 0.22 if ammo_max > 0 else 0.30
+		draw_torpedo(self, center + Vector2(radius * 0.06, -radius * lift), radius * 0.40, glow_col if ready else Color(0.6, 0.6, 0.65))
+		if ammo_max > 0:
+			draw_ammo_pips(self, center + Vector2(0, radius * 0.38), radius, int(get_meta("ammo", 0)), ammo_max)
 	else:
 		SbKit.draw_glyph(self, icon, center, radius * 0.5, SbTheme.TEXT)
 
 
+## Torpedoes left (clarity pass 27/11): one small torpedo pip per slot, up to 6 a row, two rows. Loaded =
+## bright, empty slot = hollow outline. Reads as "how many shots I have", never as a multiplier.
+static func draw_ammo_pips(ci: CanvasItem, c: Vector2, radius: float, have: int, slots: int) -> void:
+	var per_row: int = mini(slots, 6)
+	var rows: int = int(ceil(float(slots) / 6.0))
+	var w: float = radius * (0.42 if per_row <= 2 else (0.3 if per_row <= 4 else 0.23))
+	var h: float = w * 0.62
+	var gap: float = w * 0.3
+	for i in slots:
+		var row: int = i / 6
+		var in_row: int = mini(per_row, slots - row * 6)
+		var col_i: int = i - row * 6
+		var x0: float = c.x - (float(in_row) * w + float(in_row - 1) * gap) * 0.5 + float(col_i) * (w + gap)
+		var y0: float = c.y - (float(rows) * h + float(rows - 1) * gap) * 0.5 + float(row) * (h + gap)
+		var pc := Vector2(x0 + w * 0.5, y0 + h * 0.5)
+		if i < have:
+			draw_torpedo_small(ci, pc, w * 0.5, SbTheme.TEXT)
+		else:
+			draw_torpedo_small(ci, pc, w * 0.5, Color(SbTheme.MUTED, 0.35))
+
+
+## A tiny torpedo for the ammo row: body, nose and two fins, no flame.
+static func draw_torpedo_small(ci: CanvasItem, c: Vector2, r: float, col: Color) -> void:
+	var h: float = r * 0.42
+	var body := PackedVector2Array([c + Vector2(-r * 0.7, -h), c + Vector2(r * 0.5, -h), c + Vector2(r, 0),
+		c + Vector2(r * 0.5, h), c + Vector2(-r * 0.7, h)])
+	var fins := PackedVector2Array([c + Vector2(-r * 0.4, -h), c + Vector2(-r, -h * 2.0), c + Vector2(-r, h * 2.0), c + Vector2(-r * 0.4, h)])
+	for poly in [fins, body]:
+		var ring: PackedVector2Array = (poly as PackedVector2Array).duplicate()
+		ring.append(poly[0])
+		ci.draw_polyline(ring, SbTheme.OUTLINE, 4.0, true)
+	ci.draw_colored_polygon(fins, col.darkened(0.2))
+	ci.draw_colored_polygon(body, col)
+
+
 ## A torpedo picture lying on its side, nose to the right (no letters, so it
-## reads the same in every language). `r` is half its length.
+## reads the same in every language). `r` is half its length. Clarity pass 27/11: a flame behind it, so it
+## reads as a shot in flight, not a flag.
 static func draw_torpedo(ci: CanvasItem, c: Vector2, r: float, col: Color) -> void:
 	var h: float = r * 0.42
+	var flame := PackedVector2Array([c + Vector2(-r * 0.75, -h * 0.7), c + Vector2(-r * 1.35, 0), c + Vector2(-r * 0.75, h * 0.7)])
+	ci.draw_colored_polygon(flame, SbTheme.WARNING)
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.75, -h * 0.35), c + Vector2(-r * 1.05, 0), c + Vector2(-r * 0.75, h * 0.35)]), SbTheme.PRIMARY)
 	var body := PackedVector2Array([
 		c + Vector2(-r * 0.75, -h), c + Vector2(r * 0.55, -h), c + Vector2(r, 0),
 		c + Vector2(r * 0.55, h), c + Vector2(-r * 0.75, h),

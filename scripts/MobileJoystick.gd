@@ -102,17 +102,24 @@ var _t: float = 0.0
 var _panel: StyleBoxFlat = StyleBoxFlat.new()
 
 
-func _process(delta: float) -> void:
-	if touched_once or not SbKit.animating():
-		set_process(false)
-		return
-	_t += delta
-	queue_redraw()
+## Clarity pass 27/11: two ways to move confused new players ("DRAG TO MOVE" while a box sat on screen). The
+## stick works exactly as before, but until it is first used in a session it is drawn faded and still, so the
+## first thing taught is dragging; the first touch brings it up to full strength.
+const IDLE_ALPHA: float = 0.38
+
+
+func _process(_delta: float) -> void:
+	set_process(false)		# no idle pulse any more (it invited taps on the box)
+
+
+func idle_look() -> bool:
+	return not touched_once and not is_active()
 
 
 func _draw() -> void:
 	if is_active():
 		touched_once = true
+	modulate.a = IDLE_ALPHA if idle_look() else 1.0
 	var r: Rect2 = map_rect()
 	var active: bool = is_active()
 	var panel := _panel		# one box, reused: this redraws every frame the ship moves
@@ -125,10 +132,6 @@ func _draw() -> void:
 	# Thumb knob: where the thumb is, or resting in the middle with arrows.
 	var knob: Vector2 = r.position + r.size * (_thumb_u if (active and _thumb_u.x >= 0.0) else Vector2(0.5, 0.5))
 	var kr: float = minf(r.size.x, r.size.y) * 0.2
-	var pulse: float = 0.0
-	if not touched_once and SbKit.animating():
-		pulse = 0.5 + 0.5 * sin(_t * TAU * 0.9)
-		draw_arc(knob, kr * (1.3 + 0.5 * pulse), 0.0, TAU, 40, Color(col_base, 0.55 * (1.0 - pulse)), 4.0, true)
 	if active and _thumb_u.x >= 0.0:
 		draw_line(ship_p, knob, Color(col_base, 0.45), 3.0, true)
 	draw_circle(knob, kr + 3.0, SbTheme.OUTLINE)

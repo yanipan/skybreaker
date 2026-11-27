@@ -426,5 +426,10 @@
  "MUSIC": "音樂",
  "SOUND": "音效",
  "WARNING": "警告",
- "BOSS DEFEATED!": "擊敗頭目！"
+ "BOSS DEFEATED!": "擊敗頭目！",
+ "LIVES": "生命",
+ "SHIELD": "護盾",
+ "HEALTH": "血量",
+ "LV %d": "LV %d",
+ "BEAT %s NEXT!": "下一個目標：超過 %s！"
 }

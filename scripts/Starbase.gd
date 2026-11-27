@@ -116,6 +116,11 @@ func _place_beacon() -> void:
 	panel.position.x = want - gx - half
 	var bob: float = sin(_time * 3.0) * 6.0 * SbKit.motion_scale()
 	_label.position.y = _beacon_base_y + bob
+	# Clarity pass 27/11: while the station comes in from the top, the sign waits under the HUD (coins,
+	# hearts, score) instead of sliding over it.
+	var min_y: float = ScorePopup.hud_bottom + SbTheme.SPACE_S - global_position.y
+	if _label.position.y < min_y:
+		_label.position.y = min_y
 
 
 ## The little arrow from the beacon down to the station.

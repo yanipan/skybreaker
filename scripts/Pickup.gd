@@ -51,6 +51,8 @@ var _accent: Color = Color.WHITE
 ## a front and a back), with twinkles around them. Each one gets its own spin
 ## speed and starting angle so a scatter of coins does not turn in step.
 const SIZE_SCALE: float = 1.375
+## The touch button script (no class_name): its torpedo picture is shared with the pickup and its tag.
+const _BTN := preload("res://scripts/MobileControlsButton.gd")
 ## Coin denominations (22/11): silver below GOLD_VALUE, gold, gem from GEM_VALUE.
 const GOLD_VALUE: int = 15
 const GEM_VALUE: int = 60
@@ -223,19 +225,21 @@ func _resolve_visuals() -> void:
 			_color = Color(0.30, 0.90, 1.0)
 			_accent = Color(0.80, 0.98, 1.0)
 		Type.POWER_BEAM:
-			# Magenta/pink — visually distinct from phaser cyan and missile orange
+			# Clarity pass 27/11: the beam wedge's green on the fire wheel (was magenta, which matched nothing
+			# on the HUD; kid panel). The beam picture on its face sets it apart from the green repair cross.
 			_radius = 19.0
-			_color = Color(1.0, 0.35, 0.85)
-			_accent = Color(1.0, 0.85, 0.98)
+			_color = MobileFireWheel.COLORS[1]
+			_accent = Color(0.92, 1.0, 0.88)
 		Type.POWER_MISSILE:
 			# Orange/red — matches the missile flame palette
 			_radius = 19.0
 			_color = Color(1.0, 0.55, 0.15)
 			_accent = Color(1.0, 0.90, 0.65)
 		Type.TORPEDO:
+			# Clarity pass 27/11: the torpedo button's red (was the missile power-up's orange).
 			_radius = 19.0
-			_color = Color(1.0, 0.50, 0.10)
-			_accent = Color(1.0, 0.85, 0.50)
+			_color = MobileFireWheel.TORPEDO_COLOR
+			_accent = Color(1.0, 0.85, 0.80)
 		Type.MONEY:
 			# Larger coins for bigger payouts so the player can spot a Tank drop at a glance.
 			# 22/11 denominations: silver < 15, gold 15-59, gem 60+ (see coin_metal).
@@ -352,7 +356,6 @@ func _draw_orb() -> void:
 	# Specular highlight, rides the face
 	draw_circle(Vector2(-r * 0.35, -r * 0.40), r * 0.20, Color(1, 1, 1, 0.75 * absf(c)))
 	draw_circle(Vector2(-r * 0.35, -r * 0.40), r * 0.10, Color(1, 1, 1, 0.95 * absf(c)))
-	_draw_icon()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# Nearly edge-on: show the disc's thickness as a solid bar, the strongest 3D cue there is
 	if absf(c) < 0.38:
@@ -363,6 +366,11 @@ func _draw_orb() -> void:
 	if absf(side) > 0.55:
 		var ex: float = signf(side) * r * absf(sx)
 		draw_line(Vector2(ex, -r * 0.8), Vector2(ex, r * 0.8), Color(1, 1, 1, 0.55 * absf(side)), 2.0)
+
+	# Clarity pass 27/11: the picture never turns edge-on. Only the disc spins; what the pickup IS sits on a
+	# dark badge that always faces the camera (kid panels: three of five read only by colour, two kids dodged
+	# them as enemies). Weapon power shows the same gun picture as the fire wheel plus a green "up" arrow.
+	_draw_face_badge(r)
 
 	# Rotating accent ring — orbits the orb so the eye is drawn to it
 	var spin: float = _time * 3.5
@@ -382,6 +390,49 @@ func _draw_orb() -> void:
 		var spin2: float = -_time * 5.5
 		draw_arc(Vector2.ZERO, r * 1.85, spin2, spin2 + PI * 0.6, 22, Color(1, 1, 1, 0.7), 2.0, true)
 		draw_arc(Vector2.ZERO, r * 1.85, spin2 + PI, spin2 + PI * 1.6, 22, Color(1, 1, 1, 0.7), 2.0, true)
+
+
+# --- Face-on badge (clarity pass 27/11) ---
+
+## Fire-wheel slot of the gun a power pickup feeds (-1 = not a weapon power).
+func weapon_slot() -> int:
+	match type:
+		Type.POWER_PHASER: return 0
+		Type.POWER_BEAM: return 1
+		Type.POWER_MISSILE: return 2
+		Type.POWER:
+			var p := get_tree().get_first_node_in_group(&"player") if is_inside_tree() else null
+			return int(p.get("weapon_type")) if p != null and "weapon_type" in p else 0
+	return -1
+
+
+func _draw_face_badge(r: float) -> void:
+	var br: float = r * 0.95
+	draw_circle(Vector2.ZERO, br + 3.0, Color(1, 1, 1, 0.95))			# friendly white rim
+	draw_circle(Vector2.ZERO, br, Color(SbTheme.OUTLINE, 0.92))
+	var slot := weapon_slot()
+	if slot >= 0:
+		MobileFireWheel.draw_weapon_icon(self, slot, Vector2(-br * 0.1, br * 0.08), br * 0.62, MobileFireWheel.COLORS[slot])
+		_draw_up_arrow(Vector2(br * 0.72, -br * 0.72), br * 0.4)
+		return
+	match type:
+		Type.TORPEDO:
+			_BTN.draw_torpedo(self, Vector2(br * 0.15, 0), br * 0.58, MobileFireWheel.TORPEDO_COLOR)
+		Type.HEALTH_SMALL, Type.HEALTH_MEDIUM, Type.HEALTH_FULL:
+			SbKit.draw_glyph(self, "plus", Vector2.ZERO, br * 0.66, SbTheme.GOOD)
+		Type.LIFE:
+			SbKit.draw_glyph(self, "heart", Vector2.ZERO, br * 0.66, SbTheme.DANGER)
+		_:
+			_draw_icon()
+
+
+## A small green "level up" arrow on a dark disc.
+func _draw_up_arrow(c: Vector2, s: float) -> void:
+	draw_circle(c, s + 2.0, SbTheme.OUTLINE)
+	draw_circle(c, s - 1.0, SbTheme.GOOD)
+	var tri := PackedVector2Array([c + Vector2(0, -s * 0.62), c + Vector2(s * 0.55, s * 0.05), c + Vector2(-s * 0.55, s * 0.05)])
+	draw_colored_polygon(tri, SbTheme.OUTLINE)
+	draw_rect(Rect2(c + Vector2(-s * 0.2, 0), Vector2(s * 0.4, s * 0.55)), SbTheme.OUTLINE)
 
 
 # --- Per-type icon overlay ---
@@ -608,6 +659,180 @@ func _draw_coin() -> void:
 	var edge_x: float = sign(sin(spin_phase)) * rx
 	if abs(sin(spin_phase)) > 0.25:
 		draw_line(Vector2(edge_x, -ry * 0.85), Vector2(edge_x, ry * 0.85), _mc(Color(1, 1, 0.85, 0.85)), 2.0)
+
+
+# --- Collect tag (clarity pass 27/11) ---
+# When the ship takes a pickup, one short word with the pickup's picture pops above the ship on the HUD layer
+# (no shake), so a child learns WHAT it was: "REPAIR", "+1 TORPEDO", the gun's picture and "LV 4", "1UP!".
+# It replaces the small floating word the ship's pickup feedback prints for the same pickup (that one is
+# hidden, never two words). Coins keep their own "+12" with the coin. Display only: reads the ship after
+# the pickup was applied, never changes it, and uses no random numbers.
+
+## Name of the tag node and of its word (tests read them).
+const TAG_NAME := "PickupTag"
+const TAG_WORD := "PickupWord"
+const TAG_SECS: float = 1.15
+const TAG_ABOVE_SHIP: float = 150.0
+static var _last_tag: WeakRef = null
+
+
+## The word for a pickup, already translated. `level` = the gun's level after a weapon power.
+static func collect_word(t: int, level: int = 1) -> String:
+	match t:
+		Type.HEALTH_SMALL, Type.HEALTH_MEDIUM:
+			return TranslationServer.translate("REPAIR")
+		Type.HEALTH_FULL:
+			return TranslationServer.translate("FULL REPAIR!")
+		Type.POWER, Type.POWER_PHASER, Type.POWER_BEAM, Type.POWER_MISSILE, Type.WEAPON_CHANGE:
+			return TranslationServer.translate("LV %d") % level
+		Type.TORPEDO:
+			return TranslationServer.translate("+1 TORPEDO")
+		Type.LIFE:
+			return TranslationServer.translate("1UP!")
+		Type.SIDEKICK:
+			return TranslationServer.translate("WINGMAN!")
+	return ""
+
+
+## The small floating words the ship's own feedback prints for this pickup type (hidden under the tag).
+static func feedback_words(t: int) -> Array[String]:
+	match t:
+		Type.POWER, Type.POWER_PHASER, Type.POWER_BEAM, Type.POWER_MISSILE:
+			return [TranslationServer.translate("POWER UP!")]
+		Type.HEALTH_SMALL, Type.HEALTH_MEDIUM:
+			return [TranslationServer.translate("REPAIR")]
+		Type.HEALTH_FULL:
+			return [TranslationServer.translate("FULL REPAIR!")]
+		Type.TORPEDO:
+			return [TranslationServer.translate("+1 TORPEDO")]
+		Type.LIFE:
+			return [TranslationServer.translate("1UP!")]
+		Type.SIDEKICK:
+			return [TranslationServer.translate("WINGMAN!")]
+	return []
+
+
+func _exit_tree() -> void:
+	if type == Type.MONEY or not visible or not is_queued_for_deletion():
+		return
+	var p := get_tree().get_first_node_in_group(&"player") as Node2D if get_tree() != null else null
+	if p == null or not is_instance_valid(p) or p.global_position.distance_to(global_position) > COLLECT_NEAR:
+		return		# fell off the screen, or freed with the field: not taken
+	show_collect_tag(p, type)
+
+
+## How close to the ship a pickup must be when it goes for it to count as taken.
+const COLLECT_NEAR: float = 220.0
+
+
+## Pops the tag for pickup type `t` taken by ship `p`. Static so tests and tools can call it.
+static func show_collect_tag(p: Node2D, t: int) -> Control:
+	if p == null or not is_instance_valid(p) or not p.is_inside_tree():
+		return null
+	var slot: int = -1
+	match t:
+		Type.POWER_PHASER: slot = 0
+		Type.POWER_BEAM: slot = 1
+		Type.POWER_MISSILE: slot = 2
+		Type.POWER, Type.WEAPON_CHANGE: slot = int(p.get("weapon_type")) if "weapon_type" in p else 0
+	var level: int = 1
+	if slot >= 0 and "weapon_levels" in p:
+		level = int((p.weapon_levels as Dictionary).get(slot, 1))
+	var word: String = collect_word(t, level)
+	if word == "":
+		return null
+	# the small word from the ship's feedback, if it is there, gives way to the tag
+	var hide: Array[String] = feedback_words(t)
+	if p.get_parent() != null:
+		for c in p.get_parent().get_children():
+			if c is ScorePopup and hide.has((c as ScorePopup).text) and (c as Node2D).global_position.distance_to(p.global_position) < 200.0:
+				(c as Node2D).visible = false
+	var host: Control = p.get_tree().get_first_node_in_group(&"sb_hud_callouts") as Control
+	if host == null:
+		return null
+	if _last_tag != null:
+		var old: Variant = _last_tag.get_ref()
+		if old != null and is_instance_valid(old):
+			(old as Node).queue_free()
+	var tag := PanelContainer.new()
+	tag.name = TAG_NAME
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var st := SbKit.panel_style("panel")
+	st.border_color = tag_color(t, slot)
+	st.set_content_margin_all(SbTheme.SPACE_XS)
+	st.content_margin_left = SbTheme.SPACE_S
+	st.content_margin_right = SbTheme.SPACE_M
+	tag.add_theme_stylebox_override(&"panel", st)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override(&"separation", SbTheme.SPACE_XS)
+	tag.add_child(row)
+	var pic := TagPicture.new()
+	pic.kind = t
+	pic.slot = slot
+	pic.custom_minimum_size = Vector2(52, 52)
+	row.add_child(pic)
+	var l := SbKit.label(word, SbTheme.BODY, SbTheme.TEXT, "center", "line")
+	l.name = TAG_WORD
+	l.add_theme_font_override(&"font", SbTheme.strong_font())
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(l)
+	host.add_child(tag)
+	tag.size = tag.get_combined_minimum_size()
+	var view: Vector2 = host.get_viewport_rect().size
+	var at: Vector2 = p.get_global_transform_with_canvas().origin + Vector2(0, -TAG_ABOVE_SHIP)
+	var pos := at - tag.size * 0.5
+	pos.x = clampf(pos.x, SbTheme.SPACE_M, maxf(SbTheme.SPACE_M, view.x - SbTheme.SPACE_M - tag.size.x))
+	pos.y = clampf(pos.y, ScorePopup.hud_bottom + SbTheme.SPACE_S, maxf(ScorePopup.hud_bottom + SbTheme.SPACE_S, view.y - tag.size.y - SbTheme.SPACE_M))
+	tag.position = pos
+	_last_tag = weakref(tag)
+	SbKit.pop_in(tag, 0.0, 0.7, SbTheme.POP_SEC)
+	var tw := SbKit.tween(tag)
+	if tw != null:
+		tw.tween_interval(TAG_SECS * 0.6)
+		tw.tween_property(tag, "position:y", pos.y - 40.0, TAG_SECS * 0.4)
+		tw.parallel().tween_property(tag, "modulate:a", 0.0, TAG_SECS * 0.4)
+		tw.tween_callback(tag.queue_free)
+	else:
+		tag.get_tree().create_timer(TAG_SECS, false).timeout.connect(tag.queue_free)
+	return tag
+
+
+static func tag_color(t: int, slot: int) -> Color:
+	if slot >= 0:
+		return MobileFireWheel.COLORS[slot]
+	match t:
+		Type.TORPEDO: return MobileFireWheel.TORPEDO_COLOR
+		Type.LIFE: return SbTheme.DANGER
+		Type.SIDEKICK: return SbTheme.SECONDARY
+	return SbTheme.GOOD
+
+
+## The tag's picture: the same face-on picture the pickup carries.
+class TagPicture extends Control:
+	var kind: int = 0
+	var slot: int = -1
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var r := minf(size.x, size.y) * 0.45
+		if slot >= 0:
+			MobileFireWheel.draw_weapon_icon(self, slot, c, r * 0.8, MobileFireWheel.COLORS[slot])
+			return
+		match kind:
+			Type.TORPEDO:
+				_BTN.draw_torpedo(self, c + Vector2(r * 0.2, 0), r * 0.8, MobileFireWheel.TORPEDO_COLOR)
+			Type.LIFE:
+				SbKit.draw_glyph(self, "heart", c, r * 0.9, SbTheme.DANGER)
+			Type.SIDEKICK:
+				SbKit.draw_glyph(self, "star", c, r * 0.9, SbTheme.SECONDARY)
+			_:
+				SbKit.draw_glyph(self, "plus", c, r * 0.85, SbTheme.GOOD)
 
 
 func _build_collision() -> void:

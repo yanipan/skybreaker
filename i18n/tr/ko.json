@@ -426,5 +426,10 @@
  "MUSIC": "음악",
  "SOUND": "효과음",
  "WARNING": "경고",
- "BOSS DEFEATED!": "보스 격파!"
+ "BOSS DEFEATED!": "보스 격파!",
+ "LIVES": "목숨",
+ "SHIELD": "실드",
+ "HEALTH": "체력",
+ "LV %d": "LV %d",
+ "BEAT %s NEXT!": "다음은 %s 이기기!"
 }

@@ -426,5 +426,10 @@
  "MUSIC": "МУЗЫКА",
  "SOUND": "ЗВУК",
  "WARNING": "ВНИМАНИЕ",
- "BOSS DEFEATED!": "БОСС ПОВЕРЖЕН!"
+ "BOSS DEFEATED!": "БОСС ПОВЕРЖЕН!",
+ "LIVES": "ЖИЗНИ",
+ "SHIELD": "ЩИТ",
+ "HEALTH": "ЗДОРОВЬЕ",
+ "LV %d": "УР. %d",
+ "BEAT %s NEXT!": "ОБГОНИ: %s!"
 }

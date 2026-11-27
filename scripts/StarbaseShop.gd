@@ -537,12 +537,22 @@ func _add_item(item_name: String, item_desc: String, kind: StringName, icon: Tex
 	desc_label.name = "Line"
 	box.add_child(desc_label)
 
+	# Clarity pass 27/11: the level row sits in its own slot, and the purchase's gain chip ("170 > 230 +60")
+	# shows IN that slot in place of the level for its two seconds, so it covers no words (it sat on the
+	# description before, kid panel B frame 73). The slot is as tall as the chip.
+	var level_slot := Control.new()
+	level_slot.name = "LevelSlot"
+	level_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	level_slot.custom_minimum_size.y = GAIN_SLOT_H
+	box.add_child(level_slot)
 	var level_row := HBoxContainer.new()
 	level_row.name = "LevelRow"
 	level_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	level_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	level_row.custom_minimum_size.y = 40.0
-	box.add_child(level_row)
+	level_slot.add_child(level_row)
+	level_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	level_slot.child_entered_tree.connect(_on_gain_slot_child.bind(level_row, true))
+	level_slot.child_exiting_tree.connect(_on_gain_slot_child.bind(level_row, false))
 	var pips := _Pips.new()
 	pips.name = "Pips"
 	pips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -643,6 +653,7 @@ func _add_item(item_name: String, item_desc: String, kind: StringName, icon: Tex
 		"name_label": name_label,
 		"base_name": tr(item_name),
 		"desc_label": desc_label,
+		"level_slot": level_slot,
 		"pips": pips,
 		"level_label": level_label,
 		"button": button,
@@ -660,6 +671,17 @@ func _add_item(item_name: String, item_desc: String, kind: StringName, icon: Tex
 		"cer": null,		## the running SbCeremony
 		"cer_hold": -1,		## while a ceremony charges: the pips draw this many until its pop
 	})
+
+
+## Height of the level slot: the gain chip (HEADING number on an inset) fits inside it.
+const GAIN_SLOT_H: float = 64.0
+
+
+## The gain chip came into (or leaves) a card's level slot: the level row steps aside while it shows.
+func _on_gain_slot_child(child: Node, level_row: Control, entering: bool) -> void:
+	if child == level_row or not is_instance_valid(level_row):
+		return
+	level_row.modulate.a = 0.0 if entering else 1.0
 
 
 ## A small rounded "GOOD PICK" tag in the picture's corner (inside the list, so it scrolls and clips with it).
@@ -962,6 +984,10 @@ func _set_look(row: Dictionary, look: String, price: int) -> void:
 	var price_label: Label = row["price_label"]
 	word_label.visible = look == "need"
 	buy_word.visible = look != "need"
+	# Clarity pass 27/11: one number on a card the player cannot afford yet: "NEED 360 MORE" alone. The price
+	# under it ("395") made two numbers on one button (kid panel B, frames 76 / 127); it comes back with BUY.
+	# The price line keeps its place (fully transparent), so the button keeps the same shape in every state.
+	(buy_word.get_parent() as Control).modulate.a = 0.0 if look == "need" else 1.0
 	if look == "need":
 		SbKit.set_text(word_label, tr("NEED %s MORE") % SbKit.fmt_int(price - GameState.money))
 		_color(price_label, SbTheme.MONEY, true)
@@ -1245,8 +1271,8 @@ func _feel_purchase(kind: StringName) -> void:
 	_hop_big = big
 	_line_next = _cer_line(big)
 	var target: Control = row["icon_btn"] if row["icon_btn"] != null else pic
-	# the gain chip sits over the card's one-line description, so the picture stays in view while it pops
-	var opts: Dictionary = {"big": big, "color": _aura_for(kind)[1], "spot": row["card"], "chip_at": row["desc_label"],
+	# the gain chip shows in the card's level slot (clarity pass 27/11), so it covers neither picture nor words
+	var opts: Dictionary = {"big": big, "color": _aura_for(kind)[1], "spot": row["card"], "chip_at": row["level_slot"],
 		"on_pop": _cer_pop.bind(kind)}
 	if gain != null:
 		opts["gain"] = gain

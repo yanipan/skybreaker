@@ -426,5 +426,10 @@
  "MUSIC": "מוזיקה",
  "SOUND": "צלילים",
  "WARNING": "אזהרה",
- "BOSS DEFEATED!": "הבוס הובס!"
+ "BOSS DEFEATED!": "הבוס הובס!",
+ "LIVES": "חיים",
+ "SHIELD": "מגן",
+ "HEALTH": "בריאות",
+ "LV %d": "רמה %d",
+ "BEAT %s NEXT!": "הבא בתור: לנצח את %s!"
 }
