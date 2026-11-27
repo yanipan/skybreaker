@@ -49,7 +49,13 @@ func _run() -> void:
 	SbKit.motion_override = 0.0
 	var saved_last_run: Dictionary = GameState.last_run.duplicate(true)
 	await _frames(2)
-	for t in ["t_board", "t_report", "t_code", "t_name", "t_last_run", "t_coop", "t_cutscene", "t_arrive", "t_no_clipping"]:
+	var only: PackedStringArray = []
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			only = a.trim_prefix("--only=").split(",")
+	for t in ["t_board", "t_report", "t_code", "t_name", "t_last_run", "t_coop", "t_cutscene", "t_arrive", "t_no_clipping", "t_keyboard"]:
+		if not only.is_empty() and not only.has(t):
+			continue
 		SbKit.motion_override = 0.0
 		var ok: Variant = await call(t)
 		if ok != true:
@@ -707,3 +713,82 @@ func _scan_screen(root: Variant, vp: Viewport, st: String, bad: Array[String], s
 			bad.append("%s %s '%s': %s" % [st, c.name, str(c.get("text")).left(20), why])
 		if c is Button and (c.size.x < SbTheme.MIN_TOUCH.x - 0.5 or c.size.y < SbTheme.MIN_TOUCH.y - 0.5):
 			bad.append("%s %s too small %s" % [st, c.name, c.size])
+
+
+## Sim pass r1, finding 2: the iOS keyboard covered the buttons of the text screens. With a faked keyboard
+## (42% of the window, in window pixels, converted by the screen itself) the field and every button of the
+## challenge code, pilot name (both variants) and co-op join screens sit above it at the three canvases; a
+## tap outside the field and the return key put the keyboard away (the field lets go of focus).
+func t_keyboard() -> bool:
+	var OnlineUIScript: GDScript = load("res://scripts/OnlineUI.gd")
+	var win: Vector2i = DisplayServer.window_get_size()
+	for size_name in CANVASES.keys():
+		SbKit.fake_insets = INSETS[size_name]
+		var canvas: Vector2i = CANVASES[size_name]
+		var vp := SubViewport.new()
+		vp.size = canvas
+		vp.gui_disable_input = true
+		add_child(vp)
+		var host := FakeHost.new()
+		vp.add_child(host)
+		var ui: Node = load("res://scripts/net/CoopLobbyUI.gd").new()
+		ui.set("host", host)
+		vp.add_child(ui)
+		var fake := FakeApi.new()
+		fake.hang = true
+		ui.remove_child(ui.get("api"))
+		(ui.get("api") as Node).queue_free()
+		ui.set("api", fake)
+		ui.add_child(fake)
+		OnlineUIScript.set("fake_keyboard_px", int(0.42 * float(win.y if win.y > 0 else canvas.y)))
+		var bad: Array[String] = []
+		var kh: float = 0.0
+		var screens: Array = [
+			["code", func() -> void: ui.call("open_code_entry"), ["CodeEdit", "FindButton", "BackButton"]],
+			["name", func() -> void: ui.call("open_name_prompt", Callable(), false), ["NameEdit", "SaveButton", "CancelButton"]],
+			["name_first", func() -> void: ui.call("open_name_prompt", Callable(), true), ["NameEdit", "SaveButton", "LaterButton"]],
+			["join", func() -> void: ui.call("_join_screen"), ["CodeEdit", "JoinButton", "BackButton"]],
+		]
+		for sc in screens:
+			(sc[1] as Callable).call()
+			await _frames(6)
+			kh = float(ui.call("keyboard_canvas_height"))
+			var top_of_kb: float = float(canvas.y) - kh
+			for n in sc[2]:
+				var c := _find(ui.get("_root"), str(n))
+				if c == null or not c.is_visible_in_tree():
+					bad.append("%s: no %s" % [sc[0], n])
+					continue
+				var r := c.get_global_rect()
+				if r.end.y > top_of_kb + 0.5 or r.position.y < 0.0:
+					bad.append("%s %s %s not above the keyboard (top %.0f)" % [sc[0], n, r, top_of_kb])
+		_check(kh > float(canvas.y) * 0.3 and bad.is_empty(), "keyboard up (%.0f canvas px): field and buttons above it, %s" % [kh, size_name], "; ".join(PackedStringArray(bad.slice(0, 3))))
+		OnlineUIScript.set("fake_keyboard_px", 0)
+		ui.call("open_code_entry")
+		await _frames(6)
+		var find := _find(ui.get("_root"), "FindButton")
+		var panel: Control = (ui.get("_root") as Object).get("panel_box")
+		var mid: float = panel.get_global_rect().get_center().y if panel != null else 0.0
+		_check(find != null and absf(mid - (float(canvas.y) + float(INSETS[size_name].top) - float(INSETS[size_name].bottom)) * 0.5) < 2.0,
+			"keyboard down: the panel is centred again, %s" % size_name, "centre %.0f" % mid)
+		OnlineUIScript.set("fake_keyboard_px", -1)
+		ui.call("close_lobby")
+		await _clear_popups()
+		vp.queue_free()
+		await _frames(2)
+	SbKit.fake_insets = null
+	# Real taps in the main window: outside the field and the return key let go of the field.
+	var ui2 := _new_ui("res://scripts/OnlineUI.gd")
+	ui2.call("open_code_entry")
+	await _frames(4)
+	var edit := _find(ui2.get("_root"), "CodeEdit") as LineEdit
+	_check(edit != null and edit.has_focus(), "the code field has the keyboard when the screen opens")
+	await _tap_at(Vector2(12.0, 12.0))
+	_check(edit != null and not edit.has_focus(), "a tap outside the field puts the keyboard away")
+	await _tap(edit)
+	_check(edit.has_focus(), "a tap on the field brings it back")
+	await _key(KEY_ENTER)
+	await _frames(2)
+	_check(not edit.has_focus(), "the return key puts the keyboard away")
+	await _free_ui(ui2)
+	return true

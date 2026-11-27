@@ -1,0 +1,10 @@
+VIBRATION: ON	Settings toggle. ja: current text keeps Latin ON/OFF; write ON/OFF in the language (ja: オン / オフ)
+VIBRATION: OFF	Settings toggle, see VIBRATION: ON
+JOYSTICK: ON	Settings toggle, see VIBRATION: ON
+JOYSTICK: OFF  (DRAG ONLY)	Settings toggle, see VIBRATION: ON
+REDUCE MOTION: ON	Settings toggle, see VIBRATION: ON
+REDUCE MOTION: OFF	Settings toggle, see VIBRATION: ON
+TIPS: ON	Settings toggle, see VIBRATION: ON
+TIPS: OFF	Settings toggle, see VIBRATION: ON
+PLAY STATS: ON	Settings toggle, see VIBRATION: ON
+PLAY STATS: OFF	Settings toggle, see VIBRATION: ON

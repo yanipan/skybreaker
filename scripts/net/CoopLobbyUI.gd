@@ -291,7 +291,7 @@ func _code_tiles(code: String) -> HBoxContainer:
 func _join_screen() -> void:
 	_leave_room()
 	var box := _screen(tr("JOIN WITH CODE"))
-	box.add_child(SbKit.label(tr("Type the 6-character code\nyour friend sees on their screen.").replace("\n", " "), SbTheme.BODY, SbTheme.TEXT, "center", "para"))
+	box.add_child(_kb_may_hide(SbKit.label(tr("Type the 6-character code\nyour friend sees on their screen.").replace("\n", " "), SbTheme.BODY, SbTheme.TEXT, "center", "para")))
 	var edit := _line_edit(tr("ROOM CODE"), 7)
 	edit.name = "CodeEdit"
 	box.add_child(edit)
@@ -309,6 +309,7 @@ func _join_screen() -> void:
 	if camera_available():
 		box.add_child(_kbutton("SCAN QR CODE", "secondary", _scan_screen))
 	box.add_child(_kbutton("BACK", "quiet", open_menu))
+	_text_screen(edit)		# buttons stay above the on-screen keyboard (OnlineUI)
 	if not camera_available():
 		edit.grab_focus.call_deferred()   # on a phone the keyboard would cover SCAN
 

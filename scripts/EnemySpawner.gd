@@ -522,7 +522,7 @@ func _show_warning(text: String, _col: Color = Color.RED) -> void:
 func _alert_label(text: String, size_px: int, col: Color, y: float) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_override("font", Fonts.HEADLINE)
+	l.add_theme_font_override("font", SbTheme.strong_font())
 	l.add_theme_font_size_override("font_size", size_px)
 	l.add_theme_color_override("font_color", col)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0))

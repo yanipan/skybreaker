@@ -58,7 +58,8 @@ func _run() -> void:
 	for t in ["t_hud_layer", "t_guides_first_run", "t_guides_tips_off", "t_pause_button_once", "t_pause_back_and_x",
 			"t_pause_main_menu", "t_torpedo_once", "t_game_over_play_again", "t_game_over_menu_and_back",
 			"t_victory_continue", "t_coop_continue", "t_shake_cap", "t_popup_cap", "t_quit_button",
-			"t_fire_pref_once", "t_hud_cached", "t_warp_rumble", "t_game_over_new_best", "t_low_hull_redraws", "t_no_clipping"]:
+			"t_fire_pref_once", "t_hud_cached", "t_warp_rumble", "t_game_over_new_best", "t_low_hull_redraws", "t_no_clipping",
+			"t_score_clear_of_pause", "t_game_over_best_matches"]:
 		if not _only.is_empty() and not _only.has(t):
 			continue
 		var ok: Variant = await call(t)
@@ -812,3 +813,125 @@ func _scan(vp: SubViewport, m: Node, bad: Array[String], seen: Array, where: Str
 			for cr in controls:
 				if cr.intersects(r):
 					bad.append("hud %s overlaps a touch control" % c.name)
+
+
+## Sim pass r1, finding 1: in a sector that opens with a cutscene (the first after NEW GAME) the pause button
+## covered SCORE. At 750x1334, 1290x2796 and 2048x2732 (canvases with insets): the score column never meets
+## the pause button's rect before, during and right after the intro, after a language change to German with
+## a 7-digit score (still fits on one line), and after the safe area changes.
+func t_score_clear_of_pause() -> bool:
+	get_tree().change_scene_to_file(START)
+	await _frames(4)
+	get_tree().unload_current_scene()
+	await _frames(4)
+	SbPrefs.set_tips_on(false)
+	for size_name in CANVASES.keys():
+		var vp := SubViewport.new()
+		vp.size = CANVASES[size_name]
+		vp.gui_disable_input = true
+		add_child(vp)
+		SbKit.fake_insets = INSETS[size_name]
+		Lang.apply("en")
+		GameState.begin_run(777)
+		GameState.current_level = 1
+		GameState.lives = 3
+		GameState.intro_seen = false
+		GameState.has_active_run = true
+		GameState.pending_warp_entry = false
+		GameState.pending_story_key = &""
+		GameState.resume_pending = false
+		var m: Node = load(MAIN).instantiate()
+		vp.add_child(m)
+		await _frames(2)
+		for c in m.get_children():
+			if c is MobileControls and not c.visible:
+				c.force_visible = true
+				c._ready()
+				if m._cutscene_active:
+					c._on_cutscene_started()		# on a phone the layer was up before the intro began
+		await _frames(4)
+		var bad: Array[String] = []
+		var mc: MobileControls = m._mobile_controls
+		var clear := func(where: String) -> void:
+			var pr: Rect2 = mc._pause_btn.get_global_rect()
+			for l in [m._score_label, m._high_score_label]:
+				var r: Rect2 = (l as Control).get_global_rect()
+				if r.intersects(pr):
+					bad.append("%s: %s %s meets pause %s" % [where, (l as Control).name, r, pr])
+			var why := SbKit.overflow_reason(m._score_label)
+			if why != "":
+				bad.append("%s: score %s" % [where, why])
+		_check(m._cutscene_active and not mc._pause_btn.visible, "%s: NEW GAME sector 1 opens with the intro, pause hidden" % size_name)
+		clear.call("during the intro")
+		var cs: Node = null
+		for c in m.get_children():
+			if c is Cutscene:
+				cs = c
+		if cs != null:
+			cs._finish()
+		await _wait(0.75)
+		await _frames(3)
+		_check(not m._cutscene_active and mc._pause_btn.visible, "%s: intro over, pause button back" % size_name)
+		clear.call("right after the intro")
+		if m._spawner != null:
+			m._spawner.set_process(false)
+		GameState.add_score(1234567)
+		m._score_shown = float(GameState.run_score)
+		m._write_score()
+		await _frames(3)
+		clear.call("7-digit score")
+		Lang.apply("de")
+		await _frames(4)
+		clear.call("German, 7-digit score")
+		SbKit.fake_insets = {"top": 150.0, "bottom": 40.0, "left": 30.0, "right": 30.0}
+		SbKit.refresh_safe(get_tree())
+		m._layout_hud()
+		await _frames(3)
+		clear.call("safe area changed")
+		_check(bad.is_empty(), "score clear of the pause button: %s, intro + language + safe area" % size_name, "; ".join(PackedStringArray(bad.slice(0, 3))))
+		get_tree().paused = false
+		m.queue_free()
+		await _frames(3)
+		vp.queue_free()
+		await _frames(1)
+	SbKit.fake_insets = null
+	Lang.apply("en")
+	SbPrefs.set_tips_on(true)
+	return true
+
+
+## Sim pass r1, finding 5 (BEST 396 above SCORE 394): on a record run, survival points added during the death
+## dwell included, the card shows NEW BEST and no BEST line with another number; under the record it shows
+## SCORE plus BEST of the saved record.
+func t_game_over_best_matches() -> bool:
+	SbPrefs.set_tips_on(false)
+	for case in [{"old": 300, "rec": true}, {"old": 395, "rec": true}, {"old": 999, "rec": false}]:
+		var m := await _start(2, 1, 50)
+		GameState.high_score = int(case["old"])
+		GameState.lives = 1
+		GameState.run_score = 394
+		m._on_player_died()
+		GameState.run_score += 2		# survival ticks during the dwell (the simulator's 394 -> 396)
+		m._death_time_left = 0.05
+		await _until(func() -> bool: return m._game_over_layer != null, 5.0)
+		await _wait(2.5)		# count-up finished
+		var texts: Array[String] = []
+		for l in m._game_over_layer.find_children("*", "Label", true, false):
+			if (l as Label).is_visible_in_tree():
+				texts.append((l as Label).text)
+		var sc := m._game_over_layer.find_child("GameOverScore", true, false) as Label
+		var shown: String = sc.text if sc != null else ""
+		var best_lines: Array[String] = []
+		for t in texts:
+			if t.begins_with("BEST ") and not t.begins_with("BEST COMBO"):
+				best_lines.append(t)
+		if bool(case["rec"]):
+			_check(shown.begins_with("NEW BEST") and best_lines.is_empty() and GameState.high_score >= 394,
+				"record run over %d: NEW BEST, no second BEST number" % int(case["old"]), "%s | %s" % [shown, ", ".join(best_lines)])
+		else:
+			_check(shown.begins_with("SCORE") and best_lines.size() == 1 and best_lines[0] == "BEST 999",
+				"run under the record: SCORE and BEST of the saved record", "%s | %s" % [shown, ", ".join(best_lines)])
+		m._on_game_over_menu()
+		await _until(_scene_is_start, 3.0)
+	SbPrefs.set_tips_on(true)
+	return true

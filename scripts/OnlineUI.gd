@@ -64,6 +64,7 @@ func _on_view_resized() -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	_vw = vp.x
 	_vh = vp.y
+	_kb_applied = -1.0		# SbSafe re-applies its margins on a resize: fit the keyboard again
 	_fit_flex.call_deferred()
 
 
@@ -496,9 +497,112 @@ func _board_row(row: Dictionary) -> Control:
 
 
 func _process(_delta: float) -> void:
+	_follow_keyboard()
 	if _scroll == null or not is_instance_valid(_scroll):
 		return
 	_update_pin()
+
+
+# --- On-screen keyboard (sim pass r1, finding 2) ---
+# On iOS the keyboard covered the field's buttons. While a text screen is open
+# the popup's safe frame gets a bottom margin as tall as the keyboard, so the
+# panel (field, message and buttons) is centred in the room above it. A tap
+# outside the field or the return key puts the keyboard away.
+
+## Tests: a keyboard height in window pixels to use instead of the real one (-1 = real).
+static var fake_keyboard_px: int = -1
+## The field of the open text screen (null on screens without one).
+var _kb_edit: LineEdit = null
+## Keyboard height (canvas units) the frame was last fitted to.
+var _kb_applied: float = -1.0
+## Lines of the open text screen that may step aside while the keyboard is up when the panel would not
+## fit above it (the screen's explanation; never the field, the message, the safety line or a button).
+var _kb_optional: Array[Control] = []
+
+
+func _kb_may_hide(c: Control) -> Control:
+	_kb_optional.append(c)
+	return c
+
+
+## The on-screen keyboard's height in canvas units (0 when it is down).
+func keyboard_canvas_height() -> float:
+	var px: int = fake_keyboard_px if fake_keyboard_px >= 0 else DisplayServer.virtual_keyboard_get_height()
+	if px <= 0:
+		return 0.0
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var win: Vector2i = DisplayServer.window_get_size()
+	# Stretch mode canvas_items + expand: the canvas is the window scaled uniformly from (0,0).
+	var sy: float = vp.y / float(win.y) if win.y > 0 else 1.0
+	return minf(float(px) * sy, vp.y * 0.7)
+
+
+func _text_screen(edit: LineEdit) -> void:
+	_kb_edit = edit
+	_kb_applied = -1.0
+	var opts: Array[Control] = []
+	for c in _kb_optional:
+		if is_instance_valid(c) and edit.get_parent() != null and edit.get_parent().is_ancestor_of(c):
+			opts.append(c)
+	_kb_optional = opts
+	edit.text_submitted.connect(func(_t: String) -> void:
+		if is_instance_valid(edit):
+			edit.release_focus()
+		DisplayServer.virtual_keyboard_hide())
+	# Taps that land on the veil or on the panel but not on the field.
+	var outside := func(ev: InputEvent) -> void:
+		var down: bool = (ev is InputEventScreenTouch and ev.pressed) or \
+			(ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT)
+		if down and is_instance_valid(edit) and edit.has_focus():
+			edit.release_focus()
+			DisplayServer.virtual_keyboard_hide()
+	if _root != null:
+		_root.gui_input.connect(outside)
+		var panel: Control = _root.get("panel_box")
+		if panel != null:
+			panel.gui_input.connect(outside)
+
+
+func _follow_keyboard() -> void:
+	if _kb_edit == null:
+		return
+	if not is_instance_valid(_kb_edit) or _root == null or not is_instance_valid(_root) or not _root.is_ancestor_of(_kb_edit):
+		_kb_edit = null
+		_kb_optional.clear()
+		return
+	var h: float = keyboard_canvas_height()
+	if is_equal_approx(h, _kb_applied):
+		return
+	_kb_applied = h
+	var frame := _root.find_child("SbSafe", false, false) as MarginContainer
+	if frame == null:
+		return
+	if frame.has_method("apply"):
+		frame.call("apply")		# the normal safe margins first
+	var panel: Control = _root.get("panel_box")
+	if h <= 0.0:
+		for c in _kb_optional:
+			if is_instance_valid(c):
+				c.visible = true
+		return
+	var normal: int = frame.get_theme_constant(&"margin_bottom")
+	var bottom: int = maxi(normal, int(ceil(h)) + int(SbTheme.SPACE_M))
+	frame.add_theme_constant_override(&"margin_bottom", bottom)
+	if panel == null:
+		return
+	# Too tall for the room above the keyboard (small phones): the explanation steps aside, first one first.
+	var avail: float = get_viewport().get_visible_rect().size.y - float(bottom) - float(frame.get_theme_constant(&"margin_top"))
+	var sep: float = float(_kb_edit.get_parent().get_theme_constant(&"separation")) if _kb_edit.get_parent() is BoxContainer else 0.0
+	var need: float = panel.get_combined_minimum_size().y
+	for c in _kb_optional:
+		if is_instance_valid(c) and not c.visible:
+			need += c.get_combined_minimum_size().y + sep
+	for c in _kb_optional:
+		if not is_instance_valid(c):
+			continue
+		c.visible = need <= avail
+		if not c.visible:
+			need -= c.get_combined_minimum_size().y + sep
 
 
 ## A still, short tap on a row (SbScroll.tapped): the row reacts, nothing opens.
@@ -574,9 +678,9 @@ func open_name_prompt(after: Callable = Callable(), first_time: bool = false) ->
 			close()
 	var box := _open(tr("WELCOME, PILOT") if first_time else tr("PILOT NAME"), back)
 	if first_time:
-		box.add_child(SbKit.label(tr("What should we call you? This is your name on the\nleaderboard. 3-16 letters, numbers or _").replace("\n", " "), SbTheme.BODY, SbTheme.TEXT, "center", "para"))
+		box.add_child(_kb_may_hide(SbKit.label(tr("What should we call you? This is your name on the\nleaderboard. 3-16 letters, numbers or _").replace("\n", " "), SbTheme.BODY, SbTheme.TEXT, "center", "para")))
 	else:
-		box.add_child(SbKit.label(tr("Your name on the leaderboard. 3-16 letters, numbers or _"), SbTheme.BODY, SbTheme.TEXT, "center", "para"))
+		box.add_child(_kb_may_hide(SbKit.label(tr("Your name on the leaderboard. 3-16 letters, numbers or _"), SbTheme.BODY, SbTheme.TEXT, "center", "para")))
 	var edit := _line_edit(Online.pilot_name if Online.has_custom_name() else tr("Your pilot name"), 16)
 	edit.name = "NameEdit"
 	box.add_child(edit)
@@ -605,6 +709,7 @@ func open_name_prompt(after: Callable = Callable(), first_time: bool = false) ->
 			_say_error(msg, reason_text(str(r.get("reason", ""))))
 	edit.text_submitted.connect(func(_t: String) -> void: save.call())
 	box.add_child(_row([_kbutton("SAVE", "primary", save), _kbutton("LATER" if first_time else "CANCEL", "quiet", back)]))
+	_text_screen(edit)
 	edit.call_deferred("grab_focus")
 
 
@@ -632,7 +737,7 @@ static func reason_text(reason: String) -> String:
 
 func open_code_entry() -> void:
 	var box := _open(tr("CHALLENGE CODE"), open_leaderboard)
-	box.add_child(SbKit.label(tr("Got a code from a friend? Same waves, beat their score."), SbTheme.BODY, SbTheme.TEXT, "center", "para"))
+	box.add_child(_kb_may_hide(SbKit.label(tr("Got a code from a friend? Same waves, beat their score."), SbTheme.BODY, SbTheme.TEXT, "center", "para")))
 	var edit := _line_edit("ABC123", 6)
 	edit.name = "CodeEdit"
 	box.add_child(edit)
@@ -672,6 +777,7 @@ func open_code_entry() -> void:
 			edit.caret_column = caret)
 	find_btn = _kbutton("FIND", "primary", find)
 	box.add_child(_row([find_btn, _kbutton("BACK", "quiet", open_leaderboard)]))
+	_text_screen(edit)
 	edit.call_deferred("grab_focus")
 
 

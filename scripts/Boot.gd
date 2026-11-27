@@ -18,7 +18,8 @@ class_name Boot
 ## Look (27/11/2026): the UI kit tokens (SbTheme colours, kit labels, Fredoka), the same emblem as the engine's
 ## boot image (assets/sprites/ui/gamelogo.png) so the hand-over is seamless, no engine logo. A "TAP TO SKIP"
 ## hint is on screen from the first frame. A tap skips the publisher splash, and a tap during the title hold
-## that follows skips the rest of the hold. Timings are unchanged (launch is never longer than before).
+## that follows skips the rest of the hold. Fixed holds cut by about 2 s on 27/11 (splash 2.4 -> 1.8 s, title hold
+## 1.5 -> 0.1 s): the publisher splash is fully readable for about 1.2 s, the rest of the time is the load.
 ## Motion obeys the reduce-motion preference (SbPrefs): things appear at once, nothing floats.
 ## Launch cost: only the background, stars and splash are built before the first frame; the emblem, the bar and
 ## the kit labels (SbKit) are built on the second frame, so nothing new is paid before the first picture.
@@ -48,15 +49,15 @@ var _switched: bool = false
 ## while still feeling snappy on phones.
 const MIN_HOLD_SECONDS: float = 0.45
 ## The title card stays at least this long after the publisher splash ends (unless the player taps).
-const TITLE_HOLD_SECONDS: float = 1.5
+const TITLE_HOLD_SECONDS: float = 0.1
 
 # --- Publisher splash ---
 const MASCOT_PATH: String = "res://assets/sprites/brand/shimmy_mascot.png"
 const BRAND_FONT_PATH: String = "res://assets/fonts/Fredoka.ttf"
 ## Total splash length, fade-out included. Max time the splash can add.
-const SPLASH_SECONDS: float = 2.4
+const SPLASH_SECONDS: float = 1.8
 ## Cross-fade from splash to the loader at the end of the splash.
-const SPLASH_FADE_SECONDS: float = 0.35
+const SPLASH_FADE_SECONDS: float = 0.3
 ## Faster cross-fade used when the player taps to skip.
 const SPLASH_SKIP_FADE_SECONDS: float = 0.2
 
@@ -250,7 +251,7 @@ func _build_splash() -> void:
 			_mascot.scale = target_scale
 		else:
 			var mt := _mascot.create_tween()
-			mt.tween_property(_mascot, "scale", target_scale, 0.70) \
+			mt.tween_property(_mascot, "scale", target_scale, 0.50) \
 				.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 	_spawn_sparkles(mascot_h)
@@ -289,11 +290,11 @@ func _build_splash() -> void:
 		var lt := lbl.create_tween()
 		lbl.position.y = word_y - drop
 		lbl.modulate.a = 0.0
-		var delay: float = 0.35 + i * 0.05
+		var delay: float = 0.08 + i * 0.025
 		lt.set_parallel(true)
-		lt.tween_property(lbl, "position:y", word_y, 0.35).set_delay(delay) \
+		lt.tween_property(lbl, "position:y", word_y, 0.28).set_delay(delay) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		lt.tween_property(lbl, "modulate:a", 1.0, 0.18).set_delay(delay)
+		lt.tween_property(lbl, "modulate:a", 1.0, 0.15).set_delay(delay)
 
 	_presents_y = word_y + font_size * 1.45 + SbTheme.SPACE_S
 
@@ -311,7 +312,7 @@ func _build_presents() -> void:
 	var pt := SbKit.tween(presents)
 	if pt != null:
 		presents.modulate.a = 0.0
-		pt.tween_property(presents, "modulate:a", 1.0, 0.40).set_delay(maxf(0.0, 1.15 - _splash_time))
+		pt.tween_property(presents, "modulate:a", 1.0, 0.25).set_delay(maxf(0.0, 0.40 - _splash_time))
 
 
 ## Fredoka at weight 700 via FontVariation; falls back to the plain file.
@@ -354,7 +355,7 @@ func _process_splash(delta: float) -> void:
 	if _mascot != null:
 		_mascot.position = _mascot_base_pos + Vector2(0, sin(_splash_time * 3.2) * _viewport_size.y * 0.008 * m)
 		_mascot.rotation = sin(_splash_time * 2.1) * deg_to_rad(3.0) * m
-	var sparkle_in: float = clamp((_splash_time - 0.3) / 0.4, 0.0, 1.0) if m > 0.0 else 1.0
+	var sparkle_in: float = clamp((_splash_time - 0.15) / 0.3, 0.0, 1.0) if m > 0.0 else 1.0
 	for sp in _sparkles:
 		var node: Polygon2D = sp["node"]
 		var tw: float = 0.5 + 0.5 * sin(_splash_time * sp["speed"] + sp["phase"]) if m > 0.0 else 1.0

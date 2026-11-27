@@ -752,7 +752,11 @@ const HEART_PX: float = 40.0
 
 
 ## Places the two HUD columns inside the safe area, clear of the pause button.
-## Runs at start, on every resize and when the touch layer appears.
+## Runs at start, on every resize, on a language change, and whenever the touch
+## layer or the pause button's place changes (_update_hud watches both).
+## 27/11 (sim pass r1, finding 1): the pause button's room is kept even while
+## the button is hidden (cutscene and its 0.6 s grace), so the score never
+## spreads under it and nothing has to re-run when it comes back.
 func _layout_hud() -> void:
 	if _hud_left == null or not is_inside_tree():
 		return
@@ -763,8 +767,10 @@ func _layout_hud() -> void:
 	_hud_left.size = _hud_left.get_combined_minimum_size()
 	var right_edge: float = vp.x - float(ins.right) - SbTheme.SPACE_M
 	var mc := _touch_layer()
-	if mc != null and mc._pause_btn != null and is_instance_valid(mc._pause_btn) and mc._pause_btn.visible:
-		right_edge = minf(right_edge, mc._pause_btn.position.x - SbTheme.SPACE_S)
+	var pause_rect := _pause_rect(mc)
+	if pause_rect.size.x > 0.0:
+		right_edge = minf(right_edge, pause_rect.position.x - SbTheme.SPACE_S)
+	_hud_pause_seen = pause_rect
 	var w: float = minf(HUD_RIGHT_W, right_edge - (_hud_left.position.x + _hud_left.size.x + SbTheme.SPACE_S))
 	_hud_right.custom_minimum_size.x = w
 	_hud_right.size = Vector2(w, _hud_right.get_combined_minimum_size().y)
@@ -783,6 +789,16 @@ func _queue_hud_layout() -> void:
 	(func() -> void:
 		_hud_layout_queued = false
 		_layout_hud()).call_deferred()
+
+
+## Where the pause button sits (visible or not) while the touch layer is shown; empty otherwise.
+## In the touch layer's own coordinates, which are the HUD's (both layers are unscaled, full screen).
+var _hud_pause_seen: Rect2 = Rect2()
+
+func _pause_rect(mc: MobileControls) -> Rect2:
+	if mc == null or not mc.visible or mc._pause_btn == null or not is_instance_valid(mc._pause_btn):
+		return Rect2()
+	return Rect2(mc._pause_btn.position, mc._pause_btn.size)
 
 
 func _touch_layer() -> MobileControls:
@@ -861,7 +877,7 @@ func _update_hud(delta: float) -> void:
 	if _hud_root == null:
 		return
 	var mc := _touch_layer()
-	if (mc != null and mc.visible) != _hud_touch_seen:
+	if (mc != null and mc.visible) != _hud_touch_seen or _pause_rect(mc) != _hud_pause_seen:
 		_layout_hud()
 	var target: float = float(GameState.run_score)
 	if not is_equal_approx(_score_shown, target):
@@ -1864,6 +1880,7 @@ func _notification(what: int) -> void:
 		_best_written = -1
 		if _score_label != null and is_inside_tree():
 			_write_score()
+			_queue_hud_layout()
 		return
 	if what != NOTIFICATION_APPLICATION_PAUSED and what != NOTIFICATION_APPLICATION_FOCUS_OUT:
 		return

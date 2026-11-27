@@ -170,22 +170,49 @@ static func _font(role: String) -> Font:
 	for k in NOTO_FOR.keys():
 		if code == str(k) or (str(k).length() == 2 and code.begins_with(str(k))):
 			noto_name = str(NOTO_FOR[k])
+	var embolden: float = NOTO_EMBOLDEN + (0.2 if role == "strong" else 0.0)
+	# 27/11 (sim pass r1, finding 6): a letter the main face lacks used to come from plain Fredoka (its file
+	# default is wght 300, Light) or a plain Noto: a Hebrew, Korean or Thai word inside another language (the
+	# language list, names) looked thin. The fallbacks are now the same Fredoka weight, then every Noto of the
+	# Lang chain emboldened like the main Noto faces, so every script gets a bold face of the same weight.
+	var round_w: FontVariation = null
+	if round != null:
+		round_w = FontVariation.new()
+		round_w.base_font = round
+		round_w.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
 	if noto_name != "" and ResourceLoader.exists(NOTO_DIR + noto_name + ".ttf"):
 		var v := FontVariation.new()
 		v.base_font = load(NOTO_DIR + noto_name + ".ttf") as Font
-		v.variation_embolden = NOTO_EMBOLDEN + (0.2 if role == "strong" else 0.0)
-		if round != null:
-			v.fallbacks = [round]		# Fredoka then its Lang-installed Noto chain: nothing is ever tofu
+		v.variation_embolden = embolden
+		if round_w != null:
+			var fb: Array[Font] = [round_w]
+			fb.append_array(_bold_chain(round, embolden, v.base_font))
+			v.fallbacks = fb		# Fredoka then the bold Noto chain: nothing is ever tofu, nothing thin
 		f = v
-	elif round != null:
-		var v2 := FontVariation.new()
-		v2.base_font = round
-		v2.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
-		f = v2
+	elif round_w != null:
+		round_w.fallbacks = _bold_chain(round, embolden, null)
+		f = round_w
 	if f == null:
 		f = ThemeDB.fallback_font
 	_fonts[key] = f
 	return f
+
+
+## The Lang-installed Noto chain behind Fredoka (same fonts, same order), each emboldened by `embolden` (the
+## subsets are instanced at weight 600; the main Noto faces get the same embolden). `skip` is left out.
+static func _bold_chain(round: FontFile, embolden: float, skip: Font) -> Array[Font]:
+	var out: Array[Font] = []
+	if round == null:
+		return out
+	for fb in round.fallbacks:
+		var ff := fb as Font
+		if ff == null or ff == skip:
+			continue
+		var bv := FontVariation.new()
+		bv.base_font = ff
+		bv.variation_embolden = embolden
+		out.append(bv)
+	return out
 
 
 ## Fredoka with the current language's Noto chain. The chain is copied from Fonts.HEADLINE (Orbitron, kept alive

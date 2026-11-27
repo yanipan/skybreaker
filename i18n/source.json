@@ -1248,6 +1248,22 @@
   "context": "Co-op connection lost error"
  },
  {
+  "key": "REDUCE MOTION: ON",
+  "context": "Settings toggle, see VIBRATION: ON"
+ },
+ {
+  "key": "REDUCE MOTION: OFF",
+  "context": "Settings toggle, see VIBRATION: ON"
+ },
+ {
+  "key": "TIPS: ON",
+  "context": "Settings toggle, see VIBRATION: ON"
+ },
+ {
+  "key": "TIPS: OFF",
+  "context": "Settings toggle, see VIBRATION: ON"
+ },
+ {
   "key": "%d LIFE LEFT",
   "context": ""
  },
@@ -1396,28 +1412,12 @@
   "context": "Settings, small line, 8 hex characters follow"
  },
  {
-  "key": "REDUCE MOTION: OFF",
-  "context": "Settings toggle (less animation), SHORT"
- },
- {
-  "key": "REDUCE MOTION: ON",
-  "context": "Settings toggle (less animation), SHORT"
- },
- {
   "key": "START A NEW GAME?",
   "context": "Confirm title when a saved run exists"
  },
  {
   "key": "TAP TO SKIP",
   "context": "Boot screen hint"
- },
- {
-  "key": "TIPS: OFF",
-  "context": "Settings toggle (help bubbles), SHORT"
- },
- {
-  "key": "TIPS: ON",
-  "context": "Settings toggle (help bubbles), SHORT"
  },
  {
   "key": "Your saved run at sector %d will end.",

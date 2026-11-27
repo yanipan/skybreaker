@@ -502,6 +502,12 @@ func _build_joystick() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_fmt_lvl_cache = ""
+		_fmt_ammo_cache = ""
+		_lvl_shown = [-1, -1, -1]
+		_last_torpedo_count = -1
+		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
 		if _joystick != null and is_instance_valid(_joystick):
 			_joystick.reset()
@@ -735,7 +741,7 @@ func _process(delta: float) -> void:
 					_torpedo_count_label.text = tr("TAP!")
 					_torpedo_count_label.add_theme_color_override("font_color", COL_RED)
 				else:
-					_torpedo_count_label.text = tr("x%d") % tc
+					_torpedo_count_label.text = _fmt_ammo() % tc
 					_torpedo_count_label.add_theme_color_override(
 						"font_color",
 						Color.WHITE if tc > 0 else COL_RED
@@ -746,12 +752,17 @@ func _process(delta: float) -> void:
 		for i in _weapon_btns.size():
 			var wb: Control = _weapon_btns[i]
 			var active: bool = i == wt
-			wb.set_meta("ready", true)
-			wb.set_meta("col_border", Color(_color_for_weapon(i), 0.95) if active else COL_BORDER_DIM)
-			wb.set_meta("pulse", 1.0 if _weapon_held.has(i) else (_ring_pulse if active else 0.0))
+			wb.set_meta(&"ready", true)
+			wb.set_meta(&"col_border", Color(_color_for_weapon(i), 0.95) if active else COL_BORDER_DIM)
+			wb.set_meta(&"pulse", 1.0 if _weapon_held.has(i) else (_ring_pulse if active else 0.0))
 			wb.modulate = Color(1, 1, 1, 1.0) if active else Color(1, 1, 1, 0.62)
-			wb.queue_redraw()
-			_weapon_lvl_labels[i].text = tr("L%d") % int(levels.get(i, 1))
+			if wb.visible:
+				wb.queue_redraw()
+			# The level text is formatted only when the level (or the language) changes.
+			var lv: int = int(levels.get(i, 1))
+			if i < _lvl_shown.size() and _lvl_shown[i] != lv:
+				_lvl_shown[i] = lv
+				_weapon_lvl_labels[i].text = _fmt_level() % lv
 
 		# Pulse + glow color depends on mode:
 		#  * DETONATE — fast red pulse, always "ready"
@@ -763,21 +774,25 @@ func _process(delta: float) -> void:
 			var held_slot: int = -1
 			for k in _pad_touch:
 				held_slot = int(_pad_touch[k]["slot"])
-			_pad.set_state(wt, [int(levels.get(0, 1)), int(levels.get(1, 1)), int(levels.get(2, 1))], held_slot)
+			# One reused array (set_state compares contents and keeps its own copy).
+			_lvl_buf[0] = int(levels.get(0, 1))
+			_lvl_buf[1] = int(levels.get(1, 1))
+			_lvl_buf[2] = int(levels.get(2, 1))
+			_pad.set_state(wt, _lvl_buf, held_slot)
 
 		if _torpedo_btn != null:
 			var ready: bool = in_flight or tc > 0
-			_torpedo_btn.set_meta("ready", ready)
+			_torpedo_btn.set_meta(&"ready", ready)
 			if in_flight:
 				# Detonate mode — angry red glow + double-speed pulse
 				var fast_pulse: float = sin(_time * 9.0) * 0.5 + 0.5
-				_torpedo_btn.set_meta("pulse", fast_pulse)
-				_torpedo_btn.set_meta("col_glow", COL_RED)
-				_torpedo_btn.set_meta("col_border", Color(1.0, 0.5, 0.5, 0.85))
+				_torpedo_btn.set_meta(&"pulse", fast_pulse)
+				_torpedo_btn.set_meta(&"col_glow", COL_RED)
+				_torpedo_btn.set_meta(&"col_border", Color(1.0, 0.5, 0.5, 0.85))
 			else:
-				_torpedo_btn.set_meta("pulse", _ring_pulse)
-				_torpedo_btn.set_meta("col_glow", MobileFireWheel.TORPEDO_COLOR)
-				_torpedo_btn.set_meta("col_border", Color(MobileFireWheel.TORPEDO_COLOR, 0.80 if tc > 0 else 0.30))
+				_torpedo_btn.set_meta(&"pulse", _ring_pulse)
+				_torpedo_btn.set_meta(&"col_glow", MobileFireWheel.TORPEDO_COLOR)
+				_torpedo_btn.set_meta(&"col_border", Color(MobileFireWheel.TORPEDO_COLOR, 0.80 if tc > 0 else 0.30))
 			_torpedo_btn.queue_redraw()
 
 
@@ -786,11 +801,29 @@ func _process(delta: float) -> void:
 ## second tap to detonate_now() on the in-flight torpedo, so we just need
 ## to surface that state to the player visually.
 func _has_torpedo_in_flight() -> bool:
-	var torps := get_tree().get_nodes_in_group(&"player_torpedoes")
-	for t in torps:
-		if is_instance_valid(t):
-			return true
-	return false
+	# Same answer as walking the group, without building the group array every frame.
+	return get_tree().get_first_node_in_group(&"player_torpedoes") != null
+
+
+## Per-frame readouts: the translated formats are looked up once per language,
+## not every frame (tr() is a dictionary lookup plus a new String each call).
+var _fmt_lvl_cache: String = ""
+var _fmt_ammo_cache: String = ""
+## Level each weapon label shows now (-1 = write it on the next frame).
+var _lvl_shown: Array[int] = [-1, -1, -1]
+var _lvl_buf: Array = [1, 1, 1]
+
+
+func _fmt_level() -> String:
+	if _fmt_lvl_cache == "":
+		_fmt_lvl_cache = tr("L%d")
+	return _fmt_lvl_cache
+
+
+func _fmt_ammo() -> String:
+	if _fmt_ammo_cache == "":
+		_fmt_ammo_cache = tr("x%d")
+	return _fmt_ammo_cache
 
 
 func _is_any_touch_down() -> bool:

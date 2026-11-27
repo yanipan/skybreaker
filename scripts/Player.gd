@@ -606,7 +606,7 @@ func _draw_weapon_marker() -> void:
 	draw_circle(c, r, Color(0.02, 0.06, 0.12, 0.75))
 	draw_arc(c, r, 0.0, TAU, 32, col, 2.5, true)
 	var fs: int = int(r * 1.25)
-	var font: Font = Fonts.HEADLINE
+	var font: Font = SbTheme.strong_font()
 	var mark: String = tr(String(WEAPON_MARK_LETTERS[wt]))
 	var tw: Vector2 = font.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 	draw_string(font, c + Vector2(-tw.x * 0.5, fs * 0.36), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
