@@ -51,6 +51,7 @@ var _stats: Dictionary = {}
 var _busy_capture: int = 0
 var _capturing_enabled: bool = true
 var _pause_wanted: bool = false
+var _resuming: bool = false
 ## frame timing
 var _ft_last_us: int = 0
 var _ft_rec: bool = false
@@ -306,8 +307,23 @@ func _process(delta: float) -> void:
 		if _run > 0 and cs != null and String(cs.name) == "Main" and now() - _last_periodic >= PERIODIC_SECS:
 			_last_periodic = now()
 			_capture(_screen)
+	if _screen == "pause" and not _pause_wanted and not _resuming and cs != null and String(cs.name) == "Main":
+		_auto_resume()
 	if (_pilot > 0) and _screen == "play":
 		_pilot_tick(delta)
+
+
+## The window lost focus (another app took it): Main pauses itself. Not part
+## of the player's session: log it and tap RESUME like a player would.
+func _auto_resume() -> void:
+	_resuming = true
+	_log("unrequested_pause_focus_loss")
+	_count("focus_pauses")
+	await _wait(0.8)
+	DisplayServer.window_move_to_foreground()
+	await _tap_button("RESUME", 5.0)
+	await _until(func() -> bool: return _screen != "pause", 5.0)
+	_resuming = false
 
 
 func _settle_capture(s: String) -> void:
@@ -659,15 +675,8 @@ func _do_run(r: int) -> void:
 			break
 		if _screen == "shop":
 			await _handle_shop(r)
-		if _screen == "pause" and not _pause_wanted:
-			# The window lost focus (another app took it): Main pauses itself.
-			# Not part of the player's session: log it and tap RESUME.
-			_log("unrequested_pause_focus_loss")
-			_count("focus_pauses")
-			await _wait(0.8)
-			DisplayServer.window_move_to_foreground()
-			await _tap_button("RESUME")
-			await _until(func() -> bool: return _screen != "pause", 5.0)
+		if _resuming:
+			await _until(func() -> bool: return not _resuming, 10.0)
 		if _run_time >= RUN_CAP_SECS and _screen == "play":
 			capped = true
 			break
@@ -815,12 +824,14 @@ func _menus() -> void:
 	await _wait(4.0)
 	_pilot = 0
 	_release_all()
+	_pause_wanted = true
 	var pb := _mc.get_node_or_null("PAUSE") if _mc != null and is_instance_valid(_mc) else null
 	if pb != null:
 		await _tap_at(_node_canvas_center(pb), "PAUSE")
 	await _until(func() -> bool: return _screen == "pause", 5.0)
 	await _measure("pause", 10.0)
 	await _tap_button("RESUME")
+	_pause_wanted = false
 	await _until(func() -> bool: return _screen == "play" or _screen == "get_ready", 10.0)
 	# Play (competent autopilot) until the sector 3 shop (always offered before boss 4).
 	_pilot = 3
@@ -842,7 +853,7 @@ func _shop_only() -> void:
 	await _until(func() -> bool: return _screen == "cutscene", 20.0)
 	await _wait(1.0)
 	await _tap_button("SKIP")
-	for attempt in 4:
+	for attempt in 8:
 		await _until(func() -> bool: return _screen == "play", 30.0)
 		_pilot = 3
 		await _until(func() -> bool: return _screen == "shop" or _screen == "game_over", 600.0)
