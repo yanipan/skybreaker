@@ -426,10 +426,58 @@ func start_challenge(code: String, target: int, who: String, msg: Label) -> void
 	if _transitioning:
 		return
 	_transitioning = true
+	# begin_run wipes the solo run before the server answers. Keep a copy so a
+	# failed challenge puts every field it changes back.
+	var snap_money: int = GameState.money
+	var snap_run_score: int = GameState.run_score
+	var snap_run_seed: int = GameState.run_seed
+	var snap_run_token: String = GameState.run_token
+	var snap_run_sectors: Array = GameState.run_sectors.duplicate(true)
+	var snap_challenge_code: String = GameState.challenge_code
+	var snap_challenge_target: int = GameState.challenge_target
+	var snap_challenge_name: String = GameState.challenge_name
+	var snap_run_deaths: int = GameState.run_deaths
+	var snap_sector_deaths: int = GameState.sector_deaths
+	var snap_run_secs: float = GameState.run_secs
+	var snap_beam_gift_given: bool = GameState.beam_gift_given
+	var snap_mission_score: int = GameState.mission_score
+	var snap_mission_money: int = GameState.mission_money
+	var snap_mission_kills: int = GameState.mission_kills
+	var snap_mission_damage_taken: int = GameState.mission_damage_taken
+	var snap_dda_level: int = Dda.level
+	var snap_dda_clean: int = Dda._clean_streak
+	var snap_dda_waves: int = Dda._waves_in_window
+	var snap_dda_hull: int = Dda._hull_lost_in_window
+	var snap_dda_shield: int = Dda._shield_lost_in_window
+	var snap_juice_combo: int = Juice.combo
+	var snap_juice_last_ms: int = Juice._combo_last_ms
 	GameState.begin_run(0, code, target, who)
 	var r: Dictionary = await Online.start_run(code)
 	if not r.get("success", false) or GameState.run_seed <= 0:
 		_transitioning = false
+		GameState.money = snap_money
+		GameState.run_score = snap_run_score
+		GameState.run_seed = snap_run_seed
+		GameState.run_token = snap_run_token
+		GameState.run_sectors = snap_run_sectors
+		GameState.challenge_code = snap_challenge_code
+		GameState.challenge_target = snap_challenge_target
+		GameState.challenge_name = snap_challenge_name
+		GameState.run_deaths = snap_run_deaths
+		GameState.sector_deaths = snap_sector_deaths
+		GameState.run_secs = snap_run_secs
+		GameState.beam_gift_given = snap_beam_gift_given
+		GameState.mission_score = snap_mission_score
+		GameState.mission_money = snap_mission_money
+		GameState.mission_kills = snap_mission_kills
+		GameState.mission_damage_taken = snap_mission_damage_taken
+		Dda.level = snap_dda_level
+		Dda._clean_streak = snap_dda_clean
+		Dda._waves_in_window = snap_dda_waves
+		Dda._hull_lost_in_window = snap_dda_hull
+		Dda._shield_lost_in_window = snap_dda_shield
+		Juice.combo = snap_juice_combo
+		Juice._combo_last_ms = snap_juice_last_ms
 		if is_instance_valid(msg):
 			msg.text = tr("Could not start the challenge. Check your connection.")
 		return
