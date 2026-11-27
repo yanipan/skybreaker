@@ -1,16 +1,26 @@
 extends Node
-## Quality pass baseline driver. Observes the real game and plays it with REAL
+## Quality pass walkthrough driver. Observes the real game and plays it with REAL
 ## touch events (Input.parse_input_event, InputEventScreenTouch/Drag) like a
 ## player's fingers. Reads game state only to decide where a finger goes and to
 ## log what happened; never calls gameplay functions, never writes saves itself.
 ## Modes: walk (first-session walkthrough, 3 runs), launch (time to interactive
 ## start screen, then quit), menus (frame times on menus).
+## 27/11 (UI kit screens): buttons are found by node name first (NewGameButton,
+## PlayAgainButton, ...), text second. One-time guides (SbCoach) are logged
+## (guide_shown / guide_closed). The naive persona (run 1) answers a guide the way a
+## child would: about NAIVE_REACT_SECS after it appears it does what the guide says
+## (hold / tap / slide / fly there), logged as naive_reaction with the reason.
 
 var mode: String = "walk"
 
 const OUT_REL := "docs/quality/baseline/walkthrough"
 const RUN_CAP_SECS := 480.0          ## ~8 min of play per run
 const PERIODIC_SECS := 2.0
+const NAIVE_REACT_SECS := 2.0
+## English key -> node name of the kit screens (used before any text search).
+const NAMES := {"NEW GAME": "NewGameButton", "PLAY AGAIN": "PlayAgainButton", "MAIN MENU": "MainMenuButton",
+	"RESUME": "ResumeButton", "LEAVE": "LeaveButton", "SKIP": "SkipButton", "SETTINGS": "SettingsButton",
+	"LEADERBOARD": "LeaderboardButton", "CO-OP": "CoopButton", "BACK": "BackButton", "CONTINUE": "ContinueButton"}
 
 var _out: String = ""
 var _frames_dir: String = ""
@@ -57,6 +67,16 @@ var _ft_last_us: int = 0
 var _ft_rec: bool = false
 var _ft: PackedFloat32Array = PackedFloat32Array()
 var _ft_cpu: PackedFloat32Array = PackedFloat32Array()
+## guides
+var _guide_id: String = ""
+var _guide_t: float = 0.0
+var _guide_target: Variant = null
+var _naive_hold: bool = false
+var _naive_slot: int = 0
+var _naive_steer_to: Vector2 = Vector2.INF
+var _game_over_logged: bool = false
+var _last_frame_hash: int = 0
+var _last_frame_label: String = ""
 
 
 func _ready() -> void:
@@ -68,6 +88,10 @@ func _ready() -> void:
 		if a.begins_with("--qout="):
 			out_override = a.trim_prefix("--qout=")
 	_out = out_override if out_override != "" else ProjectSettings.globalize_path("res://" + OUT_REL)
+	if not OS.get_user_data_dir().contains("/qa_home_A/"):
+		push_error("QWALK refusing to run: user data dir is not under qa_home_A (%s)" % OS.get_user_data_dir())
+		get_tree().quit(2)
+		return
 	_frames_dir = _out + "/frames"
 	DirAccess.make_dir_recursive_absolute(_frames_dir)
 	get_tree().node_added.connect(_on_node_added)
@@ -146,6 +170,15 @@ func _node_canvas_center(c: Control) -> Vector2:
 ## Every visible control in the tree whose text (or a child Label's text)
 ## matches. Returns the topmost-looking candidate (last in tree order).
 func _find_button(pattern: String) -> Control:
+	var nm: String = NAMES.get(pattern.to_upper(), "")
+	if nm != "":
+		var byname: Control = null
+		for n in get_tree().root.find_children(nm, "Control", true, false):
+			var c := n as Control
+			if c != null and c.is_visible_in_tree() and not (c is BaseButton and (c as BaseButton).disabled):
+				byname = c
+		if byname != null:
+			return byname
 	var best: Control = null
 	for n in get_tree().root.find_children("*", "Control", true, false):
 		var c := n as Control
@@ -244,6 +277,9 @@ func _screen_label() -> String:
 	if n == "StartScreen":
 		if cs.get("_settings_layer") != null:
 			return "start_settings"
+		var cp = cs.get("_confirm_popup")
+		if cp != null and is_instance_valid(cp) and not bool(cp.get("closing")):
+			return "start_confirm"
 		var cu = cs.get("_coop_ui")
 		if cu != null and is_instance_valid(cu) and cu.get("_root") != null and is_instance_valid(cu.get("_root")):
 			return "start_coop"
@@ -304,6 +340,8 @@ func _process(delta: float) -> void:
 	if mode == "walk":
 		_track_texts(delta)
 		_track_play()
+		_track_guides()
+		_track_game_over()
 		if _run > 0 and cs != null and String(cs.name) == "Main" and now() - _last_periodic >= PERIODIC_SECS:
 			_last_periodic = now()
 			_capture(_screen)
@@ -343,6 +381,15 @@ func _capture(label: String) -> void:
 	var run := _run
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
+	# Stale picture check: the window can stop drawing while covered by another window (test noise).
+	var small: Image = img.duplicate()
+	small.resize(24, 48, Image.INTERPOLATE_NEAREST)
+	var h: int = hash(small.get_data())
+	if h == _last_frame_hash and label != _last_frame_label and not label.ends_with("_settled"):
+		_log("stale_frame", {"label": label, "same_as": _last_frame_label})
+		_count("stale_frames")
+	_last_frame_hash = h
+	_last_frame_label = label
 	var mm := int(launch_s) / 60
 	var ss := int(launch_s) % 60
 	var fname := "run%d_%02d%02d_%s.jpg" % [run, mm, ss, label]
@@ -441,6 +488,100 @@ func _track_play() -> void:
 		_first("starbase_on_screen")
 	if get_tree().get_nodes_in_group(&"bosses").size() > 0:
 		_first("boss_on_screen")
+
+
+## One-time guides (SbCoach): logged when they appear and close; the naive pilot reacts to them.
+func _track_guides() -> void:
+	var c: SbCoach = SbCoach.current()
+	var id: String = c.guide_id if c != null else ""
+	if id != _guide_id:
+		if _guide_id != "":
+			_log("guide_closed", {"id": _guide_id, "up_secs": snappedf(now() - _guide_t, 0.01)})
+		_guide_id = id
+		_guide_t = now()
+		if c != null:
+			_guide_target = c.target if c.target != null else c.point
+			_log("guide_shown", {"id": id, "text": c.text(), "pilot": _pilot})
+			_count("guides")
+			_capture("guide_" + id)
+			if _pilot == 1:
+				_naive_react.call_deferred(id, c.text(), _guide_t)
+
+
+func _guide_point(t: Variant) -> Vector2:
+	if t is Control and is_instance_valid(t):
+		return _node_canvas_center(t as Control)
+	if t is Vector2:
+		return t
+	return Vector2(-1, -1)
+
+
+## A child reads the bubble, waits a moment, then does exactly what it says where the arrow points.
+func _naive_react(id: String, text: String, shown_t: float) -> void:
+	await _wait(NAIVE_REACT_SECS)
+	if _pilot != 1:
+		return
+	var at: Vector2 = _guide_point(_guide_target if _guide_id == id else null)
+	var still_up: bool = _guide_id == id
+	var upper := text.to_upper()
+	var reason := "guide '%s' on screen for %.1f s%s" % [text, now() - shown_t, "" if still_up else " (already closed)"]
+	if upper.contains("HOLD"):
+		if at.x < 0:
+			at = _fire_point()
+		_naive_hold = true
+		_naive_slot = 0
+		if not _fingers.has(1) and at.x >= 0:
+			_touch(1, at, true)
+			_first("fire_control_pressed")
+		_log("naive_reaction", {"guide": id, "action": "holds a finger where the arrow points and keeps it there", "at": [snappedf(at.x, 1), snappedf(at.y, 1)], "reason": reason})
+	elif upper.contains("TAP"):
+		if at.x >= 0:
+			_touch(2, at, true)
+			await _wait(0.09)
+			_touch(2, at, false)
+			_taps += 1
+		_log("naive_reaction", {"guide": id, "action": "taps where the arrow points", "at": [snappedf(at.x, 1), snappedf(at.y, 1)], "reason": reason})
+	elif upper.contains("SLIDE"):
+		var wheel := _mc.get_node_or_null("FIRE_WHEEL") if _mc != null and is_instance_valid(_mc) else null
+		if wheel != null:
+			var from: Vector2 = _fingers.get(1, wheel.call("slot_center", 0))
+			if not _fingers.has(1):
+				_touch(1, from, true)
+			_naive_slot = (_naive_slot + 1) % 3
+			var to: Vector2 = wheel.call("slot_center", _naive_slot)
+			for i in range(1, 9):
+				_drag(1, from.lerp(to, i / 8.0), 1.0 / 60.0)
+				await get_tree().process_frame
+			if not _naive_hold:
+				_touch(1, to, false)
+		_log("naive_reaction", {"guide": id, "action": "slides the finger on the wheel to the next gun", "reason": reason})
+	elif upper.contains("FLY") or upper.contains("DRAG"):
+		if upper.contains("FLY") and at.x >= 0:
+			_naive_steer_to = at
+			_log("naive_reaction", {"guide": id, "action": "steers the ship to where the arrow points", "at": [snappedf(at.x, 1), snappedf(at.y, 1)], "reason": reason})
+		else:
+			_log("naive_reaction", {"guide": id, "action": "keeps dragging the ship (already doing what it says)", "reason": reason})
+	else:
+		_log("naive_reaction", {"guide": id, "action": "none (does not know what to do)", "reason": reason})
+
+
+## The texts of the game over card, once per card.
+func _track_game_over() -> void:
+	if _screen != "game_over":
+		_game_over_logged = false
+		return
+	if _game_over_logged or now() - _screen_t < 2.5:
+		return
+	_game_over_logged = true
+	var cs := get_tree().current_scene
+	var layer: Node = cs.get("_game_over_layer") if cs != null else null
+	if layer == null or not is_instance_valid(layer):
+		return
+	var texts: Array = []
+	for n in layer.find_children("*", "", true, false):
+		if (n is Label or n is Button) and str(n.get("text")).strip_edges() != "" and (n as CanvasItem).is_visible_in_tree():
+			texts.append(str(n.get("text")))
+	_log("game_over_card", {"texts": texts, "score": GameState.run_score, "sector": GameState.current_level})
 
 
 func _on_pickup_exit(pk: Node2D, kind: int) -> void:
@@ -543,6 +684,17 @@ func _pilot_tick(delta: float) -> void:
 	match _pilot:
 		1:
 			_finger_speed = 520.0
+			if _naive_hold and not _fingers.has(1):
+				# Back in play after a death or a menu: the thumb goes back where the guide said.
+				var wheel := _mc.get_node_or_null("FIRE_WHEEL") if _mc != null and is_instance_valid(_mc) else null
+				if wheel != null:
+					_touch(1, wheel.call("slot_center", _naive_slot), true)
+					_count("naive_rehold")
+			if _naive_steer_to != Vector2.INF:
+				_steer_to(_naive_steer_to, delta)
+				if ship.distance_to(_naive_steer_to) < 60.0 or get_tree().get_nodes_in_group(&"starbases").is_empty():
+					_naive_steer_to = Vector2.INF
+				return
 			_wander_t -= delta
 			if _wander_t <= 0.0:
 				_wander_t = randf_range(1.5, 3.0)
@@ -661,6 +813,8 @@ func _do_run(r: int) -> void:
 	_last_hp = -1.0
 	_bullet_last.clear()
 	_pause_wanted = false
+	_naive_hold = false
+	_naive_steer_to = Vector2.INF
 	_log("run_begin", {"pilot": r})
 	if _screen.begins_with("start"):
 		await _tap_button("NEW GAME")
@@ -709,6 +863,7 @@ func _do_run(r: int) -> void:
 	_log("run_stats", {"run": r, "run_t": _run_time, "score": GameState.run_score, "sector": GameState.current_level,
 		"deaths": _stats.get("%d:deaths" % r, 0), "pickups": _stats.get("%d:pickups" % r, 0),
 		"damage_events": _stats.get("%d:damage_events" % r, 0), "kills": _stats.get("%d:kills" % r, 0), "focus_pauses": _stats.get("%d:focus_pauses" % r, 0),
+		"guides": _stats.get("%d:guides" % r, 0), "naive_rehold": _stats.get("%d:naive_rehold" % r, 0),
 		"money": GameState.money})
 
 
@@ -716,30 +871,33 @@ func _handle_shop(r: int) -> void:
 	_log("shop_open", {"money": GameState.money})
 	await _wait(2.5)
 	_capture("shop_read")
-	if r == 3:
-		var best: Button = null
+	var shop: Node = _shop if _shop != null and is_instance_valid(_shop) else null
+	if r == 1 and _guide_id == "shop_buy":
+		# The naive pilot does what the shop's guide says (handled like the play guides).
+		await _until(func() -> bool: return _guide_id != "shop_buy", 6.0)
+		await _wait(1.0)
+		_capture("shop_after_guide")
+	if r == 3 and shop != null:
+		var best: Control = null
 		var bp := 1 << 30
-		var rx := RegEx.new()
-		rx.compile("\\$([0-9]+)")
-		for n in get_tree().root.find_children("*", "Button", true, false):
-			var b := n as Button
-			if b == null or not b.is_visible_in_tree() or b.disabled:
+		var best_kind := ""
+		var lr: Rect2 = shop._scroll.get_global_rect() if shop.get("_scroll") != null else Rect2(Vector2.ZERO, _canvas_size())
+		for row in shop._item_rows:
+			var b: Control = row.get("button")
+			if b == null or not b.is_visible_in_tree() or not lr.encloses(b.get_global_rect()):
 				continue
-			var m := rx.search(b.text)
-			if m == null or not b.text.to_upper().begins_with("BUY"):
+			var price: int = int(shop._price_for(row["kind"]))
+			if price < 0 or price > GameState.money:
 				continue
-			var price := int(m.get_string(1))
-			var c := _node_canvas_center(b)
-			if c.y < 0 or c.y > _canvas_size().y:
-				continue
-			if price <= GameState.money and price < bp:
+			if price < bp:
 				bp = price
 				best = b
+				best_kind = str(row["kind"])
 		if best != null:
-			var item_name := ""
-			_log("shop_buy_attempt", {"price": bp, "button": best.text})
-			await _tap_at(_node_canvas_center(best), "BUY $%d" % bp)
+			_log("shop_buy_attempt", {"price": bp, "item": best_kind})
+			await _tap_at(_node_canvas_center(best), "BUY %s (%d)" % [best_kind, bp])
 			await _wait(2.0)
+			_log("shop_after_buy", {"money": GameState.money})
 			_capture("shop_after_buy")
 		else:
 			_log("shop_nothing_affordable", {"money": GameState.money})

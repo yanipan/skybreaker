@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Contact sheets + SCREENS_INDEX.md for the quality-pass capture.
 
-    qshot_sheets.py <out_dir>
+    qshot_sheets.py <out_dir> [baseline_dir]
+
+baseline_dir (default: env QSHOT_BASELINE, else docs/quality/baseline next to this repo) adds
+  <out_dir>/sheets/pairs_<run>_<k>.jpg   BEFORE (baseline) | AFTER (this capture) per state, 8 pairs per sheet
+and the removed / new state lists to the index.
 
 Reads <out_dir>/screens/<run>/manifest.json + capture.log written by
 qshot_director.gd and writes:
@@ -79,6 +83,61 @@ def grid(cells, cols):
     return sheet
 
 
+PAIRS_PER_SHEET = 8
+PAIR_COLS = 4
+PAIR_H = 1000
+
+
+def pair_cell(before, after, state, run):
+    """BEFORE | AFTER side by side, labelled; a missing side is a grey box saying why."""
+    ims = [None, None]
+    tags = ["BEFORE", "AFTER"]
+    for i, path in enumerate((before, after)):
+        if path and os.path.exists(path):
+            ims[i] = cell(path, "%s  %s" % (tags[i], os.path.basename(path)[:-4]), h=PAIR_H)
+    for i in range(2):
+        if ims[i] is None:
+            other = ims[1 - i]
+            c = Image.new("RGB", (other.width if other else 560, PAIR_H + LABEL_H), (40, 40, 48))
+            ImageDraw.Draw(c).text((10, 10), "%s: %s" % (tags[i], "not in baseline (new)" if i == 0 else "not captured (removed)"),
+                                   fill=(255, 140, 120), font=font(26))
+            ims[i] = c
+    W = ims[0].width + ims[1].width + 6
+    H = ims[0].height + 52
+    out = Image.new("RGB", (W, H), (60, 60, 70))
+    d = ImageDraw.Draw(out)
+    d.text((10, 8), "%s  /  %s" % (run, state), fill=(255, 255, 255), font=font(34))
+    out.paste(ims[0], (0, 52))
+    out.paste(ims[1], (ims[0].width + 6, 52))
+    return out
+
+
+def make_pairs(out, runs, base, base_runs):
+    shdir = os.path.join(out, "sheets")
+    made = []
+    for name, m in runs.items():
+        bm = base_runs.get(name)
+        if not bm:
+            continue
+        bframes = {x["state"]: x for x in bm["frames"] if x.get("file")}
+        aframes = [x for x in m["frames"] if x.get("file")]
+        astates = {x["state"] for x in aframes}
+        items = []
+        for x in aframes:
+            b = bframes.get(x["state"])
+            items.append((os.path.join(base, "screens", name, b["file"]) if b else None,
+                          os.path.join(out, "screens", name, x["file"]), x["state"]))
+        for st, b in bframes.items():
+            if st not in astates:
+                items.append((os.path.join(base, "screens", name, b["file"]), None, st))
+        for k in range(0, len(items), PAIRS_PER_SHEET):
+            cells = [pair_cell(bp, ap, st, name) for bp, ap, st in items[k:k + PAIRS_PER_SHEET]]
+            fn = "pairs_%s_%d.jpg" % (name, k // PAIRS_PER_SHEET + 1)
+            grid(cells, min(PAIR_COLS, len(cells))).save(os.path.join(shdir, fn), quality=82)
+            made.append(fn)
+    return made
+
+
 def make_sheets(out, runs):
     shdir = os.path.join(out, "sheets")
     os.makedirs(shdir, exist_ok=True)
@@ -152,7 +211,7 @@ def log_errors(path):
     return out
 
 
-def md_index(out, runs, sheets):
+def md_index(out, runs, sheets, base=None, base_runs=None):
     old_manual = ""
     ip = os.path.join(out, "SCREENS_INDEX.md")
     if os.path.exists(ip):
@@ -179,7 +238,7 @@ def md_index(out, runs, sheets):
     L.append("How column: **real** = reached with real touch / key / wheel input events only (from the previous state). "
              "**forced** = the tool called a function or set a value (the note says what); anything after that point is the game's own. "
              "In every gameplay frame the touch layer (fire wheel, torpedo, joystick, pause) is forced visible, because desktop builds "
-             "hide it, and the HUD score column is shifted 112 px the way Main does on phones (same as ShotDirector). "
+             "hide it; Main lays the HUD out around the touch layer's pause button by itself (the tool only relayouts it once). "
              "No notch / safe-area insets are simulated (desktop safe area = full window).\n")
     # state table (main runs)
     order = []
@@ -189,6 +248,34 @@ def md_index(out, runs, sheets):
             if x["state"] not in seen:
                 seen.add(x["state"])
                 order.append(x)
+    if base_runs:
+        rel = os.path.relpath(base, out)
+        bstates = []
+        for size in SIZES:
+            for x in base_runs.get(size, {}).get("frames", []):
+                if x.get("file") and x["state"] not in bstates:
+                    bstates.append(x["state"])
+        astates = [x["state"] for x in order if x.get("file")]
+        removed = [st for st in bstates if st not in astates]
+        new = [x for x in order if x["state"] not in bstates]
+        L.append("## Before / after\n")
+        L.append("Baseline: `%s`. A state that exists in both keeps its baseline file name (`NN_<state>.jpg`), "
+                 "so `%s/screens/<run>/<file>` and `screens/<run>/<file>` are the before / after pair. "
+                 "Pair sheets: `sheets/pairs_<run>_<k>.jpg` (BEFORE left, AFTER right).\n" % (rel, rel))
+        L.append("- States in both: %d" % len([st for st in bstates if st in astates]))
+        L.append("- Removed (in the baseline, not reachable now): %s" % (", ".join("`%s`" % r for r in removed) if removed else "none"))
+        L.append("- New (not in the baseline): %d\n" % len(new))
+        if new:
+            L.append("| new state | how | what it shows / what was forced |")
+            L.append("|---|---|---|")
+            for x in new:
+                L.append("| %s | %s | %s |" % (x["state"], x["how"], x["note"].replace("|", "/")))
+            L.append("")
+        lang_b = [r for r in base_runs if r.startswith("tall-")]
+        if lang_b:
+            bl = {x["state"] for r in lang_b for x in base_runs[r]["frames"] if x.get("file")}
+            al = {x["state"] for r in runs if r.startswith("tall-") for x in runs[r]["frames"] if x.get("file")}
+            L.append("Language runs: removed %s; new %s.\n" % (", ".join(sorted(bl - al)) or "none", ", ".join(sorted(al - bl)) or "none"))
     L.append("## States (main runs)\n")
     L.append("| # | state | how | how it was reached / what was forced | " + " | ".join(SIZES) + " | tool notes |")
     L.append("|---|---|---|---|" + "---|" * len(SIZES) + "---|")
@@ -201,7 +288,7 @@ def md_index(out, runs, sheets):
                 if y["state"] == x["state"]:
                     fr = y
             if fr and fr.get("file"):
-                files.append("[%s](screens/%s/%s)%s" % (fr["file"][:2], size, fr["file"], "" if fr["ok"] else " SIZE!"))
+                files.append("[%s](screens/%s/%s)%s" % (fr["file"].split("_")[0], size, fr["file"], "" if fr["ok"] else " SIZE!"))
                 issues.update(fr.get("issues", []))
             elif fr:
                 files.append("not reached")
@@ -250,9 +337,15 @@ def md_index(out, runs, sheets):
 
 def main():
     out = os.path.abspath(sys.argv[1])
+    here = os.path.dirname(os.path.abspath(__file__))
+    base = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("QSHOT_BASELINE", os.path.join(here, "../../../docs/quality/baseline"))
+    base = os.path.abspath(base)
     runs = load_runs(out)
+    base_runs = load_runs(base) if base != out and os.path.isdir(base) else {}
     sheets = make_sheets(out, runs)
-    md_index(out, runs, sheets)
+    if base_runs:
+        sheets += make_pairs(out, runs, base, base_runs)
+    md_index(out, runs, sheets, base, base_runs)
     print("sheets: %d, runs: %s" % (len(sheets), ", ".join("%s=%d" % (k, len(v["frames"])) for k, v in runs.items())))
 
 

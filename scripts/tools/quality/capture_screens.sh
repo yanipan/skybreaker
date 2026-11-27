@@ -6,7 +6,9 @@
 #
 # Writes <out_dir>/screens/<size>/NN_<state>.jpg (+ manifest.json, capture.log),
 # <out_dir>/screens/tall-<lang>/..., <out_dir>/sheets/*.jpg and <out_dir>/SCREENS_INDEX.md
-# (a hand-written part of an existing index below "<!-- manual -->" is kept).
+# (a hand-written part of an existing index below "<!-- manual -->" is kept), plus BEFORE/AFTER pair
+# sheets against QSHOT_BASELINE (default docs/quality/baseline): a state that also exists there keeps
+# its baseline file name, so pairs line up by name.
 #
 # Every Godot run gets a private HOME (QA_HOME, default the qa_home_A scratch folder) so the
 # game's real save folder is never touched; the game's app_userdata under it is wiped before
@@ -49,4 +51,5 @@ done
 
 PY="$HOME/.venvs/qshot/bin/python"
 if [ ! -x "$PY" ]; then python3 -m venv "$HOME/.venvs/qshot" && "$PY" -m pip install -q pillow; fi
-"$PY" "$ROOT/scripts/tools/quality/qshot_sheets.py" "$OUT"
+BASE="${QSHOT_BASELINE:-$ROOT/docs/quality/baseline}"
+"$PY" "$ROOT/scripts/tools/quality/qshot_sheets.py" "$OUT" "$BASE"
