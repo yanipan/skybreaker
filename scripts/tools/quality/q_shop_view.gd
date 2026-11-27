@@ -4,6 +4,9 @@ extends Node
 ## beacon in flight. Saves JPGs into docs/quality/after/shop/<size>[-<lang>]/.
 ## Run (needs a window; sizes are exact because the window is made borderless at runtime):
 ##   godot --path . res://scenes/tools/quality/QShopView.tscn -- --qv=small|tall|tablet [--lang=de] [--qv_out=/abs/dir]
+## Shop feel (27/11): add --qv_feel to capture only the purchase ceremonies, motion ON, as frame strips of a small
+## buy (STRONGER SHIELD 2 > 3) and a big buy (TORPEDO WARHEAD 170 > 230, 1,955 coins) into
+## docs/quality/after/shopfeel/<size>/ (strip_<buy>_full.jpg, strip_<buy>_card.jpg; each frame names its ms).
 ## Never writes the run save it does not own: it backs up and restores savegame.dat / .bak.
 
 const SIZES := {"small": Vector2i(750, 1334), "tall": Vector2i(1290, 2796), "tablet": Vector2i(2048, 2732)}
@@ -19,6 +22,7 @@ var lang_code := "en"
 var out_dir := ""
 var _player: Node = null
 var _backups: Dictionary = {}
+var feel := false
 
 
 class FakeClient extends Node:
@@ -52,6 +56,10 @@ func _ready() -> void:
 			lang_code = a.trim_prefix("--lang=")
 		elif a.begins_with("--qv_out="):
 			out_dir = a.trim_prefix("--qv_out=")
+		elif a == "--qv_feel":
+			feel = true
+	if out_dir == "" and feel:
+		out_dir = ProjectSettings.globalize_path("res://docs/quality/after/shopfeel/" + size_name + ("" if lang_code == "en" else "-" + lang_code))
 	if out_dir == "":
 		var sub := size_name + ("" if lang_code == "en" else "-" + lang_code)
 		out_dir = ProjectSettings.globalize_path("res://docs/quality/after/shop/" + sub)
@@ -89,9 +97,12 @@ func _run() -> void:
 	add_child(_player)
 	await _frames(3)
 	_player.process_mode = Node.PROCESS_MODE_DISABLED
-	await _beacon()
-	await _solo()
-	await _coop()
+	if feel:
+		await _feel()
+	else:
+		await _beacon()
+		await _solo()
+		await _coop()
 	for f in _backups:
 		var w := FileAccess.open(f, FileAccess.WRITE)
 		w.store_buffer(_backups[f])
@@ -242,6 +253,89 @@ func _coop() -> void:
 	main.queue_free()
 	client.queue_free()
 	get_tree().paused = false
+
+
+## Frame times (ms after the tap) for the strips: before, charge, pop, gain counting, chip held, gone.
+const FEEL_MS: Array = [0, 200, 380, 470, 560, 640, 760, 1000, 1500, 2700]
+
+
+func _feel() -> void:
+	get_tree().paused = true
+	SbKit.motion_override = 1.0
+	SbPrefs.set_tips_on(false)		# no first-visit guide over the cards
+	var p: Player = _player as Player
+	for buy in ["small", "big"]:
+		GameState.money = 18450
+		_setup_player(1.0)
+		var kind: StringName = &"shield"
+		if buy == "big":
+			kind = &"torp_power"
+			p.torpedo_tier = 1
+		var shop: Node = await _open_shop()
+		await _secs(0.6)		# the shop's own arrive is over
+		var card: Control = shop._row(kind)["card"]
+		var list: Rect2 = shop._scroll.get_global_rect()
+		for i in 40:
+			var r := card.get_global_rect()
+			if list.encloses(r):
+				break
+			shop._scroll.scroll_vertical += int(r.position.y - list.position.y - 20.0)
+			shop._scroll_pos = float(shop._scroll.scroll_vertical)
+			await _frames(1)
+		await _frames(3)
+		var shots: Array = []
+		var t0 := Time.get_ticks_msec()
+		shop._on_card_pressed(kind)
+		print("QSHOPVIEW feel ", buy, " ceremony=", shop.last_ceremony)
+		for ms in FEEL_MS:
+			while Time.get_ticks_msec() - t0 < int(ms):
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			var at := Time.get_ticks_msec() - t0
+			shots.append([at, get_viewport().get_texture().get_image()])
+		var scale := float(get_viewport().get_texture().get_image().get_size().x) / get_viewport().get_visible_rect().size.x
+		var cr := card.get_global_rect().grow(40.0)
+		var crop := Rect2i(Vector2i(cr.position * scale), Vector2i(cr.size * scale))
+		_strip(shots, "strip_%s_full" % buy, Rect2i(), 360)
+		_strip(shots, "strip_%s_card" % buy, crop, 0)
+		shop.queue_free()
+		await _frames(3)
+	SbKit.motion_override = 0.0
+	get_tree().paused = false
+
+
+## Frames side by side, each with its ms written under it as white bars (no font in an Image: a tick count).
+func _strip(shots: Array, file: String, crop: Rect2i, width: int) -> void:
+	var tiles: Array = []
+	for s in shots:
+		var img: Image = (s[1] as Image).duplicate()
+		img.convert(Image.FORMAT_RGB8)
+		if crop.size.x > 0:
+			crop = crop.intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+			img = img.get_region(crop)
+		if width > 0:
+			img.resize(width, int(float(img.get_height()) * float(width) / float(img.get_width())), Image.INTERPOLATE_LANCZOS)
+		tiles.append(img)
+	var w: int = 0
+	var h: int = 0
+	for t in tiles:
+		w += (t as Image).get_width() + 8
+		h = maxi(h, (t as Image).get_height())
+	var out := Image.create(w, h, false, Image.FORMAT_RGB8)
+	out.fill(Color(0.2, 0.2, 0.2))
+	var x := 0
+	for t in tiles:
+		out.blit_rect(t, Rect2i(Vector2i.ZERO, (t as Image).get_size()), Vector2i(x, 0))
+		x += (t as Image).get_width() + 8
+	out.save_jpg(out_dir.path_join(file + ".jpg"), 0.9)
+	var ms: Array = []
+	for s in shots:
+		ms.append(str(s[0]))
+	print("QSHOPVIEW_STRIP ", file, " ms=", ",".join(PackedStringArray(ms)), " size=", out.get_size())
+
+
+func _secs(s: float) -> void:
+	await get_tree().create_timer(s, true, false, true).timeout
 
 
 func _frames(n: int) -> void:

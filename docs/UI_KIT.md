@@ -73,6 +73,13 @@ funds.set_value(GameState.money)   # on EventBus.money_changed; the same value a
 ```gdscript
 SbKit.fly_to(coin_screen_pos, funds, "coin", 5, func(): funds.set_value(GameState.money))
 ```
+**Purchase ceremony** (`SbCeremony`, shop feel pass 27/11; display only, never takes a tap, one kit tween so reduce-motion = end state at once, `on_pop` runs inside `start`): charge (glow + shake build), pop (white flash, damped bounce, ring; `big` adds a light burst, sparkles, a short dim of the rest of the screen around `spot`, and `reward`), then the gain chip "(icon) old > new +N" counts up and fades. Timing tokens `CER_*` (small: charge 150-450 ms, pop 450, settle to 770, chip gone at 2,120; big: dim 0-150 and 750-1,050, charge 300-600, pop 600, settle to 920, chip gone at 2,570). A new buy of the same item: `cancel()` the old one and carry its `gain_from`.
+```gdscript
+var c := SbCeremony.start(pic, icon_node, {"big": false, "color": SbTheme.GOOD, "spot": card, "chip_at": desc_label,
+    "gain": {"from": 120, "to": 170, "icon": "torpedo"}, "on_pop": _on_pop.bind(kind)})
+```
+`SbCeremony.Aura` = the picture's level look (a frame of light 0-3 steps thick in a tier colour, sparkles at the top level), static.
+
 **Badge / NEW dot**: `SbKit.badge(buy_button, "!")`, `SbKit.badge(tile, "3", SbTheme.SECONDARY)`, `SbKit.new_dot(tile)`; free the returned node to remove it. It sits ABOVE the top-right corner (reaches 10 px onto the host), so it never covers the host's text. On a plain control it is an ordinary child, so a scroll list clips it with its row; on a Container host it is top-level, follows the corner and hides when any part of it would leave the list's clip rect.
 
 **Text field**: `SbKit.text_field(tr("Your pilot name"), 16)` (inset well, blue rim, yellow focus rim and caret, HEADING, never translated, phone keyboard on).

@@ -15,6 +15,13 @@ class_name StarbaseShop
 ## One card is suggested (hull damaged -> repair, else the cheapest affordable upgrade). A purchase is a small
 ## ceremony that never blocks a tap: coins fly from the counter to the card, the counter counts down, the pips
 ## fill with a pop and the keeper hops. Everything moves through SbKit, so reduce-motion turns it off.
+## SHOP FEEL (27/11, ~/FleetDuel/docs/REEL_9_FOR_SKYBREAKER.md + REEL_PURCHASE_FEEL_FOR_SKYBREAKER.md): an UPGRADE
+## gets an SbCeremony on its picture (charge while the coins fly, flash + bounce as they land, pips fill then, the
+## gain chip "old > new" counts up from the real numbers in _stat_for). "big" buys (_is_big: a hire, the last
+## level, a new weapon colour, CER_BIG_PRICE or more) charge longer, bounce higher, burst with light and dim the
+## rest of the screen for a moment. Repairs and refills keep the plain quick answer. The picture's glow rings
+## show the level (_aura_for). Zibbo's line fits the buy (_cer_line, existing lines only). All of it starts AFTER
+## _on_buy has bought, charged and saved; nothing in it can delay or block a tap.
 ## Sound hooks (another agent): _feel_purchase, _feel_cannot_afford, _feel_maxed, _feel_shop_open,
 ## _feel_shop_leave do the visual part only; the purchase sound is still played by _on_buy.
 
@@ -108,6 +115,26 @@ const ALIEN_LINES_BUY: Array = [
 	],
 ]
 
+# Shop feel: the keeper's answer fits the size of the buy (existing lines of ALIEN_LINES_BUY only, so every one is
+# already translated). Repairs and refills get a plain thank-you.
+const LINES_ROUTINE: Dictionary = {&"repair": "Your hull thanks you!", &"torp_refill": "Pleasure doing business."}
+const LINES_SMALL: Array = [
+	"Great pick, pilot!",
+	"Your ship looks stronger already!",
+	"Excellent choice. You won't regret it.",
+	"Your ship is getting tough!",
+	"That one's a classic. Tested in three nebulas.",
+]
+const LINES_BIG: Array = [
+	"Now THAT is a serious upgrade!",
+	"YES! This is what I'm talking about!",
+	"Your ship is shining!",
+	"The enemies will not know what hit them!",
+	"This ship is ready for anything now!",
+]
+## Weapon cards: index into Player.WeaponType for the level and tier colour.
+const WEAPON_SLOT: Dictionary = {&"power_phaser": 0, &"power_beam": 1, &"power_missile": 2}
+
 # Not enough coins: say how to get more (Q-029).
 const ALIEN_LINES_BROKE: Array = [
 	"Fly one more sector to earn more coins!",
@@ -150,6 +177,12 @@ var _pending_msg: String = ""
 var back_nudges: int = 0
 var _no_line: int = 0		## next keeper line for a full / too expensive tap (view only)
 var _first_refresh: bool = true
+var _line_next: String = ""		## shop feel: the keeper line for the purchase being answered (see _say_line)
+var _cer_lines: int = 0			## rotates the size-fitted lines (no call on the game's random numbers)
+var _hop_big: bool = false		## the next happy hop is the big one
+## Shop feel: ceremonies started (tests read it), and the kind of the last one ("small" / "big" / "").
+var ceremonies: int = 0
+var last_ceremony: String = ""
 
 
 func _ready() -> void:
@@ -470,6 +503,8 @@ func _add_item(item_name: String, item_desc: String, kind: StringName, icon: Tex
 	var plate := SbKit.panel("inset")
 	plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pic.add_child(plate)
+	var aura := SbCeremony.Aura.new()		# glow rings for the level, behind the picture
+	pic.add_child(aura)
 	var icon_btn: TextureButton = null
 	if icon != null:
 		icon_btn = TextureButton.new()
@@ -619,6 +654,11 @@ func _add_item(item_name: String, item_desc: String, kind: StringName, icon: Tex
 		"icon_btn": icon_btn,
 		"look": "",
 		"shown": -1,
+		"aura": aura,
+		"price": -1,		## the price on the button now (what the next tap pays)
+		"stat": {},			## _stat_for at the last refresh (the "old" side of the gain)
+		"cer": null,		## the running SbCeremony
+		"cer_hold": -1,		## while a ceremony charges: the pips draw this many until its pop
 	})
 
 
@@ -874,6 +914,10 @@ func _refresh_all() -> void:
 			look = "suggest"
 		_set_look(row, look, price)
 		_set_level(row)
+		row["price"] = price
+		row["stat"] = _stat_for(kind)
+		if int(row["cer_hold"]) < 0:
+			_update_aura(row)
 		var picked: bool = kind == _suggested
 		(row["tag"] as Control).visible = picked
 		var cs: StyleBoxFlat = row["card_style"]
@@ -958,10 +1002,13 @@ func _set_level(row: Dictionary) -> void:
 	level_label.visible = mode == "level"
 	if pips.visible:
 		pips.set_state(mode, have, int(info["cap"]))
+		pips.hold = int(row["cer_hold"])		# a charging ceremony fills the new pip at its pop
 	if level_label.visible:
 		SbKit.set_text(level_label, tr("LEVEL %d") % have)
 	var before: int = int(row["shown"])
 	row["shown"] = have
+	if int(row["cer_hold"]) >= 0:
+		return		# the ceremony pops the pip / level at its pop (_cer_pop)
 	if before >= 0 and have > before and not _first_refresh:
 		if mode == "pips":
 			pips.pop_at(have - 1)
@@ -1034,6 +1081,10 @@ func _on_buy(kind: StringName) -> void:
 func _say_line(line: String) -> void:
 	if _bubble == null or _bubble_label == null:
 		return
+	if _line_next != "":
+		# shop feel: _on_buy's thank-you (picked by excitement stage) is swapped for one that fits the buy
+		line = _line_next
+		_line_next = ""
 	if line == "":
 		_bubble.visible = false
 		return
@@ -1152,11 +1203,158 @@ func _feel_purchase(kind: StringName) -> void:
 	if row.is_empty():
 		return
 	var pic: Control = row["pic"]
-	if _money != null and is_instance_valid(_money):
-		SbKit.fly_to(_money.get_global_rect().get_center(), pic, "coin", 5)
-	SbKit.bump(row["card"], 0.05)
-	_pop_word(row, _pending_msg if _pending_msg != "" else tr("PURCHASED!"))
+	if NOT_SUGGESTED.has(kind):
+		# repairs and refills: the plain quick answer, as before (coins, card bump, PURCHASED!)
+		_line_next = LINES_ROUTINE.get(kind, "")
+		last_ceremony = ""
+		if _money != null and is_instance_valid(_money):
+			SbKit.fly_to(_money.get_global_rect().get_center(), pic, "coin", SbTheme.CER_COINS_SMALL)
+		SbKit.bump(row["card"], 0.05)
+		_pop_word(row, _pending_msg if _pending_msg != "" else tr("PURCHASED!"))
+		_pending_msg = ""
+		return
 	_pending_msg = ""
+	# old side = what the card showed before this tap (cached by _refresh_all); new side = the live ship now
+	var info: Dictionary = _level_info(kind)
+	var old_level: int = int(row["shown"])
+	var new_level: int = int(info["have"])
+	var old_stat: Dictionary = row["stat"]
+	var new_stat: Dictionary = _stat_for(kind)
+	var big: bool = _is_big(kind, old_level, new_level, int(row["price"]))
+	var gain: Variant = null
+	if not new_stat.is_empty() and not old_stat.is_empty():
+		gain = {"from": int(old_stat["value"]), "to": int(new_stat["value"]), "icon": str(new_stat["icon"])}
+	var hold: int = old_level
+	var prev: Variant = row.get("cer")
+	if prev != null and is_instance_valid(prev) and not (prev as SbCeremony).ended:
+		# a second buy of the same item while the first still shows: one display for both (from the first old
+		# value to the newest), never a dropped one
+		var pc := prev as SbCeremony
+		if pc.has_gain and gain != null:
+			gain["from"] = pc.gain_from
+		if not pc.popped:
+			hold = int(row["cer_hold"])
+		big = big or pc.big
+		pc.cancel()
+	row["cer_hold"] = hold		# pips, level bump and glow rings wait for the pop
+	if _money != null and is_instance_valid(_money):
+		SbKit.fly_to(_money.get_global_rect().get_center(), pic, "coin", SbTheme.CER_COINS_BIG if big else SbTheme.CER_COINS_SMALL)
+	SbKit.bump(row["card"], 0.05)
+	ceremonies += 1
+	last_ceremony = "big" if big else "small"
+	_hop_big = big
+	_line_next = _cer_line(big)
+	var target: Control = row["icon_btn"] if row["icon_btn"] != null else pic
+	# the gain chip sits over the card's one-line description, so the picture stays in view while it pops
+	var opts: Dictionary = {"big": big, "color": _aura_for(kind)[1], "spot": row["card"], "chip_at": row["desc_label"],
+		"on_pop": _cer_pop.bind(kind)}
+	if gain != null:
+		opts["gain"] = gain
+	row["cer"] = SbCeremony.start(pic, target, opts)
+
+
+## The pop of an upgrade's ceremony (or at once with reduce-motion): the held pip fills with its pop, the level
+## bumps, the glow rings step up, a hire says PURCHASED!.
+func _cer_pop(kind: StringName) -> void:
+	var row: Dictionary = _row(kind)
+	if row.is_empty():
+		return
+	row["cer_hold"] = -1
+	var pips: _Pips = row["pips"]
+	pips.hold = -1
+	var info: Dictionary = _level_info(kind)
+	if info["mode"] == "pips" and int(info["have"]) > 0:
+		pips.pop_at(int(info["have"]) - 1)
+	elif info["mode"] == "level":
+		SbKit.bump(row["level_label"], 0.35)
+	_update_aura(row)
+	if kind == &"sidekick":
+		_pop_word(row, tr("PURCHASED!"))
+
+
+## The keeper's line for this buy: big buys get the excited lines, small ones the friendly ones, in turn.
+func _cer_line(big: bool) -> String:
+	var pool: Array = LINES_BIG if big else LINES_SMALL
+	if big and _alien_stage >= ALIEN_LINES_BUY.size() - 2:
+		pool = ALIEN_LINES_BUY[ALIEN_LINES_BUY.size() - 1]		# the fourth buy of a visit and on: the giddy ones
+	var line: String = pool[_cer_lines % pool.size()]
+	_cer_lines += 1
+	return line
+
+
+## A milestone buy: a hire, the item's last level, a weapon level that changes the shot colour in flight, or an
+## expensive one. Everything else is a small upgrade.
+func _is_big(kind: StringName, old_level: int, new_level: int, price: int) -> bool:
+	if kind == &"sidekick" or price >= SbTheme.CER_BIG_PRICE:
+		return true
+	var info: Dictionary = _level_info(kind)
+	if info["mode"] != "none" and new_level >= int(info["cap"]) and new_level > old_level:
+		return true
+	if WEAPON_SLOT.has(kind) and old_level >= 1:
+		var p: Player = _player()
+		if p != null and p._bullet_tier_for_level(old_level)["color"] != p._bullet_tier_for_level(new_level)["color"]:
+			return true
+	return false
+
+
+## The real number an upgrade changes, read from the game's own fields and tables (never computed here):
+## {value, icon}, or {} when there is none to show. Weapons and thrusters have no single number the game keeps,
+## so their gain is the level (star icon).
+func _stat_for(kind: StringName) -> Dictionary:
+	var p: Player = _player()
+	if p == null:
+		return {}
+	match kind:
+		&"shield":
+			return {"value": p.max_shield, "icon": "shield"}
+		&"torp_bay":
+			return {"value": p.max_torpedoes, "icon": "torpedo"}
+		&"torp_power":
+			return {"value": int(Torpedo.TIER_DAMAGE[clampi(p.torpedo_tier, 0, Torpedo.TIER_DAMAGE.size() - 1)]), "icon": ""}
+		&"charge":
+			return {"value": int(round(p.max_charge)), "icon": ""}
+		&"power_phaser", &"power_beam", &"power_missile":
+			return {"value": _weapon_level(p, WEAPON_SLOT[kind]), "icon": "star"}
+		&"speed":
+			return {"value": p.speed_tier, "icon": "star"}
+	return {}
+
+
+## The picture's glow at its level: [rings 0-3, colour, top level]. Weapons glow in the colour their shots have
+## in flight at that level (Player._bullet_tier_for_level); the rest step through the kit colours.
+func _aura_for(kind: StringName) -> Array:
+	var p: Player = _player()
+	if p == null or NOT_SUGGESTED.has(kind):
+		return [0, SbTheme.SECONDARY, false]
+	if kind == &"sidekick":
+		var hired: bool = _price_for(kind) < 0
+		return [3 if hired else 0, SbTheme.PRIMARY, hired]
+	var info: Dictionary = _level_info(kind)
+	var have: int = int(info["have"])
+	var cap: int = maxi(1, int(info["cap"]))
+	if WEAPON_SLOT.has(kind):
+		var col: Color = p._bullet_tier_for_level(have)["color"]
+		var shades: int = 0
+		var last := Color(0, 0, 0, 0)
+		for l in range(1, have + 1):
+			var c: Color = p._bullet_tier_for_level(l)["color"]
+			if c != last:
+				shades += 1
+				last = c
+		return [clampi(1 + (shades - 1) / 2, 1, 3), col, have >= cap]
+	if have <= 0:
+		return [0, SbTheme.SECONDARY, false]
+	var n: int = clampi(int(ceil(3.0 * float(have) / float(cap))), 1, 3)
+	var cols: Array = [SbTheme.SECONDARY, SbTheme.GOOD, SbTheme.PRIMARY]
+	return [n, cols[n - 1], have >= cap]
+
+
+func _update_aura(row: Dictionary) -> void:
+	var aura: SbCeremony.Aura = row.get("aura")
+	if aura == null:
+		return
+	var a: Array = _aura_for(row["kind"])
+	aura.set_look(int(a[0]), a[1], bool(a[2]))
 
 
 func _feel_cannot_afford(kind: StringName = &"") -> void:
@@ -1289,6 +1487,8 @@ func _set_keeper_mood(mood: String) -> void:
 	var gen: int = _mood_gen
 	if mood != "idle" and is_inside_tree():
 		get_tree().create_timer(MOOD_SEC, true, false, true).timeout.connect(_mood_over.bind(gen))
+	var m: float = 2.0 if (_hop_big and mood == "happy") else 1.0		# a big buy: deeper squat, higher jump
+	_hop_big = false
 	var k := _alien_sprite
 	SbKit._stop(k, &"_mood")
 	k.scale = Vector2.ONE
@@ -1299,8 +1499,8 @@ func _set_keeper_mood(mood: String) -> void:
 	k.set_meta(&"_mood", tw)
 	k.pivot_offset = Vector2(k.size.x * 0.5, k.size.y)
 	if mood == "happy":
-		tw.tween_property(k, "scale", Vector2(1.1, 0.9), 0.07)
-		tw.tween_property(k, "scale", Vector2(0.94, 1.12), 0.1)
+		tw.tween_property(k, "scale", Vector2(1.0 + 0.1 * m, 1.0 - 0.1 * m), 0.07)
+		tw.tween_property(k, "scale", Vector2(1.0 - 0.06 * m, 1.0 + 0.12 * m), 0.1 * m)
 		tw.tween_property(k, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	elif mood == "sorry":
 		for r in [-0.07, 0.06, -0.035, 0.0]:
@@ -1351,6 +1551,12 @@ class _Pips extends Control:
 	var cap := 0
 	var _pop_i := -1
 	var _pop := 0.0
+	## >= 0: draw only this many filled while a purchase ceremony charges (the real `have` is already set)
+	var hold := -1:
+		set(v):
+			if v != hold:
+				hold = v
+				queue_redraw()
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1405,7 +1611,7 @@ class _Pips extends Control:
 			if i == _pop_i and _pop > 0.0:
 				rad *= 1.0 + 0.6 * _pop
 			draw_circle(c, rad + 2.0, SbTheme.OUTLINE)
-			if i < have:
+			if i < (have if hold < 0 else mini(hold, have)):
 				draw_circle(c, rad - 1.0, SbTheme.GOOD)
 				draw_circle(c + Vector2(-rad * 0.25, -rad * 0.3), rad * 0.28, SbTheme.GOOD.lightened(0.45))
 			else:

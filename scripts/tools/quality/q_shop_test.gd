@@ -73,7 +73,9 @@ func _run() -> void:
 	for t in ["t_buy_suggested", "t_buy_picture", "t_second_finger", "t_cannot_afford", "t_full_and_maxed",
 			"t_swipe_never_buys", "t_back_never_leaves", "t_close_and_leave", "t_suggestion", "t_coach",
 			"t_reduce_motion", "t_coop_flow", "t_beacon", "t_layout", "t_two_fingers_buy", "t_two_fingers_leave",
-			"t_no_buy_path_when_full_or_short", "t_cannot_afford_twice", "t_back_nudges_leave", "t_resize_guard"]:
+			"t_no_buy_path_when_full_or_short", "t_cannot_afford_twice", "t_back_nudges_leave", "t_resize_guard",
+			"t_feel_three_fast", "t_feel_leave_mid", "t_feel_gain_is_real", "t_feel_routine_plain",
+			"t_feel_reduce_motion", "t_feel_two_fingers", "t_feel_big_never_blocks"]:
 		SbKit.motion_override = 1.0
 		SbCoach.reset_session()
 		SbPrefs.set_tips_on(false)		# the guide only in t_coach
@@ -822,6 +824,252 @@ func t_resize_guard() -> bool:
 	OS.remove_logger(errs)
 	shop.free()
 	return true
+
+
+# ---------------------------------------------------------------- shop feel (27/11): purchase ceremonies
+
+func _cers(shop: Node) -> Array:
+	var out: Array = []
+	var stack: Array = [shop]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is SbCeremony and not (n as SbCeremony).ended:
+			out.append(n)
+		for c in n.get_children(true):
+			stack.append(c)
+	return out
+
+
+func _gain(shop: StarbaseShop, kind: StringName) -> Control:
+	return (shop._row(kind)["desc_label"] as Control).get_node_or_null("Gain") as Control
+
+
+## Three BUY taps in a row as fast as real touches go (4 frames each), while the first ceremonies still run:
+## exactly three purchases, coins down by the three prices, saved, one display showing 2 > 5.
+func t_feel_three_fast() -> bool:
+	_setup(18450, 1.0)
+	var shop := await _open()
+	var buy := _n(shop, "ShopBuy_shield")
+	await _reveal(shop, buy)
+	var money0 := GameState.money
+	var paid := 0
+	var c0: int = shop.ceremonies
+	var save0 := _save_bytes()
+	var overlap := 0
+	for i in 3:
+		paid += shop._price_for(&"shield")
+		await _tap(buy)
+		overlap = maxi(overlap, _cers(shop).size())
+	var bay := _n(shop, "ShopBuy_torp_bay")
+	await _reveal(shop, bay)
+	paid += shop._price_for(&"torp_bay")
+	await _tap(bay)
+	var live := _cers(shop).size()
+	_check(GameState.money == money0 - paid and player.max_shield == 5 and player.max_torpedoes == 4,
+		"three fast BUY taps + one more card: exactly four purchases, coins down by their four prices",
+		"money %d -> %d (paid %d), shield %d, bay %d" % [money0, GameState.money, paid, player.max_shield, player.max_torpedoes])
+	_check(shop.ceremonies == c0 + 4 and live == 2, "every purchase started a ceremony; two cards celebrate at once", "ceremonies %d, live %d" % [shop.ceremonies - c0, live])
+	_check(_save_bytes() != save0, "the purchases were saved while the ceremonies ran")
+	await _secs(0.9)
+	var g := _gain(shop, &"shield")
+	var old_l := g.find_child("Old", true, false) as Label if g != null else null
+	var nw := g.find_child("New", true, false) as SbKit.SbCounter if g != null else null
+	_check(old_l != null and nw != null and old_l.text == "2" and nw.value == 5 and nw.shown_value() == 5,
+		"fast repeats share one gain display, nothing dropped: shield 2 > 5", "%s > %s" % [old_l.text if old_l else "-", str(nw.shown_value()) if nw else "-"])
+	var pips: Control = shop._row(&"shield")["pips"]
+	_check(int(pips.get("hold")) == -1 and int(pips.get("have")) == 5, "after the pop the pips show all 5")
+	await _secs(2.2)
+	_check(_cers(shop).is_empty() and _gain(shop, &"shield") == null, "the ceremonies tidy themselves away")
+	var pic: Control = shop._row(&"shield")["icon_btn"]
+	_check(pic.scale == Vector2.ONE and pic.rotation == 0.0, "the picture ends exactly at rest", "%s %s" % [pic.scale, pic.rotation])
+	shop.queue_free()
+	return true
+
+
+## LEAVE pressed while the ceremony is mid-charge: the shop leaves that frame, closed fires once, the purchase
+## (money and ship) is already in the save.
+func t_feel_leave_mid() -> bool:
+	_setup(18450, 1.0)
+	var shop := await _open()
+	var closed := _closed_counter(shop)
+	var buy := _n(shop, "ShopBuy_torp_power")
+	await _reveal(shop, buy)
+	var save0 := _save_bytes()
+	await _tap(buy)
+	var mid := _cers(shop).size() == 1 and not (_cers(shop)[0] as SbCeremony).popped
+	var save1 := _save_bytes()
+	var money1 := GameState.money
+	var leave := _n(shop, "LeaveButton")
+	var p := leave.get_global_rect().get_center()
+	_touch(0, p, true)
+	await _frames(2)
+	_touch(0, p, false)
+	await _frames(1)
+	_check(mid, "LEAVE is tapped while the ceremony still charges")
+	_check(closed[0] == 1 and not is_instance_valid(shop), "LEAVE during a ceremony leaves at once (closed once, shop gone)", "closed=%d" % closed[0])
+	_check(save1 != save0 and save1.size() > 0 and player.torpedo_tier == 1 and GameState.money == money1, "the purchase was saved before LEAVE, and stays")
+	var txt := save1.get_string_from_utf8()
+	_check(txt.contains(str(money1)), "the save holds the money after the purchase", str(money1))
+	return true
+
+
+## The chip shows exactly the change the purchase made on the ship, read from the ship itself before and after.
+func t_feel_gain_is_real() -> bool:
+	var reads: Dictionary = {
+		&"shield": func() -> int: return player.max_shield,
+		&"torp_bay": func() -> int: return player.max_torpedoes,
+		&"torp_power": func() -> int: return int(Torpedo.TIER_DAMAGE[player.torpedo_tier]),
+		&"charge": func() -> int: return int(round(player.max_charge)),
+		&"power_phaser": func() -> int: return int(player.weapon_levels[0]),
+		&"speed": func() -> int: return player.speed_tier,
+	}
+	for kind in reads:
+		_setup(18450, 1.0)
+		player.call("_apply_energy_cells")
+		var shop := await _open()
+		var buy := _n(shop, "ShopBuy_%s" % kind)
+		await _reveal(shop, buy)
+		var before: int = (reads[kind] as Callable).call()
+		await _tap(buy)
+		var after: int = (reads[kind] as Callable).call()
+		await _secs(1.1)
+		var g := _gain(shop, kind)
+		var old_l := g.find_child("Old", true, false) as Label if g != null else null
+		var nw := g.find_child("New", true, false) as SbKit.SbCounter if g != null else null
+		var plus := g.find_child("Plus", true, false) as Label if g != null else null
+		var ok := old_l != null and nw != null and after > before and old_l.text == SbKit.fmt_int(before) and nw.shown_value() == after
+		if plus != null:
+			ok = ok and plus.text == "+" + SbKit.fmt_int(after - before)
+		_check(ok, "%s: the gain chip shows the real change %d > %d" % [kind, before, after],
+			"chip %s > %s %s" % [old_l.text if old_l else "-", str(nw.shown_value()) if nw else "-", plus.text if plus else ""])
+		shop.queue_free()
+		await _frames(2)
+	return true
+
+
+## Repairs and refills keep the plain quick answer: no ceremony, PURCHASED! on the picture, a plain thank-you.
+func t_feel_routine_plain() -> bool:
+	_setup(18450, 0.5)
+	var shop := await _open()
+	var c0: int = shop.ceremonies
+	for kind in [&"repair", &"torp_refill"]:
+		var buy := _n(shop, "ShopBuy_%s" % kind)
+		await _reveal(shop, buy)
+		await _tap(buy)
+		_check(shop.ceremonies == c0 and _cers(shop).is_empty() and shop.last_ceremony == "", "%s: no ceremony" % kind)
+		var word := (shop._row(kind)["pic"] as Control).get_node_or_null("Bought")
+		_check(word != null, "%s: PURCHASED! shows on the picture" % kind)
+		_check(shop._bubble_label.text == tr(StarbaseShop.LINES_ROUTINE[kind]), "%s: the keeper gives the plain thank-you" % kind, shop._bubble_label.text)
+	shop.queue_free()
+	return true
+
+
+## Reduce motion: the ceremony is an instant state change (new pips, final number, nothing moving, no dim).
+func t_feel_reduce_motion() -> bool:
+	_setup(18450, 1.0)
+	SbKit.motion_override = 0.0
+	var shop := await _open()
+	var buy := _n(shop, "ShopBuy_shield")
+	await _reveal(shop, buy)
+	await _tap(buy)
+	var pips: Control = shop._row(&"shield")["pips"]
+	var g := _gain(shop, &"shield")
+	var nw := g.find_child("New", true, false) as SbKit.SbCounter if g != null else null
+	var pic: Control = shop._row(&"shield")["icon_btn"]
+	_check(int(pips.get("hold")) == -1 and int(pips.get("have")) == 3, "reduce motion: the new pip is filled at once")
+	_check(nw != null and nw.shown_value() == 3 and g.scale == Vector2.ONE, "reduce motion: the gain chip shows 3 at once, no pop")
+	_check(pic.scale == Vector2.ONE and pic.rotation == 0.0, "reduce motion: the picture does not move")
+	var aura: Control = shop._row(&"shield")["aura"]
+	_check(int(aura.get("rings")) == 2, "reduce motion: the glow rings step up at once (3 of 6 = 2 rings)", str(aura.get("rings")))
+	var sb := _n(shop, "ShopBuy_sidekick")
+	await _reveal(shop, sb)
+	await _tap(sb)
+	var dark := false
+	for c in shop._root.get_children(true):
+		if c.name == "SbDim" and float(c.get("alpha")) > 0.0:
+			dark = true
+	_check(shop.last_ceremony == "big" and not dark, "reduce motion: a big buy does not dim the screen")
+	await _free_sidekicks()
+	SbKit.motion_override = 1.0
+	shop.queue_free()
+	return true
+
+
+## Two fingers on BUY at once: one purchase, one ceremony.
+func t_feel_two_fingers() -> bool:
+	_setup(18450, 1.0)
+	var shop := await _open()
+	var buy := _n(shop, "ShopBuy_speed")
+	await _reveal(shop, buy)
+	var c := buy.get_global_rect().get_center()
+	var money0 := GameState.money
+	var price: int = shop._price_for(&"speed")
+	var c0: int = shop.ceremonies
+	_touch(0, c, true)
+	_touch(1, c + Vector2(30, 0), true)
+	await _frames(2)
+	_touch(1, c + Vector2(30, 0), false)
+	await _frames(1)
+	_touch(0, c, false)
+	await _frames(3)
+	_check(GameState.money == money0 - price and player.speed_tier == 2 and shop.ceremonies == c0 + 1, "two fingers on BUY: one purchase, one ceremony",
+		"money %d -> %d, tier %d, ceremonies +%d" % [money0, GameState.money, player.speed_tier, shop.ceremonies - c0])
+	shop.queue_free()
+	return true
+
+
+## Size: a cheap shield is small; a hire, a new shot colour and the last level are big. A big ceremony dims the
+## screen but a tap on another card still buys at once (nothing takes taps), and Zibbo answers in kind.
+func t_feel_big_never_blocks() -> bool:
+	await _free_sidekicks()
+	_setup(18450, 1.0)
+	player.weapon_levels = {0: 5, 1: 2, 2: 1}
+	var shop := await _open()
+	var buy := _n(shop, "ShopBuy_shield")
+	await _reveal(shop, buy)
+	await _tap(buy)
+	_check(shop.last_ceremony == "small" and StarbaseShop.LINES_SMALL.has(_untr(shop._bubble_label.text)), "shield 2 > 3 (552 coins) is a small buy with a friendly line", shop._bubble_label.text)
+	var ph := _n(shop, "ShopBuy_power_phaser")
+	await _reveal(shop, ph)
+	await _tap(ph)
+	_check(shop.last_ceremony == "big", "phaser 5 > 6 (shots turn from cyan to green) is a big buy")
+	var sk := _n(shop, "ShopBuy_sidekick")
+	await _reveal(shop, sk)
+	await _tap(sk)
+	await _frames(6)
+	var dark := 0.0
+	for c in shop._root.get_children(true):
+		if c.name == "SbDim":
+			dark = float(c.get("alpha"))
+	_check(shop.last_ceremony == "big" and dark > 0.2, "the hire is big and dims the screen", "alpha %.2f" % dark)
+	var big_line := StarbaseShop.LINES_BIG.has(_untr(shop._bubble_label.text))
+	for pool in StarbaseShop.ALIEN_LINES_BUY:
+		big_line = big_line or (pool as Array).has(_untr(shop._bubble_label.text))
+	_check(big_line and not StarbaseShop.LINES_SMALL.has(_untr(shop._bubble_label.text)), "Zibbo gets excited for the big one", shop._bubble_label.text)
+	var bay := _n(shop, "ShopBuy_torp_bay")
+	await _reveal(shop, bay)
+	var money0 := GameState.money
+	var price: int = shop._price_for(&"torp_bay")
+	await _tap(bay)
+	_check(GameState.money == money0 - price and player.max_torpedoes == 4 and dark > 0.0, "a tap during the dim still buys at once", "money %d -> %d" % [money0, GameState.money])
+	await _free_sidekicks()
+	shop.queue_free()
+	return true
+
+
+func _free_sidekicks() -> void:
+	for n in get_tree().get_nodes_in_group(&"sidekick"):
+		n.remove_from_group(&"sidekick")
+		n.queue_free()
+	await _frames(1)
+
+
+func _untr(shown: String) -> String:
+	for pool in [StarbaseShop.LINES_SMALL, StarbaseShop.LINES_BIG] + StarbaseShop.ALIEN_LINES_BUY:
+		for l in pool:
+			if tr(l) == shown:
+				return l
+	return shown
 
 
 ## Counts errors the engine reports (script errors included) while it is added.

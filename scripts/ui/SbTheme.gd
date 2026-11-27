@@ -66,6 +66,24 @@ const COUNT_MIN_SEC := 0.25
 const COUNT_MAX_SEC := 0.6
 const FLY_SEC := 0.5
 const TOAST_SEC := 1.8
+## Purchase ceremony (SbCeremony, shop feel pass 27/11): seconds from the tap. "small" = an ordinary upgrade,
+## "big" = a milestone (a hire, the last level, a new weapon colour, an expensive buy). Repairs and refills get none.
+const CER_CHARGE_SEC := 0.30		## glow and shake build while the coins are in the air
+const CER_POP_SMALL_SEC := 0.45		## flash + bounce, the moment the coins land
+const CER_POP_BIG_SEC := 0.60
+const CER_SETTLE_SEC := 0.32		## bounce back to rest
+const CER_HOLD_SMALL_SEC := 1.1		## the gain chip stays this long after the pop
+const CER_HOLD_BIG_SEC := 1.4
+const CER_FADE_SEC := 0.25
+const CER_POP_SMALL := 0.16			## bounce size (scale offset) at the pop
+const CER_POP_BIG := 0.5
+const CER_SHAKE_SMALL := 0.05		## radians at the top of the charge
+const CER_SHAKE_BIG := 0.08
+const CER_DIM := 0.5				## big: how dark the rest of the list goes (header and LEAVE stay lit)
+const CER_DIM_SEC := 0.15			## dim in, and out again after the pop
+const CER_BIG_PRICE := 1500			## a buy at or above this many coins is "big"
+const CER_COINS_SMALL := 5
+const CER_COINS_BIG := 8
 
 # ---------------------------------------------------------------- art (art bible v1, 27/11)
 ## Painted icons (256 px, art round 2). The kit draws these instead of its shapes for coin, heart, star, shield,

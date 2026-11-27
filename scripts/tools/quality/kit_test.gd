@@ -39,7 +39,8 @@ func _run() -> void:
 			"t_badge_corner", "t_badge_scroll", "t_popup_title", "t_counter_same", "t_text_field", "t_scroll_list",
 			"t_coach_options", "t_popup_back_option", "t_popup_replace", "t_icons_medals_rank", "t_sounds_once",
 			"t_two_fingers_once", "t_back_one_catcher", "t_coach_bubble_eats_tap", "t_veil_blocks_while_leaving",
-			"t_scroll_drag_kit_button", "t_prefs_replace_never_deletes", "t_toast_before_tree", "t_wiggle_twice"]:
+			"t_scroll_drag_kit_button", "t_prefs_replace_never_deletes", "t_toast_before_tree", "t_wiggle_twice",
+			"t_ceremony"]:
 		_clear_host()
 		SbKit.motion_override = 1.0
 		if SbPrefs.current_file() != PREFS:
@@ -1185,3 +1186,44 @@ func t_wiggle_twice() -> bool:
 	_check(is_equal_approx(b.position.x, home), "wiggle: two quick shakes leave the control at home", "dx %.2f" % (b.position.x - home))
 	return true
 
+
+
+## SbCeremony (shop feel 27/11): charge, pop once, gain chip ends on the exact number, picture back at rest, a tap
+## on a button under it still lands, cancel leaves nothing behind, reduce-motion = the end state at once.
+func t_ceremony() -> bool:
+	var pic := Control.new()
+	_place(pic, Vector2(200, 300), 320)
+	pic.size = Vector2(320, 150)
+	var face := Control.new()
+	face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pic.add_child(face)
+	var b := SbKit.button("UNDER", "secondary")
+	_place(b, Vector2(200, 330))
+	var n := _counted(b)
+	await _frames(2)
+	var pops := [0]
+	var c := SbCeremony.start(pic, face, {"big": true, "spot": pic, "gain": {"from": 120, "to": 170, "icon": "torpedo"},
+		"on_pop": func() -> void: pops[0] += 1})
+	await _secs(SbTheme.CER_POP_BIG_SEC * 0.8)
+	_check(not c.popped and c.charge() > 0.3 and face.rotation != 0.0, "ceremony: charges (glow, shake) before the pop", "charge %.2f" % c.charge())
+	await _tap(b)
+	_check(n[0] == 1, "ceremony: a tap on a button under it still presses it (never takes taps)")
+	await _secs(0.5)
+	_check(c.popped and pops[0] == 1 and c.chip != null, "ceremony: pops once and shows the gain chip")
+	await _secs(SbTheme.COUNT_MAX_SEC + 0.1)
+	_check(is_instance_valid(c) and c.chip_counter != null and c.chip_counter.shown_value() == 170, "ceremony: the gain counts up to exactly 170")
+	await _secs(SbTheme.CER_SETTLE_SEC + SbTheme.CER_HOLD_BIG_SEC + SbTheme.CER_FADE_SEC)
+	_check(not is_instance_valid(c) and face.scale == Vector2.ONE and face.rotation == 0.0 and pops[0] == 1,
+		"ceremony: tidies itself away, picture exactly at rest")
+	var c2 := SbCeremony.start(pic, face, {"gain": {"from": 1, "to": 2}, "on_pop": func() -> void: pops[0] += 1})
+	await _secs(0.2)
+	c2.cancel()
+	await _frames(2)
+	_check(not is_instance_valid(c2) and pops[0] == 1 and pic.get_node_or_null("Gain") == null and face.scale == Vector2.ONE,
+		"ceremony: cancel ends it at once, no pop, no chip, at rest")
+	SbKit.motion_override = 0.0
+	var c3 := SbCeremony.start(pic, face, {"big": true, "spot": pic, "gain": {"from": 3, "to": 4}, "on_pop": func() -> void: pops[0] += 1})
+	_check(c3.popped and pops[0] == 2 and c3.chip_counter.shown_value() == 4 and face.scale == Vector2.ONE,
+		"ceremony, reduce motion: the end state at once (popped, 4 shown, nothing moved)")
+	SbKit.motion_override = 1.0
+	return true
