@@ -388,11 +388,14 @@ func _build_torpedo_button() -> void:
 
 	# Center label — large "T" icon
 	_torpedo_label = Label.new()
-	_torpedo_label.text = tr("TORP")
-	_torpedo_label.add_theme_font_size_override("font_size", int(size * 0.20))
+	# 27/11: a drawn torpedo picture instead of "TORP" (an abbreviation, not a
+	# word); this label only speaks while a torpedo is in flight ("BOOM").
+	_torpedo_label.text = ""
+	_torpedo_label.add_theme_font_override("font", SbTheme.strong_font())
+	_torpedo_label.add_theme_font_size_override("font_size", maxi(SbTheme.SMALL, int(size * 0.22)))
 	_torpedo_label.add_theme_color_override("font_color", COL_GOLD)
-	_torpedo_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_torpedo_label.add_theme_constant_override("outline_size", 4)
+	_torpedo_label.add_theme_color_override("font_outline_color", SbTheme.OUTLINE)
+	_torpedo_label.add_theme_constant_override("outline_size", 6)
 	_torpedo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_torpedo_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_torpedo_label.size = Vector2(size, size * 0.45)
@@ -402,15 +405,17 @@ func _build_torpedo_button() -> void:
 	# Ammo count label below the icon
 	_torpedo_count_label = Label.new()
 	_torpedo_count_label.text = tr("x%d") % 0
-	_torpedo_count_label.add_theme_font_size_override("font_size", int(size * 0.32))
+	_torpedo_count_label.add_theme_font_override("font", SbTheme.strong_font())
+	_torpedo_count_label.add_theme_font_size_override("font_size", maxi(SbTheme.SMALL, int(size * 0.28)))
 	_torpedo_count_label.add_theme_color_override("font_color", Color.WHITE)
-	_torpedo_count_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_torpedo_count_label.add_theme_color_override("font_outline_color", SbTheme.OUTLINE)
 	_torpedo_count_label.add_theme_constant_override("outline_size", 5)
 	_torpedo_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_torpedo_count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_torpedo_count_label.size = Vector2(size, size * 0.45)
-	_torpedo_count_label.position = Vector2(0, size * 0.42)
+	_torpedo_count_label.position = Vector2(0, size * 0.46)
 	_torpedo_btn.add_child(_torpedo_count_label)
+	_torpedo_btn.set_meta("icon", "torpedo")
 
 
 func _on_torpedo_input(event: InputEvent) -> void:
@@ -610,27 +615,17 @@ func _build_pause_button() -> void:
 	)
 	_pause_btn = _make_circle_button(center, size, &"PAUSE")
 	_pause_btn.gui_input.connect(_on_pause_input)
+	# 27/11: the kit's drawn pause glyph (no font, no loose ColorRects).
+	_pause_btn.set_meta("icon", "pause")
 	add_child(_pause_btn)
-
-	# Two vertical bars inside the button = universally-recognized pause icon
-	var bars := Control.new()
-	bars.size = Vector2(size, size)
-	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_pause_btn.add_child(bars)
-	for i in 2:
-		var bar := ColorRect.new()
-		bar.color = COL_CYAN
-		bar.size = Vector2(size * 0.12, size * 0.38)
-		bar.position = Vector2(size * 0.38 + i * size * 0.18, size * 0.31)
-		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bars.add_child(bar)
 
 
 func _on_pause_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and event.pressed:
 		_toggle_pause()
 		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION:
+		# (a touch also arrives as an emulated click: one tap must toggle once)
 		_toggle_pause()
 		get_viewport().set_input_as_handled()
 
@@ -656,7 +651,11 @@ func _on_cutscene_finished() -> void:
 ## overlay instead of duplicating it. Main is the root of the current scene
 ## when MobileControls is active (we're spawned as a Main child), so
 ## get_tree().current_scene returns the Main node.
+## Taps that reached the pause toggle (tests read it: one tap must count once).
+var pause_taps: int = 0
+
 func _toggle_pause() -> void:
+	pause_taps += 1
 	_pop(_pause_btn)
 	var am: Node = get_node_or_null("/root/AudioManager")
 	if am != null and am.has_method("haptic_light"):
@@ -727,8 +726,10 @@ func _process(delta: float) -> void:
 					_torpedo_label.text = tr("BOOM")
 					_torpedo_label.add_theme_color_override("font_color", COL_RED)
 				else:
-					_torpedo_label.text = tr("TORP")
+					_torpedo_label.text = ""   # 27/11: the drawn torpedo says it
 					_torpedo_label.add_theme_color_override("font_color", COL_GOLD)
+			if _torpedo_btn != null:
+				_torpedo_btn.set_meta("icon_on", not in_flight)
 			if _torpedo_count_label != null:
 				if in_flight:
 					_torpedo_count_label.text = tr("TAP!")

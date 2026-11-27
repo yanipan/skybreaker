@@ -1,15 +1,11 @@
 extends Node2D
 class_name WeaponMeters
-## Left-edge HUD widget — three vertical power meters, one per weapon type.
-## Polls the active player each frame and shows:
-##   * a colored weapon icon at the top of each meter
-##   * a vertical fill bar (current level / max_power_level)
-##   * a level number underneath
-##   * a brighter frame around whichever meter is the currently-equipped weapon
-##
-## The data lives on Player.gd (`weapon_levels` dict + `weapon_type` int +
-## `max_power_level`). This widget is purely a view — it draws what it sees
-## and never mutates state.
+## HUD weapon chips (27/11 screen pass, Q-001): one chip per gun, in a row, in
+## the HUD's left column. Each chip shows the SAME drawn weapon picture and the
+## SAME colour as its wedge on the fire wheel, the gun's power level as a
+## number (digits read the same in all 20 languages) and a fill bar toward the
+## top level. The gun the ship is using now has a bright frame.
+## Polls the player each frame and only draws: never changes state.
 
 # Mirrors Player.WeaponType — kept locally so we don't drag a Player.gd
 # preload through the HUD. Order MUST match Player.WeaponType.
@@ -17,35 +13,24 @@ const PHASER: int = 0
 const BEAM: int = 1
 const MISSILE: int = 2
 
-# Layout — anchored to the left screen edge, below the money/lives HUD.
-const ORIGIN_X: float = 14.0
-const ORIGIN_Y: float = 220.0
-const METER_WIDTH: float = 22.0
-const METER_HEIGHT: float = 130.0
-const METER_GAP: float = 12.0
-const ICON_HEIGHT: float = 22.0     ## space reserved above each fill for the icon
-const LABEL_HEIGHT: float = 14.0    ## space reserved below each fill for the level number
-
-# Per-weapon palette — bullet bar fills with the weapon's identity color so
-# the player learns "cyan = phaser, magenta = beam, orange = missile" at a
-# glance, matching the pickup colors in Pickup.gd.
-const PHASER_COLOR: Color = Color(0.30, 0.90, 1.00)
-const BEAM_COLOR: Color = Color(1.00, 0.35, 0.85)
-const MISSILE_COLOR: Color = Color(1.00, 0.55, 0.15)
+const CHIP_W: float = 76.0
+const CHIP_H: float = 64.0
+const CHIP_GAP: float = 8.0
+const ICON_R: float = 15.0
+const BAR_H: float = 8.0
 
 var _player: Node = null
-var _font: Font = null
+var _levels: Array = [-1, -1, -1]
+var _active: int = -1
+var _max: int = 0
+
+
+## Size of the whole row (the HUD reserves it).
+static func block_size() -> Vector2:
+	return Vector2(CHIP_W * 3.0 + CHIP_GAP * 2.0, CHIP_H)
 
 
 func _ready() -> void:
-	z_index = 100  ## Above gameplay, beneath modal popups
-	# Use whatever font the project default theme provides — falls back to
-	# Godot's built-in if Fonts autoload isn't loaded yet (e.g. during early
-	# scene startup before autoload bootstrap on a fresh project).
-	# Autoloads are nodes under /root, not Engine singletons.
-	var fonts_node: Node = get_node_or_null("/root/Fonts")
-	if fonts_node != null and "BODY" in fonts_node:
-		_font = fonts_node.BODY
 	set_process(true)
 
 
@@ -54,114 +39,45 @@ func _process(_delta: float) -> void:
 	# be added before that finishes.
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group(&"player")
-	queue_redraw()
+	if _player == null or not "weapon_levels" in _player:
+		return
+	var lv: Dictionary = _player.weapon_levels
+	var now: Array = [int(lv.get(PHASER, 1)), int(lv.get(BEAM, 1)), int(lv.get(MISSILE, 1))]
+	var act: int = int(_player.weapon_type) if "weapon_type" in _player else 0
+	var mx: int = int(_player.max_power_level) if "max_power_level" in _player else 20
+	if now != _levels or act != _active or mx != _max:
+		_levels = now
+		_active = act
+		_max = mx
+		queue_redraw()
 
 
 func _draw() -> void:
-	if _player == null or not is_instance_valid(_player):
+	if _levels[0] < 0:
 		return
-	if not "weapon_levels" in _player:
-		return
-	var levels: Dictionary = _player.weapon_levels
-	var current_weapon: int = int(_player.weapon_type) if "weapon_type" in _player else 0
-	var max_level: int = int(_player.max_power_level) if "max_power_level" in _player else 20
-
-	_draw_meter(0, PHASER, levels.get(PHASER, 1), max_level, current_weapon == PHASER, PHASER_COLOR)
-	_draw_meter(1, BEAM, levels.get(BEAM, 1), max_level, current_weapon == BEAM, BEAM_COLOR)
-	_draw_meter(2, MISSILE, levels.get(MISSILE, 1), max_level, current_weapon == MISSILE, MISSILE_COLOR)
-
-
-func _draw_meter(slot: int, weapon: int, level: int, max_level: int, is_active: bool, color: Color) -> void:
-	var x: float = ORIGIN_X
-	var y: float = ORIGIN_Y + float(slot) * (METER_HEIGHT + ICON_HEIGHT + LABEL_HEIGHT + METER_GAP)
-
-	# Active weapon gets a wider frame and a soft outer glow so it pops
-	if is_active:
-		var glow := Rect2(x - 4, y - 4, METER_WIDTH + 8, ICON_HEIGHT + METER_HEIGHT + LABEL_HEIGHT + 8)
-		draw_rect(glow, Color(color.r, color.g, color.b, 0.18), true)
-		draw_rect(glow, Color(color.r, color.g, color.b, 0.85), false, 2.0)
-
-	# --- Icon panel (top) ---
-	var icon_rect := Rect2(x, y, METER_WIDTH, ICON_HEIGHT)
-	draw_rect(icon_rect, Color(0.05, 0.08, 0.14, 0.85), true)
-	draw_rect(icon_rect, Color(color.r, color.g, color.b, 0.55), false, 1.0)
-	_draw_weapon_glyph(weapon, icon_rect.get_center(), color)
-
-	# --- Fill bar (middle) ---
-	var bar_rect := Rect2(x, y + ICON_HEIGHT + 2.0, METER_WIDTH, METER_HEIGHT - 2.0)
-	draw_rect(bar_rect, Color(0.04, 0.06, 0.10, 0.85), true)
-	draw_rect(bar_rect, Color(color.r, color.g, color.b, 0.55), false, 1.0)
-
-	# Vertical fill — grows from the bottom up so leveling reads as "filling"
-	var pct: float = clamp(float(level) / float(max_level), 0.0, 1.0)
-	var fill_h: float = (bar_rect.size.y - 4.0) * pct
-	var fill_rect := Rect2(
-		bar_rect.position.x + 2.0,
-		bar_rect.position.y + bar_rect.size.y - 2.0 - fill_h,
-		bar_rect.size.x - 4.0,
-		fill_h,
-	)
-	draw_rect(fill_rect, color, true)
-	# Bright highlight stripe along the fill's top edge so the meter has bite
-	if fill_h > 2.0:
-		draw_rect(
-			Rect2(fill_rect.position.x, fill_rect.position.y, fill_rect.size.x, 1.5),
-			Color(1, 1, 1, 0.85),
-			true,
-		)
-
-	# Tick marks every 5 levels — helps the player count without squinting
-	for i in range(5, max_level, 5):
-		var tick_y: float = bar_rect.position.y + bar_rect.size.y - 2.0 - (bar_rect.size.y - 4.0) * (float(i) / float(max_level))
-		draw_line(
-			Vector2(bar_rect.position.x + 1, tick_y),
-			Vector2(bar_rect.position.x + bar_rect.size.x - 1, tick_y),
-			Color(0, 0, 0, 0.55),
-			1.0,
-		)
-
-	# --- Level number (bottom) ---
-	if _font != null:
-		var label: String = str(level)
-		var fs: int = 14
-		var label_w: float = _font.get_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
-		var label_pos := Vector2(
-			x + (METER_WIDTH - label_w) * 0.5,
-			y + ICON_HEIGHT + METER_HEIGHT + LABEL_HEIGHT - 1.0,
-		)
-		draw_string(_font, label_pos + Vector2(1, 1), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.7))
-		draw_string(_font, label_pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, 0.95))
-
-
-## Tiny stylized glyph that hints at each weapon's silhouette inside the
-## icon box. Mirrors the convention used by Player._draw_weapon_indicator
-## (which has been removed from the player's _draw, but the visual language
-## carries over).
-func _draw_weapon_glyph(weapon: int, center: Vector2, color: Color) -> void:
-	match weapon:
-		PHASER:
-			# Three short vertical bars — three-bullet phaser silhouette
-			for i in 3:
-				var px: float = center.x - 4.0 + float(i) * 4.0
-				draw_rect(Rect2(px - 0.9, center.y - 6, 1.8, 12), color, true)
-		BEAM:
-			# Solid vertical column with halo + arrow tip
-			draw_rect(Rect2(center.x - 2.5, center.y - 8, 5, 16), Color(color.r, color.g, color.b, 0.35), true)
-			draw_rect(Rect2(center.x - 1.0, center.y - 8, 2.0, 16), color, true)
-			var arrow := PackedVector2Array([
-				Vector2(center.x - 3, center.y - 6),
-				Vector2(center.x + 3, center.y - 6),
-				Vector2(center.x, center.y - 9),
-			])
-			draw_colored_polygon(arrow, color)
-		MISSILE:
-			# Capsule with nose cone + stubby fins
-			draw_rect(Rect2(center.x - 2, center.y - 5, 4, 10), Color(0.85, 0.85, 0.90), true)
-			var nose := PackedVector2Array([
-				Vector2(center.x - 2, center.y - 5),
-				Vector2(center.x + 2, center.y - 5),
-				Vector2(center.x, center.y - 8),
-			])
-			draw_colored_polygon(nose, color)
-			draw_rect(Rect2(center.x - 4, center.y + 3, 2, 3), Color(0.55, 0.55, 0.62), true)
-			draw_rect(Rect2(center.x + 2, center.y + 3, 2, 3), Color(0.55, 0.55, 0.62), true)
+	var font: Font = SbTheme.strong_font()
+	for i in 3:
+		var x: float = float(i) * (CHIP_W + CHIP_GAP)
+		var col: Color = MobileFireWheel.COLORS[i]
+		var active: bool = i == _active
+		var r := Rect2(x, 0.0, CHIP_W, CHIP_H)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(SbTheme.PANEL, 0.82) if active else Color(SbTheme.BG, 0.70)
+		sb.set_corner_radius_all(14)
+		sb.set_border_width_all(SbTheme.OUTLINE_W if active else 2)
+		sb.border_color = col if active else Color(col, 0.55)
+		draw_style_box(sb, r)
+		# Weapon picture (same as the wheel wedge) on the left, level on the right.
+		MobileFireWheel.draw_weapon_icon(self, i, Vector2(x + 22.0, CHIP_H * 0.42), ICON_R, col)
+		var txt: String = str(_levels[i])
+		var px: int = SbTheme.SMALL
+		var tw: float = font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		var tp := Vector2(x + CHIP_W - 10.0 - tw, CHIP_H * 0.42 + font.get_ascent(px) * 0.5 - 2.0)
+		draw_string_outline(font, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 6, SbTheme.OUTLINE)
+		draw_string(font, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, px, SbTheme.TEXT if active else Color(SbTheme.TEXT, 0.85))
+		# Fill toward the top level along the bottom.
+		var bar := Rect2(x + 8.0, CHIP_H - BAR_H - 7.0, CHIP_W - 16.0, BAR_H)
+		draw_rect(bar, Color(SbTheme.OUTLINE, 0.9))
+		var pct: float = clampf(float(_levels[i]) / float(maxi(1, _max)), 0.0, 1.0)
+		if pct > 0.0:
+			draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2((bar.size.x - 2.0) * pct, bar.size.y - 2.0)), col)

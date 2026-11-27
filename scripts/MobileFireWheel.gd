@@ -140,7 +140,7 @@ func _draw() -> void:
 	var r_in: float = radius * HUB_FRAC
 	var gap: float = deg_to_rad(2.0)
 	var half: float = deg_to_rad(HALF_WEDGE_DEG) - gap
-	var font: Font = Fonts.HEADLINE
+	var font: Font = SbTheme.strong_font()   # upright zero; Orbitron's slashed 0 read as Ø (Q-008)
 	var pulse: float = 0.5 + 0.5 * sin(_time * 9.0)
 	# Backing disc so the wheel reads on any background.
 	draw_circle(c, radius + 7.0, Color(0.0, 0.02, 0.05, 0.42))
@@ -165,13 +165,52 @@ func _draw() -> void:
 		_sector(c, r_in + 3.0, r_in + 3.0 + (r_out - r_in) * 0.34, mid, half, Color(1, 1, 1, 0.05 + 0.05 * fill))
 		draw_arc(c, r_out, mid - half, mid + half, 26,
 				Color(col.r, col.g, col.b, 0.95 if (held or selected) else 0.50), 4.0 if (held or selected) else 2.0, true)
-		# label: weapon letter with its level underneath
+		# 27/11 (Q-002, Q-081): a drawn weapon picture and the level as a plain
+		# number under it, instead of "P / B / M" and "L1" (code, not words,
+		# and the Hebrew "L" tag read backwards). Number at the kit's floor size.
 		var at: Vector2 = c + slot_dir(s, right_side) * radius * 0.62
-		var txt_col: Color = Color(1, 1, 1, 1.0) if (held or selected) else Color(col.r, col.g, col.b, 0.95)
-		var big: int = int(radius * 0.30)
-		var small: int = int(radius * 0.14)
-		_text(font, at + Vector2(0, -small * 0.5), tr(String(LETTERS[s])), big, txt_col)
-		_text(font, at + Vector2(0, big * 0.60), tr("L%d") % int(_levels[s]), small, Color(1, 1, 1, 0.9))
+		var icon_r: float = radius * 0.17
+		var icon_col: Color = col.lightened(0.25) if (held or selected) else col
+		draw_weapon_icon(self, s, at + Vector2(0, -icon_r * 0.55), icon_r, icon_col)
+		var small: int = maxi(SbTheme.SMALL, int(radius * 0.22))
+		_text(font, at + Vector2(0, icon_r * 0.75 + small * 0.42), str(int(_levels[s])), small, Color(1, 1, 1, 1.0 if (held or selected) else 0.85))
+	_draw_hub(c, r_in, pulse)
+
+
+## A small drawn picture of weapon `slot` (no letters: Q-002, the same in all
+## 20 languages). Shared with the HUD weapon chips so the two always match.
+## phaser = three bullets, beam = a light column, missile = a rocket.
+static func draw_weapon_icon(ci: CanvasItem, slot: int, c: Vector2, r: float, col: Color) -> void:
+	var ol: Color = SbTheme.OUTLINE
+	match slot:
+		0:
+			for i in 3:
+				var dx: float = (float(i) - 1.0) * r * 0.62
+				var top := c + Vector2(dx, -r * 0.85 + absf(dx) * 0.35)
+				var bot := c + Vector2(dx, r * 0.75)
+				ci.draw_line(top, bot, ol, r * 0.42 + 5.0, true)
+				ci.draw_line(top, bot, col, r * 0.42, true)
+				ci.draw_circle(top, r * 0.21, col.lightened(0.45))
+		1:
+			ci.draw_rect(Rect2(c + Vector2(-r * 0.42, -r), Vector2(r * 0.84, r * 2.0)), Color(col, 0.35))
+			ci.draw_rect(Rect2(c + Vector2(-r * 0.24 - 2.5, -r - 2.5), Vector2(r * 0.48 + 5.0, r * 2.0 + 5.0)), ol)
+			ci.draw_rect(Rect2(c + Vector2(-r * 0.24, -r), Vector2(r * 0.48, r * 2.0)), col)
+			ci.draw_rect(Rect2(c + Vector2(-r * 0.08, -r), Vector2(r * 0.16, r * 2.0)), Color(1, 1, 1, 0.9))
+		_:
+			var body := PackedVector2Array([
+				c + Vector2(0, -r), c + Vector2(r * 0.34, -r * 0.45), c + Vector2(r * 0.34, r * 0.45),
+				c + Vector2(r * 0.7, r * 0.85), c + Vector2(r * 0.2, r * 0.7), c + Vector2(-r * 0.2, r * 0.7),
+				c + Vector2(-r * 0.7, r * 0.85), c + Vector2(-r * 0.34, r * 0.45), c + Vector2(-r * 0.34, -r * 0.45),
+			])
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.16, r * 0.7), c + Vector2(r * 0.16, r * 0.7), c + Vector2(0, r * 1.15)]), SbTheme.WARNING)
+			ci.draw_colored_polygon(body, col)
+			var ring := body.duplicate()
+			ring.append(body[0])
+			ci.draw_polyline(ring, ol, 3.0, true)
+			ci.draw_circle(c + Vector2(0, -r * 0.2), r * 0.14, Color(1, 1, 1, 0.9))
+
+
+func _draw_hub(c: Vector2, r_in: float, pulse: float) -> void:
 	# Hub: dark core, ring in the active weapon's colour, hot dot while firing.
 	var wc: Color = COLORS[clampi(_weapon, 0, 2)]
 	draw_circle(c, r_in, Color(0.02, 0.05, 0.09, 0.92))

@@ -59,3 +59,33 @@ func _draw() -> void:
 	if ready:
 		var shine_col := Color(1, 1, 1, 0.18 + pulse * 0.10)
 		draw_arc(center, radius - 4.0, -PI * 0.85, -PI * 0.35, 24, shine_col, 3.0, true)
+
+	# --- Drawn icon (27/11): "pause" from the kit, or the torpedo picture ---
+	var icon: String = str(get_meta("icon", ""))
+	if icon == "" or not bool(get_meta("icon_on", true)):
+		return
+	if icon == "torpedo":
+		draw_torpedo(self, center + Vector2(0, -radius * 0.30), radius * 0.36, glow_col if ready else Color(0.6, 0.6, 0.65))
+	else:
+		SbKit.draw_glyph(self, icon, center, radius * 0.5, SbTheme.TEXT)
+
+
+## A torpedo picture lying on its side, nose to the right (no letters, so it
+## reads the same in every language). `r` is half its length.
+static func draw_torpedo(ci: CanvasItem, c: Vector2, r: float, col: Color) -> void:
+	var h: float = r * 0.42
+	var body := PackedVector2Array([
+		c + Vector2(-r * 0.75, -h), c + Vector2(r * 0.55, -h), c + Vector2(r, 0),
+		c + Vector2(r * 0.55, h), c + Vector2(-r * 0.75, h),
+	])
+	var fin_top := PackedVector2Array([c + Vector2(-r * 0.75, -h), c + Vector2(-r, -h * 2.0), c + Vector2(-r * 0.45, -h)])
+	var fin_bot := PackedVector2Array([c + Vector2(-r * 0.75, h), c + Vector2(-r, h * 2.0), c + Vector2(-r * 0.45, h)])
+	for poly in [fin_top, fin_bot, body]:
+		var ring: PackedVector2Array = (poly as PackedVector2Array).duplicate()
+		ring.append(poly[0])
+		ci.draw_polyline(ring, SbTheme.OUTLINE, 6.0, true)
+	ci.draw_colored_polygon(fin_top, col.darkened(0.25))
+	ci.draw_colored_polygon(fin_bot, col.darkened(0.25))
+	ci.draw_colored_polygon(body, col)
+	ci.draw_rect(Rect2(c + Vector2(-r * 0.2, -h), Vector2(r * 0.14, h * 2.0)), col.darkened(0.35))
+	ci.draw_circle(c + Vector2(r * 0.45, -h * 0.35), h * 0.3, Color(1, 1, 1, 0.8))

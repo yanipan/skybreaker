@@ -94,21 +94,55 @@ func set_ship_u(u: Vector2) -> void:
 		queue_redraw()
 
 
+## 27/11 (Q-007): the box must read as a control, not an empty map. A filled
+## panel like the wheel's, a ship marker, a thumb knob with four arrows, and
+## a soft pulse until the first touch of the session. Drawing only.
+static var touched_once: bool = false
+var _t: float = 0.0
+
+
+func _process(delta: float) -> void:
+	if touched_once or not SbKit.animating():
+		set_process(false)
+		return
+	_t += delta
+	queue_redraw()
+
+
 func _draw() -> void:
+	if is_active():
+		touched_once = true
 	var r: Rect2 = map_rect()
 	var active: bool = is_active()
-	draw_rect(r, Color(0.04, 0.08, 0.14, 0.45 if active else 0.30), true)
-	draw_rect(r, Color(col_base, 0.80 if active else 0.45), false, 3.0)
-	# Faint thirds grid so the map reads as a screen.
-	for i in [1, 2]:
-		var x: float = r.position.x + r.size.x * float(i) / 3.0
-		var y: float = r.position.y + r.size.y * float(i) / 3.0
-		draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), Color(col_base, 0.12), 1.0)
-		draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color(col_base, 0.12), 1.0)
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color(SbTheme.PANEL, 0.62 if active else 0.48)
+	panel.set_corner_radius_all(SbTheme.RADIUS)
+	panel.set_border_width_all(SbTheme.OUTLINE_W)
+	panel.border_color = Color(col_base, 0.95 if active else 0.6)
+	draw_style_box(panel, r)
 	var ship_p: Vector2 = r.position + r.size * ship_u
+	# Thumb knob: where the thumb is, or resting in the middle with arrows.
+	var knob: Vector2 = r.position + r.size * (_thumb_u if (active and _thumb_u.x >= 0.0) else Vector2(0.5, 0.5))
+	var kr: float = minf(r.size.x, r.size.y) * 0.2
+	var pulse: float = 0.0
+	if not touched_once and SbKit.animating():
+		pulse = 0.5 + 0.5 * sin(_t * TAU * 0.9)
+		draw_arc(knob, kr * (1.3 + 0.5 * pulse), 0.0, TAU, 40, Color(col_base, 0.55 * (1.0 - pulse)), 4.0, true)
 	if active and _thumb_u.x >= 0.0:
-		var tp: Vector2 = r.position + r.size * _thumb_u
-		draw_line(ship_p, tp, Color(col_base, 0.35), 2.0, true)
-		draw_circle(tp, 16.0, Color(0.10, 0.20, 0.30, 0.6))
-		draw_arc(tp, 16.0, 0.0, TAU, 32, Color(col_base, 0.95), 3.0, true)
-	draw_circle(ship_p, 7.0, Color(col_base, 0.95 if active else 0.7))
+		draw_line(ship_p, knob, Color(col_base, 0.45), 3.0, true)
+	draw_circle(knob, kr + 3.0, SbTheme.OUTLINE)
+	draw_circle(knob, kr, Color(col_base, 0.55 if active else 0.35))
+	draw_circle(knob, kr * 0.55, Color(SbTheme.TEXT, 0.85 if active else 0.6))
+	if not active:
+		for d in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+			var tip: Vector2 = knob + d * (kr + 22.0)
+			var side := Vector2(-d.y, d.x) * 9.0
+			var tri := PackedVector2Array([tip, tip - d * 13.0 + side, tip - d * 13.0 - side])
+			draw_colored_polygon(tri, Color(col_base, 0.85))
+	# The ship, as a small arrow head pointing up.
+	var s: float = 11.0
+	var ship := PackedVector2Array([ship_p + Vector2(0, -s), ship_p + Vector2(s * 0.8, s * 0.7), ship_p + Vector2(0, s * 0.35), ship_p + Vector2(-s * 0.8, s * 0.7)])
+	var ring := ship.duplicate()
+	ring.append(ship[0])
+	draw_polyline(ring, SbTheme.OUTLINE, 5.0, true)
+	draw_colored_polygon(ship, SbTheme.SECONDARY.lightened(0.3))

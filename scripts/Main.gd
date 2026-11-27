@@ -10,12 +10,29 @@ const StarfieldScript := preload("res://scripts/Starfield.gd")
 const SURVIVAL_SCORE_PER_SECOND: int = 1
 
 var _viewport_size: Vector2
-var _money_label: Label
+## HUD (27/11 screen pass): everything the player reads lives on its own
+## CanvasLayer above the play field, so it never shakes with the camera and no
+## boss or shot draws over it. Tests and tools read these names: keep them.
+var _money_label: Label        ## the coin counter's number
 var _score_label: Label
 var _high_score_label: Label
-## Heart shapes, one per possible life (MAX_LIVES). Drawn as polygons because
-## neither Rajdhani nor Orbitron carries a U+2665 glyph — a ♥ label renders blank.
-var _lives_hearts: Array[Polygon2D] = []
+## Heart icons, one per possible life (MAX_LIVES), drawn by the kit (no font glyph).
+var _lives_hearts: Array[Control] = []
+var _hud_layer: CanvasLayer = null
+var _hud_root: Control = null
+var _hud_left: VBoxContainer = null
+var _hud_right: VBoxContainer = null
+var _money_counter: SbKit.SbCounter = null
+var _hull_gauge: HullGauge = null
+var _vignette: HudVignette = null
+var _callout_root: Control = null
+var _weapon_meters: Node2D = null
+var _mobile_controls: MobileControls = null
+var _score_shown: float = -1.0
+var _hud_touch_seen: bool = false
+## Curtains (warp fade, entry fade) sit on their own layer: above the HUD,
+## below the touch controls, like before, but outside the camera shake.
+var _curtain_layer: CanvasLayer = null
 var _survival_accumulator: float = 0.0
 
 # --- Death sequence ---
@@ -25,7 +42,7 @@ var _death_active: bool = false
 var _death_time_left: float = 0.0
 const DEATH_DURATION: float = 2.4
 var _death_label: Label = null
-var _death_subtitle: Label = null
+var _death_subtitle: Control = null
 ## True when the current death used the last life. The run wipe + save happen
 ## immediately in _on_player_died; _finish_death_sequence is visual only.
 var _game_over: bool = false
@@ -46,7 +63,7 @@ var _physics_watchdog: PhysicsWatchdog = null
 var _starfield: Node2D
 var _spawner: EnemySpawner
 var _level_data: Dictionary = {}
-var _level_banner: Label
+var _level_banner: Control
 var _banner_time_left: float = 0.0
 var _level_transitioning: bool = false
 ## Finale: the boss is dead, the ending is waiting FINALE_HOLD_SECS (22/11).
@@ -62,6 +79,7 @@ var _warp_total: float = 1.6
 var _warp_time_left: float = 0.0
 var _warp_active: bool = false
 var _warp_label: Label = null
+var _warp_tally: SbKit.SbCounter = null
 # Full-screen black curtain that fades up at the tail of the warp and fades
 # back down at the head of the entry sequence. Its whole job is to HIDE the
 # scene reload hitch — `get_tree().reload_current_scene()` causes a short
@@ -88,6 +106,7 @@ var _cutscene_active: bool = false
 # Resume countdown (CONTINUE from the start screen) — tree is paused under a
 # 3-2-1-GO overlay so the player can get their thumb in place.
 var _resume_countdown_active: bool = false
+var _countdown_num: Label = null
 var _focus_lost_in_countdown: bool = false
 
 # --- Screen shake ---
@@ -135,7 +154,6 @@ func _ready() -> void:
 	# front of them, then gameplay on top.
 	_spawn_parallax_bg()
 	_spawn_camera()
-	_spawn_title()
 	_spawn_hud()
 	_spawn_weapon_meters()
 	_spawn_player()
@@ -190,7 +208,13 @@ func _ready() -> void:
 	EventBus.score_changed.connect(_on_score_changed)
 	EventBus.screen_shake_requested.connect(_on_screen_shake_requested)
 	EventBus.player_died.connect(_on_player_died)
+	EventBus.boss_spawned.connect(_on_hud_boss_spawned)
 	_refresh_hud()
+	_layout_hud()
+	get_viewport().size_changed.connect(_layout_hud)
+	var back := SbKit.back_catcher()
+	back.back_unhandled.connect(_on_back_pressed)
+	add_child(back)
 	if _coop:
 		_coop_setup()
 
@@ -265,31 +289,12 @@ func _coop_go_down() -> void:
 	GameState.lives = 0
 	Net.send(0, [Net.M.DOWN, at])
 	_refresh_hud()
-	var l := Label.new()
-	l.name = "CoopDownLabel"
-	l.text = tr("SHIP DOWN")
-	l.add_theme_font_override("font", Fonts.HEADLINE)
-	l.add_theme_font_size_override("font_size", 64)
-	l.add_theme_color_override("font_color", Color(1.0, 0.30, 0.25))
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 8)
-	l.size = Vector2(_viewport_size.x, 80)
-	l.position = Vector2(0, _viewport_size.y * 0.36)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.z_index = 4000
-	add_child(l)
-	var s2 := Label.new()
-	s2.name = "CoopDownHint"
-	s2.text = tr("YOUR PARTNER CAN RESCUE YOU\nYOU RETURN IN THE NEXT SECTOR")
-	s2.add_theme_font_size_override("font_size", 26)
-	s2.add_theme_color_override("font_color", Color(1.0, 0.85, 0.40))
-	s2.add_theme_color_override("font_outline_color", Color.BLACK)
-	s2.add_theme_constant_override("outline_size", 5)
-	s2.size = Vector2(_viewport_size.x, 80)
-	s2.position = Vector2(0, _viewport_size.y * 0.36 + 84.0)
-	s2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	s2.z_index = 4000
-	add_child(s2)
+	var box := _make_banner("CoopDownBanner", [
+		[tr("SHIP DOWN"), SbTheme.TITLE, SbTheme.DANGER, true],
+		[tr("YOUR PARTNER CAN RESCUE YOU\nYOU RETURN IN THE NEXT SECTOR"), SbTheme.SMALL, SbTheme.PRIMARY, false],
+	], 0.36)
+	box.get_child(0).name = "CoopDownLabel"
+	box.get_child(1).name = "CoopDownHint"
 	print("CO-OP: ship down, waiting for rescue")
 
 
@@ -346,25 +351,17 @@ func _coop_on_partner_link(_peer: int, state: int) -> void:
 
 ## A one-line co-op notice at `y_frac` of the screen; empty text removes it.
 func _coop_notice(node_name: String, text: String, y_frac: float) -> void:
-	var l := get_node_or_null(node_name) as Label
+	var host: Node = _hud_root if _hud_root != null else self
+	var l := host.get_node_or_null(node_name) as Control
 	if text == "":
 		if l != null:
 			l.queue_free()
 		return
 	if l == null:
-		l = Label.new()
-		l.name = node_name
+		l = _make_banner(node_name, [[tr(text), SbTheme.SMALL, SbTheme.PRIMARY, false]], y_frac)
 		l.process_mode = Node.PROCESS_MODE_ALWAYS
-		l.add_theme_font_size_override("font_size", 28)
-		l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.40))
-		l.add_theme_color_override("font_outline_color", Color.BLACK)
-		l.add_theme_constant_override("outline_size", 6)
-		l.size = Vector2(_viewport_size.x, 40)
-		l.position = Vector2(0, _viewport_size.y * y_frac)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.z_index = 4000
-		add_child(l)
-	l.text = tr(text)
+	else:
+		SbKit.set_text(l.get_child(0) as Label, tr(text))
 
 
 ## Co-op is over for this phone: say why and show both pilots' scores, then
@@ -385,68 +382,62 @@ func _coop_end(text: String) -> void:
 	layer.layer = 120
 	layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(layer)
-	var dim := ColorRect.new()
-	dim.color = Color(0.01, 0.02, 0.05, 0.82)
-	dim.size = _viewport_size
-	layer.add_child(dim)
-	var box := VBoxContainer.new()
-	box.position = Vector2(_viewport_size.x * 0.07, _viewport_size.y * 0.22)
-	box.size = Vector2(_viewport_size.x * 0.86, _viewport_size.y * 0.5)
-	box.add_theme_constant_override("separation", 14)
-	layer.add_child(box)
-	box.add_child(_coop_result_label(tr(text), 58, Color(0.65, 0.95, 1.0), true))
+	# 27/11: the kit card (veil hides the field, numbers count up, one primary).
+	var pop := SbKit.popup(layer, tr(text), false)
+	pop.name = "CoopResultPopup"
+	var box: VBoxContainer = pop.body
 	var res: Dictionary = Net.client.last_result if Net.client != null and is_instance_valid(Net.client) else {}
 	var players: Array = res.get("players", [])
 	if not players.is_empty():
-		box.add_child(_coop_result_label(tr("SECTOR %d REACHED") % int(res.get("sector", GameState.current_level)), 28, Color(0.78, 0.80, 0.92), false))
+		box.add_child(SbKit.label(tr("SECTOR %d REACHED") % int(res.get("sector", GameState.current_level)), SbTheme.BODY, SbTheme.MUTED, "center", "line"))
 		var rows: Array = players.duplicate()
 		rows.sort_custom(func(a, b) -> bool: return int(a[2]) > int(b[2]))
 		var total: int = 0
+		var i: int = 0
 		for r in rows:
 			total += int(r[2])
 			var mine: bool = int(r[0]) == Net.my_peer
 			# My own score is the one on my HUD (the server's copy can be a moment old).
 			var sc: int = GameState.run_score if mine else int(r[2])
 			var nm: String = str(r[1]) if str(r[1]) != "" else tr("PILOT")
-			box.add_child(_coop_result_label((tr("%s   %s   (YOU)") if mine else "%s   %s") % [nm, _coop_fmt(sc)], 36,
-					Color(1.0, 0.85, 0.40) if mine else Color(1, 1, 1), true))
-		box.add_child(_coop_result_label(tr("TEAM   %s") % _coop_fmt(total), 30, Color(0.55, 1.0, 0.65), true))
-	var b := Button.new()
+			var fmt: String = tr("%s   %s   (YOU)") if mine else "%s   %s"
+			var l := SbKit.label("", SbTheme.BUTTON if mine else SbTheme.BODY, SbTheme.PRIMARY if mine else SbTheme.TEXT, "center", "line")
+			box.add_child(l)
+			_count_up(l, func(v: int) -> String: return fmt % [nm, SbKit.fmt_int(v)], sc, 0.15 * i)
+			i += 1
+		var team := SbKit.label("", SbTheme.BODY, SbTheme.GOOD, "center", "line")
+		box.add_child(team)
+		_count_up(team, func(v: int) -> String: return tr("TEAM   %s") % SbKit.fmt_int(v), total, 0.15 * i)
+	var b := SbKit.button(tr("CONTINUE"), "primary")
 	b.name = "Continue"
-	b.text = tr("CONTINUE")
-	b.add_theme_font_override("font", Fonts.HEADLINE)
-	b.add_theme_font_size_override("font_size", 32)
-	b.custom_minimum_size = Vector2(_viewport_size.x * 0.86, 88)
-	b.add_theme_color_override("font_color", Color(0.55, 0.95, 1.0))
-	b.add_theme_color_override("font_outline_color", Color.BLACK)
-	b.add_theme_constant_override("outline_size", 5)
-	for state in ["normal", "hover", "pressed", "focus"]:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.10, 0.22, 0.28, 0.75 if state == "normal" else 0.95)
-		sb.border_color = Color(0.55, 0.95, 1.0)
-		sb.set_border_width_all(3)
-		sb.set_corner_radius_all(8)
-		b.add_theme_stylebox_override(state, sb)
 	b.pressed.connect(_coop_leave_to_menu)
 	box.add_child(b)
+	pop.closed.connect(func(how: String) -> void:
+		if how == "back":
+			_coop_leave_to_menu.call_deferred())
 	await get_tree().create_timer(COOP_RESULT_SECS, true, false, true).timeout
 	if is_inside_tree():
 		_coop_leave_to_menu()
 
 
-func _coop_result_label(text: String, size_px: int, col: Color, headline: bool) -> Label:
-	var l := Label.new()
-	l.text = text
-	if headline:
-		l.add_theme_font_override("font", Fonts.HEADLINE)
-	l.add_theme_font_size_override("font_size", size_px)
-	l.add_theme_color_override("font_color", col)
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 6)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(_viewport_size.x * 0.86, 0)
-	return l
+## Writes `make.call(n)` into `l` while n counts from 0 to `to` (kit timing;
+## exact at the end; instant with reduce-motion). Display only.
+func _count_up(l: Label, make: Callable, to: int, delay: float = 0.0) -> void:
+	var tw := SbKit.tween(l)
+	if tw == null:
+		SbKit.set_text(l, make.call(to))
+		return
+	l.text = make.call(to)		# measured at its widest first, so the card does not jump
+	var sec: float = clampf(SbTheme.COUNT_MIN_SEC + 0.0015 * absf(float(to)), SbTheme.COUNT_MIN_SEC, SbTheme.COUNT_MAX_SEC)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(l): l.text = make.call(0))
+	tw.tween_interval(maxf(0.0, delay) + SbTheme.POP_SEC)
+	tw.tween_method(func(v: float) -> void:
+		if is_instance_valid(l): l.text = make.call(int(round(v))), 0.0, float(to), sec).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(l):
+			l.text = make.call(to)
+			SbKit.bump(l, 0.12))
 
 
 ## 12345 -> "12,345"
@@ -494,6 +485,7 @@ func _process(delta: float) -> void:
 	if not _coop and not _cutscene_active and not _game_over:
 		GameState.run_secs += delta
 	_update_shake(delta)
+	_update_hud(delta)
 	_update_level_banner(delta)
 	_update_warp(delta)
 	if not is_inside_tree():
@@ -526,7 +518,17 @@ func _spawn_weapon_meters() -> void:
 	var meters: Node2D = script.new() as Node2D
 	if meters == null:
 		return
-	add_child(meters)
+	# 27/11: a compact row of three weapon chips in the HUD's left column.
+	var holder := Control.new()
+	holder.name = "WeaponMetersHolder"
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.custom_minimum_size = WeaponMeters.block_size()
+	holder.add_child(meters)
+	if _hud_left != null:
+		_hud_left.add_child(holder)
+	else:
+		add_child(holder)
+	_weapon_meters = meters
 
 
 func _spawn_parallax_bg() -> void:
@@ -560,6 +562,48 @@ func _spawn_camera() -> void:
 
 
 func _on_screen_shake_requested(intensity: float, duration: float) -> void:
+	_shake(intensity, duration)
+
+
+## Strongest a shake may get (canvas px).
+const SHAKE_CAP: float = 22.0
+## With reduce-motion on, every shake keeps this much of its strength.
+const SHAKE_REDUCED: float = 0.25
+## At most this many shakes START in any one second (Q-043: one per kill was
+## a constant rattle). More arrive as a small nudge on the running one.
+const SHAKE_STARTS_PER_SEC: int = 5
+## Shakes at least this strong (death, boss death) always start.
+const SHAKE_ALWAYS: float = 15.0
+var _shake_starts: Array[int] = []
+
+
+## THE one way to shake the screen (27/11): every shake in Main, and every
+## EventBus.screen_shake_requested, comes through here. Respects the
+## reduce-motion preference and a per-second cap. `hold` keeps a steady shake
+## going (death dwell, warp rumble) instead of starting a new one.
+func _shake(intensity: float, duration: float, hold: bool = false) -> void:
+	if SbPrefs.reduce_motion():
+		intensity *= SHAKE_REDUCED
+	intensity = minf(intensity, SHAKE_CAP)
+	if intensity <= 0.0 or duration <= 0.0:
+		return
+	if hold:
+		if _shake_time_left <= 0.0:
+			_shake_intensity = intensity
+			_shake_time_left = duration
+			_shake_duration = duration
+		else:
+			_shake_intensity = maxf(_shake_intensity, intensity)
+			_shake_time_left = maxf(_shake_time_left, duration)
+			_shake_duration = maxf(_shake_duration, _shake_time_left)
+		return
+	var now: int = Time.get_ticks_msec()
+	while not _shake_starts.is_empty() and now - _shake_starts[0] > 1000:
+		_shake_starts.pop_front()
+	if _shake_starts.size() >= SHAKE_STARTS_PER_SEC and intensity < SHAKE_ALWAYS and _shake_time_left > 0.0:
+		_shake_intensity = minf(_shake_intensity + intensity * 0.1, SHAKE_CAP)
+		return
+	_shake_starts.append(now)
 	# The strongest shake leads. A weaker one arriving on top adds a third of
 	# itself, so a chain of kills builds instead of being swallowed (capped).
 	if intensity > _shake_intensity or _shake_time_left <= 0.0:
@@ -569,7 +613,7 @@ func _on_screen_shake_requested(intensity: float, duration: float) -> void:
 		_shake_phase = Vector2(randf() * TAU, randf() * TAU)
 		_shake_dir = Vector2(randf_range(0.7, 1.3), randf_range(0.7, 1.3))
 	else:
-		_shake_intensity = minf(_shake_intensity + intensity * 0.33, 22.0)
+		_shake_intensity = minf(_shake_intensity + intensity * 0.33, SHAKE_CAP)
 
 
 func _update_shake(delta: float) -> void:
@@ -590,149 +634,472 @@ func _update_shake(delta: float) -> void:
 		_camera.offset = Vector2.ZERO
 
 
-func _spawn_title() -> void:
-	# In-game HUD title — uses the gamelogo art instead of plain text so the
-	# top-of-screen branding matches the start menu. Centered horizontally
-	# and scaled to a comfortable banner height.
-	# load() instead of preload() so the script doesn't fail to parse on the
-	# very first run after the PNG is added (Godot's importer hasn't yet
-	# generated the .import sidecar at parse time).
-	var logo_raw: Texture2D = load("res://assets/sprites/ui/gamelogo.png") as Texture2D
-	if logo_raw == null:
-		print("Title logo missing — skipping title spawn")
-		return
-	# The PNG's white background is already keyed out to alpha (baked
-	# offline by scripts/tools/strip_backgrounds.gd).
-	var logo: Texture2D = logo_raw
-	var sprite := Sprite2D.new()
-	sprite.texture = logo
-	sprite.centered = true
-	# Banner anchored to the LEFT side of the HUD — sits above the FUNDS/lives
-	# column instead of dead-center, so it stops competing with the score
-	# block on the right and reads as a proper top-left brand.
-	var target_h: float = 120.0
-	var src: Vector2 = logo.get_size()
-	if src.y > 0:
-		var s: float = target_h / src.y
-		# Cap so the logo never reaches the score column on the right. On
-		# mobile the score block is 260 px wide + 112 px pause-button inset
-		# + margins, so leave the right 420 px of the canvas to it.
-		var max_w: float = _viewport_size.x * 0.55
-		if OS.has_feature("mobile"):
-			max_w = min(max_w, _viewport_size.x - 420.0)
-		if src.x * s > max_w:
-			s = max_w / src.x
-		sprite.scale = Vector2(s, s)
-	# Centered sprite — place its center a bit in from the left edge so the
-	# left side of the artwork lines up roughly with the FUNDS label.
-	var logo_w: float = src.x * sprite.scale.x
-	sprite.position = Vector2(20.0 + logo_w * 0.5, 70)
-	add_child(sprite)
-	print("Title spawned (logo)")
-
-
+## The HUD layer (27/11 screen pass, Q-010 / Q-017 / Q-045 / Q-056 / Q-083).
+## Left column: hearts (lives), ONE health gauge (hull with the shield pips on
+## top), coins, the three weapon chips. Right column: score and best. All of
+## it on a CanvasLayer above the play field: no camera shake, no boss on top.
+## The old in-game logo is gone: it sat under the Dynamic Island and took the
+## room the hearts and health need.
 func _spawn_hud() -> void:
-	# Money — left column, tucked BELOW the logo banner (logo center y=70,
-	# height ~120, so its bottom edge sits near y=130).
-	_money_label = Label.new()
-	_money_label.position = Vector2(30, 140)
-	_money_label.add_theme_font_override("font", Fonts.HEADLINE)
-	_money_label.add_theme_font_size_override("font_size", 28)
-	_money_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.1))
-	add_child(_money_label)
+	_hud_layer = CanvasLayer.new()
+	_hud_layer.name = "HudLayer"
+	_hud_layer.layer = HUD_LAYER
+	add_child(_hud_layer)
+	_hud_root = Control.new()
+	_hud_root.name = "HudRoot"
+	_hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_root.theme = SbTheme.make_theme()
+	_hud_layer.add_child(_hud_root)
+	_hud_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	# Score — top-right. Width pinned to the right edge with a bit of padding
-	# so the label can grow with longer numbers without running off-screen.
-	# On mobile the column respects the notch/safe area and stays clear of
-	# MobileControls' pause button (top-right, ~107 px wide incl. inset).
-	var safe: Rect2 = _hud_safe_rect()
-	var score_top: float = safe.position.y
-	var score_right: float = safe.position.x + safe.size.x
-	if OS.has_feature("mobile"):
-		score_right -= 112.0
-	var score_w: float = 260.0
-	var score_x: float = score_right - score_w - 16.0
-	# Below the Dynamic Island / notch with a 12 px margin; desktop keeps 60.
-	var score_y: float = max(60.0, score_top + 12.0)
-	_score_label = Label.new()
-	_score_label.position = Vector2(score_x, score_y)
-	_score_label.size = Vector2(score_w, 40)
-	_score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_score_label.add_theme_font_override("font", Fonts.HEADLINE)
-	_score_label.add_theme_font_size_override("font_size", 28)
-	_score_label.add_theme_color_override("font_color", Color.WHITE)
-	add_child(_score_label)
+	# Low-hull edge glow first, so every HUD widget draws over it.
+	_vignette = HudVignette.new()
+	_vignette.name = "HudVignette"
+	_hud_root.add_child(_vignette)
+	_vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	# High score — under score, dimmer/smaller
-	_high_score_label = Label.new()
-	_high_score_label.position = Vector2(score_x, score_y + 36)
-	_high_score_label.size = Vector2(score_w, 28)
-	_high_score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_high_score_label.add_theme_font_override("font", Fonts.SUBHEAD)
-	_high_score_label.add_theme_font_size_override("font_size", 20)
-	_high_score_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-	add_child(_high_score_label)
-	# Friend challenge: the target stays on screen for the whole run.
-	if GameState.challenge_code != "":
-		var ch := Label.new()
-		ch.position = Vector2(score_x - 120.0, score_y + 62)
-		ch.size = Vector2(score_w + 120.0, 26)
-		ch.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		ch.clip_text = true
-		ch.add_theme_font_override("font", Fonts.SUBHEAD)
-		ch.add_theme_font_size_override("font_size", 18)
-		ch.add_theme_color_override("font_color", Color(0.55, 1.0, 0.65))
-		ch.add_theme_color_override("font_outline_color", Color.BLACK)
-		ch.add_theme_constant_override("outline_size", 3)
-		ch.text = tr("BEAT %s  %d") % [GameState.challenge_name, GameState.challenge_target]
-		add_child(ch)
+	_hud_left = VBoxContainer.new()
+	_hud_left.name = "HudLeft"
+	_hud_left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_left.add_theme_constant_override(&"separation", SbTheme.SPACE_XS)
+	_hud_root.add_child(_hud_left)
 
-	# Lives — under money on the left, hearts read instantly across the HUD.
-	# Parametric heart curve, ~26 px wide, one polygon per possible life.
-	var heart_pts := PackedVector2Array()
-	for i in 32:
-		var t: float = TAU * float(i) / 32.0
-		var hx: float = 16.0 * pow(sin(t), 3)
-		var hy: float = -(13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t))
-		heart_pts.append(Vector2(hx, hy) * 0.8)
+	var hearts := HBoxContainer.new()
+	hearts.name = "Hearts"
+	hearts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hearts.add_theme_constant_override(&"separation", 2)
+	_hud_left.add_child(hearts)
 	for i in GameState.MAX_LIVES:
-		var heart := Polygon2D.new()
-		heart.polygon = heart_pts
-		heart.color = Color(1.0, 0.35, 0.40)
-		heart.position = Vector2(30 + 13 + i * 34, 178 + 16)
+		var heart := SbKit.icon("heart", HEART_PX)
+		heart.name = "Heart%d" % i
 		heart.visible = false
-		add_child(heart)
+		hearts.add_child(heart)
 		_lives_hearts.append(heart)
 
+	_hull_gauge = HullGauge.new()
+	_hull_gauge.name = "HullGauge"
+	_hud_left.add_child(_hull_gauge)
+
+	_money_counter = SbKit.counter(GameState.money, "money", SbTheme.BODY)
+	_money_counter.name = "Coins"
+	_money_counter.alignment = BoxContainer.ALIGNMENT_BEGIN
+	_money_counter.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_hud_left.add_child(_money_counter)
+	_money_label = _money_counter.value_label
+
+	_hud_left.minimum_size_changed.connect(_queue_hud_layout)
+	_hud_right = VBoxContainer.new()
+	_hud_right.name = "HudRight"
+	_hud_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_right.add_theme_constant_override(&"separation", -SbTheme.SPACE_S)
+	_hud_right.custom_minimum_size.x = HUD_RIGHT_W
+	_hud_root.add_child(_hud_right)
+	_hud_right.minimum_size_changed.connect(_queue_hud_layout)
+	_score_label = SbKit.label("", SbTheme.BUTTON, SbTheme.TEXT, "end", "line")
+	_score_label.name = "ScoreLabel"
+	_score_label.add_theme_font_override(&"font", SbTheme.strong_font())
+	_hud_right.add_child(_score_label)
+	_high_score_label = SbKit.label("", SbTheme.SMALL, SbTheme.PRIMARY, "end", "line")
+	_high_score_label.name = "BestLabel"
+	_hud_right.add_child(_high_score_label)
+	# Friend challenge: the target stays on screen for the whole run.
+	if GameState.challenge_code != "":
+		var ch := SbKit.label(tr("BEAT %s  %d") % [GameState.challenge_name, GameState.challenge_target], SbTheme.SMALL, SbTheme.GOOD, "end", "line")
+		ch.name = "ChallengeLabel"
+		_hud_right.add_child(ch)
+
+	# Combo callouts and big words land here (Juice looks the group up): above
+	# the play field, under the HUD columns' reserved band, never shaking.
+	_callout_root = Control.new()
+	_callout_root.name = "Callouts"
+	_callout_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_callout_root.add_to_group(&"sb_hud_callouts")
+	_hud_root.add_child(_callout_root)
+	_callout_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	# Guides draw above the touch controls (layer 50) so the arrow and bubble
+	# are never under the wheel; below every popup.
+	var gl := CanvasLayer.new()
+	gl.name = "GuideLayer"
+	gl.layer = GUIDE_LAYER
+	add_child(gl)
+	_guide_root = Control.new()
+	_guide_root.name = "GuideRoot"
+	_guide_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_guide_root.theme = _hud_root.theme
+	gl.add_child(_guide_root)
+	_guide_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	_curtain_layer = CanvasLayer.new()
+	_curtain_layer.name = "CurtainLayer"
+	_curtain_layer.layer = CURTAIN_LAYER
+	add_child(_curtain_layer)
 
 
-## Safe area in viewport coordinates, same conversion MobileControls uses for
-## its buttons, so HUD text and touch buttons agree on notch insets.
-func _hud_safe_rect() -> Rect2:
-	return MobileControls.safe_rect_canvas(get_viewport())
+const HUD_LAYER: int = 40
+const CURTAIN_LAYER: int = 45
+const GUIDE_LAYER: int = 60
+var _guide_root: Control = null
+const HUD_RIGHT_W: float = 300.0
+const HEART_PX: float = 40.0
+
+
+## Places the two HUD columns inside the safe area, clear of the pause button.
+## Runs at start, on every resize and when the touch layer appears.
+func _layout_hud() -> void:
+	if _hud_left == null or not is_inside_tree():
+		return
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var ins: Dictionary = SbKit.safe_insets(get_viewport())
+	var top: float = float(ins.top) + SbTheme.SPACE_S
+	_hud_left.position = Vector2(float(ins.left) + SbTheme.SPACE_M, top)
+	_hud_left.size = _hud_left.get_combined_minimum_size()
+	var right_edge: float = vp.x - float(ins.right) - SbTheme.SPACE_M
+	var mc := _touch_layer()
+	if mc != null and mc._pause_btn != null and is_instance_valid(mc._pause_btn) and mc._pause_btn.visible:
+		right_edge = minf(right_edge, mc._pause_btn.position.x - SbTheme.SPACE_S)
+	var w: float = minf(HUD_RIGHT_W, right_edge - (_hud_left.position.x + _hud_left.size.x + SbTheme.SPACE_S))
+	_hud_right.custom_minimum_size.x = w
+	_hud_right.size = Vector2(w, _hud_right.get_combined_minimum_size().y)
+	_hud_right.position = Vector2(right_edge - w, top)
+	_hud_touch_seen = mc != null and mc.visible
+	ScorePopup.hud_bottom = maxf(_hud_left.position.y + _hud_left.size.y, _hud_right.position.y + _hud_right.size.y)
+
+
+## Kit counter update that skips no-op calls (SbCounter.set_value with an
+## unchanged value starts an empty tween and Godot logs an error: kit request).
+func _set_counter(c: SbKit.SbCounter, v: int, animate: bool = true) -> void:
+	if c == null or not is_instance_valid(c):
+		return
+	if c.value == v and c.shown_value() == v:
+		return
+	c.set_value(v, animate)
+
+
+var _hud_layout_queued: bool = false
+
+## Wrapped labels report their real height a frame late: lay out again then.
+func _queue_hud_layout() -> void:
+	if _hud_layout_queued:
+		return
+	_hud_layout_queued = true
+	(func() -> void:
+		_hud_layout_queued = false
+		_layout_hud()).call_deferred()
+
+
+func _touch_layer() -> MobileControls:
+	if _mobile_controls != null and is_instance_valid(_mobile_controls):
+		return _mobile_controls
+	return null
+
 
 func _refresh_hud() -> void:
-	if _money_label != null:
-		_money_label.text = "$%d" % GameState.money
-	if _score_label != null:
-		_score_label.text = tr("SCORE %d") % GameState.run_score
-	if _high_score_label != null:
-		# Show the higher of saved best vs the current run, so a new record
-		# updates live as the player passes their previous best.
-		var best: int = max(GameState.high_score, GameState.run_score)
-		_high_score_label.text = tr("BEST %d") % best
+	if _money_counter != null:
+		_set_counter(_money_counter, GameState.money)
+	_refresh_score(false)
 	# One heart per remaining life — caps at MAX_LIVES, none on GAME OVER.
 	var shown_lives: int = clamp(0 if _game_over else GameState.lives, 0, GameState.MAX_LIVES)
 	for i in _lives_hearts.size():
 		_lives_hearts[i].visible = i < shown_lives
 
 
+## Score counts up to the real number (exact at the end); best follows it live.
+func _refresh_score(animate: bool) -> void:
+	if _score_label == null:
+		return
+	var target: float = float(GameState.run_score)
+	if _score_shown < 0.0 or not animate or not SbKit.animating():
+		_score_shown = target
+	_write_score()
+
+
+func _write_score() -> void:
+	if _score_label == null:
+		return
+	_score_label.text = tr("SCORE  %s") % SbKit.fmt_int(int(round(_score_shown)))
+	if _high_score_label != null:
+		# Show the higher of saved best vs the current run, so a new record
+		# updates live as the player passes their previous best.
+		var best: int = max(GameState.high_score, GameState.run_score)
+		_high_score_label.text = tr("BEST %s") % SbKit.fmt_int(best)
+
+
+## Per-frame HUD upkeep: score count-up, health gauge, low-hull warning,
+## shield and boss moments, guides. Reads the game, never writes it.
+var _hud_hp_frac: float = 1.0
+var _hud_shield: float = -1.0
+var _hud_low: bool = false
+var _hud_boss_phase: Dictionary = {}
+
+func _update_hud(delta: float) -> void:
+	if _hud_root == null:
+		return
+	var mc := _touch_layer()
+	if (mc != null and mc.visible) != _hud_touch_seen:
+		_layout_hud()
+	var target: float = float(GameState.run_score)
+	if not is_equal_approx(_score_shown, target):
+		if not SbKit.animating() or absf(target - _score_shown) < 1.0:
+			_score_shown = target
+		else:
+			_score_shown = move_toward(_score_shown, target, maxf(30.0, absf(target - _score_shown) * 6.0) * delta)
+		_write_score()
+	var p := get_tree().get_first_node_in_group(&"player")
+	if p != null and is_instance_valid(p) and "hp" in p and "max_hp" in p:
+		var frac: float = clampf(float(p.hp) / maxf(1.0, float(p.max_hp)), 0.0, 1.0)
+		var sh: float = float(p.shield) if "shield" in p else 0.0
+		var msh: int = int(p.max_shield) if "max_shield" in p else 0
+		if _hud_shield >= 0.0 and not _death_active:
+			if floorf(sh) < floorf(_hud_shield):
+				if sh < 1.0:
+					_feel_shield_break()
+				else:
+					_feel_shield_hit()
+		_hud_shield = sh
+		_hud_hp_frac = frac
+		if _hull_gauge != null:
+			_hull_gauge.set_values(frac, sh, msh)
+		var low: bool = frac <= LOW_HULL_FRAC and frac > 0.0 and not _death_active
+		if low != _hud_low:
+			_hud_low = low
+			_feel_low_hull(low)
+	for b in get_tree().get_nodes_in_group(&"bosses"):
+		if not is_instance_valid(b) or not "_phase" in b:
+			continue
+		var ph: int = int(b._phase)
+		var key: int = b.get_instance_id()
+		if _hud_boss_phase.has(key) and ph > int(_hud_boss_phase[key]):
+			_feel_boss_phase()
+		_hud_boss_phase[key] = ph
+	_update_guides(delta)
+
+
+const LOW_HULL_FRAC: float = 0.3
+
+
+## Writes every HUD number at once (screenshot tools call it).
+func _snap_hud() -> void:
+	_score_shown = float(GameState.run_score)
+	_write_score()
+	if _money_counter != null:
+		_set_counter(_money_counter, GameState.money, false)
+
+
 func _on_money_changed(_value: int) -> void:
+	if _money_counter != null:
+		_set_counter(_money_counter, GameState.money)
 	_refresh_hud()
 
 
 func _on_score_changed(_value: int) -> void:
-	_refresh_hud()
+	_refresh_score(true)
+
+
+# ================================================================ feel hooks
+# Each hook is called at the right moment and does its VISUAL part now. The
+# sound / haptic agent adds its part inside the same function.
+
+## Hull at or under LOW_HULL_FRAC (on) or back above it / dead (off): the
+## screen edges pulse red and the health gauge pulses. Reduce-motion: a
+## steady red edge, no pulse.
+func _feel_low_hull(on: bool) -> void:
+	if _vignette != null:
+		_vignette.set_low(on)
+	if _hull_gauge != null:
+		_hull_gauge.low = on
+		_hull_gauge.queue_redraw()
+
+
+func _feel_shield_hit() -> void:
+	if _hull_gauge != null:
+		_hull_gauge.flash_shield(0.6)
+	if _vignette != null:
+		_vignette.flash(SbTheme.SECONDARY, 0.18)
+
+
+func _feel_shield_break() -> void:
+	if _hull_gauge != null:
+		_hull_gauge.flash_shield(1.0)
+		SbKit.wiggle(_hull_gauge)
+	if _vignette != null:
+		_vignette.flash(SbTheme.SECONDARY, 0.35)
+
+
+func _feel_boss_arrive() -> void:
+	if _vignette != null:
+		_vignette.flash(SbTheme.DANGER, 0.35)
+
+
+func _feel_boss_phase() -> void:
+	if _vignette != null:
+		_vignette.flash(SbTheme.WARNING, 0.30)
+
+
+func _feel_sector_clear() -> void:
+	if _vignette != null:
+		_vignette.flash(SbTheme.GOOD, 0.22)
+
+
+func _feel_game_over() -> void:
+	if _vignette != null:
+		_vignette.set_low(false)
+
+
+func _feel_victory() -> void:
+	Juice.flash(Color(1.0, 0.9, 0.6), 0.5, 0.6)
+
+
+## One step of the 3-2-1-GO count (n = 3, 2, 1, then 0 for GO).
+func _feel_countdown_tick(n: int) -> void:
+	if _countdown_num != null and is_instance_valid(_countdown_num):
+		SbKit.bump(_countdown_num, 0.5 if n == 0 else 0.35)
+
+
+func _on_hud_boss_spawned(_boss: Node) -> void:
+	_feel_boss_arrive()
+
+
+## Android back / Escape with no popup open: the same guarded toggle the P key
+## and the pause button use (pause opens only when it may).
+func _on_back_pressed() -> void:
+	if _death_active or _warp_active or _entry_active or _cutscene_active or _resume_countdown_active or _game_over_layer != null:
+		return
+	# Deferred: the OS back press arrives as a notification that is still
+	# propagating through the tree, where add_child() fails (same as focus-out).
+	_toggle_pause.call_deferred()
+
+
+# ================================================================ one-time guides
+# Q-000: a new player who only drags never fires. Guides (SbCoach) in the first
+# seconds of the first run: DRAG TO MOVE on the ship, then HOLD HERE TO FIRE on
+# the wheel until the first shot. Later, when first useful: torpedo, weapon
+# switch, the shop beacon. The kit shows at most two new guides per session;
+# the fire guide is exempt (it must show in the first run whatever happened).
+
+signal _guide_ship_moved
+signal _guide_first_shot
+signal _guide_weapon_switched
+
+const GUIDE_MOVE := "hud_move"
+const GUIDE_FIRE := "hud_fire"
+const GUIDE_TORPEDO := "hud_torpedo"
+const GUIDE_SWITCH := "hud_switch"
+const GUIDE_SHOP := "hud_shop"
+## SbPrefs key: the player has fired at least once (the fire guide's real "done").
+const PREF_FIRED := "hud_fired_once"
+var _guide_play_secs: float = 0.0
+var _guide_ship_start: Vector2 = Vector2.INF
+var _guide_weapon: int = -1
+var _guide_fire_shown: bool = false
+
+
+func _guides_quiet() -> bool:
+	return _death_active or _warp_active or _entry_active or _cutscene_active \
+		or _resume_countdown_active or _level_transitioning or _game_over_layer != null \
+		or _pause_layer != null or _coop or get_tree().paused
+
+
+func _update_guides(delta: float) -> void:
+	var p := get_tree().get_first_node_in_group(&"player") as Node2D
+	if p == null or not is_instance_valid(p):
+		return
+	# Facts the guides wait for (display only: read, never written).
+	var firing: bool = bool(p.get("_is_firing")) and not bool(p.get("firing_locked"))
+	if firing and not bool(SbPrefs.get_value(PREF_FIRED, false)):
+		SbPrefs.set_value(PREF_FIRED, true)
+		_guide_first_shot.emit()
+	elif firing:
+		_guide_first_shot.emit()
+	if _guide_ship_start == Vector2.INF:
+		_guide_ship_start = p.position
+	elif p.position.distance_to(_guide_ship_start) > 60.0:
+		_guide_ship_moved.emit()
+	var wt: int = int(p.get("weapon_type")) if "weapon_type" in p else 0
+	if _guide_weapon >= 0 and wt != _guide_weapon:
+		_guide_weapon_switched.emit()
+	_guide_weapon = wt
+	if _guides_quiet() or _guide_root == null:
+		return
+	_guide_play_secs += delta
+	if SbCoach.is_up():
+		return
+	var mc := _touch_layer()
+	var touch: bool = mc != null and mc.visible
+	# 1. DRAG TO MOVE, on the ship, a second into the first run.
+	if _guide_play_secs > 1.0 and not SbPrefs.is_seen(GUIDE_MOVE):
+		if _offer(GUIDE_MOVE, tr("DRAG TO MOVE"), p.get_global_transform_with_canvas().origin, {"action": _guide_ship_moved, "side": "above"}) != "budget":
+			return
+	# 2. HOLD HERE TO FIRE, on the wheel, until the first shot.
+	if touch and not bool(SbPrefs.get_value(PREF_FIRED, false)) and _guide_play_secs > 1.5:
+		_offer_fire_guide(mc)
+		return
+	if not touch:
+		return
+	# 3. Torpedo: the first time one is loaded and the screen is busy or a boss is here.
+	if not SbPrefs.is_seen(GUIDE_TORPEDO) and int(p.get("torpedo_count")) > 0 and _guide_play_secs > 8.0:
+		if not get_tree().get_nodes_in_group(&"bosses").is_empty() or get_tree().get_nodes_in_group(&"enemies").size() >= 6:
+			_offer(GUIDE_TORPEDO, tr("TAP TO FIRE A TORPEDO"), mc._torpedo_btn, {})
+			return
+	# 4. Weapon switch: the first time another gun has been powered up.
+	if not SbPrefs.is_seen(GUIDE_SWITCH) and "weapon_levels" in p:
+		var levels: Dictionary = p.weapon_levels
+		for i in 3:
+			if i != wt and int(levels.get(i, 1)) > 1:
+				_offer(GUIDE_SWITCH, tr("SLIDE TO SWITCH GUNS"), mc._pad, {"action": _guide_weapon_switched})
+				return
+	# 5. The shop beacon, the first time a starbase is on screen.
+	if not SbPrefs.is_seen(GUIDE_SHOP):
+		for sb in get_tree().get_nodes_in_group(&"starbases"):
+			if sb is Node2D and is_instance_valid(sb):
+				var at: Vector2 = (sb as Node2D).get_global_transform_with_canvas().origin
+				if Rect2(Vector2(40, ScorePopup.hud_bottom + 40), _viewport_size - Vector2(80, ScorePopup.hud_bottom + 300)).has_point(at):
+					_offer(GUIDE_SHOP, tr("FLY HERE TO SHOP"), at, {})
+					return
+
+
+func _offer(id: String, text: String, at: Variant, opts: Dictionary) -> String:
+	return SbCoach.try_offer(_guide_root, id, text, at, opts)
+
+
+## The fire guide stays up until the first shot: no timeout, a stray tap does
+## not close it. If something closes it first (pause, death, a cutscene), it
+## is not remembered and comes back. It never counts against the kit's limit
+## of two new guides per session.
+func _offer_fire_guide(mc: MobileControls) -> void:
+	if mc._pad == null or not is_instance_valid(mc._pad):
+		return
+	_unsee(GUIDE_FIRE)
+	var budget_before: int = SbCoach.session_new
+	SbCoach.session_new = mini(budget_before, SbCoach.MAX_NEW_PER_SESSION - 1)
+	var got := _offer(GUIDE_FIRE, tr("HOLD HERE TO FIRE"), mc._pad, {"action": _guide_first_shot, "timeout": 100000.0, "side": "above"})
+	SbCoach.session_new = budget_before   # the fire guide never uses up the session's two
+	if got != "shown":
+		return
+	_guide_fire_shown = true
+	var c := SbCoach.current()
+	if c != null:
+		c.set_process_input(false)
+		c.closed.connect(_on_fire_guide_closed)
+
+
+func _on_fire_guide_closed(_id: String, how: String) -> void:
+	if how != "action":
+		_unsee(GUIDE_FIRE)
+
+
+func _unsee(id: String) -> void:
+	if not SbPrefs.is_seen(id):
+		return
+	var keep := PackedStringArray()
+	for s in SbPrefs.seen():
+		if s != id:
+			keep.append(s)
+	SbPrefs.set_value(SbPrefs.SEEN_KEY, keep)
+
+
+func _spawn_title() -> void:
+	pass   # 27/11: the in-game logo is gone (see _spawn_hud)
 
 
 func _spawn_player() -> void:
@@ -755,6 +1122,7 @@ func _spawn_enemy_spawner() -> void:
 func _spawn_mobile_controls() -> void:
 	var mc := preload("res://scripts/MobileControls.gd").new()
 	add_child(mc)
+	_mobile_controls = mc
 
 
 func _spawn_physics_watchdog() -> void:
@@ -778,36 +1146,71 @@ func _on_physics_unrecovered() -> void:
 
 
 func _spawn_level_banner() -> void:
-	# Big centered "Sector N: Name" title that fades out after a couple seconds.
-	_level_banner = Label.new()
-	_level_banner.text = tr(String(_level_data.get("name", "Sector")))
-	_level_banner.add_theme_font_override("font", Fonts.HEADLINE)
-	_level_banner.add_theme_font_size_override("font_size", 56)
-	_level_banner.add_theme_color_override("font_color", Color(1, 1, 1))
-	_level_banner.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-	_level_banner.add_theme_constant_override("outline_size", 6)
-	_level_banner.size = Vector2(_viewport_size.x, 80)
-	_level_banner.position = Vector2(0, _viewport_size.y * 0.35)
-	_level_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_fit_banner(_level_banner, Fonts.HEADLINE, 56, 6)
-	add_child(_level_banner)
+	# Big centred sector title that fades out after a few seconds, with what is
+	# ahead when the level data says so (display only, Q-088).
+	var rows: Array = [[tr(String(_level_data.get("name", "Sector"))), SbTheme.TITLE, SbTheme.TEXT, true]]
+	if bool(_level_data.get("has_boss", false)):
+		rows.append([tr("BOSS AHEAD!"), SbTheme.TITLE, SbTheme.DANGER, true])
+	elif _level_data.has("mini_boss"):
+		rows.append([tr("MINI-BOSS AHEAD!"), SbTheme.HEADING, SbTheme.WARNING, true])
+	_level_banner = _make_banner("LevelBanner", rows, 0.37)
 	_banner_time_left = 3.0
 
 
-## Full-viewport-width, centred, single-line banner. Shrinks the font so the
-## text (plus outline) fits in 90% of the viewport width — Orbitron at 60 px
-## is wider than the 816 px design width for "WARPING TO SECTOR 20".
-func _fit_banner(label: Label, font: Font, base_size: int, outline: int) -> void:
-	var vw: float = get_viewport_rect().size.x
-	label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.position.x = 0.0
-	label.size.x = vw
-	var w: float = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, base_size).x + outline * 2
-	var font_size: int = base_size
-	if w > vw * 0.9:
-		font_size = max(12, int(floor(base_size * vw * 0.9 / w)))
-	label.add_theme_font_size_override("font_size", font_size)
+## A centred banner on the HUD layer: kit labels that shrink to fit, then wrap
+## (never clipped, never off screen, never shaking). rows: [text, size, colour,
+## is_title]. Replaces the old world-space labels and _fit_banner.
+func _make_banner(node_name: String, rows: Array, y_frac: float) -> VBoxContainer:
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var ins: Dictionary = SbKit.safe_insets(get_viewport())
+	var box := VBoxContainer.new()
+	box.name = node_name
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override(&"separation", SbTheme.SPACE_XS)
+	var x0: float = float(ins.left) + SbTheme.SPACE_M
+	var w: float = vp.x - x0 - float(ins.right) - SbTheme.SPACE_M
+	for r in rows:
+		var l: Label
+		if r.size() > 3 and bool(r[3]):
+			# Heavy rounded face: the thin display face was hard to read over the
+			# play field (reviewer, 27/11).
+			l = SbKit.label(str(r[0]), int(r[1]), r[2], "center", "line")
+			l.add_theme_font_override(&"font", SbTheme.strong_font())
+		else:
+			l = SbKit.label(str(r[0]), int(r[1]), r[2], "center", "line")
+		box.add_child(l)
+	var host: Control = _hud_root if _hud_root != null else null
+	if host == null:
+		add_child(box)
+	else:
+		host.add_child(box)
+		if _callout_root != null:
+			host.move_child(box, _callout_root.get_index())
+	box.custom_minimum_size.x = w
+	# Wrapped kit labels measure tall before they get their width, and a
+	# container never shrinks by itself: re-fit to the real height (and keep
+	# the banner centred on its line) whenever the content settles.
+	var cy: float = vp.y * y_frac
+	var fit := func() -> void:
+		if is_instance_valid(box):
+			box.size = Vector2(w, 0)
+			box.position = Vector2(x0, cy - box.size.y * 0.5)
+	box.minimum_size_changed.connect(fit)
+	box.resized.connect(func() -> void:
+		if is_instance_valid(box) and box.size.y > box.get_combined_minimum_size().y + 1.0:
+			fit.call_deferred())
+	fit.call()
+	return box
+
+
+## One big banner at a time (Q-059): the sector title gives way to the warp or
+## death text.
+func _drop_level_banner() -> void:
+	if _level_banner != null and is_instance_valid(_level_banner):
+		_level_banner.queue_free()
+	_level_banner = null
+	_banner_time_left = 0.0
 
 
 func _update_level_banner(delta: float) -> void:
@@ -956,29 +1359,52 @@ func _begin_warp_transition() -> void:
 		for n in get_tree().get_nodes_in_group(grp):
 			if is_instance_valid(n):
 				n.queue_free()
-	# Big "WARP" headline label
-	_warp_label = Label.new()
-	_warp_label.text = tr("WARPING TO SECTOR %d") % min(GameState.current_level + 1, GameState.MAX_LEVEL)
-	_warp_label.add_theme_font_override("font", Fonts.HEADLINE)
-	_warp_label.add_theme_font_size_override("font_size", 60)
-	_warp_label.add_theme_color_override("font_color", Color(0.65, 0.95, 1.0))
-	_warp_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_warp_label.add_theme_constant_override("outline_size", 6)
-	_warp_label.size = Vector2(_viewport_size.x, 80)
-	_warp_label.position = Vector2(0, _viewport_size.y * 0.40)
-	_warp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_fit_banner(_warp_label, Fonts.HEADLINE, 60, 6)
-	add_child(_warp_label)
+	# Big "WARP" headline plus the sector's tally (27/11, Q-086): the coins
+	# picked up in this sector count up while the ship warps out. Display only:
+	# the warp timing is unchanged.
+	var box := _make_banner("WarpBanner", [
+		[tr("WARPING TO SECTOR %d") % min(GameState.current_level + 1, GameState.MAX_LEVEL), SbTheme.TITLE, SbTheme.TEXT, true],
+	], 0.40)
+	_warp_label = box.get_child(0) as Label
+	_drop_level_banner()
+	var tally := HBoxContainer.new()
+	tally.name = "SectorTally"
+	tally.alignment = BoxContainer.ALIGNMENT_CENTER
+	tally.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tally.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
+	var tl := SbKit.label(tr("COINS THIS SECTOR"), SbTheme.BODY, SbTheme.TEXT, "end", "line")
+	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tally.add_child(tl)
+	var coins := SbKit.counter(0, "money", SbTheme.HEADING)
+	coins.name = "TallyCoins"
+	coins.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	coins.alignment = BoxContainer.ALIGNMENT_BEGIN
+	tally.add_child(coins)
+	box.add_child(tally)
+	_set_counter(coins, maxi(0, GameState.mission_money))
+	_warp_tally = coins
+	_feel_sector_clear()
 	# Black fade curtain — alpha starts at 0 and ramps to 1 during the last
 	# stretch of the warp so the reload_current_scene() hitch happens under
 	# a solid black screen instead of a visibly frozen starfield.
-	_warp_curtain = ColorRect.new()
-	_warp_curtain.color = Color(0, 0, 0, 0)
-	_warp_curtain.size = _viewport_size
-	_warp_curtain.position = Vector2.ZERO
-	_warp_curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_warp_curtain.z_index = 4096
-	add_child(_warp_curtain)
+	_warp_curtain = _make_curtain(0.0)
+
+
+## Full-screen black curtain on its own layer (above the HUD, below the touch
+## controls, outside the camera shake). Never takes taps.
+func _make_curtain(alpha: float) -> ColorRect:
+	var c := ColorRect.new()
+	c.name = "WarpCurtain"
+	c.color = Color(0, 0, 0, alpha)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _curtain_layer != null:
+		_curtain_layer.add_child(c)
+		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	else:
+		c.size = _viewport_size
+		c.z_index = 4096
+		add_child(c)
+	return c
 
 
 ## Drives the warp ramp each frame. Eases warp_factor 0 → 1, flies the player
@@ -993,9 +1419,7 @@ func _update_warp(delta: float) -> void:
 	if _starfield != null:
 		_starfield.warp_factor = eased
 	# Camera shake from the engines straining
-	_shake_intensity = max(_shake_intensity, 3.0 + 6.0 * eased)
-	_shake_time_left = 0.15
-	_shake_duration = 0.15
+	_shake(3.0 + 6.0 * eased, 0.15, true)
 	# Fly the player upward off the top of the screen
 	var player := get_tree().get_first_node_in_group(&"player")
 	if player != null and is_instance_valid(player):
@@ -1023,6 +1447,9 @@ func _update_warp(delta: float) -> void:
 				p.position = player.position
 			else:
 				p.position += to_player / dist * step
+	# Coins the magnet sweep scoops up still land on the tally.
+	if _warp_tally != null and is_instance_valid(_warp_tally) and _warp_tally.value != GameState.mission_money:
+		_set_counter(_warp_tally, maxi(0, GameState.mission_money))
 	# Pulse the warp label
 	if _warp_label != null:
 		var k: float = 0.7 + 0.3 * sin(_warp_time_left * 14.0)
@@ -1076,13 +1503,7 @@ func _begin_entry_sequence() -> void:
 	# the first stretch of the entry — matches the fade-in at the end of the
 	# previous sector's warp so the transition reads as one continuous fade
 	# through black instead of a freeze-jump.
-	_warp_curtain = ColorRect.new()
-	_warp_curtain.color = Color(0, 0, 0, 1)
-	_warp_curtain.size = _viewport_size
-	_warp_curtain.position = Vector2.ZERO
-	_warp_curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_warp_curtain.z_index = 4096
-	add_child(_warp_curtain)
+	_warp_curtain = _make_curtain(1.0)
 	# Hold spawns until the cinematic ends so the player isn't shot at
 	# while their ship is still flying onto the field.
 	if _spawner != null:
@@ -1218,41 +1639,35 @@ func _on_player_died() -> void:
 	# Freeze new spawns and clear the field so the dramatic moment reads clean.
 	if _spawner != null:
 		_spawner.set_process(false)
-	# Heavy time-extended shake — wobbles for the whole sequence
-	_shake_intensity = 18.0
-	_shake_time_left = DEATH_DURATION
-	_shake_duration = DEATH_DURATION
-	# Big centered SHIP DESTROYED label
-	_death_label = Label.new()
-	_death_label.text = tr("SHIP DESTROYED")
-	_death_label.add_theme_font_override("font", Fonts.HEADLINE)
-	_death_label.add_theme_font_size_override("font_size", 72)
-	_death_label.add_theme_color_override("font_color", Color(1.0, 0.30, 0.25))
-	_death_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_death_label.add_theme_constant_override("outline_size", 8)
-	_death_label.size = Vector2(_viewport_size.x, 90)
-	_death_label.position = Vector2(0, _viewport_size.y * 0.38)
-	_death_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_fit_banner(_death_label, Fonts.HEADLINE, 72, 8)
+	# Heavy time-extended shake: wobbles for the whole sequence (it replaces
+	# whatever was shaking, as before).
+	_shake_time_left = 0.0
+	_shake(18.0, DEATH_DURATION, true)
+	_show_death_text()
+
+
+## SHIP DESTROYED plus what happens next (27/11, Q-003 / Q-017 / Q-047): lives
+## left in big white words, the same sector again, upgrades kept, a weaker
+## boss when that is true. On the HUD layer, so it does not shake. The wait
+## itself is NOT skippable: the dwell drives the respawn reload, the slow
+## motion and the survival score, so a skip would not be display only.
+func _show_death_text() -> void:
+	_drop_level_banner()
+	var head := _make_banner("DeathBanner", [[tr("SHIP DESTROYED"), SbTheme.DISPLAY, SbTheme.DANGER, true]], 0.32)
+	_death_label = head.get_child(0) as Label
 	_death_label.modulate = Color(1, 1, 1, 0)
-	add_child(_death_label)
-	# Subtitle — either lives remaining or GAME OVER
-	_death_subtitle = Label.new()
+	var rows: Array = []
 	if not _game_over:
-		_death_subtitle.text = (tr("%d LIFE REMAINING") if GameState.lives == 1 else tr("%d LIVES REMAINING")) % GameState.lives
-		_death_subtitle.add_theme_color_override("font_color", Color(1.0, 0.85, 0.40))
+		rows.append([(tr("%d LIFE LEFT") if GameState.lives == 1 else tr("%d LIVES LEFT")) % GameState.lives, SbTheme.HEADING, SbTheme.TEXT, false])
+		rows.append([tr("YOU TRY THIS SECTOR AGAIN"), SbTheme.BODY, SbTheme.PRIMARY, false])
+		rows.append([tr("YOU KEEP YOUR UPGRADES"), SbTheme.BODY, SbTheme.GOOD, false])
+		if bool(_level_data.get("has_boss", false)) and not _coop and Boss.mercy_cut() > 0.0:
+			rows.append([tr("THE BOSS WILL BE WEAKER"), SbTheme.SMALL, SbTheme.MUTED, false])
 	else:
-		_death_subtitle.text = tr("GAME OVER")
-		_death_subtitle.add_theme_color_override("font_color", Color(0.85, 0.85, 0.95))
-	_death_subtitle.add_theme_font_size_override("font_size", 38)
-	_death_subtitle.add_theme_color_override("font_outline_color", Color.BLACK)
-	_death_subtitle.add_theme_constant_override("outline_size", 5)
-	_death_subtitle.size = Vector2(_viewport_size.x, 50)
-	_death_subtitle.position = Vector2(0, _viewport_size.y * 0.50)
-	_death_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_fit_banner(_death_subtitle, Fonts.BODY, 38, 5)
+		rows.append([tr("GAME OVER"), SbTheme.HEADING, SbTheme.TEXT, false])
+	_death_subtitle = _make_banner("DeathInfo", rows, 0.47)
 	_death_subtitle.modulate = Color(1, 1, 1, 0)
-	add_child(_death_subtitle)
+	SbCoach.dismiss_all()
 
 
 ## Drives the death dwell. Engine.time_scale ramps to slow-mo and the labels
@@ -1267,9 +1682,11 @@ func _update_death(delta: float) -> void:
 	var slow: float = 1.0 - 0.65 * clamp(t * 2.5, 0.0, 1.0) * (1.0 - smoothstep(0.75, 1.0, t))
 	Engine.time_scale = clamp(slow, 0.25, 1.0)
 	if _death_label != null:
-		_death_label.modulate = Color(1, 1, 1, clamp(t * 2.0, 0.0, 1.0))
+		_death_label.modulate = Color(1, 1, 1, clamp(t * 4.0, 0.0, 1.0))
 	if _death_subtitle != null:
-		_death_subtitle.modulate = Color(1, 1, 1, clamp((t - 0.2) * 2.5, 0.0, 1.0))
+		# 27/11: readable within the first half second (display only; the
+		# dwell itself is unchanged).
+		_death_subtitle.modulate = Color(1, 1, 1, clamp((t - 0.08) * 5.0, 0.0, 1.0))
 	if _death_time_left <= 0.0:
 		_finish_death_sequence()
 
@@ -1295,47 +1712,49 @@ func _begin_resume_countdown() -> void:
 	_focus_lost_in_countdown = false
 	get_tree().paused = true
 	var layer := CanvasLayer.new()
+	layer.name = "CountdownLayer"
 	layer.layer = 105
 	layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(layer)
+	# A light dim, not a popup: the player must still see the ship to put a
+	# thumb on it. The veil colour is the kit's.
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.45)
-	dim.size = _viewport_size
+	dim.color = Color(SbTheme.BG, 0.45)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	layer.add_child(dim)
-	var ready_lbl := Label.new()
-	ready_lbl.text = tr("GET READY")
-	ready_lbl.add_theme_font_override("font", Fonts.HEADLINE)
-	ready_lbl.add_theme_font_size_override("font_size", 44)
-	ready_lbl.add_theme_color_override("font_color", Color(0.65, 0.95, 1.0))
-	ready_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
-	ready_lbl.add_theme_constant_override("outline_size", 6)
-	ready_lbl.size = Vector2(_viewport_size.x, 60)
-	ready_lbl.position = Vector2(0, _viewport_size.y * 0.30)
-	ready_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	layer.add_child(ready_lbl)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override(&"separation", SbTheme.SPACE_M)
+	layer.add_child(col)
+	col.position = Vector2(SbTheme.SPACE_M, _viewport_size.y * 0.26)
+	col.size = Vector2(_viewport_size.x - 2.0 * SbTheme.SPACE_M, _viewport_size.y * 0.3)
+	var ready_lbl := SbKit.label(tr("GET READY"), SbTheme.TITLE, SbTheme.TEXT, "center", "line")
+	ready_lbl.add_theme_font_override(&"font", SbTheme.strong_font())
+	col.add_child(ready_lbl)
+	# The count is the one thing on screen: twice the display size (digits only,
+	# so no fit is needed).
 	var num := Label.new()
-	num.add_theme_font_override("font", Fonts.HEADLINE)
-	num.add_theme_font_size_override("font_size", 180)
-	num.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-	num.add_theme_color_override("font_outline_color", Color.BLACK)
-	num.add_theme_constant_override("outline_size", 10)
-	num.size = Vector2(_viewport_size.x, 220)
-	num.position = Vector2(0, _viewport_size.y * 0.36)
+	num.name = "CountdownNumber"
 	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	num.pivot_offset = num.size * 0.5
-	layer.add_child(num)
+	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	num.add_theme_font_override(&"font", SbTheme.strong_font())
+	num.add_theme_font_size_override(&"font_size", SbTheme.DISPLAY * 2)
+	num.add_theme_color_override(&"font_color", SbTheme.PRIMARY)
+	num.add_theme_color_override(&"font_outline_color", SbTheme.OUTLINE)
+	num.add_theme_constant_override(&"outline_size", SbTheme.TEXT_OUTLINE * 2)
+	col.add_child(num)
+	_countdown_num = num
+	var n: int = 3
 	for step in ["3", "2", "1", "GO!"]:
 		num.text = tr(step)
-		num.scale = Vector2(1.5, 1.5)
-		num.modulate.a = 1.0
-		var tw := create_tween()
-		tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-		tw.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_property(num, "scale", Vector2.ONE, 0.35)
+		_feel_countdown_tick(n)
+		n -= 1
 		await get_tree().create_timer(0.55 if step == "GO!" else 0.85, true).timeout
 		if not is_inside_tree():
 			return
+	_countdown_num = null
 	layer.queue_free()
 	_resume_countdown_active = false
 	get_tree().paused = false
@@ -1422,116 +1841,45 @@ func _open_pause() -> void:
 	_snapshot_and_save()
 	get_tree().paused = not _coop   # co-op: the menu opens, the world keeps going
 	_pause_layer = CanvasLayer.new()
+	_pause_layer.name = "PauseLayer"
 	_pause_layer.layer = 110
 	_pause_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_pause_layer)
-
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.72)
-	dim.size = _viewport_size
-	dim.process_mode = Node.PROCESS_MODE_ALWAYS
-	_pause_layer.add_child(dim)
-
-	var title := Label.new()
-	title.text = tr("PAUSED")
-	title.add_theme_font_size_override("font_size", 72)
-	title.add_theme_color_override("font_color", Color(0.65, 0.95, 1.0))
-	title.add_theme_color_override("font_outline_color", Color.BLACK)
-	title.add_theme_constant_override("outline_size", 6)
-	title.size = Vector2(_viewport_size.x, 90)
-	title.position = Vector2(0, _viewport_size.y * 0.25)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_pause_layer.add_child(title)
-
-	var btn_w: float = 460
-	var btn_h: float = 92
-	var col_x: float = (_viewport_size.x - btn_w) * 0.5
-	var col_y: float = _viewport_size.y * 0.42
-	var gap: float = 24
-
-	var resume_btn := _make_pause_button(tr("RESUME"), btn_w, btn_h, _BTN_MAIN)
-	resume_btn.position = Vector2(col_x, col_y)
+	# 27/11: a kit popup. Its veil hides everything behind (banners included),
+	# X / Android back / Escape close it like RESUME. Pause ownership and the
+	# save stay here, above.
+	var p := SbKit.popup(_pause_layer, tr("PAUSED"))
+	p.name = "PausePopup"
+	p.close_button.name = "PauseCloseButton"
+	var where := SbKit.label(tr(String(_level_data.get("name", "Sector"))), SbTheme.BODY, SbTheme.TEXT, "center", "line")
+	where.name = "PauseSector"
+	p.body.add_child(where)
+	if not _coop:
+		var note := SbKit.label(tr("YOUR RUN IS SAVED. IF YOU LEAVE, THIS SECTOR STARTS AGAIN."), SbTheme.SMALL, SbTheme.MUTED, "center", "para")
+		note.name = "PauseNote"
+		p.body.add_child(note)
+	var resume_btn := SbKit.button(tr("RESUME"), "primary")
+	resume_btn.name = "ResumeButton"
 	resume_btn.pressed.connect(_close_pause)
-	_pause_layer.add_child(resume_btn)
-
-	var menu_btn := _make_pause_button(tr("MAIN MENU"), btn_w, btn_h, _BTN_NEUTRAL)
-	menu_btn.position = Vector2(col_x, col_y + (btn_h + gap))
+	p.body.add_child(resume_btn)
+	var menu_btn := SbKit.button(tr("MAIN MENU"), "secondary")
+	menu_btn.name = "MainMenuButton"
 	menu_btn.pressed.connect(_on_main_menu)
-	_pause_layer.add_child(menu_btn)
-
+	p.body.add_child(menu_btn)
 	if GameState.app_can_quit:
-		var quit_btn := _make_pause_button(tr("QUIT"), btn_w, btn_h, _BTN_NEUTRAL)
+		var quit_btn := SbKit.button(tr("QUIT"), "danger")
 		quit_btn.name = "QuitButton"
-		quit_btn.position = Vector2(col_x, col_y + (btn_h + gap) * 2)
 		quit_btn.pressed.connect(_on_quit_app)
-		_pause_layer.add_child(quit_btn)
-
-	# Small status line: tells a device bug report whether collisions are alive.
-	if _physics_watchdog != null and OS.is_debug_build():
-		var diag := Label.new()
-		var ship := get_tree().get_first_node_in_group(&"player") as Area2D
-		var ship_state: String = "ship %d/%d" % [int(ship.monitoring), int(ship.monitorable)] if ship != null else "no ship"
-		diag.text = "%s  %s" % [_physics_watchdog.diag_text(), ship_state]
-		diag.add_theme_font_size_override("font_size", 20)
-		diag.add_theme_color_override("font_color", Color(1, 1, 1, 0.45))
-		diag.size = Vector2(_viewport_size.x, 30)
-		diag.position = Vector2(0, col_y + (btn_h + gap) * 3 + 8.0)
-		diag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_pause_layer.add_child(diag)
+		p.body.add_child(quit_btn)
+	p.closed.connect(_on_pause_popup_closed)
+	# Q-018: the physics status line is no longer on the player's pause card
+	# (PhysicsWatchdog still logs it).
 
 
-## Overlay button colours (QW1, 27/11): the start screen's COL_GREEN for the
-## main action, its COL_CYAN for everything else.
-const _BTN_MAIN := Color(0.55, 1.0, 0.65)
-const _BTN_NEUTRAL := Color(0.55, 0.95, 1.0)
-## Start-screen buttons are never shorter than this (canvas px).
-const _BTN_MIN_H: float = 88.0
-
-
-## Pause / game over / victory button in the start screen's look (same font,
-## outline, neon border and fills as StartScreen._make_button, copied here so
-## StartScreen stays untouched). A long translation shrinks the font so the
-## button keeps its width and stays centred where the caller puts it.
-func _make_pause_button(text: String, w: float, h: float, color: Color) -> Button:
-	var b := Button.new()
-	b.text = text
-	h = maxf(h, _BTN_MIN_H)
-	var fs: int = 36
-	var font: Font = Fonts.HEADLINE
-	while fs > 20 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 36.0 + 10.0 > w:
-		fs -= 2
-	b.add_theme_font_override("font", font)
-	b.add_theme_font_size_override("font_size", fs)
-	b.add_theme_color_override("font_color", color)
-	b.add_theme_color_override("font_hover_color", Color(1, 1, 1))
-	b.add_theme_color_override("font_pressed_color", Color(1, 1, 1))
-	b.add_theme_color_override("font_focus_color", Color(1, 1, 1))
-	b.add_theme_color_override("font_outline_color", Color.BLACK)
-	b.add_theme_constant_override("outline_size", 5)
-	b.add_theme_stylebox_override("normal", _pause_btn_style(color, 0.18))
-	b.add_theme_stylebox_override("hover", _pause_btn_style(color, 0.32))
-	b.add_theme_stylebox_override("pressed", _pause_btn_style(color, 0.46))
-	b.add_theme_stylebox_override("disabled", _pause_btn_style(Color(0.5, 0.5, 0.55), 0.10))
-	b.add_theme_stylebox_override("focus", _pause_btn_style(color, 0.32))
-	b.custom_minimum_size = Vector2(w, h)
-	b.size = Vector2(w, h)
-	b.process_mode = Node.PROCESS_MODE_ALWAYS
-	return b
-
-
-func _pause_btn_style(color: Color, fill_alpha: float) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(color.r * 0.25, color.g * 0.25, color.b * 0.25, fill_alpha + 0.35)
-	s.border_color = color
-	s.set_border_width_all(3)
-	s.set_corner_radius_all(14)
-	s.shadow_color = Color(color.r, color.g, color.b, 0.45)
-	s.shadow_size = 8
-	s.content_margin_left = 18
-	s.content_margin_right = 18
-	s.content_margin_top = 8
-	s.content_margin_bottom = 8
-	return s
+## The popup closed itself (X, Android back, Escape): resume exactly as RESUME.
+func _on_pause_popup_closed(_how: String) -> void:
+	if _pause_layer != null:
+		_close_pause()
 
 
 func _close_pause() -> void:
@@ -1605,58 +1953,73 @@ func _finish_death_sequence() -> void:
 func _show_victory(card: Dictionary) -> void:
 	get_tree().paused = true
 	var layer := CanvasLayer.new()
+	layer.name = "VictoryLayer"
 	layer.layer = 120
 	layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(layer)
-	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.03, 0.08, 0.94)
-	dim.size = _viewport_size
-	layer.add_child(dim)
-	# The sector banner may still be fading in on the root canvas: keep it from
-	# showing through the card (display only; it still frees itself as before).
+	# The sector banner may still be fading in: the kit veil hides it anyway;
+	# keep it hidden too (display only; it still frees itself as before).
 	if _level_banner != null and is_instance_valid(_level_banner):
 		_level_banner.visible = false
-	var box := VBoxContainer.new()
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.position = Vector2(_viewport_size.x * 0.05, 0)
-	box.size = Vector2(_viewport_size.x * 0.90, _viewport_size.y)
-	box.add_theme_constant_override("separation", 14)
-	layer.add_child(box)
+	SbCoach.dismiss_all()
+	var p := SbKit.popup(layer, tr("VICTORY!"), false)
+	p.name = "VictoryPopup"
+	var box: VBoxContainer = p.body
+	# Three stars: the win must not look like the game over card (reviewer).
+	var stars := HBoxContainer.new()
+	stars.name = "VictoryStars"
+	stars.alignment = BoxContainer.ALIGNMENT_CENTER
+	stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in 3:
+		var st := SbKit.icon("star", SbTheme.DISPLAY * (1.3 if i == 1 else 1.0))
+		stars.add_child(st)
+	box.add_child(stars)
+	box.move_child(stars, 0)
+	SbKit.arrive(stars.get_children())
+	p.panel_box.add_theme_stylebox_override(&"panel", _victory_panel_style())
+	box.add_child(SbKit.label(tr("ALL %d SECTORS CLEARED") % GameState.MAX_LEVEL, SbTheme.BODY, SbTheme.SECONDARY, "center", "line"))
+	var score: int = int(card.get("score", 0))
+	var new_best: bool = bool(card.get("best", false))
+	var sc := SbKit.label("", SbTheme.HEADING, SbTheme.PRIMARY, "center", "line")
+	sc.name = "VictoryScore"
+	sc.add_theme_font_override(&"font", SbTheme.strong_font())
+	box.add_child(sc)
+	_count_up(sc, func(v: int) -> String: return (tr("NEW BEST!  %s") if new_best else tr("SCORE  %s")) % SbKit.fmt_int(v), score)
 	var secs: int = int(card.get("secs", 0.0))
-	var rows: Array = [
-		[tr("VICTORY!"), 80, Color(1.0, 0.85, 0.35), Fonts.HEADLINE],
-		[tr("ALL %d SECTORS CLEARED") % GameState.MAX_LEVEL, 30, Color(0.7, 0.95, 1.0), null],
-		["", 10, Color.WHITE, null],
-		[(tr("NEW BEST!  %d") if card.get("best", false) else tr("SCORE  %d")) % int(card.get("score", 0)), 42, Color(1.0, 0.9, 0.5), null],
-		[tr("TIME  %s") % ("%d:%02d" % [secs / 60, secs % 60]), 30, Color(0.9, 0.95, 1.0), null],
-		[tr("DEATHS  %d") % int(card.get("deaths", 0)), 30, Color(0.9, 0.95, 1.0), null],
-		["", 10, Color.WHITE, null],
-		[tr("VETERAN BONUS: $%d FOR YOUR NEXT RUN") % GameState.VETERAN_BONUS, 26, Color(0.6, 1.0, 0.7), null],
-		[tr("HARDER CHALLENGES ARE COMING. STAY SHARP, PILOT."), 24, Color(0.8, 0.82, 0.95), null],
-	]
-	for r in rows:
-		var l := Label.new()
-		l.text = r[0]
-		if r[3] != null:
-			l.add_theme_font_override("font", r[3])
-		l.add_theme_font_size_override("font_size", int(r[1]))
-		l.add_theme_color_override("font_color", r[2])
-		l.add_theme_color_override("font_outline_color", Color.BLACK)
-		l.add_theme_constant_override("outline_size", 6)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(_viewport_size.x * 0.90, 0)
-		box.add_child(l)
-	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 24)
-	box.add_child(spacer)
-	var btn := _make_pause_button(tr("CONTINUE"), 460, 92, _BTN_MAIN)
-	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	btn.pressed.connect(func() -> void:
-		get_tree().paused = false
-		get_tree().change_scene_to_file("res://scenes/main/StartScreen.tscn"))
+	box.add_child(SbKit.label(tr("TIME  %s") % ("%d:%02d" % [secs / 60, secs % 60]), SbTheme.BODY, SbTheme.TEXT, "center", "line"))
+	box.add_child(SbKit.label(tr("DEATHS  %d") % int(card.get("deaths", 0)), SbTheme.BODY, SbTheme.TEXT, "center", "line"))
+	if Juice.best_combo >= 3:
+		box.add_child(SbKit.label(tr("BEST COMBO  x%d") % Juice.best_combo, SbTheme.BODY, SbTheme.WARNING, "center", "line"))
+	# Q-021 / Q-090: the veteran bonus in coins (icon, no "$"), said plainly.
+	box.add_child(SbKit.label(tr("YOUR NEXT RUN STARTS WITH A BONUS:"), SbTheme.SMALL, SbTheme.GOOD, "center", "para"))
+	var bonus := SbKit.counter(0, "money", SbTheme.HEADING)
+	bonus.name = "VeteranBonus"
+	box.add_child(bonus)
+	_set_counter(bonus, GameState.VETERAN_BONUS)
+	box.add_child(SbKit.label(tr("HARDER CHALLENGES ARE COMING. STAY SHARP, PILOT."), SbTheme.SMALL, SbTheme.MUTED, "center", "para"))
+	var btn := SbKit.button(tr("CONTINUE"), "primary")
+	btn.name = "VictoryContinue"
+	btn.pressed.connect(_on_victory_continue)
 	box.add_child(btn)
-	Juice.flash(Color(1.0, 0.9, 0.6), 0.5, 0.6)
+	p.closed.connect(func(how: String) -> void:
+		if how == "back":
+			_on_victory_continue.call_deferred())
+	_feel_victory()
+
+
+## The victory card's panel: the kit panel with a gold rim.
+func _victory_panel_style() -> StyleBoxFlat:
+	var st := SbKit.panel_style("panel")
+	st.border_color = SbTheme.PRIMARY
+	st.set_border_width_all(SbTheme.OUTLINE_W * 2)
+	return st
+
+
+func _on_victory_continue() -> void:
+	if not is_inside_tree():
+		return
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/main/StartScreen.tscn")
 
 
 func _show_game_over() -> void:
@@ -1669,86 +2032,86 @@ func _show_game_over() -> void:
 		_death_subtitle.visible = false
 	get_tree().paused = true
 	_game_over_layer = CanvasLayer.new()
+	_game_over_layer.name = "GameOverLayer"
 	_game_over_layer.layer = 110
 	_game_over_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_game_over_layer)
-
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.72)
-	dim.size = _viewport_size
-	_game_over_layer.add_child(dim)
-
-	# QW1 (27/11): one column (title, score, sector + kept funds, buttons) so a
-	# long or wrapped line pushes the buttons down instead of sitting under them.
-	var box := VBoxContainer.new()
+	# 27/11 (Q-015, Q-035, Q-046, Q-084, Q-085, Q-129): a kit card. The veil
+	# hides the frozen field completely; what you got comes first and counts
+	# up; one kind tip; PLAY AGAIN is the one primary button. The score is the
+	# number the start screen's RUN OVER card shows (GameState.last_run).
+	var p := SbKit.popup(_game_over_layer, tr("GAME OVER"), false)
+	p.name = "GameOverPopup"
+	var box: VBoxContainer = p.body
 	box.name = "GameOverCard"
-	# Centred in the band above the thumb controls (fire wheel, torpedo) so the
-	# buttons never sit on them on short screens (tablet).
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.position = Vector2(0, _viewport_size.y * 0.10)
-	box.size = Vector2(_viewport_size.x, _viewport_size.y * 0.65)
-	box.add_theme_constant_override("separation", 10)
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_game_over_layer.add_child(box)
-
-	var title := Label.new()
-	title.text = tr("GAME OVER")
-	title.add_theme_font_override("font", Fonts.HEADLINE)
-	title.add_theme_font_size_override("font_size", 72)
-	title.add_theme_color_override("font_color", Color(1.0, 0.30, 0.25))
-	title.add_theme_color_override("font_outline_color", Color.BLACK)
-	title.add_theme_constant_override("outline_size", 8)
-	title.size = Vector2(_viewport_size.x, 90)
-	title.custom_minimum_size = Vector2(_viewport_size.x, 90)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_fit_banner(title, Fonts.HEADLINE, 72, 8)
-	box.add_child(title)
-
-	var score := Label.new()
-	var best: bool = GameState.run_score > 0 and GameState.run_score >= GameState.high_score
-	score.text = (tr("NEW BEST!  %d") if best else tr("SCORE  %d")) % GameState.run_score
-	score.add_theme_font_size_override("font_size", 40)
-	score.add_theme_color_override("font_color", Color(1.0, 0.85, 0.40))
-	score.add_theme_color_override("font_outline_color", Color.BLACK)
-	score.add_theme_constant_override("outline_size", 5)
-	score.custom_minimum_size = Vector2(_viewport_size.x, 54)
-	score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(score)
-	# 22/11 audit: a near miss, not a blank wipe: how far you got and what you keep.
-	var info := Label.new()
-	info.text = tr("SECTOR %d REACHED") % _go_sector + "\n" + tr("YOU KEEP $%d (HALF YOUR FUNDS)") % _go_kept
-	info.add_theme_font_size_override("font_size", 26)
-	info.add_theme_color_override("font_color", Color(0.85, 0.92, 1.0))
-	info.add_theme_color_override("font_outline_color", Color.BLACK)
-	info.add_theme_constant_override("outline_size", 4)
-	info.add_theme_constant_override("line_spacing", 6)
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.custom_minimum_size = Vector2(_viewport_size.x * 0.9, 0)
-	info.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(info)
-
-	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 30)
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(spacer)
-
-	var btn_w: float = 460
-	var btn_h: float = 92
-	var again_btn := _make_pause_button(tr("PLAY AGAIN"), btn_w, btn_h, _BTN_MAIN)
+	box.add_child(SbKit.label(tr("GOOD FLYING, PILOT!"), SbTheme.BUTTON, SbTheme.SECONDARY, "center", "line"))
+	box.add_child(SbKit.label(tr("SECTOR %d REACHED") % _go_sector, SbTheme.BODY, SbTheme.TEXT, "center", "line"))
+	var score: int = _final_score()
+	var best: bool = score > 0 and score >= GameState.high_score
+	var sc := SbKit.label("", SbTheme.HEADING, SbTheme.PRIMARY, "center", "line")
+	sc.name = "GameOverScore"
+	sc.add_theme_font_override(&"font", SbTheme.strong_font())
+	box.add_child(sc)
+	_count_up(sc, func(v: int) -> String: return (tr("NEW BEST!  %s") if best else tr("SCORE  %s")) % SbKit.fmt_int(v), score)
+	if not best and GameState.high_score > 0:
+		box.add_child(SbKit.label(tr("BEST %s") % SbKit.fmt_int(GameState.high_score), SbTheme.SMALL, SbTheme.MUTED, "center", "line"))
+	if Juice.best_combo >= 3:
+		box.add_child(SbKit.label(tr("BEST COMBO  x%d") % Juice.best_combo, SbTheme.BODY, SbTheme.WARNING, "center", "line"))
+	# Coins kept, with the coin icon (no "$"), counting up.
+	box.add_child(SbKit.label(tr("YOU KEEP HALF YOUR COINS"), SbTheme.SMALL, SbTheme.TEXT, "center", "para"))
+	var kc := SbKit.counter(0, "money", SbTheme.HEADING)
+	kc.name = "CoinsKept"
+	box.add_child(kc)
+	_set_counter(kc, _go_kept)
+	box.add_child(SbKit.label(tr("A NEW RUN STARTS AT SECTOR 1."), SbTheme.SMALL, SbTheme.MUTED, "center", "para"))
+	var tip := SbKit.card("", "inset")
+	tip.name = "GameOverTip"
+	var tip_row := HBoxContainer.new()
+	tip_row.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
+	tip_row.add_child(SbKit.icon("info", SbTheme.BODY))
+	var tl := SbKit.label(_game_over_tip(), SbTheme.SMALL, SbTheme.TEXT, "start", "para")
+	tl.name = "TipText"
+	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tip_row.add_child(tl)
+	SbKit.card_body(tip).add_child(tip_row)
+	box.add_child(tip)
+	var again_btn := SbKit.button(tr("PLAY AGAIN"), "primary")
 	again_btn.name = "PlayAgainButton"
-	again_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	again_btn.pressed.connect(_on_play_again)
 	box.add_child(again_btn)
-	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 14)
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(gap)
-	var menu_btn := _make_pause_button(tr("MAIN MENU"), btn_w, btn_h, _BTN_NEUTRAL)
-	menu_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var menu_btn := SbKit.button(tr("MAIN MENU"), "secondary")
+	menu_btn.name = "MainMenuButton"
 	menu_btn.pressed.connect(_on_game_over_menu)
 	box.add_child(menu_btn)
+	p.closed.connect(func(how: String) -> void:
+		if how == "back":
+			_on_game_over_menu.call_deferred())
+	_feel_game_over()
+
+
+## The run's score as the start screen's RUN OVER card shows it: the number
+## sent when the run ended (Online.finish_run), not one the death dwell may
+## have added to since (Q-105 is a logic fix, not done here).
+func _final_score() -> int:
+	if not GameState.last_run.is_empty() and GameState.last_run.has("score"):
+		return int(GameState.last_run["score"])
+	return GameState.run_score
+
+
+## One useful tip from simple facts this screen already knows.
+func _game_over_tip() -> String:
+	var fired: float = 0.0
+	for v in Telemetry.fire_secs:
+		fired += float(v)
+	if fired <= 0.0 and not bool(SbPrefs.get_value(PREF_FIRED, false)):
+		return tr("TIP: HOLD THE FIRE WHEEL TO SHOOT.")
+	if fired <= 0.0:
+		return tr("TIP: KEEP A THUMB ON THE FIRE WHEEL. YOUR SHIP ONLY SHOOTS WHILE YOU HOLD IT.")
+	if not get_tree().get_nodes_in_group(&"bosses").is_empty():
+		return tr("TIP: THE BEAM IS STRONG AGAINST BOSSES. SLIDE TO IT ON THE WHEEL.")
+	if _go_kept >= 100:
+		return tr("TIP: SPEND COINS AT THE STARBASE TO MAKE YOUR SHIP STRONGER.")
+	return tr("TIP: MOVE AWAY FROM ENEMY SHOTS.")
 
 
 ## The same fresh start as NEW GAME on the start screen (always an ordinary
@@ -1779,3 +2142,153 @@ func _on_game_over_menu() -> void:
 	_game_over_layer = null
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/main/StartScreen.tscn")
+
+
+# ================================================================ HUD widgets
+
+## The ONE health display (27/11, Q-017): a fat hull bar (green, amber under
+## half, red when low) with the shield pips as blue blocks along its top. Kids
+## read one thing: blue = shield, the long bar = ship. Drawn, no font needed.
+class HullGauge extends Control:
+	var hp_frac: float = 1.0
+	var shield: float = 0.0
+	var max_shield: int = 1
+	var low: bool = false
+	var _shield_flash: float = 0.0
+	var _t: float = 0.0
+	const W := 236.0
+	const PIP_H := 14.0
+	const BAR_H := 26.0
+	const ICON_W := 40.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		custom_minimum_size = Vector2(W, PIP_H + 6.0 + BAR_H)
+		process_mode = Node.PROCESS_MODE_ALWAYS
+
+	func set_values(frac: float, sh: float, msh: int) -> void:
+		if is_equal_approx(frac, hp_frac) and is_equal_approx(sh, shield) and msh == max_shield and not low and _shield_flash <= 0.0:
+			return
+		hp_frac = frac
+		shield = sh
+		max_shield = maxi(0, msh)
+		queue_redraw()
+
+	func flash_shield(amount: float) -> void:
+		_shield_flash = maxf(_shield_flash, amount)
+		queue_redraw()
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _shield_flash > 0.0:
+			_shield_flash = maxf(0.0, _shield_flash - delta * 2.5)
+			queue_redraw()
+		elif low:
+			queue_redraw()
+
+	func _draw() -> void:
+		var pulse: float = 0.5 + 0.5 * sin(_t * TAU * 1.6) if low and SbKit.animating() else (1.0 if low else 0.0)
+		# Health cross icon on the left, red and pulsing when low.
+		var ic := Vector2(ICON_W * 0.5, PIP_H + 6.0 + BAR_H * 0.5)
+		var cross_col: Color = SbTheme.DANGER.lerp(SbTheme.TEXT, 0.4 * pulse) if low else SbTheme.GOOD
+		SbKit.draw_glyph(self, "plus", ic, BAR_H * 0.62, cross_col)
+		var x0: float = ICON_W + 4.0
+		var bw: float = size.x - x0
+		# Shield pips (one per shield level), lit while charged, with a small
+		# shield badge so blue reads as "shield".
+		if max_shield > 0:
+			var sc := Vector2(ICON_W * 0.5, PIP_H * 0.5)
+			var sh := PackedVector2Array([sc + Vector2(-9, -8), sc + Vector2(9, -8), sc + Vector2(9, 0), sc + Vector2(0, 9), sc + Vector2(-9, 0)])
+			draw_colored_polygon(sh, SbTheme.SECONDARY)
+			var ring := sh.duplicate()
+			ring.append(sh[0])
+			draw_polyline(ring, SbTheme.OUTLINE, 2.5, true)
+			var gap: float = 4.0
+			var pw: float = (bw - gap * float(max_shield - 1)) / float(max_shield)
+			for i in max_shield:
+				var r := Rect2(x0 + float(i) * (pw + gap), 0.0, pw, PIP_H)
+				_round(r, SbTheme.OUTLINE, 5.0)
+				var inner := r.grow(-2.0)
+				var fill: float = clampf(shield - float(i), 0.0, 1.0)
+				_round(inner, SbTheme.BG.lerp(SbTheme.PANEL, 0.5), 4.0)
+				if fill > 0.0:
+					var c: Color = SbTheme.SECONDARY if fill >= 1.0 else SbTheme.SECONDARY.darkened(0.45)
+					c = c.lerp(SbTheme.TEXT, _shield_flash * 0.6)
+					_round(Rect2(inner.position, Vector2(inner.size.x * fill, inner.size.y)), c, 4.0)
+		# Hull bar.
+		var bar := Rect2(x0, PIP_H + 6.0, bw, BAR_H)
+		_round(bar, SbTheme.OUTLINE, 10.0)
+		var inner2 := bar.grow(-3.0)
+		_round(inner2, SbTheme.BG.lerp(SbTheme.PANEL, 0.4), 8.0)
+		var col: Color = SbTheme.GOOD
+		if hp_frac <= 0.3:
+			col = SbTheme.DANGER.lerp(SbTheme.TEXT, 0.35 * pulse)
+		elif hp_frac <= 0.6:
+			col = SbTheme.WARNING
+		if hp_frac > 0.0:
+			_round(Rect2(inner2.position, Vector2(maxf(inner2.size.y, inner2.size.x * hp_frac), inner2.size.y)), col, 8.0)
+			_round(Rect2(inner2.position + Vector2(4, 3), Vector2(maxf(0.0, inner2.size.x * hp_frac - 8.0), 4.0)), Color(1, 1, 1, 0.3), 2.0)
+
+	func _round(r: Rect2, c: Color, rad: float) -> void:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = c
+		sb.set_corner_radius_all(int(rad))
+		draw_style_box(sb, r)
+
+
+## Screen-edge glow on the HUD layer: a steady or pulsing red frame while the
+## hull is low (Q-012), and a short coloured flash for shield, boss and sector
+## moments. With reduce-motion the low-hull frame is steady and flashes are
+## half as strong. Never takes taps.
+class HudVignette extends Control:
+	var _low: bool = false
+	var _flash_col: Color = Color(1, 1, 1, 0)
+	var _flash: float = 0.0
+	var _t: float = 0.0
+	const DEPTH := 90.0
+	const STEPS := 12
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		process_mode = Node.PROCESS_MODE_PAUSABLE
+
+	func set_low(on: bool) -> void:
+		_low = on
+		queue_redraw()
+
+	func is_low() -> bool:
+		return _low
+
+	func flash(c: Color, strength: float) -> void:
+		_flash_col = c
+		_flash = maxf(_flash, strength * (1.0 if SbKit.animating() else 0.5))
+		queue_redraw()
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _flash > 0.0:
+			_flash = maxf(0.0, _flash - delta * 1.6)
+			queue_redraw()
+		elif _low:
+			queue_redraw()
+
+	func _draw() -> void:
+		var a_low: float = 0.0
+		if _low:
+			a_low = (0.30 + 0.25 * (0.5 + 0.5 * sin(_t * TAU * 1.2))) if SbKit.animating() else 0.40
+		if a_low <= 0.0 and _flash <= 0.0:
+			return
+		for i in STEPS:
+			var k: float = 1.0 - float(i) / float(STEPS)
+			var w: float = DEPTH / float(STEPS)
+			var c := Color(0, 0, 0, 0)
+			if a_low > 0.0:
+				c = Color(SbTheme.DANGER, a_low * k * k)
+			if _flash > 0.0:
+				var fc := Color(_flash_col, _flash * k * k)
+				c = fc if fc.a > c.a else c
+			var r := Rect2(Vector2(w * i, w * i), size - Vector2(2.0 * w * i, 2.0 * w * i))
+			draw_rect(Rect2(r.position, Vector2(r.size.x, w)), c)
+			draw_rect(Rect2(Vector2(r.position.x, r.end.y - w), Vector2(r.size.x, w)), c)
+			draw_rect(Rect2(Vector2(r.position.x, r.position.y + w), Vector2(w, r.size.y - 2.0 * w)), c)
+			draw_rect(Rect2(Vector2(r.end.x - w, r.position.y + w), Vector2(w, r.size.y - 2.0 * w)), c)

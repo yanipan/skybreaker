@@ -122,7 +122,7 @@ func kill_feedback(pos: Vector2, size: float, parent: Node, mine: bool = true) -
 	var c: int = register_kill(Time.get_ticks_msec())
 	if is_milestone(c) and parent != null and is_instance_valid(parent):
 		var tier: int = combo_tier(c)
-		popup(parent, pos + Vector2(0, -size * 0.7), combo_text(c), COMBO_COLORS[tier], 30 + 5 * tier, 1.25)
+		callout(parent, pos + Vector2(0, -size * 0.7), combo_text(c), COMBO_COLORS[tier], [SbTheme.BODY, SbTheme.BUTTON, SbTheme.HEADING, SbTheme.TITLE][tier], 1.25)
 		AudioManager.play_combo(tier)
 		shake(4.0 + 2.5 * tier, 0.22)
 		if tier >= 2:
@@ -173,15 +173,49 @@ func flash(color: Color, alpha: float = 0.45, secs: float = 0.3) -> void:
 
 
 ## Floating words or numbers. Returns the popup (already in the tree).
-func popup(parent: Node, pos: Vector2, text: String, color: Color, font_size: int = 28, life: float = 0.9) -> Node2D:
+## `kind`: "" (words), "coin" (coin icon, money colour, capped) or "score".
+func popup(parent: Node, pos: Vector2, text: String, color: Color, font_size: int = 28, life: float = 0.9, kind: String = "") -> Node2D:
 	var p: ScorePopup = ScorePopupScript.new()
 	p.text = text
 	p.text_color = color
 	p.font_size = font_size
 	p.lifetime = life
 	p.position = pos
+	p.kind = kind
 	parent.add_child(p)
 	return p
+
+
+## Big praise words (combo callouts, DESTROYED!): on the HUD's callout layer
+## when there is one (27/11, Q-010 / Q-011), so they never shake with the
+## camera and never land on the money, hearts or score: x kept on screen, y
+## between the HUD band and the middle of the screen. Without a HUD (tests,
+## server) they go to `parent` at `pos` as before.
+const CALLOUT_SIDE_ROOM: float = 200.0
+const CALLOUT_HUD_GAP: float = 70.0
+
+func callout(parent: Node, pos: Vector2, text: String, color: Color, font_size: int = 36, life: float = 1.25) -> Node2D:
+	var host: Node = get_tree().get_first_node_in_group(&"sb_hud_callouts") if is_inside_tree() else null
+	if host == null or not is_instance_valid(host) or not (host as Node).is_inside_tree():
+		return popup(parent, pos, text, color, font_size, life)
+	var view: Vector2 = (host as Control).get_viewport_rect().size
+	var at := pos
+	if parent is CanvasItem and (parent as CanvasItem).is_inside_tree():
+		at = (parent as CanvasItem).get_global_transform_with_canvas() * pos
+	var side: float = minf(CALLOUT_SIDE_ROOM, view.x * 0.5)
+	at.x = clampf(at.x, side, view.x - side)
+	at.y = clampf(at.y, ScorePopup.hud_bottom + CALLOUT_HUD_GAP + 80.0, maxf(ScorePopup.hud_bottom + CALLOUT_HUD_GAP + 80.0, view.y * 0.55))
+	# Two callouts close together never print on top of each other: the new
+	# one goes a line below the one still on screen.
+	# One callout at a time: the newer, bigger praise replaces the one still up,
+	# so words never pile on each other (reviewer 27/11).
+	if _last_callout != null and is_instance_valid(_last_callout) and _last_callout.is_inside_tree():
+		_last_callout.queue_free()
+	_last_callout = popup(host, at, text, color, font_size, life)
+	return _last_callout
+
+
+var _last_callout: Node2D = null
 
 
 ## A ring of bright flecks, e.g. around the ship when it collects something.
@@ -205,7 +239,7 @@ func boss_death(pos: Vector2, size: float, color: Color, parent: Node) -> void:
 		return
 	for i in 7:
 		_delayed_blast(parent, pos, size, color, 0.12 + 0.13 * i + randf_range(0.0, 0.07))
-	popup(parent, pos + Vector2(0, -size * 0.75), tr("DESTROYED!"), Color(1.0, 0.85, 0.3), 44, 1.6)
+	callout(parent, pos + Vector2(0, -size * 0.75), tr("DESTROYED!"), Color(1.0, 0.85, 0.3), SbTheme.TITLE, 1.6)
 
 
 func _delayed_blast(parent: Node, pos: Vector2, size: float, color: Color, delay: float) -> void:
@@ -262,7 +296,8 @@ func pickup_feedback(player: Node2D, pickup_type: int, value: int, color: Color)
 		AudioManager.haptic_medium()
 	sparkle(parent, pos, color, 58.0 if big else 40.0, 14 if big else 8)
 	if text != "":
-		popup(parent, pos + Vector2(randf_range(-18, 18), -52), text, color, size, 1.1 if big else 0.8)
+		popup(parent, pos + Vector2(randf_range(-18, 18), -52), text, color, size, 1.1 if big else 0.8,
+				"coin" if pickup_type == Pickup.Type.MONEY else "")
 
 
 # ── coins ─────────────────────────────────────────────────────────────────────

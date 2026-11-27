@@ -2,6 +2,11 @@ extends Node2D
 class_name ScorePopup
 ## Floating "+N" number that drifts upward and fades. Spawned by Enemy on death
 ## for arcade-y kill feedback. Self-destructs when its lifetime expires.
+## 27/11 screen pass (Q-011, Q-050): kit font (upright zero) at the readable
+## floor; coin popups carry a drawn coin and the money colour, so they never
+## look like score; at most MAX_ALIVE of each kind on screen and MAX_PER_SEC
+## new ones a second (extras are simply not shown); never inside the HUD band
+## at the top (hud_bottom, set by Main).
 
 @export var amount: int = 0
 @export var lifetime: float = 0.9
@@ -11,36 +16,102 @@ class_name ScorePopup
 var text: String = ""
 ## 0 = pick the size from the amount.
 var font_size: int = 0
+## "score" (plain +N), "coin" (coin icon, money colour) or "word" (callouts,
+## pickup words: never capped).
+var kind: String = ""
+
+## Canvas y under the HUD columns; popups start below it. 0 = no HUD.
+static var hud_bottom: float = 0.0
+const MAX_ALIVE: int = 4
+const MAX_PER_SEC: int = 6
+const HUD_GAP: float = 24.0
+static var _alive: Dictionary = {}      # kind -> Array[WeakRef]
+static var _recent: Dictionary = {}     # kind -> Array[int] (msec)
 
 var _label: Label
 var _age: float = 0.0
 var _start_pos: Vector2
 var _tilt: float = 0.0       ## each popup leans a little, a different way every time
 var _drift_x: float = 0.0    ## and wanders sideways as it rises
+var _coin: Control = null
 
 
 func _ready() -> void:
-	_start_pos = position
-	_label = Label.new()
+	if kind == "":
+		kind = "score" if text == "" else "word"
+	if kind != "word":
+		if not _admit(kind):
+			visible = false
+			queue_free()
+			return
+		(_alive[kind] as Array).append(weakref(self))
+		(_recent[kind] as Array).append(Time.get_ticks_msec())
 	_tilt = randf_range(-0.13, 0.13)
 	_drift_x = randf_range(-22.0, 22.0)
 	rise *= randf_range(0.85, 1.3)
+	# Keep the whole flight under the HUD band (money, hearts, score).
+	if hud_bottom > 0.0:
+		var screen_y: float = get_global_transform_with_canvas().origin.y
+		var lowest_ok: float = hud_bottom + HUD_GAP + rise + 26.0
+		if screen_y < lowest_ok:
+			position.y += lowest_ok - screen_y
+	_start_pos = position
+	_label = Label.new()
+	_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_label.text = text if text != "" else "+%d" % amount
-	_label.add_theme_font_size_override("font_size", font_size if font_size > 0 else _font_size_for_amount())
-	_label.add_theme_color_override("font_color", text_color if text != "" or text_color != Color(1, 1, 1) else _color_for_amount())
-	_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	_label.add_theme_constant_override("outline_size", 4)
+	var px: int = font_size if font_size > 0 else _font_size_for_amount()
+	px = maxi(SbTheme.SMALL, px)
+	var col: Color = text_color if text != "" or text_color != Color(1, 1, 1) else _color_for_amount()
+	if kind == "coin":
+		col = SbTheme.MONEY
+	_label.add_theme_font_override(&"font", SbTheme.strong_font())
+	_label.add_theme_font_size_override(&"font_size", px)
+	_label.add_theme_color_override(&"font_color", col)
+	_label.add_theme_color_override(&"font_outline_color", SbTheme.OUTLINE)
+	_label.add_theme_constant_override(&"outline_size", SbTheme.TEXT_OUTLINE)
 	# Center the label on this node by sizing it and offsetting half its width.
-	_label.size = Vector2(360, 52)
-	_label.position = Vector2(-180, -26)
-	_label.pivot_offset = Vector2(180, 26)
+	var w: float = 520.0
+	_label.size = Vector2(w, px * 1.6)
+	_label.position = Vector2(-w * 0.5, -px * 0.8)
+	_label.pivot_offset = Vector2(w * 0.5, px * 0.8)
 	_label.rotation = _tilt
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(_label)
+	if kind == "coin":
+		# A coin left of the number: money never reads as score (Q-050).
+		var tw: float = SbTheme.strong_font().get_string_size(_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		var cs: float = px * 0.95
+		_coin = SbKit.icon("coin", cs)
+		_label.add_child(_coin)
+		_coin.size = Vector2(cs, cs)
+		_coin.position = Vector2(w * 0.5 - tw * 0.5 - cs - 6.0, px * 0.8 - cs * 0.5)
+
+
+## Room for one more popup of `k`? Records it when yes.
+static func _admit(k: String) -> bool:
+	var now: int = Time.get_ticks_msec()
+	var alive: Array = _alive.get(k, [])
+	var keep: Array = []
+	for wr in alive:
+		var n: Variant = (wr as WeakRef).get_ref()
+		if n != null and is_instance_valid(n) and not (n as Node).is_queued_for_deletion():
+			keep.append(wr)
+	var rec: Array = _recent.get(k, [])
+	var rkeep: Array = []
+	for t in rec:
+		if now - int(t) < 1000:
+			rkeep.append(t)
+	_recent[k] = rkeep
+	_alive[k] = keep
+	if keep.size() >= MAX_ALIVE or rkeep.size() >= MAX_PER_SEC:
+		return false
+	return true
 
 
 func _process(delta: float) -> void:
+	if _label == null:
+		return
 	_age += delta
 	var k: float = _age / lifetime
 	if k >= 1.0:
@@ -52,28 +123,25 @@ func _process(delta: float) -> void:
 	position.x = _start_pos.x + _drift_x * ease_k
 	# Hold full alpha for the first 60%, then fade
 	var a: float = 1.0 if k < 0.6 else (1.0 - (k - 0.6) / 0.4)
-	if _label != null:
-		_label.modulate = Color(1, 1, 1, a)
-		# Pop: starts small, shoots past full size, settles (a back-ease by hand)
-		var p: float = clamp(_age / 0.2, 0.0, 1.0)
-		var s: float = 1.0 + 0.55 * sin(p * PI) * (1.0 - p * 0.35) if p < 1.0 else 1.0
-		s *= 0.55 + 0.45 * clamp(_age / 0.05, 0.0, 1.0)
-		_label.scale = Vector2(s, s)
+	_label.modulate = Color(1, 1, 1, a)
+	# Pop: starts small, shoots past full size, settles (a back-ease by hand)
+	var p: float = clamp(_age / 0.2, 0.0, 1.0)
+	var s: float = 1.0 + 0.55 * sin(p * PI) * (1.0 - p * 0.35) if p < 1.0 else 1.0
+	s *= 0.55 + 0.45 * clamp(_age / 0.05, 0.0, 1.0)
+	_label.scale = Vector2(s, s)
 
 
-## Small kills print white, good ones yellow, big ones gold.
+## Score is white; big kills yellow. Never the money colour (coins have it).
 func _color_for_amount() -> Color:
 	if amount >= 60:
-		return Color(1.0, 0.72, 0.2)
-	elif amount >= 25:
-		return Color(1.0, 0.93, 0.45)
-	return Color(1, 1, 1)
+		return SbTheme.PRIMARY
+	return SbTheme.TEXT
 
 
 ## Bigger numbers print bigger so a tank kill feels chunkier than a grunt.
 func _font_size_for_amount() -> int:
 	if amount >= 60:
-		return 36
+		return SbTheme.HEADING
 	elif amount >= 25:
-		return 30
-	return 24
+		return SbTheme.BODY
+	return SbTheme.SMALL
