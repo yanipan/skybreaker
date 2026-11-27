@@ -20,8 +20,24 @@ Last update: 27/11/2026.
 |---|---|---|
 | 0 baseline | done except measurements | 330 frames at 3 sizes + de/he/ja, 47 sheets (docs/quality/baseline/sheets), walkthrough of 3 runs (walkthrough/TIMELINE.md), INVENTORY.md. MEASURE.md (launch time, menu frame times, app size) still being produced by the walkthrough agent. Re-run capture: scripts/tools/quality/capture_screens.sh <out_dir> |
 | 1 panels and audits | done | 12 reports in docs/quality/audits, merged into docs/QUALITY_AUDIT.md (128 rows + walkthrough rows Q-000, Q-129, Q-130). Grok did fairness, goal density, peak-end and the feedback table; Opus did the rest. Grok cannot open image frames (lane stalled), so frame judging stays on Opus. First-session (hero journey) audit by Grok not run yet: do it from TIMELINE.md |
-| Gate 1 | shown to Yaniv 27/11, waiting | |
-| quick wins batch 1 | running, uncommitted | pause debug line debug-only, game over overlap, styled pause / game over / victory buttons, victory dim, report error colour. Pre-edit copies in ~/skybreaker_backups/tree_before_qw1_2026-11-27 |
+| Gate 1 | answered 27/11 | Yaniv: ONE combined release tested once on TestFlight (no A/B/C split); fix the save bug; "decide and do" on start art / money sign and on audience; free-text names stay |
+| quick wins 1 | committed 10b61f4 | pause / game over / victory buttons, overlap, debug line debug-only |
+| save bug Q-022 | committed f03b97f | Grok lane; ChallengeOfflineTest 30 checks, mutation proven by me |
+| 2 UI kit | committed eed9d18 | scripts/ui/Sb*.gd, docs/UI_KIT.md, KitTest 69. quit_on_go_back=false |
+| 3 art direction | round 2 running | Round 1: kids voted C (6/10, 7.5 vs 6.9), art director A (40 vs 23). Working choice A "Arcade Cel" with the kids' requests; Yaniv asked A or C, no answer yet. Round 2 (Opus) makes Kai, Zibbo, key art, icons into game slots; then show Yaniv (Gate 2) |
+| 4 screens | all four committed | menu 8069dac, shop c2c3967, online 24e8f71, hud 86148de. Real-input tests QMenuTest 67, QShopTest 60, QOnlineTest 85, QHudTest 67. Full suite 27/11 evening: 48 green, BossNet + NetClient old failures, LangTest waits for translations |
+| 5 sound | committed 5d3d088 | SfxTest 412. Previews docs/audio_preview (not yet heard by a person) |
+| translations | running, 5 Grok lanes | 90 keys x 19 languages into i18n/tr_patch/<code>.json; then merge into i18n/tr, run i18n_build.py, --import, LangTest |
+| integration | running, Opus | kit fixes requested by screen agents, sound wiring per docs/AUDIO_PASS.md, volume controls, limiter |
+| capture repair | running, Opus | capture_screens.sh + qwalk on the rebuilt game into docs/quality/after_r1 (before/after pair sheets, new TIMELINE) |
+| 6 verification | not started | after-panel (kids + art director on after_r1), iOS simulator pass (recipe ~/FleetDuel/docs/qa/sim_2026_11_27/tools), old-save load test, Codex or Grok review of the full diff, smoke.sh, then TestFlight build (Yaniv: "let's run on TestFlight") |
+
+## Decisions taken 27/11
+- Audience: design for 8 to 13, readable at 7; store settings unchanged.
+- Start art: frog king on cash replaced by ship + pilot key art (slot assets/sprites/ui/keyart_start.png). Money = coin icon + number, never "$".
+- Fire mode default stays HOLD (Yaniv did not answer); one-time "hold to fire" guide added. Re-ask at Gate 2.
+- Free-text names stay; privacy policy wording to be corrected at release.
+- Parked 1.0.1 work committed as base 8796069 on quality-pass; master untouched, nothing pushed.
 
 ## Baseline scores (simulated panels, still frames)
 | Panel | Score |
