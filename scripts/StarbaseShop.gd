@@ -342,6 +342,7 @@ func _build_keeper_row() -> Control:
 	info.add_child(money_row)
 	_money = SbKit.counter(GameState.money, "money", SbTheme.HEADING)
 	_money.name = "Coins"
+	_money.tick_sound = true		# count_tick while the coins roll
 	money_row.add_child(_money)
 	var note := SbKit.label(tr("Earn coins by flying. Never real money."), SbTheme.SMALL, SbTheme.MUTED, "start", "para")
 	note.name = "CoinsNote"
@@ -1114,6 +1115,7 @@ func _on_back() -> void:
 # ================================================================ feel (visual part; sound hooks for the audio pass)
 
 func _feel_shop_open() -> void:
+	SbKit.ui_sound(&"open")
 	var first: Array = [_alien_sprite, _bubble]
 	for i in mini(6, _items_root.get_child_count()):
 		first.append(_items_root.get_child(i))
@@ -1122,7 +1124,7 @@ func _feel_shop_open() -> void:
 
 ## The shop frees itself in the same frame, so there is nothing left to animate: hook for the leave sound.
 func _feel_shop_leave() -> void:
-	pass
+	SbKit.ui_sound(&"close")
 
 
 func _feel_purchase(kind: StringName) -> void:
@@ -1138,6 +1140,7 @@ func _feel_purchase(kind: StringName) -> void:
 
 
 func _feel_cannot_afford(kind: StringName = &"") -> void:
+	SbKit.ui_sound(&"cannot_afford")
 	var row: Dictionary = _row(kind)
 	if not row.is_empty():
 		SbKit.wiggle(row["button"])
@@ -1148,6 +1151,7 @@ func _feel_cannot_afford(kind: StringName = &"") -> void:
 
 
 func _feel_maxed(kind: StringName = &"") -> void:
+	SbKit.ui_sound(&"maxed")
 	var row: Dictionary = _row(kind)
 	if not row.is_empty():
 		SbKit.bump(row["chip"], 0.08)
@@ -1289,9 +1293,9 @@ func _offer_coach() -> void:
 	get_tree().create_timer(0.9, true, false, true).timeout.connect(_try_coach)
 
 
-## "TAP BUY TO UPGRADE YOUR SHIP" once, on the BUY of the suggested card. SbCoach itself refuses to show while the
-## tree is paused and the shop always pauses it, so this uses _ShopCoach (same bubble, same rules otherwise:
-## Tips switch, seen once, one at a time, the session budget).
+## "TAP BUY TO UPGRADE YOUR SHIP" once, on the BUY of the suggested card. The shop always pauses the tree, so the
+## guide is offered with the kit's "while_paused" option (same bubble, same rules otherwise: Tips switch, seen
+## once, one at a time, the session budget).
 func _try_coach() -> void:
 	if not is_inside_tree() or _root == null:
 		return
@@ -1311,33 +1315,8 @@ func _try_coach() -> void:
 				break
 	if target == null or not SbCoach._target_ok(target):
 		return
-	var c := _ShopCoach.new()
-	c.target = target
-	c.guide_id = COACH_ID
-	c._text = tr("TAP BUY TO UPGRADE YOUR SHIP")
-	c.opts = {"action": (target as BaseButton).pressed}
-	SbCoach.session_new += 1
-	SbCoach._current = c
-	_root.add_child(c)
-
-
-## SbCoach that keeps showing while the shop holds the pause (everything else as SbCoach).
-class _ShopCoach extends SbCoach:
-	func _process(delta: float) -> void:
-		if _closing:
-			return
-		_age += delta
-		if target != null and not SbCoach._target_ok(target):
-			close("target_gone")
-			return
-		if SbCoach.in_cutscene(get_tree()) or SbCoach.modal_up(get_tree()):
-			close("interrupted")
-			return
-		if _age >= float(opts.get("timeout", TIMEOUT_SEC)):
-			close("timeout")
-			return
-		_layout()
-		queue_redraw()
+	SbCoach.try_offer(_root, COACH_ID, tr("TAP BUY TO UPGRADE YOUR SHIP"), target,
+			{"action": (target as BaseButton).pressed, "while_paused": true})
 
 
 # ================================================================ level pips

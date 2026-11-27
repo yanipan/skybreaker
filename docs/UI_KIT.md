@@ -13,8 +13,10 @@ Files: `scripts/ui/SbTheme.gd` (tokens), `SbKit.gd` (builders), `SbPrefs.gd` (di
 | Touch | `MIN_TOUCH` 96x88, `ICON_BUTTON` 96x96 |
 | Motion | `PRESS_SEC` 0.06, `RELEASE_SEC` 0.18, `PRESS_SQUASH` 0.92, `POP_SEC` 0.22, `LEAVE_SEC` 0.14, `STAGGER_SEC` 0.03 (list max 0.15), `COUNT_*` 0.25-0.6, `FLY_SEC` 0.5, `TOAST_SEC` 1.8 |
 | Popup veil | `VEIL_SEE_THROUGH` 0.0 (nothing behind shows) |
+| Medals | `MEDAL_GOLD` #ffd23b, `MEDAL_SILVER` #c6d0ef, `MEDAL_BRONZE` #cc722e, ribbons `MEDAL_RIBBON_GOLD` #3aa8ff, `MEDAL_RIBBON` #d94150; `RANK_MAX_SHOWN` 999 |
+| Sound timing | `NEW_BEST_SOUND_SEC` 1.5 (NEW BEST! after its card's sting) |
 
-Fonts: `body_font()` / `strong_font()` = Fredoka 600 / 700 for en es pt_BR fr de it nl id he (Fredoka has every letter, Hebrew included, and an upright zero). For pl, tr, vi, ru, ar, hi, th, ja, ko, zh_CN, zh_TW Fredoka lacks letters, so a word would mix Fredoka Bold with Noto Regular: those get their own Noto face, emboldened, with Fredoka and the Noto chain behind it. The Noto chain is copied from `Fonts.HEADLINE`, which the `Lang` autoload re-chains on every language change. `title_font(text)` = Orbitron (`Fonts.HEADLINE`) only for Latin-script titles without digits (Orbitron's zero is slashed and has no alternate).
+Fonts: `body_font()` / `strong_font()` = Fredoka 600 / 700 for en es pt_BR fr de it nl id he (Fredoka has every letter, Hebrew included, and an upright zero). For pl, tr, vi, ru, ar, hi, th, ja, ko, zh_CN, zh_TW Fredoka lacks letters, so a word would mix Fredoka Bold with Noto Regular: those get their own Noto face, emboldened, with Fredoka and the Noto chain behind it. The Noto chain is copied from `Fonts.HEADLINE`, which the `Lang` autoload re-chains on every language change. `title_font()` = the heavy rounded face (`strong_font()`) for every title in every language (27/11 integration: kids misread the thin square Orbitron). Orbitron (`Fonts.HEADLINE`) stays only in the game logo, which is an image; `Player.gd` and `EnemySpawner.gd` (not kit files) still use it for in-run words.
 
 ## Builders (`SbKit`)
 
@@ -24,7 +26,7 @@ var play := SbKit.button(tr("NEW GAME"), "primary")
 play.pressed.connect(_on_new_game)
 box.add_child(play)
 ```
-**Icon button** (`close`, `back`, `gear`, `pause`, `play`, `check`, `plus`, `coin`, `heart`, `star`, `info`, drawn, no font glyph):
+**Icon button** (`SbKit.GLYPHS`: `close`, `back`, `gear`, `pause`, `play`, `check`, `plus`, `minus`, `coin`, `heart`, `star`, `info`, `shield`, `flag`, `clock`, drawn, no font glyph):
 ```gdscript
 var x := SbKit.icon_button("close", "CloseButton")
 x.pressed.connect(_close)
@@ -42,11 +44,16 @@ var card := SbKit.card(tr("STRONGER SHIELD"))
 SbKit.card_body(card).add_child(SbKit.label(tr(desc)))
 grid.add_child(card)
 ```
-**Popup** (veil hides and blocks everything behind, pop in / out, close by X, Android back, Escape; works while paused):
+**Popup** (veil hides and blocks everything behind, pop in / out, close by X, Android back, Escape; works while paused; the title is centred on the panel, an empty twin of the X balances it; sounds `open` / `close` / `back` inside the kit):
 ```gdscript
 var p := SbKit.popup(overlay_layer, tr("PAUSED"))
 p.body.add_child(SbKit.button(tr("RESUME"), "primary"))
 p.closed.connect(func(how): _close_pause())
+# opts: {"back": false} = Android back / Escape cannot close it; the press is used up and p.back_requested fires
+#       {"silent": true} = no open / close sound (a card that plays its own sting: game over, victory)
+var q := SbKit.popup(layer, tr("GAME OVER"), false, {"silent": true})
+# swap screens without the veil fading out and in (one frame, old one emits closed("replace")):
+var next := SbKit.popup_replace(old_popup, layer, tr("REPORT NAME"), false, {"back": false})
 ```
 **Back**: one `SbKit.back_catcher()` per screen; back closes only the top popup, else `back_unhandled` fires for the screen's own action.
 ```gdscript
@@ -60,13 +67,29 @@ add_child(back)
 ```gdscript
 var funds := SbKit.counter(GameState.money, "money")
 hud.add_child(funds)
-funds.set_value(GameState.money)   # on EventBus.money_changed
+funds.set_value(GameState.money)   # on EventBus.money_changed; the same value again is a no-op (no tween)
 ```
 **Fly to counter** (icons arc into the target, target bumps, `on_land` once at first landing; with reduce-motion nothing flies and `on_land` runs at once):
 ```gdscript
 SbKit.fly_to(coin_screen_pos, funds, "coin", 5, func(): funds.set_value(GameState.money))
 ```
-**Badge / NEW dot**: `SbKit.badge(buy_button, "!")`, `SbKit.badge(tile, "3", SbTheme.SECONDARY)`, `SbKit.new_dot(tile)`; free the returned node to remove it. Works on Container hosts (top-level, follows the corner).
+**Badge / NEW dot**: `SbKit.badge(buy_button, "!")`, `SbKit.badge(tile, "3", SbTheme.SECONDARY)`, `SbKit.new_dot(tile)`; free the returned node to remove it. It sits ABOVE the top-right corner (reaches 10 px onto the host), so it never covers the host's text. On a plain control it is an ordinary child, so a scroll list clips it with its row; on a Container host it is top-level, follows the corner and hides when any part of it would leave the list's clip rect.
+
+**Text field**: `SbKit.text_field(tr("Your pilot name"), 16)` (inset well, blue rim, yellow focus rim and caret, HEADING, never translated, phone keyboard on).
+
+**Scroll list** (drag anywhere, buttons included, scrolls; a drag past 14 px is never a tap):
+```gdscript
+var list := SbKit.scroll_list(rows_vbox, max_h)      # as tall as the rows, never taller than max_h
+b.pressed.connect(func(): if not list.blocked(): pick())
+list.long_press_ms = 600                              # rows that are not buttons:
+list.tapped.connect(_on_row_tap)                      # still and < tap_ms (400)
+list.long_pressed.connect(_on_row_hold)
+```
+Only the list of the top popup reacts. `wheel_step` > 0 scrolls by the mouse wheel when the rows ignore the mouse.
+
+**Rank**: `SbKit.fmt_rank(n)` = "#1" to "#999", then "999+"; `SbKit.medal_color(rank)` for 1 to 3.
+
+**Sound** (`docs/AUDIO_PASS.md`): kit buttons click by themselves. A screen asks `SbKit.ui_sound(&"toggle_on")` (not `AudioManager.ui`) for an answer to a tap: a click from the same frame is then skipped, so one tap is heard once. `SbKit.event_sound(name)` for moments; `SbKit.sound_log` lists what was asked (tests). A counter with `tick_sound = true` ticks `count_tick` while it rolls (one per 70 ms at most).
 
 **Arrive**: `SbKit.arrive([title, row1, row2, row3])` (stagger, whole list in 0.15 s, never blocks input); `SbKit.pop_in(node)`, `SbKit.bump(node)`, `SbKit.wiggle(node)` (cannot afford).
 
@@ -78,9 +101,11 @@ SbKit.fly_to(coin_screen_pos, funds, "coin", 5, func(): funds.set_value(GameStat
 
 **Prefs** (`user://ui_prefs.cfg`, atomic, corrupt-safe, unknown keys kept): `SbPrefs.reduce_motion()` / `set_reduce_motion`, `tips_on()` / `set_tips_on`, `is_seen` / `mark_seen` / `reset_seen`, `get_value` / `set_value`.
 
-**Coach** (one at a time, max 2 new per session, not while paused / in a cutscene / under a popup, closed by the action or a tap, remembered, Tips switch):
+**Coach** (one at a time, max 2 new per session, not while paused / in a cutscene / under a popup, closed by the action or a tap, remembered, Tips switch, plays `coach_show`):
 ```gdscript
-SbCoach.offer_later(self, "shop_buy", tr("Tap BUY to fit the upgrade."), buy_btn, {"action": buy_btn.pressed})
+SbCoach.offer_later(self, "shop_buy", tr("TAP BUY TO UPGRADE YOUR SHIP"), buy_btn, {"action": buy_btn.pressed})
+# opts "while_paused": true (a screen that holds the pause, the shop); "budget": false (a guide the game needs,
+# the fire guide: shows past the limit and never counts toward it)
 ```
 A cutscene root should `add_to_group(SbCoach.CUTSCENE_GROUP)` (scripts named `Cutscene.gd` are also recognised).
 
@@ -107,6 +132,10 @@ A cutscene root should `add_to_group(SbCoach.CUTSCENE_GROUP)` (scripts named `Cu
 7. **CoopShop.gd**: strip and wait screen to `panel` / `label` / `button`; partner line item names translated (row 12). Keep `_on_opened`, `_on_closed`, `_leave`, `_back_to_shop`.
 8. **StarbaseShop.gd** last, after splitting the view from `_on_buy` / `_apply_purchase` / pricing; keep `_buy_blocked` + `_input` scroll guard. BUY 56 -> 88, close X 56 -> `icon_button("close")` (also fixes the missing U+2715, row 13), LEAVE 76 -> 88; item names wrap to two lines at `SMALL` instead of shrinking to 11 px (row 16); cannot afford = `wiggle` on the price + `toast`. Tests: `ShopScrollTest`, `ShopExitTest`, `ShopShot`.
 9. **MobileControls / wheel / joystick**: do not move onto kit buttons; share only colour tokens and `safe_insets`.
+
+## Integration pass (27/11)
+
+Kit requests from the four screen agents, now in the kit: badge above the corner + scroll clipping, centred popup titles, heavy rounded titles, `SbCounter.set_value` no-op on the same value (Main's `_set_counter` removed), `text_field` (OnlineUI) and `scroll_list` (StartScreen's `DragScroll` and OnlineUI's row input removed; the shop's scroll guard is untouched), coach `while_paused` (the shop's `_ShopCoach` removed) and `budget` (Main's `session_new` juggling removed), popup `back` / `silent`, `popup_replace` (OnlineUI's veil workaround removed), icons shield / flag / clock / minus (OnlineUI's `FlagGlyph` removed), medal tokens, rank rule. KitTest checks each with real input. Sound wiring per `docs/AUDIO_PASS.md`; MUSIC / SOUND 5-step rows in SETTINGS; limiter on Master (`AudioManager.ensure_buses`).
 
 ## Not verified yet
 

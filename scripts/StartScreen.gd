@@ -53,12 +53,15 @@ var _side_btn: Button
 var _settings_layer: CanvasLayer
 var _settings_popup: SbKit.SbPopup
 var _lang_popup: SbKit.SbPopup
-var _lang_scroll: DragScroll
+var _lang_scroll: SbKit.SbScroll
 var _stats_btn: Button
 var _joy_btn: Button
 var _haptic_btn: Button
 var _motion_btn: Button
 var _tips_btn: Button
+## MUSIC / SOUND level readouts (filled pips) in the settings popup.
+var _music_pips: Control
+var _sound_pips: Control
 var _online_ui: CanvasLayer
 var _coop_ui: Node = null
 ## CanvasLayer that holds the menu (hero, buttons). Slides away when a run starts.
@@ -709,6 +712,8 @@ func _open_settings() -> void:
 	_haptic_btn = _setting_row(rows, "VibrationButton", _haptic_text(), _on_haptic)
 	_motion_btn = _setting_row(rows, "ReduceMotionButton", _motion_text(), _on_motion)
 	_tips_btn = _setting_row(rows, "TipsButton", _tips_text(), _on_tips)
+	_music_pips = _volume_row(rows, "Music", tr("MUSIC"), AudioManager.get_music_volume, AudioManager.set_music_volume)
+	_sound_pips = _volume_row(rows, "Sound", tr("SOUND"), AudioManager.get_sfx_volume, AudioManager.set_sfx_volume)
 	_stats_btn = _setting_row(rows, "StatsButton", _stats_text(), _on_stats)
 	var note := SbKit.label(tr("Play stats help us make the game better. They never include your name. No account, no ads."),
 			SbTheme.SMALL, SbTheme.TEXT, "center", "para")
@@ -742,7 +747,7 @@ func _setting_row(rows: VBoxContainer, node_name: String, text: String, cb: Call
 	b.name = node_name
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(func() -> void:
-		var sc := rows.get_parent() as DragScroll
+		var sc := rows.get_parent() as SbKit.SbScroll
 		if sc != null and sc.blocked():
 			return
 		cb.call())
@@ -758,18 +763,76 @@ func _popup_body_room(_p: Node) -> float:
 	return h - 2.0 * SbTheme.SPACE_M - 2.0 * SbTheme.SPACE_M - 12.0 - SbTheme.ICON_BUTTON.y - SbTheme.SPACE_M - SbTheme.SPACE_M
 
 
-## A drag-scrollable box around `content`: as tall as the content, never taller than `max_h`.
-func _scroll_box(content: Control, max_h: float) -> DragScroll:
-	var scroll := DragScroll.new()
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(content)
-	var fit := func() -> void:
-		if is_instance_valid(scroll) and is_instance_valid(content):
-			scroll.custom_minimum_size.y = minf(content.get_combined_minimum_size().y, max_h)
-	content.minimum_size_changed.connect(fit)
-	fit.call()
-	return scroll
+## A drag-scrollable box around `content`: as tall as the content, never taller than `max_h` (the kit list).
+func _scroll_box(content: Control, max_h: float) -> SbKit.SbScroll:
+	return SbKit.scroll_list(content, max_h)
+
+
+## Volume steps: 0 (silent) to VOLUME_STEPS (as designed). The pips show the step.
+const VOLUME_STEPS := 5
+
+
+## One MUSIC / SOUND row: the word, [-], the level as pips, [+]. Sets the volume through AudioManager (which
+## saves it); the kit click on +/- is the test sound at the new level. Returns the pips control.
+func _volume_row(rows: VBoxContainer, what: String, text: String, getter: Callable, setter: Callable) -> Control:
+	var row := HBoxContainer.new()
+	row.name = what + "Row"
+	row.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := SbKit.label(text, SbTheme.BUTTON, SbTheme.TEXT, "start", "line")
+	l.name = what + "Label"
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(l)
+	var down := SbKit.icon_button("minus", what + "Down")
+	var pips := _VolumePips.new()
+	pips.name = what + "Level"
+	pips.custom_minimum_size = Vector2(SbTheme.SPACE_L * VOLUME_STEPS, SbTheme.MIN_TOUCH.y)
+	pips.steps = VOLUME_STEPS
+	var up := SbKit.icon_button("plus", what + "Up")
+	var show := func() -> void:
+		var step: int = clampi(int(round(float(getter.call()) * VOLUME_STEPS)), 0, VOLUME_STEPS)
+		pips.step = step
+		pips.queue_redraw()
+		down.disabled = step <= 0
+		up.disabled = step >= VOLUME_STEPS
+	var change := func(d: int) -> void:
+		var sc := rows.get_parent() as SbKit.SbScroll
+		if sc != null and sc.blocked():
+			return
+		var step: int = clampi(int(round(float(getter.call()) * VOLUME_STEPS)) + d, 0, VOLUME_STEPS)
+		setter.call(float(step) / float(VOLUME_STEPS))
+		show.call()
+		SbKit.bump(pips, 0.08)
+	down.pressed.connect(change.bind(-1))
+	up.pressed.connect(change.bind(1))
+	row.add_child(down)
+	row.add_child(pips)
+	row.add_child(up)
+	rows.add_child(row)
+	show.call()
+	return pips
+
+
+## Filled / empty bars for a volume step (a child reads the level without reading a number).
+class _VolumePips extends Control:
+	var steps := 5
+	var step := 5
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var gap := float(SbTheme.SPACE_XS)
+		var w := (size.x - gap * float(steps - 1)) / float(steps)
+		for i in steps:
+			var h := size.y * (0.35 + 0.5 * float(i + 1) / float(steps))
+			var r := Rect2(Vector2(float(i) * (w + gap), (size.y - h) * 0.5), Vector2(w, h))
+			var box := StyleBoxFlat.new()
+			box.set_corner_radius_all(int(minf(w, h) * 0.3))
+			box.set_border_width_all(SbTheme.OUTLINE_W)
+			box.border_color = SbTheme.OUTLINE
+			box.bg_color = SbTheme.GOOD if i < step else SbTheme.BG.lerp(SbTheme.PANEL, 0.3)
+			draw_style_box(box, r)
 
 
 func _lang_text() -> String:
@@ -813,6 +876,7 @@ func _haptic_text() -> String:
 
 func _on_haptic() -> void:
 	GameState.set_haptics_enabled(not GameState.haptics_enabled)
+	_toggle_sound(GameState.haptics_enabled)
 	if _haptic_btn != null:
 		SbKit.set_text(_haptic_btn, _haptic_text())
 		_tint_toggles()
@@ -826,6 +890,7 @@ func _joy_text() -> String:
 
 func _on_joy() -> void:
 	GameState.set_joystick_enabled(not GameState.joystick_enabled)
+	_toggle_sound(GameState.joystick_enabled)
 	if _joy_btn != null:
 		SbKit.set_text(_joy_btn, _joy_text())
 		_tint_toggles()
@@ -840,6 +905,7 @@ func _on_stats() -> void:
 		Telemetry.track("settings_changed", {"stats": false})
 		Telemetry.flush()
 	Telemetry.set_enabled(not Telemetry.enabled)
+	_toggle_sound(Telemetry.enabled)
 	if _stats_btn != null:
 		SbKit.set_text(_stats_btn, _stats_text())
 		_tint_toggles()
@@ -852,6 +918,7 @@ func _motion_text() -> String:
 
 func _on_motion() -> void:
 	SbPrefs.set_reduce_motion(not SbPrefs.reduce_motion())
+	_toggle_sound(SbPrefs.reduce_motion())
 	if _motion_btn != null:
 		SbKit.set_text(_motion_btn, _motion_text())
 		_tint_toggles()
@@ -865,9 +932,15 @@ func _tips_text() -> String:
 
 func _on_tips() -> void:
 	SbPrefs.set_tips_on(not SbPrefs.tips_on())
+	_toggle_sound(SbPrefs.tips_on())
 	if _tips_btn != null:
 		SbKit.set_text(_tips_btn, _tips_text())
 		_tint_toggles()
+
+
+## ON / OFF answer of a settings switch (instead of the plain click of the same tap).
+func _toggle_sound(on: bool) -> void:
+	SbKit.ui_sound(&"toggle_on" if on else &"toggle_off")
 
 
 func _close_settings() -> void:
@@ -913,76 +986,3 @@ func _on_side() -> void:
 
 func _on_exit() -> void:
 	get_tree().quit()
-
-
-## ScrollContainer that also scrolls by a finger (or mouse) drag that starts on one of its buttons. Buttons
-## swallow drags, so a plain ScrollContainer moved only from the gaps (audit Q-055). A drag past DRAG_PX
-## becomes a scroll; a row whose release ends a drag checks blocked() and does nothing.
-class DragScroll extends ScrollContainer:
-	const DRAG_PX := 14.0
-	var _idx := -1
-	var _start := 0.0
-	var _last := 0.0
-	var _pos := 0.0
-	var _dragging := false
-	var _blocked_until := 0
-
-	func _init() -> void:
-		horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		follow_focus = true
-		mouse_filter = Control.MOUSE_FILTER_PASS
-
-	func blocked() -> bool:
-		return _dragging or Time.get_ticks_msec() < _blocked_until
-
-	func _input(event: InputEvent) -> void:
-		if not is_visible_in_tree():
-			return
-		if event is InputEventScreenTouch:
-			var t := event as InputEventScreenTouch
-			if t.pressed:
-				if _idx == -1 and get_global_rect().has_point(t.position):
-					_begin(t.index, t.position.y)
-			elif t.index == _idx:
-				_end()
-		elif event is InputEventScreenDrag:
-			var d := event as InputEventScreenDrag
-			if d.index == _idx and _move(d.position.y):
-				get_viewport().set_input_as_handled()
-		elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
-			var mb := event as InputEventMouseButton
-			if mb.button_index == MOUSE_BUTTON_LEFT:
-				if mb.pressed:
-					if _idx == -1 and get_global_rect().has_point(mb.position):
-						_begin(100, mb.position.y)
-				elif _idx == 100:
-					_end()
-		elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and _idx == 100:
-			if _move((event as InputEventMouseMotion).position.y):
-				get_viewport().set_input_as_handled()
-
-	func _begin(idx: int, y: float) -> void:
-		_idx = idx
-		_start = y
-		_last = y
-		_pos = float(scroll_vertical)
-		_dragging = false
-
-	func _end() -> void:
-		if _dragging:
-			_blocked_until = Time.get_ticks_msec() + 250
-		_idx = -1
-		_dragging = false
-
-	func _move(y: float) -> bool:
-		if not _dragging and absf(y - _start) > DRAG_PX:
-			_dragging = true
-			_last = y
-		if not _dragging:
-			return false
-		var bar := get_v_scroll_bar()
-		var max_y: float = maxf(0.0, bar.max_value - bar.page)
-		_pos = clampf(_pos - (y - _last), 0.0, max_y)
-		_last = y
-		scroll_vertical = int(round(_pos))
-		return true

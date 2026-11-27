@@ -1248,6 +1248,366 @@
   "context": "Co-op connection lost error"
  },
  {
+  "key": "%d LIFE LEFT",
+  "context": ""
+ },
+ {
+  "key": "%d LIVES LEFT",
+  "context": ""
+ },
+ {
+  "key": "A NEW RUN STARTS AT SECTOR 1.",
+  "context": ""
+ },
+ {
+  "key": "BEST %s",
+  "context": ""
+ },
+ {
+  "key": "BEST COMBO  x%d",
+  "context": ""
+ },
+ {
+  "key": "BOSS AHEAD!",
+  "context": ""
+ },
+ {
+  "key": "COINS THIS SECTOR",
+  "context": ""
+ },
+ {
+  "key": "DRAG TO MOVE",
+  "context": ""
+ },
+ {
+  "key": "FLY HERE TO SHOP",
+  "context": ""
+ },
+ {
+  "key": "GOOD FLYING, PILOT!",
+  "context": ""
+ },
+ {
+  "key": "HOLD HERE TO FIRE",
+  "context": ""
+ },
+ {
+  "key": "MINI-BOSS AHEAD!",
+  "context": ""
+ },
+ {
+  "key": "NEW BEST!  %s",
+  "context": ""
+ },
+ {
+  "key": "SLIDE TO SWITCH GUNS",
+  "context": ""
+ },
+ {
+  "key": "TAP TO FIRE A TORPEDO",
+  "context": ""
+ },
+ {
+  "key": "THE BOSS WILL BE WEAKER",
+  "context": ""
+ },
+ {
+  "key": "TIP: HOLD THE FIRE WHEEL TO SHOOT.",
+  "context": ""
+ },
+ {
+  "key": "TIP: KEEP A THUMB ON THE FIRE WHEEL. YOUR SHIP ONLY SHOOTS WHILE YOU HOLD IT.",
+  "context": ""
+ },
+ {
+  "key": "TIP: MOVE AWAY FROM ENEMY SHOTS.",
+  "context": ""
+ },
+ {
+  "key": "TIP: SPEND COINS AT THE STARBASE TO MAKE YOUR SHIP STRONGER.",
+  "context": ""
+ },
+ {
+  "key": "TIP: THE BEAM IS STRONG AGAINST BOSSES. SLIDE TO IT ON THE WHEEL.",
+  "context": ""
+ },
+ {
+  "key": "YOU KEEP HALF YOUR COINS",
+  "context": ""
+ },
+ {
+  "key": "YOU KEEP YOUR UPGRADES",
+  "context": ""
+ },
+ {
+  "key": "YOU TRY THIS SECTOR AGAIN",
+  "context": ""
+ },
+ {
+  "key": "YOUR NEXT RUN STARTS WITH A BONUS:",
+  "context": ""
+ },
+ {
+  "key": "YOUR RUN IS SAVED. IF YOU LEAVE, THIS SECTOR STARTS AGAIN.",
+  "context": ""
+ },
+ {
+  "key": "MUSIC",
+  "context": ""
+ },
+ {
+  "key": "SOUND",
+  "context": ""
+ },
+ {
+  "key": "BEST RUN: %s",
+  "context": "Start screen, best score, number follows"
+ },
+ {
+  "key": "CONTINUE: SECTOR %d",
+  "context": "Start screen main button, SHORT"
+ },
+ {
+  "key": "KEEP MY RUN",
+  "context": "Confirm popup button: do not start a new game, SHORT"
+ },
+ {
+  "key": "KEEP PLAYING",
+  "context": "Exit confirm button: stay in the game, SHORT"
+ },
+ {
+  "key": "LANGUAGE",
+  "context": "Language picker title"
+ },
+ {
+  "key": "LEAVE THE GAME?",
+  "context": "Exit confirm title (Android back)"
+ },
+ {
+  "key": "NEW!",
+  "context": "Badge on a button that just appeared, VERY SHORT"
+ },
+ {
+  "key": "Play stats help us make the game better. They never include your name. No account, no ads.",
+  "context": "Settings note under PLAY STATS"
+ },
+ {
+  "key": "Player ID: %s",
+  "context": "Settings, small line, 8 hex characters follow"
+ },
+ {
+  "key": "REDUCE MOTION: OFF",
+  "context": "Settings toggle (less animation), SHORT"
+ },
+ {
+  "key": "REDUCE MOTION: ON",
+  "context": "Settings toggle (less animation), SHORT"
+ },
+ {
+  "key": "START A NEW GAME?",
+  "context": "Confirm title when a saved run exists"
+ },
+ {
+  "key": "TAP TO SKIP",
+  "context": "Boot screen hint"
+ },
+ {
+  "key": "TIPS: OFF",
+  "context": "Settings toggle (help bubbles), SHORT"
+ },
+ {
+  "key": "TIPS: ON",
+  "context": "Settings toggle (help bubbles), SHORT"
+ },
+ {
+  "key": "Your saved run at sector %d will end.",
+  "context": "Confirm text before a new game"
+ },
+ {
+  "key": "Hold a name or tap the flag to report it.",
+  "context": "Leaderboard hint above the list; the flag is a small button on each row"
+ },
+ {
+  "key": "TRY AGAIN",
+  "context": "Button on the offline leaderboard, loads it again"
+ },
+ {
+  "key": "SECTOR %d",
+  "context": "Leaderboard row, the sector the pilot reached, %d = number"
+ },
+ {
+  "key": "Everyone can see this name. Use a nickname, not your real name.",
+  "context": "Pilot name screen, safety advice for kids"
+ },
+ {
+  "key": "Name saved!",
+  "context": "Short message after the pilot name was saved"
+ },
+ {
+  "key": "No connection. Your name is not saved yet.",
+  "context": "Pilot name screen, save failed because the phone is offline"
+ },
+ {
+  "key": "Your score is saved on this phone. Play online to get on the board.",
+  "context": "End of run panel, run started offline so it is not on the leaderboard"
+ },
+ {
+  "key": "Co-op needs the internet.\nTry again when you are online.",
+  "context": "Co-op error, two lines, phone is offline"
+ },
+ {
+  "key": "Team up with another pilot right now.",
+  "context": "Co-op menu, line under PLAY NOW"
+ },
+ {
+  "key": "Get a code and send it to your friend.",
+  "context": "Co-op menu, line under PLAY WITH A FRIEND"
+ },
+ {
+  "key": "Your friend has a code? Type it in here.",
+  "context": "Co-op menu, line under JOIN WITH CODE"
+ },
+ {
+  "key": "Grab coins to buy upgrades at the starbase.",
+  "context": "Co-op waiting screen tip"
+ },
+ {
+  "key": "Save torpedoes for big waves and bosses.",
+  "context": "Co-op waiting screen tip"
+ },
+ {
+  "key": "Coins one pilot picks up go to both of you.",
+  "context": "Co-op waiting screen tip"
+ },
+ {
+  "key": "Is your partner down? Fly to their pod to save them.",
+  "context": "Co-op waiting screen tip"
+ },
+ {
+  "key": "The beam melts bosses fast.",
+  "context": "Co-op waiting screen tip"
+ },
+ {
+  "key": "Keep moving to dodge enemy shots.",
+  "context": "Co-op waiting screen tip"
+ },
+ {
+  "key": "Fixes all damage on your ship.",
+  "context": ""
+ },
+ {
+  "key": "Your shield blocks one more hit.",
+  "context": ""
+ },
+ {
+  "key": "Your phaser hits harder.",
+  "context": ""
+ },
+ {
+  "key": "Your beam hits harder.",
+  "context": ""
+ },
+ {
+  "key": "Your missiles hit harder.",
+  "context": ""
+ },
+ {
+  "key": "Fills your torpedoes back up.",
+  "context": ""
+ },
+ {
+  "key": "Carry one more torpedo.",
+  "context": ""
+ },
+ {
+  "key": "Bigger torpedo blasts.",
+  "context": ""
+ },
+ {
+  "key": "Your ship flies faster.",
+  "context": ""
+ },
+ {
+  "key": "Your weapons fire for longer.",
+  "context": ""
+ },
+ {
+  "key": "A helper ship flies with you.",
+  "context": ""
+ },
+ {
+  "key": "Welcome, pilot! New parts just landed.",
+  "context": ""
+ },
+ {
+  "key": "Good to see you, pilot! Want to upgrade?",
+  "context": ""
+ },
+ {
+  "key": "Your ship looks stronger already!",
+  "context": ""
+ },
+ {
+  "key": "Great pick, pilot!",
+  "context": ""
+ },
+ {
+  "key": "Your ship is getting tough!",
+  "context": ""
+ },
+ {
+  "key": "Your hull thanks you!",
+  "context": ""
+ },
+ {
+  "key": "Your ship is shining!",
+  "context": ""
+ },
+ {
+  "key": "The enemies will not know what hit them!",
+  "context": ""
+ },
+ {
+  "key": "This ship is ready for anything now!",
+  "context": ""
+ },
+ {
+  "key": "Fly one more sector to earn more coins!",
+  "context": ""
+ },
+ {
+  "key": "Collect coins out there, then come back!",
+  "context": ""
+ },
+ {
+  "key": "Not enough coins yet. Keep flying!",
+  "context": ""
+ },
+ {
+  "key": "Earn coins by flying. Never real money.",
+  "context": ""
+ },
+ {
+  "key": "GOOD PICK",
+  "context": ""
+ },
+ {
+  "key": "FULL",
+  "context": ""
+ },
+ {
+  "key": "LEVEL %d",
+  "context": ""
+ },
+ {
+  "key": "NEED %s MORE",
+  "context": ""
+ },
+ {
+  "key": "TAP BUY TO UPGRADE YOUR SHIP",
+  "context": ""
+ },
+ {
   "key": "",
   "context": "Sector title banner, keep \"Sector N:\" prefix style"
  },

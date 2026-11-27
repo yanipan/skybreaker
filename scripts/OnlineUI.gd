@@ -39,7 +39,7 @@ var _flex_max: float = 0.0
 var _flex_square: bool = false
 
 # leaderboard parts
-var _scroll: ScrollContainer = null
+var _scroll: SbKit.SbScroll = null
 var _state_box: VBoxContainer = null
 var _state_art: Control = null
 var _retry_holder: Control = null
@@ -47,16 +47,6 @@ var _hint: Label = null
 var _pin: VBoxContainer = null
 var _my_row: Control = null
 var _tabs: Dictionary = {}
-## Finger tracking over the list: one gesture at a time.
-var _g_active: bool = false
-var _g_start: Vector2
-var _g_ms: int = 0
-var _g_scroll0: int = 0
-var _g_moved: bool = false
-var _g_row: Control = null
-var _g_long_done: bool = false
-## The last gesture over the list scrolled (a release at its end is not a tap).
-var _gesture_scrolled: bool = false
 ## Counters the screen test reads.
 var row_taps: int = 0
 var report_opens: int = 0
@@ -85,7 +75,6 @@ func is_open() -> bool:
 
 func close() -> void:
 	_scroll = null
-	_g_active = false
 	if _root != null:
 		var r: Control = _root
 		_root = null
@@ -99,33 +88,30 @@ func close() -> void:
 ## back / Escape (default: close). Switching screens keeps the veil opaque, so the
 ## start menu never shows through between two screens.
 func _open(title: String, back: Callable = Callable()) -> VBoxContainer:
-	var had: bool = _root != null and is_instance_valid(_root)
-	close()
+	var old: Variant = _root if _root != null and is_instance_valid(_root) else null
+	_root = null
+	_scroll = null
 	_flex = null
 	_status = null
-	var p := SbKit.popup(self, title, false)
+	# One frame swap under an opaque veil (kit popup_replace); back never closes the
+	# popup itself: it runs this screen's own back action.
+	var p := SbKit.popup_replace(old, self, title, false, {"back": false})
 	p.name = "OnlinePopup"
 	var stars := _Stars.new()
 	p.add_child(stars)
 	p.move_child(stars, 0)
 	_root = p
 	_back_action = back if back.is_valid() else close
-	p.closed.connect(_on_popup_closed.bind(p))
-	if had:
-		SbKit._kill_tweens(p)
-		p.color.a = 1.0 - SbTheme.VEIL_SEE_THROUGH
+	p.back_requested.connect(_on_popup_back.bind(p))
 	return p.body
 
 
-func _on_popup_closed(how: String, p: Control) -> void:
-	if p != _root or how == "code":
+func _on_popup_back(p: Control) -> void:
+	if p != _root or not _back_action.is_valid():
 		return
-	_root = null
-	_scroll = null
-	if _back_action.is_valid():
-		# Deferred: Android back arrives as a propagated notification, and the tree
-		# refuses add_child while it propagates.
-		_back_action.call_deferred()
+	# Deferred: Android back arrives as a propagated notification, and the tree
+	# refuses add_child while it propagates.
+	_back_action.call_deferred()
 
 
 func _font() -> int:
@@ -192,33 +178,9 @@ func _spacer(h: float) -> Control:
 	return c
 
 
-## Big kit-styled text field.
+## Big kit-styled text field (SbKit.text_field).
 func _line_edit(placeholder: String, max_len: int) -> LineEdit:
-	var e := LineEdit.new()
-	e.name = "TextField"
-	e.placeholder_text = placeholder
-	e.max_length = max_len
-	e.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	e.custom_minimum_size = Vector2(0, 104)
-	e.virtual_keyboard_enabled = true
-	e.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	e.add_theme_font_override(&"font", SbTheme.strong_font())
-	e.add_theme_font_size_override(&"font_size", SbTheme.HEADING)
-	e.add_theme_color_override(&"font_color", SbTheme.TEXT)
-	e.add_theme_color_override(&"font_placeholder_color", Color(SbTheme.MUTED, 0.4))
-	e.add_theme_color_override(&"caret_color", SbTheme.PRIMARY)
-	e.add_theme_color_override(&"selection_color", Color(SbTheme.SECONDARY, 0.45))
-	e.add_theme_constant_override(&"caret_width", 4)
-	for st in ["normal", "focus", "read_only"]:
-		var s := SbKit.panel_style("inset")
-		s.border_color = SbTheme.PRIMARY if st == "focus" else SbTheme.SECONDARY
-		s.set_border_width_all(SbTheme.OUTLINE_W + (2 if st == "focus" else 0))
-		s.content_margin_left = SbTheme.SPACE_M
-		s.content_margin_right = SbTheme.SPACE_M
-		s.content_margin_top = SbTheme.SPACE_XS
-		s.content_margin_bottom = SbTheme.SPACE_XS
-		e.add_theme_stylebox_override(StringName(st), s)
-	return e
+	return SbKit.text_field(placeholder, max_len)
 
 
 ## The message line under a field: warning colour for problems, good for success.
@@ -231,6 +193,12 @@ func _msg_label(col: Color = SbTheme.WARNING) -> Label:
 static func _tint(l: Label, col: Color) -> void:
 	if l != null and is_instance_valid(l):
 		l.add_theme_color_override(&"font_color", col)
+
+
+## A problem with what the player typed (bad code, name refused): the message plus the kit "error" sound.
+static func _say_error(l: Label, text: String) -> void:
+	_say(l, text, SbTheme.WARNING)
+	SbKit.ui_sound(&"error")
 
 
 static func _say(l: Label, text: String, col: Color) -> void:
@@ -319,13 +287,19 @@ func open_leaderboard() -> void:
 	_state_box.add_child(_status)
 	_retry_holder = VBoxContainer.new()
 	_state_box.add_child(_retry_holder)
-	# The list scrolls only from _input (a drag never counts as a tap).
-	_scroll = ScrollContainer.new()
+	# The kit list: a drag never counts as a tap; still taps and long-presses on rows
+	# come back as signals.
+	_scroll = SbKit.scroll_list()
 	_scroll.name = "BoardScroll"
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scroll.follow_focus = false
+	_scroll.tap_ms = TAP_MS
+	_scroll.long_press_ms = LONG_PRESS_MS
+	_scroll.wheel_step = WHEEL_STEP
+	_scroll.tapped.connect(_on_row_tap)
+	_scroll.long_pressed.connect(_on_row_long_press)
 	stack.add_child(_scroll)
 	_list = VBoxContainer.new()
 	_list.name = "BoardList"
@@ -479,7 +453,7 @@ func _board_row(row: Dictionary) -> Control:
 	h.add_theme_constant_override(&"separation", SbTheme.SPACE_XS)
 	var medal := Medal.new()
 	medal.rank = int(row["rank"])
-	medal.custom_minimum_size = Vector2(72, 80)
+	medal.custom_minimum_size = Vector2(84, 80)   # room for "999+" at SMALL
 	medal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(medal)
 	var nm := SbKit.label(tr("%s  (YOU)") % who if mine else who, SbTheme.BODY, SbTheme.PRIMARY if mine else SbTheme.TEXT, "start", "line")
@@ -502,17 +476,14 @@ func _board_row(row: Dictionary) -> Control:
 		sec.name = "Sector"
 		right.add_child(sec)
 	if reportable:
-		var flag := SbKit.icon_button("", "ReportFlag")
+		var flag := SbKit.icon_button("flag", "ReportFlag")
 		flag.custom_minimum_size = SbTheme.MIN_TOUCH
 		flag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		flag.tooltip_text = tr("REPORT NAME")
-		var g := FlagGlyph.new()
-		g.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		flag.add_child(g)
 		flag.pressed.connect(func() -> void:
-			# The emulated mouse release reaches the button before _input sees the
-			# touch release, so check the gesture still in progress too.
-			if _gesture_scrolled or (_g_active and _g_moved):
+			# The emulated mouse release reaches the button before the list sees the
+			# touch release: blocked() covers the drag still in progress too.
+			if _scroll != null and is_instance_valid(_scroll) and _scroll.blocked():
 				return
 			_confirm_report(who))
 		h.add_child(flag)
@@ -528,68 +499,21 @@ func _process(_delta: float) -> void:
 	if _scroll == null or not is_instance_valid(_scroll):
 		return
 	_update_pin()
-	if _g_active and not _g_moved and not _g_long_done and Time.get_ticks_msec() - _g_ms >= LONG_PRESS_MS:
-		_g_long_done = true
-		if _g_row != null and is_instance_valid(_g_row) and bool(_g_row.get("reportable")):
-			_g_active = false
-			_confirm_report(str(_g_row.get("who")))
 
 
-## Finger / mouse over the list: scroll on a drag, tap only when the finger stayed still.
-func _input(event: InputEvent) -> void:
-	if _scroll == null or not is_instance_valid(_scroll) or not _scroll.is_visible_in_tree():
-		return
-	if _root == null or SbKit.top_popup() != _root:
-		return
-	# Events reach _input already in canvas coordinates (the stretch transform is undone).
-	var area: Rect2 = _scroll.get_global_rect()
-	if event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
-		var mb := event as InputEventMouseButton
-		var p: Vector2 = mb.position
-		if mb.pressed and (mb.button_index == MOUSE_BUTTON_WHEEL_DOWN or mb.button_index == MOUSE_BUTTON_WHEEL_UP):
-			if area.has_point(p):
-				_scroll.scroll_vertical += int(WHEEL_STEP * (1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1.0))
-			return
-		if mb.button_index == MOUSE_BUTTON_LEFT:
-			_finger(mb.pressed, p, area)
-	elif event is InputEventScreenTouch and (event as InputEventScreenTouch).index == 0:
-		_finger((event as InputEventScreenTouch).pressed, (event as InputEventScreenTouch).position, area)
-	elif event is InputEventScreenDrag and (event as InputEventScreenDrag).index == 0:
-		_drag((event as InputEventScreenDrag).position)
-	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and ((event as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
-		_drag((event as InputEventMouseMotion).position)
-
-
-func _finger(down: bool, p: Vector2, area: Rect2) -> void:
-	if down:
-		_gesture_scrolled = false
-		if not area.has_point(p):
-			_g_active = false
-			return
-		_g_active = true
-		_g_start = p
-		_g_ms = Time.get_ticks_msec()
-		_g_scroll0 = _scroll.scroll_vertical
-		_g_moved = false
-		_g_long_done = false
-		_g_row = _row_at(p)
-		return
-	if not _g_active:
-		return
-	_g_active = false
-	_gesture_scrolled = _g_moved
-	if not _g_moved and not _g_long_done and Time.get_ticks_msec() - _g_ms < TAP_MS and _g_row != null and is_instance_valid(_g_row):
+## A still, short tap on a row (SbScroll.tapped): the row reacts, nothing opens.
+func _on_row_tap(at: Vector2) -> void:
+	var row := _row_at(at)
+	if row != null:
 		row_taps += 1
-		SbKit.bump(_g_row, 0.04)
+		SbKit.bump(row, 0.04)
 
 
-func _drag(p: Vector2) -> void:
-	if not _g_active:
-		return
-	if not _g_moved and p.distance_to(_g_start) > TAP_SLOP:
-		_g_moved = true
-	if _g_moved:
-		_scroll.scroll_vertical = maxi(0, _g_scroll0 - int(p.y - _g_start.y))
+## A still hold on a reportable row (SbScroll.long_pressed) opens REPORT NAME.
+func _on_row_long_press(at: Vector2) -> void:
+	var row := _row_at(at)
+	if row != null and bool(row.get("reportable")):
+		_confirm_report(str(row.get("who")))
 
 
 func _row_at(p: Vector2) -> Control:
@@ -658,7 +582,7 @@ func open_name_prompt(after: Callable = Callable(), first_time: bool = false) ->
 		var n: String = edit.text.strip_edges()
 		var local: String = name_problem_local(n)
 		if local != "":
-			_say(msg, local, SbTheme.WARNING)
+			_say_error(msg, local)
 			SbKit.wiggle(edit)
 			return
 		_say(msg, tr("Saving..."), SbTheme.MUTED)
@@ -671,7 +595,7 @@ func open_name_prompt(after: Callable = Callable(), first_time: bool = false) ->
 		elif r.is_empty():
 			_say(msg, tr("No connection. Your name is not saved yet."), SbTheme.WARNING)
 		else:
-			_say(msg, reason_text(str(r.get("reason", ""))), SbTheme.WARNING)
+			_say_error(msg, reason_text(str(r.get("reason", ""))))
 	edit.text_submitted.connect(func(_t: String) -> void: save.call())
 	box.add_child(_row([_kbutton("SAVE", "primary", save), _kbutton("LATER" if first_time else "CANCEL", "quiet", back)]))
 	edit.call_deferred("grab_focus")
@@ -715,7 +639,7 @@ func open_code_entry() -> void:
 	var find := func() -> void:
 		var code: String = edit.text.strip_edges().to_upper()
 		if code.length() != 6:
-			_say(msg, tr("Codes have 6 characters."), SbTheme.WARNING)
+			_say_error(msg, tr("Codes have 6 characters."))
 			SbKit.wiggle(edit)
 			return
 		_say(msg, tr("Looking up %s...") % code, SbTheme.MUTED)
@@ -728,7 +652,7 @@ func open_code_entry() -> void:
 			_say(msg, tr("No connection. Try again later."), SbTheme.WARNING)
 			return
 		if not r.get("success", false):
-			_say(msg, tr("No challenge with that code."), SbTheme.WARNING)
+			_say_error(msg, tr("No challenge with that code."))
 			return
 		_say(msg, "", SbTheme.MUTED)
 		_challenge_found(start_holder, msg, code, r, find_btn)
@@ -968,7 +892,7 @@ class StateArt extends Control:
 				pass
 
 
-## Rank: a medal for 1 to 3, "#n" after that.
+## Rank: a medal for 1 to 3, "#n" after that, "999+" above 999 (kit rule).
 class Medal extends Control:
 	var rank: int = 1
 
@@ -979,11 +903,11 @@ class Medal extends Control:
 		var c := Vector2(size.x * 0.5 + 2.0, size.y * 0.5)
 		var f: Font = SbTheme.strong_font()
 		if rank >= 1 and rank <= 3:
-			var col: Color = [SbTheme.PRIMARY, SbTheme.MUTED.lightened(0.35), SbTheme.WARNING.darkened(0.2)][rank - 1]
+			var col: Color = SbKit.medal_color(rank)
 			var r: float = minf(size.x, size.y) * 0.4
 			for side in [-1.0, 1.0]:
 				var tail := PackedVector2Array([c + Vector2(side * r * 0.2, 0), c + Vector2(side * r * 0.75, r * 1.15), c + Vector2(side * r * 0.35, r * 0.95), c + Vector2(side * r * 0.05, r * 1.25)])
-				draw_colored_polygon(tail, SbTheme.SECONDARY if rank == 1 else SbTheme.DANGER.darkened(0.15))
+				draw_colored_polygon(tail, SbTheme.MEDAL_RIBBON_GOLD if rank == 1 else SbTheme.MEDAL_RIBBON)
 			draw_circle(c, r + 4.0, SbTheme.OUTLINE)
 			draw_circle(c, r, col)
 			draw_circle(c, r * 0.72, col.lightened(0.25))
@@ -992,10 +916,10 @@ class Medal extends Control:
 			var sz := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
 			draw_string(f, c + Vector2(-sz.x * 0.5, f.get_ascent(px) * 0.5 - 4.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, SbTheme.OUTLINE)
 		else:
-			var t2 := "#" + str(rank)
+			var t2 := SbKit.fmt_rank(rank)   # "#1".."#999", then "999+" (never below SMALL)
 			var px2: int = SbTheme.BODY
-			while px2 > 18 and f.get_string_size(t2, HORIZONTAL_ALIGNMENT_LEFT, -1, px2).x > size.x - 6.0:
-				px2 -= 2   # only ranks of 1000 and more go below SMALL
+			if f.get_string_size(t2, HORIZONTAL_ALIGNMENT_LEFT, -1, px2).x > size.x - 6.0:
+				px2 = SbTheme.SMALL
 			var sz2 := f.get_string_size(t2, HORIZONTAL_ALIGNMENT_LEFT, -1, px2)
 			var pos := Vector2(c.x - sz2.x * 0.5, c.y + f.get_ascent(px2) * 0.5 - 4.0)
 			draw_string_outline(f, pos, t2, HORIZONTAL_ALIGNMENT_LEFT, -1, px2, 6, SbTheme.OUTLINE)
@@ -1021,21 +945,3 @@ class BoardRow extends HBoxContainer:
 		s.set_border_width_all(SbTheme.OUTLINE_W if mine else 0)
 		s.border_color = SbTheme.PRIMARY
 		draw_style_box(s, Rect2(Vector2.ZERO, size))
-
-
-## Small flag drawn on the report button.
-class FlagGlyph extends Control:
-	func _ready() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _draw() -> void:
-		var c := size * 0.5 + Vector2(0, -3)
-		var h: float = minf(size.x, size.y) * 0.5
-		var pole := Rect2(c + Vector2(-h * 0.42, -h * 0.5), Vector2(6, h))
-		draw_rect(pole.grow(2.0), SbTheme.OUTLINE)
-		draw_rect(pole, SbTheme.MUTED)
-		var cloth := PackedVector2Array([c + Vector2(-h * 0.36, -h * 0.5), c + Vector2(h * 0.45, -h * 0.32), c + Vector2(-h * 0.36, -h * 0.08)])
-		draw_colored_polygon(cloth, SbTheme.WARNING)
-		var ring := cloth.duplicate()
-		ring.append(cloth[0])
-		draw_polyline(ring, SbTheme.OUTLINE, 3.0, true)

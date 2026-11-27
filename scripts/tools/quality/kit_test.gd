@@ -35,7 +35,9 @@ func _run() -> void:
 	add_child(host)
 	await _frames(2)
 	for t in ["t_press_once", "t_disabled", "t_squash_and_click", "t_popup_blocks", "t_back_top_only",
-			"t_counter", "t_fly", "t_reduce_motion", "t_coach", "t_prefs", "t_touch_targets", "t_no_clipping"]:
+			"t_counter", "t_fly", "t_reduce_motion", "t_coach", "t_prefs", "t_touch_targets", "t_no_clipping",
+			"t_badge_corner", "t_badge_scroll", "t_popup_title", "t_counter_same", "t_text_field", "t_scroll_list",
+			"t_coach_options", "t_popup_back_option", "t_popup_replace", "t_icons_medals_rank", "t_sounds_once"]:
 		_clear_host()
 		SbKit.motion_override = 1.0
 		if SbPrefs.current_file() != PREFS:
@@ -499,6 +501,379 @@ func t_no_clipping() -> bool:
 		vp.queue_free()
 		await _frames(1)
 	SbKit.fake_insets = null
+	return true
+
+
+# ---------------------------------------------------------------- integration pass (27/11): kit requests
+
+func _drag_path(from: Vector2, to: Vector2, steps: int = 8, idx: int = 0) -> void:
+	for i in steps:
+		var e := InputEventScreenDrag.new()
+		e.index = idx
+		e.position = _pt(from.lerp(to, float(i + 1) / float(steps)))
+		e.relative = _pt(to - from) / float(steps)
+		_send(e)
+		await _frames(1)
+
+
+## Where a button draws its text (centred in the content box), in global coordinates.
+func _text_rect(b: Button) -> Rect2:
+	var f := b.get_theme_font(&"font")
+	var px := b.get_theme_font_size(&"font_size")
+	var sz := f.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
+	var sb := b.get_theme_stylebox(&"normal")
+	var top := sb.get_content_margin(SIDE_TOP)
+	var bottom := sb.get_content_margin(SIDE_BOTTOM)
+	var r := b.get_global_rect()
+	var cy := r.position.y + top + (r.size.y - top - bottom) * 0.5
+	var h := f.get_ascent(px) + f.get_descent(px)
+	return Rect2(Vector2(r.get_center().x - sz.x * 0.5, cy - h * 0.5), Vector2(sz.x, h))
+
+
+func t_badge_corner() -> bool:
+	var b := SbKit.button("LEADERBOARD", "secondary")
+	_place(b, Vector2(230, 400), 340)
+	var n := _counted(b)
+	var bd := SbKit.badge(b, "NEW!", SbTheme.GOOD)
+	var card := SbKit.card("A CARD WITH A LONG TITLE")
+	host.add_child(card)
+	card.position = Vector2(60, 700)
+	card.size = Vector2(600, 160)
+	var bc := SbKit.badge(card, "3", SbTheme.SECONDARY)
+	await _frames(3)
+	var br := bd.get_global_rect()
+	var tr_ := _text_rect(b)
+	_check(not br.intersects(tr_), "badge: NEW! does not cover the button text", "badge %s text %s" % [br, tr_])
+	_check(br.end.y <= b.get_global_rect().position.y + SbKit.SbBadge.OVERLAP + 1.0 and br.end.x <= b.get_global_rect().end.x + 1.0, "badge: sits on the top corner, mostly above the button", "badge %s button %s" % [br, b.get_global_rect()])
+	var heading := SbKit.card_body(card).get_node("Heading") as Control
+	var cr := Rect2(bc.global_position, bc.size)
+	_check(not cr.intersects(heading.get_global_rect()) and bc.visible, "badge on a card (container host): above the corner, not over the heading", "badge %s heading %s" % [cr, heading.get_global_rect()])
+	await _tap(b)
+	_check(n[0] == 1, "badge: a tap on the button under it still fires once", "fired %d" % n[0])
+	return true
+
+
+func t_badge_scroll() -> bool:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
+	var rows: Array = []
+	for i in 10:
+		var b := SbKit.button("ROW %d" % i, "quiet")
+		b.name = "Row%d" % i
+		col.add_child(b)
+		rows.append(b)
+	var card := SbKit.card("CARD")
+	col.add_child(card)
+	col.move_child(card, 2)
+	var sc := SbKit.scroll_list(col, 420.0)
+	host.add_child(sc)
+	sc.position = Vector2(100, 400)
+	sc.size = Vector2(520, 420)
+	var b1 := SbKit.badge(rows[1] as Control, "NEW!", SbTheme.GOOD)
+	var b2 := SbKit.badge(card, "!", SbTheme.DANGER)
+	await _frames(3)
+	_check(not b1.top_level and sc.is_ancestor_of(b1) and sc.clip_contents, "badge in a scroll list: a plain child of its row, so the list clips it")
+	_check(b2.top_level and b2.visible, "badge on a card in the list: shown while the card is in view")
+	var from := sc.get_global_rect().get_center() + Vector2(0, 150)
+	_touch(0, from, true)
+	await _frames(1)
+	await _drag_path(from, from + Vector2(0, -330))
+	_touch(0, from + Vector2(0, -330), false)
+	await _frames(3)
+	var vis_rect := sc.get_global_rect()
+	_check(sc.scroll_vertical > 200, "badge test: the finger scrolled the list", "scroll %d" % sc.scroll_vertical)
+	_check(not b2.visible, "badge on a card scrolled out of the list is hidden, never drawn outside it", "badge %s list %s" % [Rect2(b2.global_position, b2.size), vis_rect])
+	return true
+
+
+func t_popup_title() -> bool:
+	var p := SbKit.popup(host, "SETTINGS")
+	var q := SbKit.popup(host, "NO X HERE", false)
+	await _secs(0.4)
+	for pp in [p, q]:
+		var hl: Label = (pp as SbKit.SbPopup).heading_label
+		var panel: Control = (pp as SbKit.SbPopup).panel_box
+		var dx := absf(hl.get_global_rect().get_center().x - panel.get_global_rect().get_center().x)
+		_check(dx <= 2.0, "popup title is centred on the panel (%s)" % hl.text, "off by %.1f px" % dx)
+		_check(hl.get_theme_font(&"font") == SbTheme.strong_font(), "popup title uses the heavy rounded face, not the thin square one (%s)" % hl.text)
+	var t := SbKit.title("GAME OVER")
+	host.add_child(t)
+	var fonts := get_node_or_null("/root/Fonts")
+	var thin: Variant = fonts.get("HEADLINE") if fonts != null else null
+	_check(t.get_theme_font(&"font") == SbTheme.strong_font() and t.get_theme_font(&"font") != thin, "SbKit.title uses the title token = heavy rounded face")
+	await _key(KEY_ESCAPE)
+	await _key(KEY_ESCAPE)
+	return true
+
+
+func t_counter_same() -> bool:
+	var c := SbKit.counter(5, "plain")
+	host.add_child(c)
+	c.position = Vector2(100, 200)
+	await _frames(2)
+	var n0 := get_tree().get_processed_tweens().size()
+	c.set_value(5)
+	c.set_value(5, false)
+	var n1 := get_tree().get_processed_tweens().size()
+	_check(n1 == n0 and c.value_label.text == "5", "counter: the same value again starts no tween (no empty-tween error)", "tweens %d -> %d" % [n0, n1])
+	c.set_value(5000)
+	await _secs(0.1)
+	var mid := c.shown_value()
+	var n2 := get_tree().get_processed_tweens().size()
+	c.set_value(5000)
+	var n3 := get_tree().get_processed_tweens().size()
+	_check(mid > 5 and mid < 5000 and c.shown_value() == mid and n3 == n2, "counter: the same value while counting carries on (no restart)", "mid %d tweens %d -> %d" % [mid, n2, n3])
+	await _secs(SbTheme.COUNT_MAX_SEC + 0.2)
+	_check(c.value_label.text == "5,000", "counter: still lands exactly after a repeated set_value", c.value_label.text)
+	return true
+
+
+func t_text_field() -> bool:
+	var e := SbKit.text_field("NAME", 6)
+	host.add_child(e)
+	e.position = Vector2(120, 400)
+	e.size = Vector2(560, 104)
+	await _frames(2)
+	await _tap(e)
+	_check(e.has_focus(), "text field: a tap focuses it")
+	for ch in "ACE_12345":
+		var k := InputEventKey.new()
+		k.pressed = true
+		k.unicode = ch.unicode_at(0)
+		k.keycode = KEY_A if ch == "A" else KEY_NONE
+		_send(k)
+		var up := k.duplicate() as InputEventKey
+		up.pressed = false
+		_send(up)
+		await _frames(1)
+	_check(e.text == "ACE_12", "text field: typed letters land, max length holds", "text '%s'" % e.text)
+	_check(e.get_theme_font_size(&"font_size") == SbTheme.HEADING and e.size.y >= SbTheme.MIN_TOUCH.y and e.get_theme_stylebox(&"focus") is StyleBoxFlat, "text field: HEADING text, touch height, kit focus look")
+	_check(e.auto_translate_mode == Node.AUTO_TRANSLATE_MODE_DISABLED and e.virtual_keyboard_enabled, "text field: player text never translated, phone keyboard on")
+	return true
+
+
+func t_scroll_list() -> bool:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
+	var fired := [0]
+	var sc := SbKit.scroll_list(col, 400.0)
+	for i in 12:
+		var b := SbKit.button("ITEM %d" % i, "quiet")
+		b.name = "Item%d" % i
+		b.pressed.connect(func() -> void:
+			if not sc.blocked():
+				fired[0] += 1)
+		col.add_child(b)
+	host.add_child(sc)
+	sc.position = Vector2(100, 300)
+	sc.size = Vector2(520, 400)
+	var taps := [0]
+	var longs := [0]
+	sc.tapped.connect(func(_p: Vector2) -> void: taps[0] += 1)
+	sc.long_pressed.connect(func(_p: Vector2) -> void: longs[0] += 1)
+	await _frames(3)
+	_check(is_equal_approx(sc.custom_minimum_size.y, 400.0), "scroll list: capped at max_h", "h %.0f" % sc.custom_minimum_size.y)
+	var b2 := col.get_node("Item2") as Control
+	var from := b2.get_global_rect().get_center()
+	_touch(0, from, true)
+	await _frames(1)
+	await _drag_path(from, from + Vector2(0, -220))
+	_touch(0, from + Vector2(0, -220), false)
+	await _frames(3)
+	_check(sc.scroll_vertical >= 150 and fired[0] == 0 and taps[0] == 0, "scroll list: a drag that starts on a button scrolls and presses nothing", "scroll %d fired %d taps %d" % [sc.scroll_vertical, fired[0], taps[0]])
+	await _secs(0.35)
+	var vis: Control = null
+	for c in col.get_children():
+		if sc.get_global_rect().encloses((c as Control).get_global_rect()):
+			vis = c
+			break
+	await _tap(vis)
+	_check(fired[0] == 1 and taps[0] == 1, "scroll list: a still tap presses the button once (and reports one tap)", "fired %d taps %d" % [fired[0], taps[0]])
+	sc.long_press_ms = 500
+	var at := Vector2(sc.get_global_rect().end.x - 4, sc.get_global_rect().get_center().y)		# right edge, past the buttons' text
+	_touch(0, at, true)
+	await _secs(0.7)
+	_touch(0, at, false)
+	await _frames(3)
+	_check(longs[0] == 1 and taps[0] == 1, "scroll list: a still hold is one long-press, its release is not a tap", "long %d taps %d" % [longs[0], taps[0]])
+	# a list under a second popup is covered: a drag there does nothing
+	var p := SbKit.popup(host, "LIST")
+	var col2 := VBoxContainer.new()
+	for i in 12:
+		col2.add_child(SbKit.label("LINE %d" % i, SbTheme.BODY))
+	var sc2 := SbKit.scroll_list(col2, 300.0)
+	p.body.add_child(sc2)
+	await _secs(0.4)
+	var top := SbKit.popup(host, "ON TOP")
+	await _secs(0.4)
+	var f2 := sc2.get_global_rect().get_center()
+	_touch(0, f2, true)
+	await _frames(1)
+	await _drag_path(f2, f2 + Vector2(0, -200))
+	_touch(0, f2 + Vector2(0, -200), false)
+	await _frames(3)
+	_check(sc2.scroll_vertical == 0, "scroll list: a list in a popup under another popup does not move", "scroll %d" % sc2.scroll_vertical)
+	top.close("code")
+	p.close("code")
+	await _secs(0.3)
+	return true
+
+
+func t_coach_options() -> bool:
+	SbPrefs.set_tips_on(true)
+	SbPrefs.reset_seen()
+	SbCoach.reset_session()
+	var b := SbKit.button("BUY", "primary")
+	_place(b, Vector2(200, 800))
+	await _frames(2)
+	get_tree().paused = true
+	_check(SbCoach.try_offer(host, "gp0", "Paused guide", b) == "paused", "coach option: without while_paused a paused tree still refuses")
+	_check(SbCoach.try_offer(host, "gp", "Paused guide", b, {"while_paused": true}) == "shown", "coach option while_paused: shows while the tree is paused")
+	await _secs(SbCoach.HOLD_SEC + 0.2)
+	_check(SbCoach.is_up(), "coach option while_paused: stays up while paused")
+	await _tap_at(Vector2(40, 60))
+	await _frames(2)
+	_check(not SbCoach.is_up() and SbPrefs.is_seen("gp"), "coach option while_paused: a tap still closes it and it is remembered")
+	get_tree().paused = false
+	SbCoach.reset_session()
+	SbCoach.session_new = SbCoach.MAX_NEW_PER_SESSION
+	_check(SbCoach.try_offer(host, "gb0", "Counted guide", b) == "budget", "coach: budget used up refuses a normal guide")
+	_check(SbCoach.try_offer(host, "gb", "Needed guide", b, {"budget": false}) == "shown" and SbCoach.session_new == SbCoach.MAX_NEW_PER_SESSION, "coach option budget false: shows past the limit and does not count", "session_new %d" % SbCoach.session_new)
+	SbCoach.reset_session()
+	_check(SbCoach.try_offer(host, "gb2", "Needed guide", b, {"budget": false}) == "shown" and SbCoach.session_new == 0, "coach option budget false: never uses up the session's two", "session_new %d" % SbCoach.session_new)
+	SbCoach.reset_session()
+	SbPrefs.reset_seen()
+	return true
+
+
+func t_popup_back_option() -> bool:
+	var p := SbKit.popup(host, "STAYS", false, {"back": false})
+	var asked := [0]
+	p.back_requested.connect(func() -> void: asked[0] += 1)
+	var catcher := SbKit.back_catcher()
+	host.add_child(catcher)
+	var unhandled := [0]
+	catcher.back_unhandled.connect(func() -> void: unhandled[0] += 1)
+	await _secs(0.3)
+	await _key(KEY_ESCAPE)
+	await _frames(2)
+	_check(is_instance_valid(p) and not p.closing and asked[0] == 1, "popup back=false: Escape does not close it, asks the screen once", "asked %d" % asked[0])
+	get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _frames(2)
+	_check(is_instance_valid(p) and not p.closing and asked[0] == 2 and unhandled[0] == 0, "popup back=false: Android back does not close it, is used up (screen back not fired)", "asked %d unhandled %d" % [asked[0], unhandled[0]])
+	p.close("code")
+	await _secs(0.3)
+	return true
+
+
+func t_popup_replace() -> bool:
+	var a := SbKit.popup(host, "ONE", false)
+	await _secs(0.4)
+	var how := [""]
+	a.closed.connect(func(h: String) -> void: how[0] = h)
+	var full := 1.0 - SbTheme.VEIL_SEE_THROUGH
+	var b := SbKit.popup_replace(a, host, "TWO")
+	var lowest := b.color.a
+	for i in 12:
+		await _frames(1)
+		lowest = minf(lowest, b.color.a)
+		if is_instance_valid(a) and a.visible:
+			lowest = -1.0
+	_check(lowest >= full - 0.001, "popup_replace: the veil stays fully opaque every frame (no flicker)", "lowest alpha %.3f" % lowest)
+	_check(not is_instance_valid(a) and how[0] == "replace" and SbKit.popup_count() == 1 and SbKit.top_popup() == b, "popup_replace: the old popup is gone (closed 'replace'), one popup open")
+	await _secs(0.3)
+	await _tap(b.close_button)
+	await _secs(0.3)
+	_check(SbKit.popup_count() == 0, "popup_replace: the new popup closes by its X (real tap)")
+	return true
+
+
+func t_icons_medals_rank() -> bool:
+	for k in ["shield", "flag", "clock", "minus"]:
+		_check(SbKit.GLYPHS.has(k), "icon %s is drawn by the kit" % k)
+	var ib := SbKit.icon_button("shield", "ShieldButton")
+	_place(ib, Vector2(300, 300), 96)
+	ib.size = SbTheme.ICON_BUTTON
+	var n := _counted(ib)
+	await _frames(2)
+	await _tap(ib)
+	_check(n[0] == 1, "shield icon button: a tap fires once")
+	_check(SbKit.medal_color(1) == SbTheme.MEDAL_GOLD and SbKit.medal_color(2) == SbTheme.MEDAL_SILVER and SbKit.medal_color(3) == SbTheme.MEDAL_BRONZE, "medal colours come from the tokens")
+	_check(SbTheme.MEDAL_GOLD != SbTheme.MEDAL_SILVER and SbTheme.MEDAL_SILVER != SbTheme.MEDAL_BRONZE, "gold, silver and bronze differ")
+	_check(SbKit.fmt_rank(7) == "#7" and SbKit.fmt_rank(999) == "#999" and SbKit.fmt_rank(1000) == "999+" and SbKit.fmt_rank(123456) == "999+", "rank rule: #1 to #999, then 999+")
+	var w := SbTheme.strong_font().get_string_size("999+", HORIZONTAL_ALIGNMENT_LEFT, -1, SbTheme.SMALL).x
+	_check(w <= 84.0 - 6.0, "999+ fits the leaderboard medal at SMALL", "%.0f px" % w)
+	return true
+
+
+func t_sounds_once() -> bool:
+	SbKit.click_stream = AudioStreamWAV.new()
+	var opener := SbKit.button("OPEN", "secondary")
+	_place(opener, Vector2(200, 300))
+	var holder := [null]
+	opener.pressed.connect(func() -> void: holder[0] = SbKit.popup(host, "SOUND"))
+	var plain := SbKit.button("PLAIN", "quiet")
+	_place(plain, Vector2(200, 1200))
+	await _frames(2)
+	SbKit.sound_log.clear()
+	var c0 := SbKit.click_count
+	await _tap(opener)
+	_check(holder[0] != null and SbKit.click_count == c0 and SbKit.sound_log.size() == 1 and SbKit.sound_log[0][0] == &"open", "sound: a tap that opens a popup plays the open sound once and no click", "clicks %d log %s" % [SbKit.click_count - c0, SbKit.sound_log])
+	await _secs(0.4)
+	SbKit.sound_log.clear()
+	await _tap((holder[0] as SbKit.SbPopup).close_button)
+	await _secs(0.3)
+	_check(SbKit.click_count == c0 and SbKit.sound_log.size() == 1 and SbKit.sound_log[0][0] == &"close", "sound: the X plays close once and no click", "clicks %d log %s" % [SbKit.click_count - c0, SbKit.sound_log])
+	SbKit.sound_log.clear()
+	await _tap(plain)
+	_check(SbKit.click_count == c0 + 1 and SbKit.sound_log.is_empty(), "sound: a plain kit button clicks once, nothing else", "clicks %d log %s" % [SbKit.click_count - c0, SbKit.sound_log])
+	var sw := SbKit.button("TIPS: ON", "quiet")
+	_place(sw, Vector2(200, 600))
+	sw.pressed.connect(func() -> void: SbKit.ui_sound(&"toggle_off"))
+	await _frames(2)
+	SbKit.sound_log.clear()
+	var c1 := SbKit.click_count
+	await _tap(sw)
+	_check(SbKit.click_count == c1 and SbKit.sound_log.size() == 1, "sound: a switch plays its toggle sound instead of the click", "clicks %d log %s" % [SbKit.click_count - c1, SbKit.sound_log])
+	var p := SbKit.popup(host, "BACK ME")
+	await _secs(0.4)
+	SbKit.sound_log.clear()
+	await _key(KEY_ESCAPE)
+	await _secs(0.3)
+	_check(SbKit.sound_log.size() == 1 and SbKit.sound_log[0][0] == &"back", "sound: back closes with the back sound once", str(SbKit.sound_log))
+	SbKit.sound_log.clear()
+	var quiet := SbKit.popup(host, "CARD", false, {"silent": true})
+	await _secs(0.3)
+	quiet.close("code")
+	await _secs(0.3)
+	_check(SbKit.sound_log.is_empty(), "sound: a silent popup (card with its own sting) makes no open / close sound", str(SbKit.sound_log))
+	var c := SbKit.counter(0, "money")
+	c.tick_sound = true
+	host.add_child(c)
+	await _frames(2)
+	SbKit.sound_log.clear()
+	c.set_value(5000)
+	await _secs(SbTheme.COUNT_MAX_SEC + 0.2)
+	var ticks := 0
+	for e in SbKit.sound_log:
+		if e[0] == &"count_tick":
+			ticks += 1
+	var cap := int(SbTheme.COUNT_MAX_SEC * 1000.0 / float(SbKit.SbCounter.TICK_MS)) + 1
+	_check(ticks >= 3 and ticks <= cap and ticks == c.ticks, "sound: a rolling counter ticks per step, at most one per %d ms (%d ticks)" % [SbKit.SbCounter.TICK_MS, ticks])
+	SbPrefs.set_tips_on(true)
+	SbPrefs.reset_seen()
+	SbCoach.reset_session()
+	SbKit.sound_log.clear()
+	SbCoach.try_offer(host, "gs", "Sound guide", plain)
+	await _frames(2)
+	var coach := 0
+	for e in SbKit.sound_log:
+		if e[0] == &"coach_show":
+			coach += 1
+	_check(coach == 1, "sound: a guide plays coach_show once when it appears", str(SbKit.sound_log))
+	SbCoach.reset_session()
+	SbPrefs.reset_seen()
+	SbKit.click_stream = null
 	return true
 
 

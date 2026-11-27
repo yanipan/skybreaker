@@ -766,16 +766,6 @@ func _layout_hud() -> void:
 	ScorePopup.hud_bottom = maxf(_hud_left.position.y + _hud_left.size.y, _hud_right.position.y + _hud_right.size.y)
 
 
-## Kit counter update that skips no-op calls (SbCounter.set_value with an
-## unchanged value starts an empty tween and Godot logs an error: kit request).
-func _set_counter(c: SbKit.SbCounter, v: int, animate: bool = true) -> void:
-	if c == null or not is_instance_valid(c):
-		return
-	if c.value == v and c.shown_value() == v:
-		return
-	c.set_value(v, animate)
-
-
 var _hud_layout_queued: bool = false
 
 ## Wrapped labels report their real height a frame late: lay out again then.
@@ -796,7 +786,7 @@ func _touch_layer() -> MobileControls:
 
 func _refresh_hud() -> void:
 	if _money_counter != null:
-		_set_counter(_money_counter, GameState.money)
+		_money_counter.set_value(GameState.money)
 	_refresh_score(false)
 	# One heart per remaining life — caps at MAX_LIVES, none on GAME OVER.
 	var shown_lives: int = clamp(0 if _game_over else GameState.lives, 0, GameState.MAX_LIVES)
@@ -883,12 +873,12 @@ func _snap_hud() -> void:
 	_score_shown = float(GameState.run_score)
 	_write_score()
 	if _money_counter != null:
-		_set_counter(_money_counter, GameState.money, false)
+		_money_counter.set_value(GameState.money, false)
 
 
 func _on_money_changed(_value: int) -> void:
 	if _money_counter != null:
-		_set_counter(_money_counter, GameState.money)
+		_money_counter.set_value(GameState.money)
 	_refresh_hud()
 
 
@@ -927,31 +917,37 @@ func _feel_shield_break() -> void:
 
 
 func _feel_boss_arrive() -> void:
+	AudioManager.event(&"boss_arrive")
 	if _vignette != null:
 		_vignette.flash(SbTheme.DANGER, 0.35)
 
 
 func _feel_boss_phase() -> void:
+	AudioManager.event(&"boss_phase")
 	if _vignette != null:
 		_vignette.flash(SbTheme.WARNING, 0.30)
 
 
 func _feel_sector_clear() -> void:
+	AudioManager.event(&"sector_clear")
 	if _vignette != null:
 		_vignette.flash(SbTheme.GOOD, 0.22)
 
 
 func _feel_game_over() -> void:
+	AudioManager.event(&"game_over")
 	if _vignette != null:
 		_vignette.set_low(false)
 
 
 func _feel_victory() -> void:
+	AudioManager.event(&"victory")
 	Juice.flash(Color(1.0, 0.9, 0.6), 0.5, 0.6)
 
 
 ## One step of the 3-2-1-GO count (n = 3, 2, 1, then 0 for GO).
 func _feel_countdown_tick(n: int) -> void:
+	AudioManager.event([&"countdown_go", &"countdown_1", &"countdown_2", &"countdown_3"][clampi(n, 0, 3)])
 	if _countdown_num != null and is_instance_valid(_countdown_num):
 		SbKit.bump(_countdown_num, 0.5 if n == 0 else 0.35)
 
@@ -1070,10 +1066,7 @@ func _offer_fire_guide(mc: MobileControls) -> void:
 	if mc._pad == null or not is_instance_valid(mc._pad):
 		return
 	_unsee(GUIDE_FIRE)
-	var budget_before: int = SbCoach.session_new
-	SbCoach.session_new = mini(budget_before, SbCoach.MAX_NEW_PER_SESSION - 1)
-	var got := _offer(GUIDE_FIRE, tr("HOLD HERE TO FIRE"), mc._pad, {"action": _guide_first_shot, "timeout": 100000.0, "side": "above"})
-	SbCoach.session_new = budget_before   # the fire guide never uses up the session's two
+	var got := _offer(GUIDE_FIRE, tr("HOLD HERE TO FIRE"), mc._pad, {"action": _guide_first_shot, "timeout": 100000.0, "side": "above", "budget": false})
 	if got != "shown":
 		return
 	_guide_fire_shown = true
@@ -1344,6 +1337,7 @@ func _begin_cutscene(key: StringName, then_warp: bool) -> void:
 func _begin_warp_transition() -> void:
 	_level_transitioning = true
 	_warp_active = true
+	AudioManager.event(&"warp")
 	_warp_time_left = _warp_total
 	# Stop further spawns and pickup drops mid-warp
 	if _spawner != null:
@@ -1381,7 +1375,7 @@ func _begin_warp_transition() -> void:
 	coins.alignment = BoxContainer.ALIGNMENT_BEGIN
 	tally.add_child(coins)
 	box.add_child(tally)
-	_set_counter(coins, maxi(0, GameState.mission_money))
+	coins.set_value(maxi(0, GameState.mission_money))
 	_warp_tally = coins
 	_feel_sector_clear()
 	# Black fade curtain — alpha starts at 0 and ramps to 1 during the last
@@ -1449,7 +1443,7 @@ func _update_warp(delta: float) -> void:
 				p.position += to_player / dist * step
 	# Coins the magnet sweep scoops up still land on the tally.
 	if _warp_tally != null and is_instance_valid(_warp_tally) and _warp_tally.value != GameState.mission_money:
-		_set_counter(_warp_tally, maxi(0, GameState.mission_money))
+		_warp_tally.set_value(maxi(0, GameState.mission_money))
 	# Pulse the warp label
 	if _warp_label != null:
 		var k: float = 0.7 + 0.3 * sin(_warp_time_left * 14.0)
@@ -1668,6 +1662,7 @@ func _show_death_text() -> void:
 	_death_subtitle = _make_banner("DeathInfo", rows, 0.47)
 	_death_subtitle.modulate = Color(1, 1, 1, 0)
 	SbCoach.dismiss_all()
+	AudioManager.event(&"death")
 
 
 ## Drives the death dwell. Engine.time_scale ramps to slow-mo and the labels
@@ -1962,7 +1957,7 @@ func _show_victory(card: Dictionary) -> void:
 	if _level_banner != null and is_instance_valid(_level_banner):
 		_level_banner.visible = false
 	SbCoach.dismiss_all()
-	var p := SbKit.popup(layer, tr("VICTORY!"), false)
+	var p := SbKit.popup(layer, tr("VICTORY!"), false, {"silent": true})   # the victory sting is its sound
 	p.name = "VictoryPopup"
 	var box: VBoxContainer = p.body
 	# Three stars: the win must not look like the game over card (reviewer).
@@ -1995,7 +1990,7 @@ func _show_victory(card: Dictionary) -> void:
 	var bonus := SbKit.counter(0, "money", SbTheme.HEADING)
 	bonus.name = "VeteranBonus"
 	box.add_child(bonus)
-	_set_counter(bonus, GameState.VETERAN_BONUS)
+	bonus.set_value(GameState.VETERAN_BONUS)
 	box.add_child(SbKit.label(tr("HARDER CHALLENGES ARE COMING. STAY SHARP, PILOT."), SbTheme.SMALL, SbTheme.MUTED, "center", "para"))
 	var btn := SbKit.button(tr("CONTINUE"), "primary")
 	btn.name = "VictoryContinue"
@@ -2005,6 +2000,8 @@ func _show_victory(card: Dictionary) -> void:
 		if how == "back":
 			_on_victory_continue.call_deferred())
 	_feel_victory()
+	if new_best:
+		_new_best_sound_later(p)
 
 
 ## The victory card's panel: the kit panel with a gold rim.
@@ -2040,7 +2037,7 @@ func _show_game_over() -> void:
 	# hides the frozen field completely; what you got comes first and counts
 	# up; one kind tip; PLAY AGAIN is the one primary button. The score is the
 	# number the start screen's RUN OVER card shows (GameState.last_run).
-	var p := SbKit.popup(_game_over_layer, tr("GAME OVER"), false)
+	var p := SbKit.popup(_game_over_layer, tr("GAME OVER"), false, {"silent": true})   # the game over sting is its sound
 	p.name = "GameOverPopup"
 	var box: VBoxContainer = p.body
 	box.name = "GameOverCard"
@@ -2062,7 +2059,7 @@ func _show_game_over() -> void:
 	var kc := SbKit.counter(0, "money", SbTheme.HEADING)
 	kc.name = "CoinsKept"
 	box.add_child(kc)
-	_set_counter(kc, _go_kept)
+	kc.set_value(_go_kept)
 	box.add_child(SbKit.label(tr("A NEW RUN STARTS AT SECTOR 1."), SbTheme.SMALL, SbTheme.MUTED, "center", "para"))
 	var tip := SbKit.card("", "inset")
 	tip.name = "GameOverTip"
@@ -2087,6 +2084,19 @@ func _show_game_over() -> void:
 		if how == "back":
 			_on_game_over_menu.call_deferred())
 	_feel_game_over()
+	if best:
+		_new_best_sound_later(p)
+
+
+## NEW BEST! plays about 1.5 s after its card appears (after the game over /
+## victory sting has started), only if the card is still up. The tree is
+## paused under the card, so the timer runs while paused.
+func _new_best_sound_later(card: Control) -> void:
+	var ref: WeakRef = weakref(card)   # the card may be freed first: never capture it directly
+	get_tree().create_timer(SbTheme.NEW_BEST_SOUND_SEC, true, false, true).timeout.connect(func() -> void:
+		var c: Object = ref.get_ref()
+		if c != null and (c as Control).is_inside_tree() and not bool(c.get("closing")):
+			AudioManager.event(&"new_best"))
 
 
 ## The run's score as the start screen's RUN OVER card shows it: the number

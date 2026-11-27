@@ -261,6 +261,7 @@ func _ready() -> void:
 	# Music keeps playing under the pause screen and the (tree-paused)
 	# story cutscenes, and narration must run while the tree is paused.
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	ensure_buses()
 	_load_volume_prefs()
 	# Music players (two decks, see _music_player_alt)
 	_music_player = AudioStreamPlayer.new()
@@ -687,6 +688,36 @@ const LOW_HULL_REPEAT_MS: int = 2400
 const LOW_HULL_REPEATS: int = 2
 var _low_hull_on: bool = false
 var _low_hull_left: int = 0
+## Ceiling of the limiter on Master (dBFS): stacked hits and kills in a heavy fight peak at about +3.6 dBFS
+## without it (docs/AUDIO_PASS.md), which clips on a phone.
+const MASTER_LIMIT_DB := -1.0
+
+
+## There is no bus layout file: make the Music and SFX buses the players name (both into Master, 0 dB, so the
+## mix is unchanged) and put one hard limiter at MASTER_LIMIT_DB at the end of Master. Safe to call again.
+func ensure_buses() -> void:
+	for bus_name in [&"Music", &"SFX"]:
+		if AudioServer.get_bus_index(bus_name) == -1:
+			AudioServer.add_bus()
+			var i := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(i, bus_name)
+			AudioServer.set_bus_send(i, &"Master")
+	if master_limiter() == null:
+		var lim := AudioEffectHardLimiter.new()
+		lim.ceiling_db = MASTER_LIMIT_DB
+		lim.pre_gain_db = 0.0
+		AudioServer.add_bus_effect(0, lim)
+
+
+## The limiter on Master, or null.
+func master_limiter() -> AudioEffectHardLimiter:
+	for i in AudioServer.get_bus_effect_count(0):
+		var e := AudioServer.get_bus_effect(0, i)
+		if e is AudioEffectHardLimiter:
+			return e as AudioEffectHardLimiter
+	return null
+
+
 var _low_hull_next_ms: int = 0
 var _low_hull_poll_ms: int = 0
 

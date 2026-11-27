@@ -300,7 +300,7 @@ func _join_screen() -> void:
 	var go_join := func() -> void:
 		var code: String = edit.text.to_upper().replace(" ", "").replace("-", "")
 		if code.length() != 6:
-			_say(msg, tr("The code has 6 characters."), SbTheme.WARNING)
+			_say_error(msg, tr("The code has 6 characters."))
 			SbKit.wiggle(edit)
 			return
 		_join(code)

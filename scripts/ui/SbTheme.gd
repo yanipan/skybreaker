@@ -23,6 +23,14 @@ const OUTLINE := Color("#070b1f")		## cel outline around panels, buttons and tex
 
 ## How much of the screen behind a popup shows through (0 = none: the art review asked for no ghost screens).
 const VEIL_SEE_THROUGH := 0.0
+## Leaderboard medals (1st, 2nd, 3rd) and the ribbon behind them.
+const MEDAL_GOLD := Color("#ffd23b")		## = PRIMARY
+const MEDAL_SILVER := Color("#c6d0ef")
+const MEDAL_BRONZE := Color("#cc722e")
+const MEDAL_RIBBON_GOLD := Color("#3aa8ff")	## = SECONDARY
+const MEDAL_RIBBON := Color("#d94150")		## DANGER, a little darker
+## Ranks above this show as "999+" (SbKit.fmt_rank): a longer number does not fit a medal at SMALL.
+const RANK_MAX_SHOWN := 999
 
 # ---------------------------------------------------------------- type scale (canvas px, 6 sizes)
 const DISPLAY := 72		## one big title per screen (GAME OVER, PAUSED)
@@ -64,6 +72,8 @@ const TOAST_SEC := 1.8
 ## AudioManager, which wires every BaseButton on node_added).
 const CLICK_SOUND_PATH := "res://assets/audio/sfx/ui/ui_click.wav"
 const CLICK_DB := -14.0
+## A result card plays NEW BEST! this long after it appears (after its own sting has started).
+const NEW_BEST_SOUND_SEC := 1.5
 
 # ---------------------------------------------------------------- fonts
 ## Body face. Fredoka (rounded, heavy, upright zero) has every letter of these languages; it is the same
@@ -111,15 +121,10 @@ static func strong_font() -> Font:
 	return _font("strong")
 
 
-## Title face: Orbitron (Fonts.HEADLINE) for Latin-script titles WITHOUT digits (its zero is slashed and it has
-## no upright alternate), else the strong body face.
-static func title_font(text: String = "") -> Font:
-	var code := lang()
-	var latin := FREDOKA_FULL.has(code) and code != "he"
-	if latin and not _has_digit(text):
-		var fonts := _autoload(&"Fonts")
-		if fonts != null and fonts.get("HEADLINE") is Font:
-			return fonts.get("HEADLINE") as Font
+## Title face: the heavy rounded family (the strong body face) for every title in every language. Kids misread
+## the thin square Orbitron (Fonts.HEADLINE), so it stays only in the game logo, which is an image. `text` is
+## kept so old call sites still compile.
+static func title_font(_text: String = "") -> Font:
 	return strong_font()
 
 

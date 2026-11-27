@@ -4,7 +4,7 @@ extends Control
 ## Rules: one on screen at a time; at most MAX_NEW_PER_SESSION new guides per app session; never during a
 ## cutscene, while the tree is paused or behind a popup (group "sb_modal"); closed by doing the thing (opts
 ## "action": a Signal) or by a tap; remembered in SbPrefs (ui_prefs.cfg); the Tips switch (SbPrefs.tips_on)
-## turns them all off. Text arrives translated: SbCoach.offer(self, "shop_buy", tr("Tap BUY to ..."), buy_btn).
+## turns them all off. Text arrives translated at the call site (tr with the English key, see docs/UI_KIT.md).
 ## Display only: never touches game state.
 
 
@@ -41,7 +41,10 @@ var _dir := Vector2.DOWN
 # ================================================================ public API
 
 ## Shows guide `guide_id` now if every rule allows it. `at`: a Control or a Vector2 (canvas point).
-## options: "action" (Signal that means "done"), "side" ("above" / "below" / "auto"), "timeout" (sec).
+## options: "action" (Signal that means "done"), "side" ("above" / "below" / "auto"), "timeout" (sec),
+## "while_paused" (true: may show and stay while the tree is paused, for a screen that holds the pause itself,
+## such as the shop), "budget" (false: does not count toward MAX_NEW_PER_SESSION and is not refused by it, for a
+## guide the game needs, such as the fire guide).
 static func offer(host: Control, guide_id: String, text: String, at: Variant, options: Dictionary = {}) -> bool:
 	return try_offer(host, guide_id, text, at, options) == "shown"
 
@@ -54,7 +57,7 @@ static func try_offer(host: Control, guide_id: String, text: String, at: Variant
 		return "off"
 	if SbPrefs.is_seen(guide_id):
 		return "seen"
-	if host.get_tree().paused:
+	if host.get_tree().paused and not bool(options.get("while_paused", false)):
 		return "paused"
 	if in_cutscene(host.get_tree()):
 		return "cutscene"
@@ -62,7 +65,8 @@ static func try_offer(host: Control, guide_id: String, text: String, at: Variant
 		return "modal"
 	if is_up():
 		return "busy"
-	if session_new >= MAX_NEW_PER_SESSION:
+	var counts := bool(options.get("budget", true))
+	if counts and session_new >= MAX_NEW_PER_SESSION:
 		return "budget"
 	var c := SbCoach.new()
 	if at is Control:
@@ -78,7 +82,8 @@ static func try_offer(host: Control, guide_id: String, text: String, at: Variant
 	c.guide_id = guide_id
 	c._text = text
 	c.opts = options
-	session_new += 1
+	if counts:
+		session_new += 1
 	_current = c
 	host.add_child(c)
 	return "shown"
@@ -179,6 +184,7 @@ func _ready() -> void:
 	if target != null:
 		SbKit.bump(target, 0.1)
 	SbKit.pop_in(_bubble, 0.0, 0.7)
+	SbKit.event_sound(&"coach_show")
 
 
 func _exit_tree() -> void:
@@ -197,7 +203,7 @@ func _process(delta: float) -> void:
 	if target != null and not _target_ok(target):
 		close("target_gone")
 		return
-	if get_tree().paused or SbCoach.in_cutscene(get_tree()) or SbCoach.modal_up(get_tree()):
+	if (get_tree().paused and not bool(opts.get("while_paused", false))) or SbCoach.in_cutscene(get_tree()) or SbCoach.modal_up(get_tree()):
 		close("interrupted")
 		return
 	if _age >= float(opts.get("timeout", TIMEOUT_SEC)):

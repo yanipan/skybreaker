@@ -263,6 +263,25 @@ func _sound_pass_checks() -> void:
 	SbKit._play_click()
 	_check(am.voice_holding(am.named_stream(&"tap"), Time.get_ticks_msec(), am.POOL_UI), "a kit button click plays tap on a UI voice")
 
+	# 16b. a limiter on Master at about -1 dB (made at runtime: there is no bus layout file), once
+	var lims := 0
+	var lim: AudioEffectHardLimiter = null
+	for i in AudioServer.get_bus_effect_count(0):
+		if AudioServer.get_bus_effect(0, i) is AudioEffectHardLimiter:
+			lims += 1
+			lim = AudioServer.get_bus_effect(0, i) as AudioEffectHardLimiter
+	_check(lims == 1, "Master has exactly one hard limiter (got %d)" % lims)
+	_check(lim != null and absf(lim.ceiling_db - (-1.0)) <= 0.25, "Master limiter ceiling is about -1 dB")
+	_check(lim != null and AudioServer.is_bus_effect_enabled(0, AudioServer.get_bus_effect_count(0) - 1) and AudioServer.get_bus_effect(0, AudioServer.get_bus_effect_count(0) - 1) == lim, "the limiter is the last effect on Master and enabled")
+	am.ensure_buses()
+	var lims2 := 0
+	for i in AudioServer.get_bus_effect_count(0):
+		if AudioServer.get_bus_effect(0, i) is AudioEffectHardLimiter:
+			lims2 += 1
+	_check(lims2 == 1, "calling ensure_buses again adds no second limiter")
+	_check(AudioServer.get_bus_index(&"Music") > 0 and AudioServer.get_bus_index(&"SFX") > 0, "Music and SFX buses exist")
+	_check(AudioServer.get_bus_send(AudioServer.get_bus_index(&"SFX")) == &"Master" and is_zero_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"SFX"))), "SFX bus goes into Master at 0 dB (mix unchanged)")
+
 	# 17. music duck under big moments
 	am.reset_voices_for_test()
 	am._sting_duck_db = 0.0

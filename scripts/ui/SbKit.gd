@@ -22,6 +22,11 @@ static var _popups: Array = []		# open SbPopup, oldest first
 static var _back_frame := -1
 static var _back_result := false
 static var _toast: WeakRef = null
+## Frame in which the kit last asked for an interface sound (open, close, back, toggle, error...). A button click
+## from the same frame is skipped, so one tap that opens a popup is heard once (the open), never tap + open.
+static var _ui_frame := -1
+## Every kit sound request, oldest first: [name, played]. Tests read it; capped at 64 entries.
+static var sound_log: Array = []
 
 
 # ================================================================ motion
@@ -280,7 +285,8 @@ static func button(text: String, kind: String = "primary") -> SbButton:
 
 
 ## Square icon button (close, back, settings, pause, sound...). `what` names it for tests and screen readers.
-## icons: "close", "back", "gear", "pause", "play", "check", "plus", "coin", "heart", "star", "info".
+## icons: "close", "back", "gear", "pause", "play", "check", "plus", "coin", "heart", "star", "info", "shield",
+## "flag", "clock", "minus".
 static func icon_button(icon_kind: String, what: String = "") -> SbButton:
 	var b := SbButton.new()
 	b.kind = "icon"
@@ -351,6 +357,47 @@ static func preview_state(b: Button, state: String) -> void:
 		b.queue_redraw()
 
 
+## An interface sound by name through AudioManager.ui (tap, back, open, close, toggle_on, toggle_off, error,
+## cannot_afford, maxed, count_tick, reward, new_badge). Use it instead of AudioManager.ui from a kit screen: a
+## button click in the same frame is then skipped (one sound per tap). Returns whether it played.
+## `answers_tap` false for sounds that are not the answer to a tap (a counter rolling): the click stays.
+static func ui_sound(sound: StringName, answers_tap: bool = true) -> bool:
+	if answers_tap:
+		_ui_frame = Engine.get_process_frames()
+	var am := SbTheme._autoload(&"AudioManager")
+	var played := false
+	if am != null and am.has_method("ui"):
+		played = bool(am.call("ui", sound))
+	sound_log.append([sound, played])
+	if sound_log.size() > 64:
+		sound_log.pop_front()
+	return played
+
+
+## A moment sound (AudioManager.event), logged like ui_sound.
+static func event_sound(sound: StringName) -> bool:
+	var am := SbTheme._autoload(&"AudioManager")
+	var played := false
+	if am != null and am.has_method("event"):
+		played = bool(am.call("event", sound))
+	sound_log.append([sound, played])
+	if sound_log.size() > 64:
+		sound_log.pop_front()
+	return played
+
+
+## A kit button was pressed: the click plays at the end of the frame unless the press already made its own
+## interface sound (a popup opening, a toggle, an error).
+static func _click_soon() -> void:
+	_click_at_frame_end.call_deferred(Engine.get_process_frames())
+
+
+static func _click_at_frame_end(frame: int) -> void:
+	if _ui_frame == frame:
+		return
+	_play_click()
+
+
 static func _play_click() -> void:
 	if click_stream == null and not _click_checked:
 		_click_checked = true
@@ -376,7 +423,7 @@ class SbButton extends Button:
 		action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
 		button_down.connect(_down)
 		button_up.connect(_up)
-		pressed.connect(SbKit._play_click)
+		pressed.connect(SbKit._click_soon)
 		resized.connect(func() -> void: pivot_offset = Vector2(size.x * 0.5, size.y * 0.62))
 
 	func _exit_tree() -> void:
@@ -507,14 +554,49 @@ static func card_body(c: PanelContainer) -> VBoxContainer:
 ## A popup over `host` (a CanvasLayer or a non-container Control that covers the screen). The veil hides what is
 ## behind (SbTheme.VEIL_SEE_THROUGH) and swallows every tap; the panel pops in. Close with the X, Android back
 ## or Escape (both through handle_back(): only the TOP popup closes), or popup.close(). Works while the tree is
-## paused. Content goes into popup.body.
-static func popup(host: Node, heading: String, with_close: bool = true) -> SbPopup:
+## paused. Content goes into popup.body. The title sits centred on the panel (the X does not push it aside).
+## Sounds: ui "open" when it arrives, "close" / "back" when it goes (a click from the same tap is skipped).
+## opts: "back" false = Android back / Escape cannot close it: the press is used up and `back_requested` fires
+## (the screen decides); "silent" true = no open / close sound (a card that has its own sting).
+static func popup(host: Node, heading: String, with_close: bool = true, opts: Dictionary = {}) -> SbPopup:
 	var p := SbPopup.new()
+	p.back_closes = bool(opts.get("back", true))
+	p.silent = bool(opts.get("silent", false))
 	p.build(heading, with_close)
 	host.add_child(p)
 	_popups.append(p)
 	p.arrive()
+	if not p.silent:
+		ui_sound(&"open")
 	return p
+
+
+## Swaps `old` (an open popup, or null) for a new one in a single frame: the veil stays fully opaque the whole
+## time (no fade out and in, so nothing behind flickers through), only the new panel pops in. `old` emits
+## closed("replace") and is freed at the end of this frame. Same opts as popup().
+static func popup_replace(old: Variant, host: Node, heading: String, with_close: bool = true, opts: Dictionary = {}) -> SbPopup:
+	var had := old is SbPopup and is_instance_valid(old) and not (old as SbPopup).closing
+	if had:
+		(old as SbPopup).close_now("replace")
+	elif old is Node and is_instance_valid(old):
+		(old as Node).queue_free()
+	var o := opts.duplicate()
+	if had:
+		o["silent"] = true		# set below: the arrival sound still plays once, the old one makes none
+	var p := popup(host, heading, with_close, o)
+	p.silent = bool(opts.get("silent", false))
+	if had:
+		p.color.a = p._alpha		# the veil is already there
+		_kill_veil_fade(p)
+		if not p.silent:
+			ui_sound(&"open")
+	return p
+
+
+static func _kill_veil_fade(p: SbPopup) -> void:
+	# arrive() started one tween on the popup itself (the veil fade); the panel pop has its own node.
+	_kill_tweens(p)
+	p.color.a = p._alpha
 
 
 ## Closes the top popup. true when one was closed (the back press is used up), false when none is open: the
@@ -523,6 +605,11 @@ static func handle_back() -> bool:
 	var top := top_popup()
 	if top == null:
 		return false
+	if not top.back_closes:
+		if top.back_requested.get_connections().size() > 0:
+			ui_sound(&"back")
+		top.back_requested.emit()
+		return true
 	top.close("back")
 	return true
 
@@ -590,11 +677,15 @@ class SbBackCatcher extends Node:
 
 class SbPopup extends ColorRect:
 	signal closed(how: String)
+	## Android back / Escape on a popup made with {"back": false} (it stays open; the screen decides).
+	signal back_requested
 	var panel_box: PanelContainer
 	var body: VBoxContainer
 	var heading_label: Label
 	var close_button: SbButton
 	var closing := false
+	var back_closes := true
+	var silent := false
 	var _alpha := 1.0 - SbTheme.VEIL_SEE_THROUGH
 
 	func _init() -> void:
@@ -620,8 +711,16 @@ class SbPopup extends ColorRect:
 		col.add_theme_constant_override(&"separation", SbTheme.SPACE_M)
 		panel_box.add_child(col)
 		var head := HBoxContainer.new()
+		head.name = "Head"
 		head.add_theme_constant_override(&"separation", SbTheme.SPACE_S)
 		col.add_child(head)
+		if with_close:
+			# an empty twin of the X on the other side keeps the title centred on the panel
+			var twin := Control.new()
+			twin.name = "HeadBalance"
+			twin.custom_minimum_size = SbTheme.ICON_BUTTON
+			twin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			head.add_child(twin)
 		heading_label = SbKit.title(heading, SbTheme.TITLE)
 		heading_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.add_child(heading_label)
@@ -662,6 +761,8 @@ class SbPopup extends ColorRect:
 	func close(how: String = "code") -> void:
 		if closing:
 			return
+		if not silent and how != "replace":
+			SbKit.ui_sound(&"back" if how == "back" else &"close")
 		closing = true
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panel_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -680,6 +781,18 @@ class SbPopup extends ColorRect:
 		tw.parallel().tween_property(panel_box, "scale", Vector2(0.92, 0.92), SbTheme.LEAVE_SEC).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.parallel().tween_property(panel_box, "modulate:a", 0.0, SbTheme.LEAVE_SEC)
 		tw.tween_callback(queue_free)
+
+	## Gone at once (no leave), for popup_replace: the next popup is already in place under the same veil.
+	func close_now(how: String = "replace") -> void:
+		if closing:
+			return
+		closing = true
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		remove_from_group(&"sb_modal")
+		SbKit._forget_popup(self)
+		closed.emit(how)
+		visible = false
+		queue_free()
 
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_WM_GO_BACK_REQUEST:
@@ -769,7 +882,12 @@ class SbCounter extends HBoxContainer:
 	var value := 0
 	var value_label: Label
 	var glyph: Control
+	## true: ui "count_tick" while it rolls (at most one per TICK_MS; AudioManager climbs the scale per tick).
+	var tick_sound := false
+	const TICK_MS := 70
+	var ticks := 0		## ticks asked for (tests)
 	var _shown := 0.0
+	var _tick_ms := -100000
 
 	func build(v: int, px: int) -> void:
 		name = "SbCounter"
@@ -792,12 +910,24 @@ class SbCounter extends HBoxContainer:
 		_write(v)
 
 	## Counts from what is shown to `v`; `animate` false (or reduce-motion) writes it at once. Ends exactly on v.
+	## The same value again is a no-op (no tween is made; a running count to it carries on).
 	func set_value(v: int, animate: bool = true) -> void:
+		var counting := has_meta(&"_sb_count") and (get_meta(&"_sb_count") as Tween).is_valid()
+		if v == value and (counting or is_equal_approx(_shown, float(v))):
+			if not animate and counting:
+				SbKit._stop(self, &"_sb_count")
+				_shown = float(v)
+				_write(v)
+			return
 		value = v
 		SbKit._stop(self, &"_sb_count")
 		_reserve(v)
-		var tw := SbKit.tween(self) if animate else null
-		if tw == null or is_equal_approx(_shown, float(v)):
+		if not animate or is_equal_approx(_shown, float(v)) or not SbKit.animating() or not is_inside_tree():
+			_shown = float(v)
+			_write(v)
+			return
+		var tw := SbKit.tween(self)
+		if tw == null:
 			_shown = float(v)
 			_write(v)
 			return
@@ -811,8 +941,16 @@ class SbCounter extends HBoxContainer:
 		return int(round(_shown))
 
 	func _step(f: float) -> void:
+		var before := int(round(_shown))
 		_shown = f
-		_write(int(round(f)))
+		var n := int(round(f))
+		_write(n)
+		if tick_sound and n != before:
+			var now := Time.get_ticks_msec()
+			if now - _tick_ms >= TICK_MS:
+				_tick_ms = now
+				ticks += 1
+				SbKit.ui_sound(&"count_tick", false)
 
 	func _land() -> void:
 		_shown = float(value)
@@ -958,7 +1096,9 @@ static func wiggle(node: Control) -> void:
 
 # ================================================================ badges
 
-## A round "!" (or a short number) on the top corner of `host`. Free it to remove it.
+## A round "!" (or a short word such as "NEW!") on the top-right corner of `host`, sitting ABOVE the corner so
+## it never covers the host's text. Free it to remove it. Inside a scroll list it is clipped by the list like the
+## row it belongs to.
 static func badge(host: Control, text: String = "!", color: Color = SbTheme.DANGER) -> Control:
 	var b := SbBadge.new()
 	b.text = text
@@ -978,15 +1118,19 @@ static func new_dot(host: Control) -> Control:
 	return b
 
 
-## Top-level so a Container host (a PanelContainer card) cannot stretch it over its content; it follows the
-## host's top-right corner every frame it is visible.
+## On a plain control (a button) the badge is an ordinary child placed just outside the top edge, so a scroll
+## list clips it with the row. On a Container host (a PanelContainer card would stretch a child over its
+## content) it is top-level and follows the corner; then it hides whenever any part of it would leave the
+## clipping rect of the list it is in (a top-level node is not clipped by its parents).
 class SbBadge extends Control:
 	var text := "!"
 	var color := SbTheme.DANGER
+	## How far the badge reaches down onto the host (canvas px). Button text never starts this close to the top.
+	const OVERLAP := 10.0
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		top_level = true
+		top_level = get_parent() is Container
 		z_index = 5
 		var r := 26.0 if text != "" else 15.0
 		var w := r * 2.0
@@ -998,15 +1142,39 @@ class SbBadge extends Control:
 	func _process(_d: float) -> void:
 		_follow()
 
+	## The badge rect in the host's own coordinates.
+	func corner_rect() -> Rect2:
+		var host := get_parent() as Control
+		if host == null:
+			return Rect2(Vector2.ZERO, size)
+		return Rect2(Vector2(host.size.x - size.x - SbTheme.SPACE_XS, OVERLAP - size.y), size)
+
 	func _follow() -> void:
 		var host := get_parent() as Control
 		if host == null:
 			return
-		var r := host.get_global_rect()
-		var p := Vector2(r.end.x - size.x + 10.0, r.position.y - 12.0)
+		var local := corner_rect()
+		if not top_level:
+			if position != local.position:
+				position = local.position
+			return
+		var p := host.get_global_transform() * local.position
 		if global_position != p:
 			global_position = p
-		visible = host.is_visible_in_tree()
+		var show := host.is_visible_in_tree()
+		var clip := _clip_rect(host)
+		if show and clip.size.x > 0.0:
+			show = clip.grow(1.0).encloses(Rect2(p, size))
+		visible = show
+
+	## Global rect of the nearest ancestor that clips its children (a scroll list); size 0 when none.
+	func _clip_rect(host: Control) -> Rect2:
+		var n: Node = host.get_parent()
+		while n != null:
+			if n is Control and (n as Control).clip_contents:
+				return (n as Control).get_global_rect()
+			n = n.get_parent()
+		return Rect2()
 
 	func _draw() -> void:
 		var box := StyleBoxFlat.new()
@@ -1022,6 +1190,195 @@ class SbBadge extends Control:
 			var pos := Vector2((size.x - sz.x) * 0.5, (size.y + f.get_ascent(px) - f.get_descent(px)) * 0.5)
 			draw_string_outline(f, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 6, SbTheme.OUTLINE)
 			draw_string(f, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, SbTheme.TEXT)
+
+
+## Rank text for lists and medals: "#1" .. "#999", then "999+" (SbTheme.RANK_MAX_SHOWN). The exact rank of
+## thousands of players means nothing to a child and does not fit a medal at SMALL.
+static func fmt_rank(rank: int) -> String:
+	if rank > SbTheme.RANK_MAX_SHOWN:
+		return "%d+" % SbTheme.RANK_MAX_SHOWN
+	return "#%d" % maxi(rank, 0)
+
+
+## Medal colour for ranks 1-3 (gold, silver, bronze); TEXT for any other rank.
+static func medal_color(rank: int) -> Color:
+	match rank:
+		1:
+			return SbTheme.MEDAL_GOLD
+		2:
+			return SbTheme.MEDAL_SILVER
+		3:
+			return SbTheme.MEDAL_BRONZE
+	return SbTheme.TEXT
+
+
+# ================================================================ text field and scroll list
+
+## A big text field in kit colours: inset well, blue rim, yellow rim and caret when focused, HEADING text,
+## dim placeholder. Text typed is the player's own: never translated. `max_len` 0 = no limit.
+static func text_field(placeholder: String = "", max_len: int = 0) -> LineEdit:
+	var e := LineEdit.new()
+	e.name = "TextField"
+	e.placeholder_text = placeholder
+	e.max_length = max_len
+	e.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	e.custom_minimum_size = Vector2(0, 104)
+	e.virtual_keyboard_enabled = true
+	e.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	e.add_theme_font_override(&"font", SbTheme.strong_font())
+	e.add_theme_font_size_override(&"font_size", SbTheme.HEADING)
+	e.add_theme_color_override(&"font_color", SbTheme.TEXT)
+	e.add_theme_color_override(&"font_placeholder_color", Color(SbTheme.MUTED, 0.4))
+	e.add_theme_color_override(&"caret_color", SbTheme.PRIMARY)
+	e.add_theme_color_override(&"selection_color", Color(SbTheme.SECONDARY, 0.45))
+	e.add_theme_constant_override(&"caret_width", 4)
+	for st in ["normal", "focus", "read_only"]:
+		var s := panel_style("inset")
+		s.border_color = SbTheme.PRIMARY if st == "focus" else SbTheme.SECONDARY
+		s.set_border_width_all(SbTheme.OUTLINE_W + (2 if st == "focus" else 0))
+		s.content_margin_left = SbTheme.SPACE_M
+		s.content_margin_right = SbTheme.SPACE_M
+		s.content_margin_top = SbTheme.SPACE_XS
+		s.content_margin_bottom = SbTheme.SPACE_XS
+		e.add_theme_stylebox_override(StringName(st), s)
+	return e
+
+
+## A vertical list that scrolls by a finger (or mouse) drag that starts anywhere on it, rows and buttons
+## included. A finger that moves more than SbScroll.DRAG_PX is a scroll, never a tap: a button whose release
+## ends a drag checks `list.blocked()` and does nothing. With `content` the list is as tall as the content,
+## never taller than `max_h` (0 = no cap). Signals for rows that are not buttons: `tapped(at)` (still and
+## shorter than tap_ms), `long_pressed(at)` (still for long_press_ms; set it > 0 to turn it on).
+static func scroll_list(content: Control = null, max_h: float = 0.0) -> SbScroll:
+	var sc := SbScroll.new()
+	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if content != null:
+		content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sc.add_child(content)
+		if max_h > 0.0:
+			var fit := func() -> void:
+				if is_instance_valid(sc) and is_instance_valid(content):
+					sc.custom_minimum_size.y = minf(content.get_combined_minimum_size().y, max_h)
+			content.minimum_size_changed.connect(fit)
+			fit.call()
+	return sc
+
+
+class SbScroll extends ScrollContainer:
+	signal tapped(at: Vector2)
+	signal long_pressed(at: Vector2)
+	const DRAG_PX := 14.0
+	## After a drag ends, buttons stay deaf this long (their release would otherwise count as a tap).
+	const AFTER_DRAG_MS := 250
+	var tap_ms := 400
+	var long_press_ms := 0
+	## Mouse wheel step for a list whose rows let the wheel through (0 = the ScrollContainer's own wheel).
+	var wheel_step := 0.0
+	var _idx := -1
+	var _start := Vector2.ZERO
+	var _last := 0.0
+	var _pos := 0.0
+	var _dragging := false
+	var _down_ms := 0
+	var _long_done := false
+	var _blocked_until := 0
+
+	func _init() -> void:
+		name = "SbScroll"
+		horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		follow_focus = true
+		mouse_filter = Control.MOUSE_FILTER_PASS
+
+	## true while a finger drags the list, and for a moment after: a button pressed then does nothing.
+	func blocked() -> bool:
+		return _dragging or Time.get_ticks_msec() < _blocked_until
+
+	## A finger is down on the list and has not moved yet.
+	func holding() -> bool:
+		return _idx != -1 and not _dragging
+
+	## Only the list of the TOP popup reacts (a list under another popup is covered by its veil).
+	func _active() -> bool:
+		if not is_visible_in_tree():
+			return false
+		var n: Node = get_parent()
+		while n != null:
+			if n is SbKit.SbPopup:
+				return SbKit.top_popup() == n
+			n = n.get_parent()
+		return true
+
+	func _process(_d: float) -> void:
+		if long_press_ms <= 0 or _idx == -1 or _dragging or _long_done:
+			return
+		if Time.get_ticks_msec() - _down_ms >= long_press_ms:
+			_long_done = true
+			long_pressed.emit(_start)
+
+	func _input(event: InputEvent) -> void:
+		if not _active():
+			if _idx != -1:
+				_idx = -1
+				_dragging = false
+			return
+		if event is InputEventScreenTouch:
+			var t := event as InputEventScreenTouch
+			if t.pressed:
+				if _idx == -1 and get_global_rect().has_point(t.position):
+					_begin(t.index, t.position)
+			elif t.index == _idx:
+				_end(t.position)
+		elif event is InputEventScreenDrag:
+			var d := event as InputEventScreenDrag
+			if d.index == _idx and _move(d.position):
+				get_viewport().set_input_as_handled()
+		elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
+			var mb := event as InputEventMouseButton
+			if mb.button_index == MOUSE_BUTTON_LEFT:
+				if mb.pressed:
+					if _idx == -1 and get_global_rect().has_point(mb.position):
+						_begin(100, mb.position)
+				elif _idx == 100:
+					_end(mb.position)
+			elif wheel_step > 0.0 and mb.pressed and (mb.button_index == MOUSE_BUTTON_WHEEL_DOWN or mb.button_index == MOUSE_BUTTON_WHEEL_UP):
+				if get_global_rect().has_point(mb.position):
+					scroll_vertical += int(wheel_step * (1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1.0))
+		elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and _idx == 100:
+			if _move((event as InputEventMouseMotion).position):
+				get_viewport().set_input_as_handled()
+
+	func _begin(idx: int, p: Vector2) -> void:
+		_blocked_until = 0		# a new touch: the last drag's guard is over
+		_idx = idx
+		_start = p
+		_last = p.y
+		_pos = float(scroll_vertical)
+		_dragging = false
+		_long_done = false
+		_down_ms = Time.get_ticks_msec()
+
+	func _end(p: Vector2) -> void:
+		var was_drag := _dragging
+		var still := not _dragging and not _long_done and Time.get_ticks_msec() - _down_ms < tap_ms
+		if was_drag:
+			_blocked_until = Time.get_ticks_msec() + AFTER_DRAG_MS
+		_idx = -1
+		_dragging = false
+		if still:
+			tapped.emit(p)
+
+	func _move(p: Vector2) -> bool:
+		if not _dragging and absf(p.y - _start.y) > DRAG_PX:
+			_dragging = true
+			_last = p.y
+		if not _dragging:
+			return false
+		var bar := get_v_scroll_bar()
+		var max_y: float = maxf(0.0, bar.max_value - bar.page)
+		_pos = clampf(_pos - (p.y - _last), 0.0, max_y)
+		_last = p.y
+		scroll_vertical = int(round(_pos))
+		return true
 
 
 # ================================================================ arrival
@@ -1133,6 +1490,11 @@ class SbSafe extends MarginContainer:
 
 # ================================================================ icons
 
+## Every icon draw_glyph knows (anything else draws a plain dot).
+const GLYPHS: Array[String] = ["close", "back", "pause", "play", "check", "plus", "minus", "gear", "coin", "heart",
+	"star", "info", "shield", "flag", "clock"]
+
+
 ## A drawn icon (no font glyph needed: "✕" is in none of the bundled fonts).
 static func icon(kind: String, px: float = 56.0, tint: Color = SbTheme.TEXT) -> Control:
 	var g := SbGlyph.new()
@@ -1183,6 +1545,9 @@ static func draw_glyph(ci: CanvasItem, kind: String, c: Vector2, r: float, col: 
 				ci.draw_line(c - d * r * 0.7, c + d * r * 0.7, SbTheme.OUTLINE, ow, true)
 			for d in [Vector2(1, 0), Vector2(0, 1)]:
 				ci.draw_line(c - d * r * 0.7, c + d * r * 0.7, col, w, true)
+		"minus":
+			ci.draw_line(c - Vector2(r * 0.7, 0), c + Vector2(r * 0.7, 0), SbTheme.OUTLINE, ow, true)
+			ci.draw_line(c - Vector2(r * 0.7, 0), c + Vector2(r * 0.7, 0), col, w, true)
 		"gear":
 			var teeth := PackedVector2Array()
 			for i in 16:
@@ -1211,6 +1576,26 @@ static func draw_glyph(ci: CanvasItem, kind: String, c: Vector2, r: float, col: 
 			ci.draw_circle(c, r, SbTheme.SECONDARY)
 			ci.draw_rect(Rect2(c + Vector2(-w * 0.5, -r * 0.1), Vector2(w, r * 0.65)), SbTheme.TEXT)
 			ci.draw_circle(c + Vector2(0, -r * 0.42), w * 0.6, SbTheme.TEXT)
+		"shield":
+			var sh := PackedVector2Array([c + Vector2(0, -r * 0.92), c + Vector2(r * 0.8, -r * 0.6), c + Vector2(r * 0.72, r * 0.1),
+				c + Vector2(r * 0.38, r * 0.62), c + Vector2(0, r * 0.92), c + Vector2(-r * 0.38, r * 0.62),
+				c + Vector2(-r * 0.72, r * 0.1), c + Vector2(-r * 0.8, -r * 0.6)])
+			_outlined(ci, sh, SbTheme.SECONDARY)
+			var shine := PackedVector2Array([c + Vector2(0, -r * 0.62), c + Vector2(r * 0.5, -r * 0.42), c + Vector2(r * 0.45, r * 0.05), c + Vector2(0, r * 0.55)])
+			ci.draw_colored_polygon(shine, SbTheme.SECONDARY.lightened(0.35))
+		"flag":
+			var pole := Rect2(c + Vector2(-r * 0.62, -r * 0.85), Vector2(maxf(4.0, r * 0.16), r * 1.7))
+			ci.draw_rect(pole.grow(2.0), SbTheme.OUTLINE)
+			ci.draw_rect(pole, col)
+			var cloth := PackedVector2Array([c + Vector2(-r * 0.5, -r * 0.85), c + Vector2(r * 0.75, -r * 0.5), c + Vector2(-r * 0.5, -r * 0.12)])
+			_outlined(ci, cloth, SbTheme.WARNING)
+		"clock":
+			ci.draw_circle(c, r + 3.0, SbTheme.OUTLINE)
+			ci.draw_circle(c, r, col)
+			ci.draw_circle(c, r * 0.78, SbTheme.PANEL)
+			ci.draw_line(c, c + Vector2(0, -r * 0.55), col, w, true)
+			ci.draw_line(c, c + Vector2(r * 0.4, 0), col, w, true)
+			ci.draw_circle(c, w * 0.7, col)
 		_:
 			ci.draw_circle(c, r, col)
 
