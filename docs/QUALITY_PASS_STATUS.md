@@ -86,6 +86,10 @@ Reading: parents (money look) and art improved by more than a point. Kids did NO
 - QUEUED after clarity 2 lands (same files): art consistency round, code only: shop cards use assets/sprites/ui/icons_q instead of painted pictures; background props dimmed and kept off the controls; pickup icons filled, not thin outlines; enemies tinted away from the hero's blue. Needs new art (later, list for Yaniv): bosses 2 to final share one design, skull faces; asteroid and explosion look.
 - Then: capture after_r4, panels again, final verify (suite, smoke release stage, simulator, old saves), gate message. No upload.
 
+## QUEUE NOTE 28/11 (from the Space Bananas session, at Yaniv's request): permission prompts reel
+
+Idea: never show a system permission prompt at app open; ask when it matters behind a soft "Not now / Turn on" screen. Checked in code: the only permission is the camera for the co-op QR scanner (scripts/net/CoopLobbyUI.gd _scan_screen; export_presets camera usage text). It is already asked only after the player taps SCAN QR CODE, on a screen that explains why and offers TYPE THE CODE INSTEAD. Missing: a soft pre-prompt before the system prompt, and a clear message plus the type-the-code path when the answer is no (iOS asks only once). No notifications or local network permission requested. Size: small (1 to 2 h) but needs a real phone to check; NOT in the current scope, list it at the gate. Notes: ~/FleetDuel/docs/REEL_NOTES_2026_11_27.md "Reel 13".
+
 ## UPDATE 28/11 11:35
 
 Committed since 08:50: a184fd8 final round (first-run controls guide, HOW TO PLAY in settings, declutter; auto-fire removed), full suite clean, c981466 boss voice tool + English clips, a649266 / a542ce5 boss art (final set in docs/art/bosses/final, lineup sheet sent to Yaniv), 9d327fd boss install (sprites, tortoise part sprites, BossComm window + defeat bubble, 64 lines x 19 languages via tr, boss tests order-independent through scripts/tools/BossTestState.gd), 6ef8294 voices 19 languages (1,280 clips, 27 MB: flag app size at the gate; ru has substitute voices).
