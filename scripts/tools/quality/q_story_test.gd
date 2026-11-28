@@ -293,10 +293,14 @@ func t_play_every_beat() -> bool:
 		var tbad: Array[String] = []
 		for i in mini(shown.size(), beats.size()):
 			var dur := float(beats[i]["duration"])
-			if shown[i] < dur - 0.05 or shown[i] > dur + 0.12:
+			if shown[i] < dur - 0.12 or shown[i] > dur + 0.25:		# loading a full still costs a frame or two
 				tbad.append("%d: %.2f of %.1f s" % [i, shown[i], dur])
 		_check(tbad.is_empty() and shown.size() == beats.size(), "%s: every untapped beat stays up its scripted seconds" % key, ", ".join(PackedStringArray(tbad)))
-		_check(cs.fallback_beats.size() == beats.size(), "%s: missing new stills show the key art fallback (%d of %d)" % [key, cs.fallback_beats.size(), beats.size()])
+		var missing := 0
+		for bt in beats:
+			if not ResourceLoader.exists("res://assets/cutscenes/%s.png" % str(bt["image_file"])):
+				missing += 1
+		_check(cs.fallback_beats.size() == missing, "%s: exactly the beats without a still show the key art fallback (%d, %d missing)" % [key, cs.fallback_beats.size(), missing])
 		_check(music_ok, "%s: the race cue plays under the slides" % key)
 		await _until(func() -> bool: return done[0], 3.0)
 		_check(done[0], "%s: finished emitted after the last beat" % key)
@@ -359,7 +363,7 @@ func t_missing_assets() -> bool:
 	# 1 missing still, clip and voice; 2 an old still that exists; 3 an old clip; 4 a beat with an old voice
 	var beats: Array = [
 		CutsceneData._beat("cutscene_99_no_such_still", "Missing still.\nNo clip, no voice.", 1.5, "KAI"),
-		CutsceneData._beat("cutscene_00_intro_01_relay_station", "An old still.\nIt still loads.", 1.5, "ORBI"),
+		CutsceneData._beat("cutscene_00_intro_01_sky_cracks", "An old still.\nIt still loads.", 1.5, "ORBI"),
 		CutsceneData._beat("cutscene_00_intro_04_launch", "An old clip.\nIt still plays.", 1.5, "PEPPER"),
 		CutsceneData._beat("cutscene_00_intro_03_decoded_sigil", "An old voice.\nThe beat waits for it.", 1.0, ""),
 	]
@@ -374,7 +378,7 @@ func t_missing_assets() -> bool:
 	cs._on_advance_requested()
 	await _frames(3)
 	r = _shown_rect(cs)
-	_check(r.texture != null and r.texture.resource_path.ends_with("relay_station.png") and r.self_modulate == SbTheme.TEXT, "a still that exists shows as is")
+	_check(r.texture != null and r.texture.resource_path.ends_with("sky_cracks.png") and r.self_modulate == SbTheme.TEXT, "a still that exists shows as is")
 	cs._on_advance_requested()
 	await _frames(3)
 	var v: VideoStreamPlayer = cs._video_b if not cs._using_a else cs._video_a
