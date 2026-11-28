@@ -425,3 +425,29 @@ Cut-out notes for the final pipeline: closed rings and gaps keep magenta inside 
 - Archon: ChatGPT v2 **7.2** (3 of 6 favourites), Grok #2 6.3, today 5.8, Grok #4 5.5, v1 3.5.
 
 Every v2 beats its v1 by 2 to 4 points; the new looks now match or beat today's sprites. The older kids still want cannons that read as pointing at the player at game size: the next pass makes barrels longer and brighter-tipped. A simulated panel is a direction check, not a verdict: the owner's look at `BossShot.tscn` decides.
+
+## 8. Final set (28/11/2026, "decide, do")
+
+Looks decided by the supervisor (logged as bets): the v2 gunship direction for all eight; Hornet from Grok v2 #3 with the hornet restored; Archon from ChatGPT v2 with the lamp moved to the chest; Tortoise from ChatGPT v2 with plain flanks and separate part sprites; bigger, lighter front muzzles on every boss; driver domes at least 18% of the sprite width.
+
+Delivered in `docs/art/bosses/final/` (nothing in `assets/` or `scripts/` was touched; installing is a separate step):
+- `boss1.png` .. `boss7.png`, `finalboss.png`: 1024 x 1024 RGBA, front down, body scaled to cover the centre 870 x 768 hitbox box and kept 10 px inside the canvas.
+- `boss2_plate.png`, `boss2_plate_cracked.png`, `boss2_turret.png`, `boss2_turret_broken.png`: 256 x 256 RGBA, for `BossPart` at the code positions; `check/boss2_assembled_preview.png` shows them placed by `Boss._build_tortoise_parts`.
+- `boss_<driver>_taunt|hit|defeated.png` for zuzu, bolo, mimi, lumi, dusty, archon, tuba, skybreaker: 512 x 512 on exactly `#2B2F6B`.
+- `lineup_sheet.jpg` (relative sizes, 96 px silhouettes, each at game size with coins and all five bullet colours, drivers, Tortoise parts), `check/*_edges.jpg` (each cut-out on navy and on near-white, hitbox box in red).
+- Built by `docs/art/story/tools/boss_final.py` (PICK table at the top). Cut-out: background colour from the border median, alpha from colour distance over the whole image (an inner pass, so holes in rings and gaps are keyed), magenta de-spill everywhere on magenta-keyed art (fixes the see-through wings), green de-spill on edges only. Hive Mother, Crystal Prism and Void Reaper were drawn on green.
+
+| Out | Source | Engine | Verdict |
+|---|---|---|---|
+| boss1 HORNET QUEEN | `hornet_sprite_v3_grok_2` | Grok | Striped abdomen, stinger, X of wings, big cyan ring, Zuzu dome about 20% wide, bright twin muzzles. Best of the set. |
+| boss2 IRON TORTOISE | `tortoise_sprite_v3_1` + parts | ChatGPT | Clean hexagon, Bolo is the face, stub tail. Front cannons come from the turret parts; the front plate slightly overlaps Bolo's brow at the code position. |
+| boss3 HIVE MOTHER | `hive_sprite_v1_grok_2` | Grok | Fuzzy lilac disc, honeycomb armour, mint lamp, front cannons. Face small for a boss that IS the character. |
+| boss4 CRYSTAL PRISM | `prism_sprite_v1_grok_1` | Grok | Pink diamond in a dark frame, cyan face rim, side shard pods with cannons. Body only 711 of the 870 hitbox width. |
+| boss5 VOID REAPER | `reaper_sprite_v1_grok_3` | Grok | Crescent C, broom, Dusty's porthole, pink star lamp. The broom handle is the bulk; plum and silver read well. |
+| boss6 NULL ARCHON | `archon_sprite_v3_1` | ChatGPT | Heavy dark slab, matte eyes, lime chest lamp under the face (about y 870 for a beam origin of 819), bright muzzles. |
+| boss7 THE HERALD | `herald_sprite_v1_grok_3` | Grok | Teal horn, puffed cheeks with cannons, red bell, Tuba dome. Only 653 of the 870 hitbox width (a cone). |
+| finalboss THE SKYBREAKER | `sky_sprite_v1_grok_3` | Grok | Red and gunmetal giant ringed by arms, four gold locks with turrets, sleepy face at the front. The two-opening chest door reads a little like a snout. |
+
+Drivers (all ChatGPT): Mimi, Lumi, Dusty, Tuba and the Skybreaker are new; the Archon hit face was redone (zigzag eyes, gritted line, no longer reads happy); the Skybreaker sheet was redone once (keyholes on the locks, figures cut flat). Known flags: Lumi's defeated kiss mouth looks like a "3"; orange ear disks now repeat on Zuzu, Bolo, Dusty and Tuba, and Dusty is a second mustached grandpa next to Bolo.
+
+Open for the owner: the hitbox trade-off for the tall shapes (Prism, Herald): keep the code box and accept shots hitting air at the sides, or narrow `hit_half` for those two (a code change); and `BossShot.tscn` with the cel shader at 0 and 1 px before installing.
