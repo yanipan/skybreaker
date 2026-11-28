@@ -1,0 +1,27 @@
+{
+ "_skip": "28/11: inworld-tts-1.5-max has no th voice and English voices reading th text came out unintelligible (Whisper CER ~0.7, control with macOS say read fine). Game plays the English voice.",
+ "NARRATOR": [
+  "Carter"
+ ],
+ "KAI": [
+  "Mia"
+ ],
+ "ORBI": [
+  "Pixie"
+ ],
+ "PEPPER": [
+  "Riley"
+ ],
+ "VEX": [
+  "Brick"
+ ],
+ "ZIBBO": [
+  "Hamish"
+ ],
+ "SKYBREAKER": [
+  "Russell"
+ ],
+ "NULL ARCHON": [
+  "Hades"
+ ]
+}
