@@ -1,4 +1,6 @@
 extends Node
+
+var _test_state = preload("res://scripts/tools/BossTestState.gd").new()
 ## Headless: mid-sector mini-bosses (old bosses returning, Levels.gd mini_boss).
 ## Run: godot --headless --path . res://scenes/tools/MiniBossTest.tscn
 
@@ -28,6 +30,8 @@ func _clear(host: Node) -> void:
 
 
 func _run() -> void:
+	_test_state.capture()
+	GameState.sector_deaths = 0
 	var host := Node2D.new()
 	add_child(host)
 	var expect := {6: Boss.Type.BOSS1, 10: Boss.Type.BOSS2, 14: Boss.Type.BOSS3, 17: Boss.Type.BOSS4, 21: Boss.Type.BOSS5, 23: Boss.Type.ARCHON}
@@ -111,5 +115,6 @@ func _run() -> void:
 	await get_tree().process_frame
 	_check(_bosses().is_empty() and sp7.boss_sequence_done(), "sector 7 has no mini-boss")
 
+	_test_state.restore()
 	print("MiniBossTest: %d passed, %d failed" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)

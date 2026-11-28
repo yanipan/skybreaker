@@ -1,4 +1,6 @@
 extends Node
+
+var _test_state = preload("res://scripts/tools/BossTestState.gd").new()
 ## Art consistency round test (28/11/2026). The round is picture only, so this proves nothing else moved:
 ##  1. collision shapes, hit boxes and sprite sizes of every object the round touched (every enemy type, rocks,
 ##     the mega rock, every boss and its parts, every pickup, the co-op partner) equal a dump made on HEAD;
@@ -63,6 +65,8 @@ func _first_diff(a: PackedStringArray, b: PackedStringArray) -> String:
 
 
 func _run() -> void:
+	_test_state.capture()
+	GameState.sector_deaths = 0
 	# leave no trace: the run save and the display prefs are put back at the end (other tests read them)
 	var backups := {}
 	for f in ["user://savegame.dat", "user://savegame.bak"]:
@@ -148,6 +152,7 @@ func _run() -> void:
 	if FileAccess.file_exists(SbPrefs.file_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SbPrefs.file_path))
 	SbPrefs.file_path = prefs_path
+	_test_state.restore()
 	print("%d passed, %d failed" % [passed, failed])
 	get_tree().quit(failed)
 

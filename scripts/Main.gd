@@ -1351,6 +1351,7 @@ func _on_hud_boss_spawned(_boss: Node) -> void:
 		_feel_boss_arrive()
 		return
 	boss_feel_log.append("spawned")
+	BossComm.on_boss_spawned(self, _boss)   # 28/11 boss comm window (display and sound only)
 	# 27/11: the headline boss gets its own music (boss_intro from here, boss_a at
 	# the roar); mini-bosses and escort bosses keep the main track and the sting.
 	var already: bool = "shown_arrived" in _boss and bool(_boss.shown_arrived)

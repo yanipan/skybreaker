@@ -1256,6 +1256,290 @@
   "context": ""
  },
  {
+  "key": "ZUZU",
+  "context": ""
+ },
+ {
+  "key": "BOLO",
+  "context": ""
+ },
+ {
+  "key": "MIMI",
+  "context": ""
+ },
+ {
+  "key": "LUMI",
+  "context": ""
+ },
+ {
+  "key": "DUSTY",
+  "context": ""
+ },
+ {
+  "key": "ARCHON",
+  "context": ""
+ },
+ {
+  "key": "TUBA",
+  "context": ""
+ },
+ {
+  "key": "Bzz! Hornet Queen ready! Lane closed!",
+  "context": ""
+ },
+ {
+  "key": "Bzz! My stingers are super fast!",
+  "context": ""
+ },
+ {
+  "key": "Bzz! Hey! My shiny wing!",
+  "context": ""
+ },
+ {
+  "key": "Bzz! All wings, full speed!",
+  "context": ""
+ },
+ {
+  "key": "Bzz! Captain Vex will love this!",
+  "context": ""
+ },
+ {
+  "key": "Bzz! Did Captain Vex see that?",
+  "context": ""
+ },
+ {
+  "key": "Bzz... Practice ship? Not fair!",
+  "context": ""
+ },
+ {
+  "key": "Bzz! Hooray for the new sky!",
+  "context": ""
+ },
+ {
+  "key": "Hmmm. Nobody passes the Tortoise.",
+  "context": ""
+ },
+ {
+  "key": "Hmmm. My shell is very thick.",
+  "context": ""
+ },
+ {
+  "key": "Hmmm. That tickles a little.",
+  "context": ""
+ },
+ {
+  "key": "Hmmm! Shell gone! Now I hurry!",
+  "context": ""
+ },
+ {
+  "key": "Hmmm. Slow, but very strong.",
+  "context": ""
+ },
+ {
+  "key": "Hmmm. Strong shell wins again.",
+  "context": ""
+ },
+ {
+  "key": "Hmmm. No shell. I feel cold.",
+  "context": ""
+ },
+ {
+  "key": "Hmmm. Slowly... hooray!",
+  "context": ""
+ },
+ {
+  "key": "Hello, little egg! Come sit!",
+  "context": ""
+ },
+ {
+  "key": "Every round thing is my egg!",
+  "context": ""
+ },
+ {
+  "key": "Oof! Gently, little egg!",
+  "context": ""
+ },
+ {
+  "key": "Now I hug harder, little egg!",
+  "context": ""
+ },
+ {
+  "key": "Little egg, time for a nap.",
+  "context": ""
+ },
+ {
+  "key": "Safe in my nest, little egg.",
+  "context": ""
+ },
+ {
+  "key": "Oh! My little egg flew away!",
+  "context": ""
+ },
+ {
+  "key": "Fly well, my little egg!",
+  "context": ""
+ },
+ {
+  "key": "Look, look! Shiny, shiny me!",
+  "context": ""
+ },
+ {
+  "key": "Which one is real? Me, me!",
+  "context": ""
+ },
+ {
+  "key": "My shine! My shine! Scratched!",
+  "context": ""
+ },
+ {
+  "key": "More mirrors! More, more!",
+  "context": ""
+ },
+ {
+  "key": "So pretty. Pretty, pretty me.",
+  "context": ""
+ },
+ {
+  "key": "The mirror wins! Wins, wins!",
+  "context": ""
+ },
+ {
+  "key": "Cracked, cracked. Still pretty, pretty.",
+  "context": ""
+ },
+ {
+  "key": "Shine, shine! A new sky!",
+  "context": ""
+ },
+ {
+  "key": "Shoo! This doorstep is clean!",
+  "context": ""
+ },
+ {
+  "key": "Shoo, shoo! No ships here!",
+  "context": ""
+ },
+ {
+  "key": "Ow! Shoo! I just swept there!",
+  "context": ""
+ },
+ {
+  "key": "Big broom time! Shoo!",
+  "context": ""
+ },
+ {
+  "key": "Shoo! Wipe your wings first!",
+  "context": ""
+ },
+ {
+  "key": "Shoo! Clean doorstep again. Good.",
+  "context": ""
+ },
+ {
+  "key": "Shoo... Fine. I sweep somewhere else.",
+  "context": ""
+ },
+ {
+  "key": "Shoo! Hmph. Nice party, though.",
+  "context": ""
+ },
+ {
+  "key": "Rule one: one pilot only.",
+  "context": ""
+ },
+ {
+  "key": "Rule one: alone. Always alone.",
+  "context": ""
+ },
+ {
+  "key": "Rule one: no hitting the door!",
+  "context": ""
+ },
+ {
+  "key": "Rule one: I press harder!",
+  "context": ""
+ },
+ {
+  "key": "Rule one: two is too many.",
+  "context": ""
+ },
+ {
+  "key": "Rule one: please wait outside.",
+  "context": ""
+ },
+ {
+  "key": "Rule one... was wrong?",
+  "context": ""
+ },
+ {
+  "key": "New rule: everybody comes in!",
+  "context": ""
+ },
+ {
+  "key": "Honk! Honk! The locks! Danger!",
+  "context": ""
+ },
+ {
+  "key": "Honk! Nobody touches the locks!",
+  "context": ""
+ },
+ {
+  "key": "Honk?! My bell! Honk!",
+  "context": ""
+ },
+ {
+  "key": "Honk honk honk! Big alarm!",
+  "context": ""
+ },
+ {
+  "key": "Honk! I am very, very loud!",
+  "context": ""
+ },
+ {
+  "key": "Honk! Lock safe! Good job, Tuba!",
+  "context": ""
+ },
+ {
+  "key": "Hooonk... Okay. Alarm off.",
+  "context": ""
+ },
+ {
+  "key": "Honk! Happy honk! Honk!",
+  "context": ""
+ },
+ {
+  "key": "Little stars... the locks... help me!",
+  "context": ""
+ },
+ {
+  "key": "My locks shoot alone. Sorry!",
+  "context": ""
+ },
+ {
+  "key": "Yes! That lock is looser!",
+  "context": ""
+ },
+ {
+  "key": "The locks fight back! Hold on!",
+  "context": ""
+ },
+ {
+  "key": "So sleepy... hurry, little stars.",
+  "context": ""
+ },
+ {
+  "key": "Up again, little star!",
+  "context": ""
+ },
+ {
+  "key": "Free! Thank you, little stars!",
+  "context": ""
+ },
+ {
+  "key": "Now, little stars, break the sky!",
+  "context": ""
+ },
+ {
   "key": "LIVES",
   "context": ""
  },

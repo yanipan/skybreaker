@@ -1,4 +1,6 @@
 extends Node
+
+var _test_state = preload("res://scripts/tools/BossTestState.gd").new()
 ## Headless check: while a boss is alive, waves are <= 2 ships and spaced at
 ## max(_spawn_interval * 3, 9) s; after the boss dies the base cadence returns.
 ## Run: godot --headless --path . res://scenes/tools/BossPressureTest.tscn
@@ -8,6 +10,8 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	_test_state.capture()
+	GameState.sector_deaths = 0
 	var fails: int = 0
 	GameState.current_level = 4
 	GameState.intro_seen = true
@@ -90,5 +94,6 @@ func _run() -> void:
 	if not r3:
 		fails += 1
 
+	_test_state.restore()
 	print("BOSS PRESSURE TEST DONE fails=%d" % fails)
 	get_tree().quit(fails)

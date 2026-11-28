@@ -1,4 +1,6 @@
 extends Node
+
+var _test_state = preload("res://scripts/tools/BossTestState.gd").new()
 ## Headless (22/11): boss phase changes at 66% / 33% call escorts and show a
 ## banner; minis only show the banner; escorts by sector.
 var _fails: int = 0
@@ -19,6 +21,8 @@ func _enemies() -> Array:
 	return _spawned
 
 func _ready() -> void:
+	_test_state.capture()
+	GameState.sector_deaths = 0
 	child_entered_tree.connect(_on_child)
 	_check(Boss.escort_types(4, 1) == [Enemy.Type.GRUNT, Enemy.Type.DODGER], "sector 4: grunt + dodger")
 	_check(Boss.escort_types(12, 2).count(Enemy.Type.REAPER) == 1 and Boss.escort_types(12, 2).size() == 3, "sector 12 last third: 3 escorts, one kamikaze")
@@ -72,5 +76,6 @@ func _ready() -> void:
 	m._update_phase()
 	await get_tree().create_timer(Boss.ESCORT_WARN_SECS + 0.2).timeout
 	_check(_enemies().size() == 5, "mini-bosses call no escorts")
+	_test_state.restore()
 	print("BossPhaseTest done, fails=%d" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)

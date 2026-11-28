@@ -37,6 +37,17 @@ var glow: Color = Color(0.55, 1.0, 0.35)
 ## Free-floating parts (worm segments) set top_level and are moved by the boss.
 var follows_boss: bool = true
 
+## Painted look (boss art install 28/11, display only): when set, the part draws this texture over its box
+## instead of the code shape. `sprite_damaged_tex` shows once the part is under half hull, `sprite_broken_tex`
+## after it breaks (else the scorched wreck). `sprite_flip` mirrors it (right-hand parts). The box, HP ring and
+## target brackets are drawn as before.
+var sprite_tex: Texture2D = null
+var sprite_damaged_tex: Texture2D = null
+var sprite_broken_tex: Texture2D = null
+var sprite_flip: bool = false
+## The painted part fills its art canvas to this share (docs/art/story/tools/boss_final.py: 236 of 256 px).
+const SPRITE_FILL: float = 236.0 / 256.0
+
 var alive: bool = true
 ## CO-OP: the server's id for this part (0 = local). On a phone the part's
 ## HP and its death come from the server; hits are reported.
@@ -146,6 +157,54 @@ func destroy(silent: bool = false) -> void:
 
 func _draw() -> void:
 	var fl: float = _flash
+	if not _draw_painted(fl):
+		_draw_shape(fl)
+	if alive and shields_core:
+		_draw_target_marks()
+	if alive and core_transfer <= 0.0 and (hp < max_hp or shields_core):
+		# Small HP ring so the player sees the part is about to pop
+		var r: float = maxf(hit_half.x, hit_half.y) + 6.0
+		var k: float = float(hp) / float(max_hp)
+		draw_arc(Vector2.ZERO, r, -PI * 0.5, -PI * 0.5 + TAU * k, 28, Color(1.0, 0.85, 0.3, 0.85), 3.0, true)
+
+
+## The texture this part shows now (null = draw the code shape).
+func painted_texture() -> Texture2D:
+	if sprite_tex == null:
+		return null
+	if not alive:
+		return sprite_broken_tex
+	if sprite_damaged_tex != null and hp * 2 < max_hp:
+		return sprite_damaged_tex
+	return sprite_tex
+
+
+## Rect the painted texture fills, in the part's own space: the painted body spans the box width (plates) or
+## the box height (turrets), centred on the part.
+func painted_rect() -> Rect2:
+	var side: float = (2.0 * hit_half.x if kind == Kind.PLATE else 2.0 * hit_half.y) / SPRITE_FILL
+	return Rect2(Vector2(-side, -side) * 0.5, Vector2(side, side))
+
+
+func _draw_painted(fl: float) -> bool:
+	var tex: Texture2D = painted_texture()
+	if tex == null:
+		return false
+	var r: Rect2 = painted_rect()
+	var mod := Color.WHITE.lerp(Color(2.2, 2.2, 2.2), fl)
+	if alive and kind == Kind.TURRET and fire_cd > 0.0:
+		# the muzzles warm up before a shot (was the code turret's eye)
+		var charge: float = clampf(1.0 - fire_timer / 0.5, 0.0, 1.0)
+		mod = mod.lerp(Color(1.35, 1.35, 1.1), charge * 0.5)
+	if sprite_flip:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0, 1.0))
+	draw_texture_rect(tex, r, false, mod)
+	if sprite_flip:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	return true
+
+
+func _draw_shape(fl: float) -> void:
 	match kind:
 		Kind.TURRET:
 			_draw_turret(fl)
@@ -155,13 +214,6 @@ func _draw() -> void:
 			_draw_segment(fl)
 		Kind.WEAKPOINT:
 			_draw_weak(fl)
-	if alive and shields_core:
-		_draw_target_marks()
-	if alive and core_transfer <= 0.0 and (hp < max_hp or shields_core):
-		# Small HP ring so the player sees the part is about to pop
-		var r: float = maxf(hit_half.x, hit_half.y) + 6.0
-		var k: float = float(hp) / float(max_hp)
-		draw_arc(Vector2.ZERO, r, -PI * 0.5, -PI * 0.5 + TAU * k, 28, Color(1.0, 0.85, 0.3, 0.85), 3.0, true)
 
 
 ## Pulsing corner brackets: "shoot this". Only on parts that shield the core,

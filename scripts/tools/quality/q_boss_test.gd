@@ -1,4 +1,6 @@
 extends Node
+
+var _test_state = preload("res://scripts/tools/BossTestState.gd").new()
 ## Boss feel pass test (scenes/tools/QBossTest.tscn, 27/11/2026). Display, feel and sound only, so every
 ## check is about what the player sees and hears and that the game itself is untouched: the warning comes
 ## before the spawn and the spawn time does not move, the bar never shows more than the real hp, the first
@@ -39,6 +41,8 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	_test_state.capture()
+	GameState.sector_deaths = 0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
 			_only = a.trim_prefix("--only=").split(",")
@@ -74,6 +78,7 @@ func _run() -> void:
 		w.store_buffer(_backups[f])
 		w.close()
 	_wipe_prefs()
+	_test_state.restore()
 	print("%d passed, %d failed" % [passed, failed])
 	get_tree().quit(failed)
 

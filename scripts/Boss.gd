@@ -209,13 +209,19 @@ const CEL_SHADER: Shader = preload("res://assets/shaders/cel_sprite.gdshader")
 static var _cel_mats: Dictionary = {}
 
 
+## Boss art install (28/11): the new sprites carry their own navy outline (BOSS_BIBLE section 4), so the shader
+## adds only a hairline that closes the cut-out edge; 3 px (the enemies' value) doubled it. Boss sprites only:
+## enemies keep their own material (Enemy.cel_material).
+const BOSS_OUTLINE_PX: float = 1.0
+
+
 static func cel_material(t: int) -> Material:
 	if OS.has_feature("dedicated_server"):
 		return null
 	if not _cel_mats.has(t):
 		var m := ShaderMaterial.new()
 		m.shader = CEL_SHADER
-		m.set_shader_parameter(&"outline_px", 3.0)
+		m.set_shader_parameter(&"outline_px", BOSS_OUTLINE_PX)
 		_cel_mats[t] = m
 	return _cel_mats[t]
 
@@ -622,6 +628,32 @@ func _build_tortoise_parts() -> void:
 		tu.reward_money = 60
 		tu.color = Color(0.30, 0.28, 0.34)
 		tu.glow = Color(0.55, 1.0, 0.35)
+	_skin_tortoise_parts()
+
+
+## Boss art install (28/11), picture only: the plates and leg turrets show the painted part sprites
+## (docs/art/bosses/final/boss2_*.png, installed under assets/sprites/boss/) at the code's own part positions
+## and boxes; right-hand parts are mirrored. Positions, boxes, HP, colours (amber plates) and the target marks
+## are untouched. A missing file keeps the code-drawn shape, so re-copying a file is all a new version needs.
+const TORTOISE_PART_TEX := {
+	&"plate": "res://assets/sprites/boss/boss2_plate.png",
+	&"plate_cracked": "res://assets/sprites/boss/boss2_plate_cracked.png",
+	&"turret": "res://assets/sprites/boss/boss2_turret.png",
+	&"turret_broken": "res://assets/sprites/boss/boss2_turret_broken.png"}
+
+
+func _skin_tortoise_parts() -> void:
+	if OS.has_feature("dedicated_server"):
+		return
+	for p in _parts:
+		if not is_instance_valid(p):
+			continue
+		var is_plate: bool = p.kind == BossPart.Kind.PLATE
+		p.sprite_tex = _optional_tex(TORTOISE_PART_TEX[&"plate" if is_plate else &"turret"], null)
+		p.sprite_damaged_tex = _optional_tex(TORTOISE_PART_TEX[&"plate_cracked"], null) if is_plate else null
+		p.sprite_broken_tex = null if is_plate else _optional_tex(TORTOISE_PART_TEX[&"turret_broken"], null)
+		p.sprite_flip = p.position.x > 0.0
+		p.queue_redraw()
 
 
 func _build_hp_bar() -> void:

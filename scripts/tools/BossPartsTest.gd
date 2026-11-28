@@ -1,4 +1,6 @@
 extends Node
+
+var _test_state = preload("res://scripts/tools/BossTestState.gd").new()
 ## Headless check of the multi-part boss framework on the IRON TORTOISE.
 ## Run: godot --headless --path . res://scenes/tools/BossPartsTest.tscn
 
@@ -23,6 +25,8 @@ func _bullets() -> int:
 
 
 func _run() -> void:
+	_test_state.capture()
+	GameState.sector_deaths = 0
 	GameState.current_level = 8
 	var host := Node2D.new()
 	add_child(host)
@@ -124,5 +128,6 @@ func _run() -> void:
 	_check(hq.live_parts().is_empty() and not hq.core_shielded(), "hornet queen has no parts")
 	_check(HitCheck.half_extents(hq) == Vector2(hq.boss_size * 0.425, hq.boss_size * 0.375), "old bosses keep their box")
 
+	_test_state.restore()
 	print("BossPartsTest: %d passed, %d failed" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
