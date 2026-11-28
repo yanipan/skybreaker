@@ -86,6 +86,11 @@ Reading: parents (money look) and art improved by more than a point. Kids did NO
 - QUEUED after clarity 2 lands (same files): art consistency round, code only: shop cards use assets/sprites/ui/icons_q instead of painted pictures; background props dimmed and kept off the controls; pickup icons filled, not thin outlines; enemies tinted away from the hero's blue. Needs new art (later, list for Yaniv): bosses 2 to final share one design, skull faces; asteroid and explosion look.
 - Then: capture after_r4, panels again, final verify (suite, smoke release stage, simulator, old saves), gate message. No upload.
 
+## UPDATE 28/11 13:40: iOS build 43 on TestFlight, GATE reached
+
+Build 43: delivery b34fc065-c21b-4780-bb12-fe506b3c5445, tag ios-build-43 = 3e931c7, 221 MB. Verified: full suite (59 clean, 2 old net failures), release smoke 7/7, OldSaveLoadTest 69, simulator launch on two iPhones. Not pushed, no Play upload, App Store submission untouched, room server not updated.
+Waiting on Yaniv: play build 43 and the decisions in the gate message (see memory file project_skybreaker_quality_pass_2026_11_27.md, last section). Next round starts from what he and the kids say.
+
 ## UPDATE 28/11 13:00: iOS build 42 on TestFlight (Yaniv said go)
 
 Delivery 7db3de93-7236-443a-9efd-bc0dae910577, 221 MB, from 774a9d8 (code ab5f513) in clean worktree scratchpad build_head, release smoke 7/7. Presets at build 42 (next upload = 43). Not in it: finale ending fix, 4-callout guide. App Store submission untouched, nothing pushed, no Play upload. The earlier simulator build from that worktree lacked config/online_keys.gd (Telemetry and Online failed to compile): do not use it; rebuild for the simulator pass.
