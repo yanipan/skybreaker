@@ -86,6 +86,10 @@ Reading: parents (money look) and art improved by more than a point. Kids did NO
 - QUEUED after clarity 2 lands (same files): art consistency round, code only: shop cards use assets/sprites/ui/icons_q instead of painted pictures; background props dimmed and kept off the controls; pickup icons filled, not thin outlines; enemies tinted away from the hero's blue. Needs new art (later, list for Yaniv): bosses 2 to final share one design, skull faces; asteroid and explosion look.
 - Then: capture after_r4, panels again, final verify (suite, smoke release stage, simulator, old saves), gate message. No upload.
 
+## UPDATE 28/11 14:25: iOS build 44 on TestFlight
+
+Delivery 8d32fc13-6798-48cd-b3b4-64e3cf999db5, tag ios-build-44 = 6be0cd5 = build 43 + one launch card (emblem + Shimonster, 1.0 s) per Yaniv. Smoke 7/7. Presets at 44. Waiting on Yaniv's play feedback and the gate decisions.
+
 ## UPDATE 28/11 13:40: iOS build 43 on TestFlight, GATE reached
 
 Build 43: delivery b34fc065-c21b-4780-bb12-fe506b3c5445, tag ios-build-43 = 3e931c7, 221 MB. Verified: full suite (59 clean, 2 old net failures), release smoke 7/7, OldSaveLoadTest 69, simulator launch on two iPhones. Not pushed, no Play upload, App Store submission untouched, room server not updated.
