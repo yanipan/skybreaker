@@ -86,6 +86,10 @@ Reading: parents (money look) and art improved by more than a point. Kids did NO
 - QUEUED after clarity 2 lands (same files): art consistency round, code only: shop cards use assets/sprites/ui/icons_q instead of painted pictures; background props dimmed and kept off the controls; pickup icons filled, not thin outlines; enemies tinted away from the hero's blue. Needs new art (later, list for Yaniv): bosses 2 to final share one design, skull faces; asteroid and explosion look.
 - Then: capture after_r4, panels again, final verify (suite, smoke release stage, simulator, old saves), gate message. No upload.
 
+## UPDATE 28/11 16:05: iOS build 45 on TestFlight
+
+Delivery f4dc0b6a-1c37-4086-8420-5ba4d9e119a6, tag ios-build-45 = 8d53afe = build 44 + boss mode HUD (top info no longer covers bosses; QBossHudTest 177; display only). Full verification in one fresh home clean, smoke 7/7. Presets at 45. Waiting on Yaniv's play feedback; each note from him becomes a small verified fix and a new build on his yes.
+
 ## UPDATE 28/11 14:25: iOS build 44 on TestFlight
 
 Delivery 8d32fc13-6798-48cd-b3b4-64e3cf999db5, tag ios-build-44 = 6be0cd5 = build 43 + one launch card (emblem + Shimonster, 1.0 s) per Yaniv. Smoke 7/7. Presets at 44. Waiting on Yaniv's play feedback and the gate decisions.
