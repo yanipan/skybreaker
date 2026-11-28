@@ -86,6 +86,14 @@ Reading: parents (money look) and art improved by more than a point. Kids did NO
 - QUEUED after clarity 2 lands (same files): art consistency round, code only: shop cards use assets/sprites/ui/icons_q instead of painted pictures; background props dimmed and kept off the controls; pickup icons filled, not thin outlines; enemies tinted away from the hero's blue. Needs new art (later, list for Yaniv): bosses 2 to final share one design, skull faces; asteroid and explosion look.
 - Then: capture after_r4, panels again, final verify (suite, smoke release stage, simulator, old saves), gate message. No upload.
 
+## UPDATE 28/11 08:50 (decisions)
+
+Yaniv 28/11: NO auto-fire default ("reduces a lot of the skill"); build a first-run controls guide instead (final round agent a9550e2617aa8a51b re-scoped: remove auto-fire default entirely, guide shown once for new players, reopen from Settings, seen flag in SbPrefs). Boss mechanics: "you decide". Bosses and panels on Grok where effective. Then "Decide do".
+My bets: v2 gunship look for all eight (881171d sheet); Hornet = Grok v2 #3 with hornet restored + big ring; Archon = ChatGPT v2 with lamp at chest; Tortoise = ChatGPT v2 hull + separate part sprites; bigger front cannons, bigger cockpit. Grok drafts hulls, ChatGPT draws drivers. Boss agent a2c1301fea625e195 delivers docs/art/bosses/final/ + lineup_sheet.jpg + panel/PANEL_GROK_LINEUP.md; nothing installed in the game until I look.
+Driver lines: docs/art/bosses/lines/en.json (64 lines); Grok lanes sbq_bossline_<code>_1 write <code>.json (runner scratchpad boss_tr/run.sh). Then a second Grok lane per language proofreads, then voices via narration_tts (Google Chirp3 cast to pick, 8 drivers).
+Mechanics order (mine): finale "free the giant" (4 locks as BossParts shielding the core) first, then one signature move per boss, balance tests after each. Not before art lands.
+The scratchpad grok_final/auto_fire.json labels are now unused (auto-fire dropped).
+
 ## UPDATE 28/11 08:05
 
 - Story clarity pass: verified by me (QStoryTest 103, FinaleTest, LangTest), committed 7560ae7.
