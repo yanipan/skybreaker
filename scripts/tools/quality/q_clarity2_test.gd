@@ -25,7 +25,8 @@ extends Node
 
 const MAIN := "res://scenes/main/Main.tscn"
 const START := "res://scenes/main/StartScreen.tscn"
-const PREFS := "user://q_clarity2_test_prefs.cfg"
+var _prefs := "user://q_clarity2_test_%d.cfg" % OS.get_process_id()
+var _old_prefs := ""
 const RECORD := "res://docs/quality/after/clarity2/seed_record_head.json"
 const RECORD_FRAMES: int = 5400
 const PACE_USEC: int = 16900
@@ -42,7 +43,8 @@ const TESTS: Array[String] = ["t_seeded_sector_unchanged", "t_pickup_tags", "t_p
 var runner := false
 var passed := 0
 var failed := 0
-var _backups: Dictionary = {}
+var _old_controls := {}
+var _old_sfx_volume := 1.0
 var _only: PackedStringArray = []
 var _record_mode := false
 var _start_window := Vector2i.ZERO		## the window as the run started (the record was made in it)
@@ -66,10 +68,14 @@ func _run() -> void:
 			_only = a.trim_prefix("--only=").split(",")
 		elif a == "--record":
 			_record_mode = true
-	for f in ["user://savegame.dat", "user://savegame.bak"]:
-		if FileAccess.file_exists(f):
-			_backups[f] = FileAccess.get_file_as_bytes(f)
-	SbPrefs.file_path = PREFS
+	SaveSystem.begin_coop_hold()
+	_old_sfx_volume = AudioManager.get_sfx_volume()
+	AudioManager.set_sfx_volume(1.0, false)
+	_old_controls = {"side": GameState.controls_side, "joystick": GameState.joystick_enabled}
+	GameState.controls_side = GameState.ControlsSide.LEFT
+	GameState.joystick_enabled = true
+	_old_prefs = SbPrefs.file_path
+	SbPrefs.file_path = _prefs
 	_wipe_prefs()
 	SbPrefs.reread()
 	SbKit.motion_override = 0.0
@@ -82,9 +88,7 @@ func _run() -> void:
 	Lang.apply("en")
 	if _record_mode:
 		var rec: Dictionary = await _record_both()
-		var w := FileAccess.open(RECORD, FileAccess.WRITE)
-		w.store_string(JSON.stringify(rec, "\t"))
-		w.close()
+		print("RECORD_JSON ", JSON.stringify(rec))
 		print("RECORDED %d drops, score %d, money %d" % [(rec["drops"] as Array).size(), int(rec["score"]), int(rec["money"])])
 	else:
 		for t in TESTS:
@@ -100,11 +104,13 @@ func _finish() -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	SbKit.fake_insets = null
-	for f in _backups:
-		var w := FileAccess.open(f, FileAccess.WRITE)
-		w.store_buffer(_backups[f])
-		w.close()
+	SaveSystem.end_coop_hold()
+	AudioManager.set_sfx_volume(_old_sfx_volume, false)
+	GameState.controls_side = _old_controls["side"]
+	GameState.joystick_enabled = _old_controls["joystick"]
 	_wipe_prefs()
+	SbPrefs.file_path = _old_prefs
+	SbPrefs.reread()
 	print("%d passed, %d failed" % [passed, failed])
 	get_tree().quit(failed)
 
@@ -119,7 +125,7 @@ func _check(ok: bool, what: String, detail: String = "") -> void:
 
 
 func _wipe_prefs() -> void:
-	for f in [PREFS, PREFS + ".tmp"]:
+	for f in [_prefs, _prefs + ".tmp", _prefs + ".bak", _prefs + ".corrupt"]:
 		if FileAccess.file_exists(f):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 
@@ -313,6 +319,9 @@ func _record_sector(level: int = 1) -> Dictionary:
 	SbPrefs.set_tips_on(true)
 	SbCoach.reset_session()
 	GameState.begin_run(4242)
+	GameState.clear_carry()
+	GameState.clear_respawn()
+	GameState.total_score = 0
 	GameState.current_level = level
 	GameState.lives = 3
 	GameState.money = 0
