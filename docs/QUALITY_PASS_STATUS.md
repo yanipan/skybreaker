@@ -79,6 +79,13 @@ Reading: parents (money look) and art improved by more than a point. Kids did NO
 - Done since last update: boss feel 6b6c35e; capture docs/quality/after_r2 (129 states x 3 sizes); full suite 55 tests, 53 green, BossNet + NetClient old failures (OldSaveLoadTest 69 with a correct copy of the backup: copy the INNER Skybreaker folder).
 - Still to do before the gate: verify + commit clarity round and story; translate new keys; re-capture; smoke incl. release stage; simulator pass; gate message; internal TestFlight on his go.
 
+## Overnight log (28/11)
+- 00:10 story LOCKED: docs/story/STORY_RACE2.md (won blind 3-way twice and a blind A/B). In game c12bbb3 (QStoryTest 103). 20 languages merged (Grok + Opus proofread); English voices done; foreign voices being recast with native voices (agent; report docs/story/NARRATION_REPORT.md).
+- 02:00 capture docs/quality/after_r3; fresh panels (docs/quality/audits_r3): kids A/B tap 6.5/6.7, numbers and icons 5.2/4.8, exciting 6.7/7.2, show a friend 5.0/5.8; art director 5/6/7/6, new story art 8.
+- Running: clarity round 2 (Opus; q_clarity2; pickups tags, score vs coin popups, wheel names, fire guide, one guide at a time, score off boss); art agent making ALL 23 stills + 7 clips into docs/art/story/stills and clips (then I copy to assets/cutscenes, import, QStoryView, look).
+- QUEUED after clarity 2 lands (same files): art consistency round, code only: shop cards use assets/sprites/ui/icons_q instead of painted pictures; background props dimmed and kept off the controls; pickup icons filled, not thin outlines; enemies tinted away from the hero's blue. Needs new art (later, list for Yaniv): bosses 2 to final share one design, skull faces; asteroid and explosion look.
+- Then: capture after_r4, panels again, final verify (suite, smoke release stage, simulator, old saves), gate message. No upload.
+
 ## OVERNIGHT ORDER (Yaniv 28/11 about 00:00, going to sleep)
 "Continue to improve and finish the build with all that's in the funnel. Test and use panels until high quality across the board. Use codex and grok where possible and if runs out of quota check every hour if it returns. The goal is a complete tested high scoring across the board build."
 - Funnel = story (race v2 merge -> blind A/B vs STORY_FINAL -> lock), story art (sheets, all stills, 7 clips), voices x20 languages (cast A), story built into the game + brighter cutscene cue, improvement rounds with fresh panels until scores are high on every question (kids, parents, art director) or the stop rule, final verify (suite, smoke release stage, simulator, old saves, capture after_r3).
