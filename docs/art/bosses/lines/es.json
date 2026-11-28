@@ -1,0 +1,82 @@
+{
+  "ZUZU": [
+    "¡Bzz! ¡Reina avispa lista! ¡Paso cerrado!",
+    "¡Bzz! ¡Mis aguijones son rapidísimos!",
+    "¡Bzz! ¡Oye! ¡Mi ala brillante!",
+    "¡Bzz! ¡Todas las alas, a toda velocidad!",
+    "¡Bzz! ¡Al Capitán Vex le encantará!",
+    "¡Bzz! ¿El Capitán Vex vio eso?",
+    "¡Bzz... ¿Nave de práctica? ¡No es justo!",
+    "¡Bzz! ¡Hurra por el cielo nuevo!"
+  ],
+  "BOLO": [
+    "Mmm. Nadie pasa de la Tortuga.",
+    "Mmm. Mi caparazón es muy grueso.",
+    "Mmm. Me hace un poco de cosquillas.",
+    "¡Mmm! ¡Perdí el caparazón! ¡Ahora me apuro!",
+    "Mmm. Lento, pero muy fuerte.",
+    "Mmm. Mi caparazón fuerte gana otra vez.",
+    "Mmm. No tengo caparazón. Tengo frío.",
+    "Mmm. Despacio... ¡hurra!"
+  ],
+  "MIMI": [
+    "¡Hola, huevito! ¡Ven a sentarte!",
+    "¡Todo lo redondo es mi huevo!",
+    "¡Uf! ¡Con cuidado, huevito!",
+    "¡Ahora abrazo más fuerte, huevito!",
+    "Huevito, es hora de la siesta.",
+    "Estás a salvo en mi nido, huevito.",
+    "¡Oh! ¡Mi huevito se fue volando!",
+    "¡Vuela bien, mi huevito!"
+  ],
+  "LUMI": [
+    "¡Mira, mira! ¡Brillante, brillante soy!",
+    "¿Cuál es real? ¡Yo, yo!",
+    "¡Mi brillo! ¡Mi brillo! ¡Se rayó!",
+    "¡Más espejos! ¡Más, más!",
+    "Qué bonita. Bonita, bonita soy.",
+    "¡Gana el espejo! ¡Gana, gana!",
+    "Rajada, rajada. Sigo bonita, bonita.",
+    "¡Brilla, brilla! ¡Un cielo nuevo!"
+  ],
+  "DUSTY": [
+    "¡Fuera! ¡Esta entrada está limpia!",
+    "¡Fuera, fuera! ¡Aquí no hay naves!",
+    "¡Ay! ¡Fuera! ¡Ahí acabo de barrer!",
+    "¡Hora de la escoba grande! ¡Fuera!",
+    "¡Fuera! ¡Limpia tus alas primero!",
+    "¡Fuera! La entrada quedó limpia. Bien.",
+    "Fuera... Bueno. Barro en otro lado.",
+    "¡Fuera! Jum. Pero buena fiesta."
+  ],
+  "ARCHON": [
+    "Regla uno: un solo piloto.",
+    "Regla uno: solo. Siempre solo.",
+    "Regla uno: ¡no golpees la puerta!",
+    "Regla uno: ¡aprieto más fuerte!",
+    "Regla uno: dos ya son muchos.",
+    "Regla uno: espera afuera, por favor.",
+    "Regla uno... ¿estaba mal?",
+    "Nueva regla: ¡todos pueden entrar!"
+  ],
+  "TUBA": [
+    "¡Tut! ¡Tut! ¡Las cerraduras! ¡Peligro!",
+    "¡Tut! ¡Nadie toca las cerraduras!",
+    "¡¿Tut?! ¡Mi campana! ¡Tut!",
+    "¡Tut tut tut! ¡Gran alarma!",
+    "¡Tut! ¡Hago mucho, mucho ruido!",
+    "¡Tut! ¡Está segura! ¡Bien hecho, Tuba!",
+    "Tuuut... Bueno. Ya apago la alarma.",
+    "¡Tut! ¡Tut feliz! ¡Tut!"
+  ],
+  "SKYBREAKER": [
+    "Estrellitas... las cerraduras... ¡ayúdenme!",
+    "Mis cerraduras disparan solas. ¡Perdón!",
+    "¡Sí! ¡Esa cerradura está más suelta!",
+    "¡Las cerraduras se defienden! ¡Aguanten!",
+    "Tengo mucho sueño... apuren, estrellitas.",
+    "¡Arriba otra vez, estrellita!",
+    "¡Libre! ¡Gracias, estrellitas!",
+    "¡Ahora, estrellitas, rompan el cielo!"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "ZUZU": [
+    "Bzz ! La reine est prête ! Le couloir est fermé !",
+    "Bzz ! Mes dards vont super vite !",
+    "Bzz ! Hé ! Mon aile brillante !",
+    "Bzz ! Toutes mes ailes vont à fond !",
+    "Bzz ! Capitaine Vex adorera ça !",
+    "Bzz ! Capitaine Vex a vu ça ?",
+    "Bzz... Vaisseau d'entraînement ? Ce n'est pas juste !",
+    "Bzz ! Hourra pour le nouveau ciel !"
+  ],
+  "BOLO": [
+    "Hmmm. Personne ne passe la Tortue.",
+    "Hmmm. Ma carapace est très épaisse.",
+    "Hmmm. Ça chatouille un petit peu.",
+    "Hmmm ! Plus de carapace ! Je me dépêche !",
+    "Hmmm. Lent, mais très fort.",
+    "Hmmm. Ma carapace solide gagne encore.",
+    "Hmmm. Plus de carapace. J'ai froid.",
+    "Hmmm. Lentement... hourra !"
+  ],
+  "MIMI": [
+    "Bonjour, petit œuf ! Viens t'asseoir !",
+    "Chaque chose ronde est mon œuf !",
+    "Ouf ! Doucement, petit œuf !",
+    "Je serre plus fort, petit œuf !",
+    "Petit œuf, viens faire la sieste.",
+    "Tu es bien au nid, petit œuf.",
+    "Oh ! Mon petit œuf s'est envolé !",
+    "Vole bien, mon petit œuf !"
+  ],
+  "LUMI": [
+    "Regarde, regarde ! Je brille, brille !",
+    "Laquelle est vraie ? Moi, moi !",
+    "Ma lumière ! Ma lumière ! Elle est rayée !",
+    "Plus de miroirs ! Plus, plus !",
+    "Si jolie. Jolie, jolie moi.",
+    "Le miroir gagne ! Gagne, gagne !",
+    "Fêlée, fêlée. Encore jolie, jolie.",
+    "Brille, brille ! Un nouveau ciel !"
+  ],
+  "DUSTY": [
+    "Ouste ! Devant la porte, c'est propre !",
+    "Ouste, ouste ! Pas de vaisseaux ici !",
+    "Aïe ! Ouste ! Je viens de balayer là !",
+    "C'est l'heure du grand balai ! Ouste !",
+    "Ouste ! Essuie tes ailes d'abord !",
+    "Ouste ! C'est encore propre. Bien.",
+    "Ouste... Bon. Je balaie ailleurs.",
+    "Ouste ! Hmpf. Belle fête, quand même."
+  ],
+  "ARCHON": [
+    "Règle une : un seul pilote.",
+    "Règle une : seul. Toujours seul.",
+    "Règle une : ne frappe pas la porte !",
+    "Règle une : j'appuie plus fort !",
+    "Règle une : deux, c'est trop.",
+    "Règle une : attends dehors, s'il te plaît.",
+    "Règle une... était fausse ?",
+    "Nouvelle règle : tout le monde entre !"
+  ],
+  "TUBA": [
+    "Pouët ! Pouët ! Les verrous ! Danger !",
+    "Pouët ! Personne ne touche aux verrous !",
+    "Pouët ?! Ma cloche ! Pouët !",
+    "Pouët pouët pouët ! Grosse alarme !",
+    "Pouët ! Je crie très, très fort !",
+    "Pouët ! Le verrou est en sécurité ! Bravo, Tuba !",
+    "Pooouët... D'accord. Plus d'alarme.",
+    "Pouët ! Pouët de joie ! Pouët !"
+  ],
+  "SKYBREAKER": [
+    "Petites étoiles... les verrous... aidez-moi !",
+    "Mes verrous tirent tout seuls. Pardon !",
+    "Oui ! Ce verrou est moins serré !",
+    "Les verrous se défendent ! Tenez bon !",
+    "J'ai très sommeil... vite, petites étoiles.",
+    "Relève-toi, petite étoile !",
+    "Libre ! Merci, petites étoiles !",
+    "Maintenant, petites étoiles, brisez le ciel !"
+  ]
+}
