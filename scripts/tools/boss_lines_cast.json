@@ -1,17 +1,64 @@
 {
   "_google_locale": {
-    "en": "en-US", "ar": "ar-XA", "de": "de-DE", "es": "es-US",
-    "fr": "fr-FR", "he": "he-IL", "hi": "hi-IN", "id": "id-ID",
-    "it": "it-IT", "ja": "ja-JP", "ko": "ko-KR", "nl": "nl-NL",
-    "pl": "pl-PL", "pt_BR": "pt-BR", "ru": "ru-RU", "th": "th-TH",
-    "tr": "tr-TR", "vi": "vi-VN", "zh_CN": "cmn-CN", "zh_TW": "cmn-CN"
+    "en": "en-US",
+    "ar": "ar-XA",
+    "de": "de-DE",
+    "es": "es-US",
+    "fr": "fr-FR",
+    "he": "he-IL",
+    "hi": "hi-IN",
+    "id": "id-ID",
+    "it": "it-IT",
+    "ja": "ja-JP",
+    "ko": "ko-KR",
+    "nl": "nl-NL",
+    "pl": "pl-PL",
+    "pt_BR": "pt-BR",
+    "ru": "ru-RU",
+    "th": "th-TH",
+    "tr": "tr-TR",
+    "vi": "vi-VN",
+    "zh_CN": "cmn-CN",
+    "zh_TW": "cmn-CN"
   },
-  "ZUZU": { "voice": "Kore", "speakingRate": 1.12 },
-  "BOLO": { "voice": "Algenib", "speakingRate": 0.9 },
-  "MIMI": { "voice": "Sulafat" },
-  "LUMI": { "voice": "Aoede" },
-  "DUSTY": { "voice": "Rasalgethi" },
-  "ARCHON": { "voice": "Orus" },
-  "TUBA": { "voice": "Puck" },
-  "SKYBREAKER": { "voice": "Charon", "speakingRate": 0.9 }
+  "ZUZU": {
+    "voice": "Kore",
+    "speakingRate": 1.12
+  },
+  "BOLO": {
+    "voice": "Algenib",
+    "speakingRate": 0.9
+  },
+  "MIMI": {
+    "voice": "Sulafat"
+  },
+  "LUMI": {
+    "voice": "Aoede"
+  },
+  "DUSTY": {
+    "voice": "Rasalgethi"
+  },
+  "ARCHON": {
+    "voice": "Orus"
+  },
+  "TUBA": {
+    "voice": "Puck"
+  },
+  "SKYBREAKER": {
+    "voice": "Charon",
+    "speakingRate": 0.9
+  },
+  "_overrides": {
+    "ru": {
+      "BOLO": {
+        "voice": "Charon"
+      },
+      "MIMI": {
+        "voice": "Leda"
+      },
+      "DUSTY": {
+        "voice": "Fenrir"
+      }
+    }
+  }
 }

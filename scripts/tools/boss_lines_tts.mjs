@@ -10,11 +10,12 @@ import crypto from 'node:crypto';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DRIVERS = ['ZUZU', 'BOLO', 'MIMI', 'LUMI', 'DUSTY', 'ARCHON', 'TUBA', 'SKYBREAKER'];
 const args = process.argv.slice(2);
-const options = { lang: 'en', only: '', cast: path.join(ROOT, 'scripts/tools/boss_lines_cast.json'), force: false, dry: false };
+const options = { lang: 'en', only: '', cast: path.join(ROOT, 'scripts/tools/boss_lines_cast.json'), force: false, dry: false, list: false };
 try {
   for (let i = 0; i < args.length; i++) {
     const flag = args[i];
-    if (flag === '--force') options.force = true;
+    if (flag === '--list-voices') options.list = true;
+    else if (flag === '--force') options.force = true;
     else if (flag === '--dry-run') options.dry = true;
     else if (['--lang', '--only', '--cast'].includes(flag) && args[i + 1] && !args[i + 1].startsWith('--')) options[flag.slice(2)] = args[++i];
     else throw new Error(`Invalid or incomplete argument: ${flag}`);
@@ -31,7 +32,7 @@ try {
   if (typeof locale !== 'string' || !locale) throw new Error(`No Google locale for ${options.lang}`);
   for (const driver of DRIVERS) {
     if (!Array.isArray(lines[driver]) || lines[driver].length !== 8 || lines[driver].some(x => typeof x !== 'string' || !x.trim())) throw new Error(`${driver} must have exactly eight nonempty strings`);
-    const c = cast[driver];
+    const c = { ...cast[driver], ...cast._overrides?.[options.lang]?.[driver] };
     if (!c || typeof c.voice !== 'string' || !/^[A-Za-z]+$/.test(c.voice) || (c.speakingRate !== undefined && (typeof c.speakingRate !== 'number' || !Number.isFinite(c.speakingRate) || c.speakingRate <= 0))) throw new Error(`Invalid cast for ${driver}`);
   }
 } catch (e) { console.error(`Input error: ${e.message}`); process.exit(1); }
@@ -63,10 +64,24 @@ async function synthGoogle(text, voice, rate) {
     method: 'POST', headers: { Authorization: `Bearer ${await googleAuth()}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(`Google synthesis HTTP ${res.status}`);
+  if (!res.ok) {
+    let status; try { status = (await res.json()).error?.status; } catch {}
+    if (status === 'RESOURCE_EXHAUSTED') throw new Error('Google quota exhausted');
+    throw new Error(`Google synthesis HTTP ${res.status}`);
+  }
   const data = await res.json();
   if (!data.audioContent) throw new Error('Google synthesis returned no audio');
   return Buffer.from(data.audioContent, 'base64');
+}
+
+if (options.list) {
+  try {
+    const res = await fetch(`https://texttospeech.googleapis.com/v1/voices?languageCode=${encodeURIComponent(locale)}`, { headers: { Authorization: `Bearer ${await googleAuth()}` } });
+    if (!res.ok) throw new Error(`Google voices HTTP ${res.status}`);
+    const data = await res.json();
+    for (const v of data.voices.filter(v => v.name.startsWith(`${locale}-Chirp3-HD-`))) console.log(`${v.name.split('-').at(-1)} ${v.ssmlGender}`);
+    process.exit(0);
+  } catch (e) { console.error(/^Google voices HTTP \d+$|^google token HTTP \d+$/.test(e.message) ? e.message : 'Voice list failed'); process.exit(1); }
 }
 
 const has = cmd => spawnSync(cmd, ['-version'], { stdio: 'ignore' }).status === 0;
@@ -104,49 +119,52 @@ function finish(buf, gain) {
 }
 
 const outDir = path.join(ROOT, 'assets/audio/boss_lines', options.lang);
+if (!options.dry && (!ffmpeg || !ffprobe)) { console.error('ffmpeg and ffprobe are required'); process.exit(1); }
 const [onlyDriver, onlyNumber] = options.only.split(':');
 let count = 0, chars = 0, failed = 0;
 for (const driver of DRIVERS) {
   if (onlyDriver && onlyDriver !== driver) continue;
+  const character = { ...cast[driver], ...cast._overrides?.[options.lang]?.[driver] };
   for (let i = 0; i < 8; i++) {
     if (onlyNumber && Number(onlyNumber) !== i + 1) continue;
     const text = lines[driver][i].replace(/\s+/g, ' ').trim();
     const out = path.join(outDir, `${driver.toLowerCase()}_${i + 1}.mp3`);
     const relative = path.relative(ROOT, out);
     count++; chars += text.length;
-    if (options.dry) { console.log(`${relative} | ${text.length} chars | ${locale}-Chirp3-HD-${cast[driver].voice} | ${fs.existsSync(out) && !options.force ? 'keep' : 'generate'}`); continue; }
+    if (options.dry) { console.log(`${relative} | ${text.length} chars | ${locale}-Chirp3-HD-${character.voice} | ${fs.existsSync(out) && !options.force ? 'keep' : 'generate'}`); continue; }
     if (fs.existsSync(out) && !options.force) { console.log(`keep ${relative}`); continue; }
     const enFile = path.join(ROOT, 'assets/audio/boss_lines/en', `${driver.toLowerCase()}_${i + 1}.mp3`);
     const en = options.lang !== 'en' && fs.existsSync(enFile) ? measure(enFile) : null;
-    let ok = false, tooLong = false;
-    for (let attempt = 1; attempt <= 4; attempt++) {
+    let ok = false, eligibleForFast = false;
+    for (let attempt = 1; attempt <= 8; attempt++) {
+      if (attempt === 5 && !eligibleForFast) break;
       try {
-        const rate = +((cast[driver].speakingRate || 1) * (tooLong ? (attempt === 4 ? 1.2 : 1.1) : 1)).toFixed(2);
-        let buf = await synthGoogle(text, cast[driver].voice, rate);
-        // Measure and finish in memory so failures do not alter existing clips.
-        const raw = ffmpeg ? measureBuffer(buf) : null;
-        if (ffmpeg) buf = finish(buf, en && raw?.mean !== null ? en.mean - raw.mean : 0);
+        const fast = attempt > 4;
+        const rate = fast ? 1.25 : (character.speakingRate || 1);
+        let buf = await synthGoogle(text, character.voice, rate);
+        const raw = measureBuffer(buf);
+        buf = finish(buf, en && raw.mean !== null ? en.mean - raw.mean : 0);
         const m = measureBuffer(buf);
         const why = [];
+        if (m.dur === null || m.dur < 0.5) why.push('under 0.5s or unmeasurable');
         if (m.speech !== null && m.speech < 0.3 || m.mean !== null && m.mean < -50) why.push('silent');
         if (m.dur !== null && m.dur > 10) why.push('over 10s');
-        if (en?.dur && m.dur !== null && m.dur > 1.6 * en.dur) why.push('over 1.6x English');
-        if (m.gap > 1.2) why.push('internal silence over 1.2s');
+        const long = en?.dur && m.dur !== null && m.dur > 1.6 * en.dur;
+        if (long && (!fast || attempt < 8 || m.dur > 2 * en.dur)) why.push('over 1.6x English');
+        if (m.gap > (fast && attempt === 8 ? 1.5 : 1.2)) why.push('internal silence over limit');
         if (en?.mean !== null && en?.mean !== undefined && m.mean !== null && Math.abs(m.mean - en.mean) > 4) why.push('volume differs from English by over 4dB');
-        tooLong = why.some(x => x.startsWith('over'));
+        if (!fast && why.some(x => x === 'over 1.6x English' || x === 'internal silence over limit')) eligibleForFast = true;
         if (why.length) throw new Error(why.join(', '));
         fs.mkdirSync(outDir, { recursive: true });
         fs.writeFileSync(out, buf);
-        const actualDuration = ffprobe ? measure(out).dur : m.dur;
-        const duration = actualDuration === null ? 'unavailable' : `${actualDuration.toFixed(2)}s`;
-        const flag = actualDuration !== null && (actualDuration > 4 || actualDuration < 0.5) ? ' [duration outside 0.5–4.0s]' : '';
-        console.log(`${relative} | ${buf.length} bytes | ${duration}${flag}`);
+        console.log(`${relative} | ${buf.length} bytes | ${m.dur.toFixed(2)}s${long ? ' | accepted over 1.6x' : ''}`);
         ok = true; break;
       } catch (e) {
-        // Do not print raw errors: credentials and transport details must remain private.
-        const message = /^(Google synthesis HTTP \d+|google token HTTP \d+|GOOGLE_TTS_SA \(service account JSON path\) missing|Google synthesis returned no audio|ffmpeg could not (?:finish|measure) audio|silent|over 10s|over 1\.6x English|internal silence over 1\.2s|volume differs from English by over 4dB)(, .*)?$/.test(e.message) ? e.message : 'authentication, network, or file operation failed';
-        console.error(`${relative} attempt ${attempt}/4 failed: ${message}`);
-        if (attempt < 4) await new Promise(r => setTimeout(r, 1000 * attempt));
+        const message = /^(Google synthesis HTTP \d+|google token HTTP \d+|GOOGLE_TTS_SA \(service account JSON path\) missing|Google synthesis returned no audio|Google quota exhausted|ffmpeg could not (?:finish|measure) audio|under 0\.5s or unmeasurable|silent|over 10s|over 1\.6x English|internal silence over limit|volume differs from English by over 4dB)(, .*)?$/.test(e.message) ? e.message : 'authentication, network, or file operation failed';
+        console.error(`${relative} attempt ${attempt}/8 failed: ${message}`);
+        if (message === 'Google quota exhausted' || /^(?:Google synthesis|google token) HTTP (?:401|403|429)$/.test(message)) process.exit(2);
+        if (/^(?:Google synthesis|google token) HTTP 400$/.test(message)) break;
+        if (attempt < 8) await new Promise(r => setTimeout(r, 1000));
       }
     }
     if (!ok) failed++;
