@@ -1,8 +1,4 @@
 {
- "NARRATOR": [
-  "Yichen",
-  "Ming"
- ],
  "KAI": [
   "Jing",
   "Mei"
@@ -11,24 +7,28 @@
   "Xiaoyin",
   "Jing"
  ],
- "PEPPER": [
-  "Mei",
-  "Jing"
- ],
  "VEX": [
-  "Ming",
-  "Yichen"
+  "google:Fenrir",
+  "google:Puck"
+ ],
+ "PEPPER": [
+  "google:Laomedeia",
+  "google:Aoede"
  ],
  "ZIBBO": [
-  "Yichen",
-  "Ming"
- ],
- "SKYBREAKER": [
-  "Yichen",
-  "Ming"
+  "google:Sadachbia",
+  "google:Achird"
  ],
  "NULL ARCHON": [
-  "Ming",
-  "Yichen"
+  "google:Orus",
+  "google:Alnilam"
+ ],
+ "SKYBREAKER": [
+  "google:Charon",
+  "google:Algenib"
+ ],
+ "NARRATOR": [
+  "Yichen",
+  "Ming"
  ]
 }

@@ -1,33 +1,33 @@
 {
- "NARRATOR": [
-  "Seojun",
-  "Hyunwoo"
- ],
  "KAI": [
-  "Minji",
-  "Yoona"
+  "google:Leda",
+  "google:Kore"
  ],
  "ORBI": [
-  "Yoona",
-  "Minji"
- ],
- "PEPPER": [
-  "Minji",
-  "Yoona"
+  "google:Zephyr@1.08",
+  "google:Autonoe@1.08"
  ],
  "VEX": [
-  "Hyunwoo",
-  "Seojun"
+  "google:Fenrir",
+  "google:Puck"
+ ],
+ "PEPPER": [
+  "google:Laomedeia",
+  "google:Aoede"
  ],
  "ZIBBO": [
-  "Hyunwoo",
-  "Seojun"
- ],
- "SKYBREAKER": [
-  "Seojun",
-  "Hyunwoo"
+  "google:Sadachbia",
+  "google:Achird"
  ],
  "NULL ARCHON": [
+  "google:Orus",
+  "google:Alnilam"
+ ],
+ "SKYBREAKER": [
+  "google:Charon",
+  "google:Algenib"
+ ],
+ "NARRATOR": [
   "Seojun",
   "Hyunwoo"
  ]

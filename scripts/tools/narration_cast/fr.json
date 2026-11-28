@@ -1,31 +1,33 @@
 {
- "NARRATOR": [
-  "Étienne",
-  "Mathieu"
- ],
  "KAI": [
-  "Hélène"
+  "google:Leda",
+  "google:Kore"
  ],
  "ORBI": [
   "Hélène"
  ],
- "PEPPER": [
-  "Hélène"
- ],
  "VEX": [
-  "Mathieu",
-  "Étienne"
+  "google:Fenrir",
+  "google:Puck"
+ ],
+ "PEPPER": [
+  "google:Laomedeia",
+  "google:Aoede"
  ],
  "ZIBBO": [
-  "Étienne",
-  "Mathieu"
- ],
- "SKYBREAKER": [
-  "Alain",
-  "Étienne"
+  "google:Sadachbia",
+  "google:Achird"
  ],
  "NULL ARCHON": [
-  "Alain",
+  "google:Orus",
+  "google:Alnilam"
+ ],
+ "SKYBREAKER": [
+  "google:Charon",
+  "google:Algenib"
+ ],
+ "NARRATOR": [
+  "Étienne",
   "Mathieu"
  ]
 }

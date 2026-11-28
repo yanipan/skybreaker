@@ -1,33 +1,33 @@
 {
- "NARRATOR": [
-  "Lennart",
-  "Erik"
- ],
  "KAI": [
-  "Katrien",
-  "Lore"
+  "google:Leda",
+  "google:Kore"
  ],
  "ORBI": [
   "Lore",
   "Katrien"
  ],
- "PEPPER": [
-  "Katrien",
-  "Lore"
- ],
  "VEX": [
-  "Lennart",
-  "Erik"
+  "google:Fenrir",
+  "google:Puck"
+ ],
+ "PEPPER": [
+  "google:Laomedeia",
+  "google:Aoede"
  ],
  "ZIBBO": [
-  "Erik",
-  "Lennart"
+  "google:Sadachbia",
+  "google:Achird"
+ ],
+ "NULL ARCHON": [
+  "google:Orus",
+  "google:Alnilam"
  ],
  "SKYBREAKER": [
   "Erik",
   "Lennart"
  ],
- "NULL ARCHON": [
+ "NARRATOR": [
   "Lennart",
   "Erik"
  ]

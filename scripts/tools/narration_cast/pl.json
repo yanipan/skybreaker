@@ -1,33 +1,33 @@
 {
- "NARRATOR": [
-  "Wojciech",
-  "Szymon"
- ],
  "KAI": [
-  "Wiktoria",
-  "Magda"
+  "google:Leda",
+  "google:Kore"
  ],
  "ORBI": [
-  "Zuzanna",
-  "Paulina"
- ],
- "PEPPER": [
-  "Paulina",
-  "Wiktoria"
+  "google:Zephyr@1.08",
+  "google:Autonoe@1.08"
  ],
  "VEX": [
-  "Szymon",
-  "Wojciech"
+  "google:Fenrir",
+  "google:Puck"
+ ],
+ "PEPPER": [
+  "google:Laomedeia",
+  "google:Aoede"
  ],
  "ZIBBO": [
-  "Szymon",
-  "Wojciech"
- ],
- "SKYBREAKER": [
-  "Wojciech",
-  "Szymon"
+  "google:Sadachbia",
+  "google:Achird"
  ],
  "NULL ARCHON": [
+  "google:Orus",
+  "google:Alnilam"
+ ],
+ "SKYBREAKER": [
+  "google:Charon",
+  "google:Algenib"
+ ],
+ "NARRATOR": [
   "Wojciech",
   "Szymon"
  ]

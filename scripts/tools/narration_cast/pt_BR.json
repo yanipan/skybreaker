@@ -1,34 +1,34 @@
 {
+ "KAI": [
+  "google:Leda",
+  "google:Kore"
+ ],
+ "ORBI": [
+  "google:Zephyr@1.08",
+  "google:Autonoe@1.08"
+ ],
+ "VEX": [
+  "google:Fenrir",
+  "google:Puck"
+ ],
+ "PEPPER": [
+  "google:Laomedeia",
+  "google:Aoede"
+ ],
+ "ZIBBO": [
+  "google:Sadachbia",
+  "google:Achird"
+ ],
+ "NULL ARCHON": [
+  "google:Orus",
+  "google:Alnilam"
+ ],
+ "SKYBREAKER": [
+  "google:Charon",
+  "google:Algenib"
+ ],
  "NARRATOR": [
   "Heitor",
   "Murilo"
- ],
- "KAI": [
-  "Mariana",
-  "Tatiana"
- ],
- "ORBI": [
-  "Larissa",
-  "Bruna"
- ],
- "PEPPER": [
-  "Tatiana",
-  "Mariana"
- ],
- "VEX": [
-  "Davi",
-  "Heitor"
- ],
- "ZIBBO": [
-  "Heitor",
-  "Murilo"
- ],
- "SKYBREAKER": [
-  "Davi",
-  "Murilo"
- ],
- "NULL ARCHON": [
-  "Murilo",
-  "Davi"
  ]
 }

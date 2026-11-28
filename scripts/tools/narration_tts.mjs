@@ -24,6 +24,9 @@
 // 4 attempts; a file that still fails is DELETED (with its .import) so the game falls
 // back to the English voice for that beat. --no-check turns this off.
 // --report file.json: write every attempt and measurement.
+// --out-dir DIR: write translated lines to DIR/<lang>/ instead (compare before installing).
+// --speaker KAI,ORBI: only beats of these speakers. --attempts N: max tries per file (1-4).
+// Provider per cast entry: "Mia" = Inworld (INWORLD_API_KEY), "google:Leda" = Google Chirp3-HD (GOOGLE_TTS_SA).
 // --only <text>: only beats whose image_file contains <text> (e.g. act5, intro_03).
 // --force: overwrite files that exist (default: keep them).
 // Output: assets/audio/narration/<image_file>.mp3 (Cutscene.gd plays the file
@@ -34,6 +37,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DATA = path.join(ROOT, 'scripts', 'CutsceneData.gd');
@@ -48,9 +52,12 @@ const CHECK = !args.includes('--no-check');
 const LANG = opt('--lang', '');
 const CAST_FILE = opt('--cast', '');
 const REPORT = opt('--report', '');
+const SPEAKERS = opt('--speaker', '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean);
+const ATTEMPTS = Number(opt('--attempts', '4'));
+const OUT_DIR = opt('--out-dir', ''); // translated lines go to <out-dir>/<lang>/ (trial runs)
 
 // Acceptance limits for a translated line (vs the English file of the same beat).
-const MAX_RATIO = 1.6, MAX_SECS = 10.0, MAX_GAP = 1.2, MAX_DB = 4.0, MAX_ATTEMPTS = 4;
+const MAX_RATIO = 1.6, MAX_SECS = 10.0, MAX_GAP = 1.2, MAX_DB = 4.0, MAX_ATTEMPTS = Math.max(1, Math.min(4, ATTEMPTS));
 
 // Voice per speaker (Inworld voice ids, English-native). NARRATOR = a beat with no speaker.
 const BASE_CAST = {
@@ -60,7 +67,7 @@ const BASE_CAST = {
 const asList = v => (Array.isArray(v) ? v : [v]).map(String);
 function castFor(lang) {
   const cast = {}, source = {};
-  let skip = '';
+  let skip = '', gloc = GOOGLE_LOCALE[lang] || '';
   for (const [w, v] of Object.entries(BASE_CAST)) { cast[w] = asList(v); source[w] = 'default'; }
   const files = [];
   if (lang && fs.existsSync(path.join(CAST_DIR, `${lang}.json`))) files.push([path.join(CAST_DIR, `${lang}.json`), `cast ${lang}`]);
@@ -68,10 +75,12 @@ function castFor(lang) {
   for (const [f, tag] of files) {
     for (const [who, v] of Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')))) {
       if (who === '_skip') { if (tag !== '--cast') skip = String(v); continue; }
+      if (who === '_google_locale') { gloc = String(v); continue; }
+      if (who.startsWith('_')) continue;
       cast[who.toUpperCase()] = asList(v); source[who.toUpperCase()] = tag;
     }
   }
-  return { cast, source, skip };
+  return { cast, source, skip, gloc };
 }
 
 const KEY = process.env.INWORLD_API_KEY;
@@ -90,7 +99,52 @@ while ((m = re.exec(src)) !== null) {
 }
 console.log(`${beats.length} beats${DRY ? ', dry run (no API calls)' : ''}`);
 
-async function synth(text, voice, temperature = 0.7, rate = 1.0) {
+// Google Cloud TTS (Chirp3-HD), used by cast entries "google:<Voice>" (28/11).
+// Credentials: env GOOGLE_TTS_SA = path of a service account JSON (never printed or copied).
+// Voice name = <locale>-Chirp3-HD-<Voice>; locale from GOOGLE_LOCALE or the cast's "_google_locale".
+const GOOGLE_LOCALE = { ar: 'ar-XA', de: 'de-DE', es: 'es-US', fr: 'fr-FR', he: 'he-IL', hi: 'hi-IN', id: 'id-ID',
+  it: 'it-IT', ja: 'ja-JP', ko: 'ko-KR', nl: 'nl-NL', pl: 'pl-PL', pt_BR: 'pt-BR', ru: 'ru-RU', th: 'th-TH',
+  tr: 'tr-TR', vi: 'vi-VN', zh_CN: 'cmn-CN', zh_TW: 'cmn-CN' };
+let googleToken = null, googleChars = 0;
+async function googleAuth() {
+  if (googleToken && googleToken.exp > Date.now() + 60000) return googleToken.value;
+  const saPath = process.env.GOOGLE_TTS_SA;
+  if (!saPath || !fs.existsSync(saPath)) throw new Error('GOOGLE_TTS_SA (service account JSON path) missing');
+  const sa = JSON.parse(fs.readFileSync(saPath, 'utf8'));
+  const now = Math.floor(Date.now() / 1000);
+  const enc = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const head = `${enc({ alg: 'RS256', typ: 'JWT' })}.${enc({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/cloud-platform', aud: 'https://oauth2.googleapis.com/token', exp: now + 3600, iat: now })}`;
+  const sign = crypto.createSign('RSA-SHA256'); sign.update(head);
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=${head}.${sign.sign(sa.private_key, 'base64url')}`,
+  });
+  const j = await res.json();
+  if (!j.access_token) throw new Error(`google token HTTP ${res.status}`);
+  googleToken = { value: j.access_token, exp: Date.now() + 3300 * 1000 };
+  return googleToken.value;
+}
+async function synthGoogle(text, voice, locale, rate = 1.0) {
+  const body = { input: { text }, voice: { languageCode: locale, name: `${locale}-Chirp3-HD-${voice}` },
+    audioConfig: { audioEncoding: 'MP3', sampleRateHertz: 22050, speakingRate: rate } };
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const res = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', {
+      method: 'POST', headers: { Authorization: `Bearer ${await googleAuth()}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (res.ok) { googleChars += text.length; return Buffer.from((await res.json()).audioContent, 'base64'); }
+    console.error(`  google try ${attempt}: HTTP ${res.status} ${(await res.text()).slice(0, 160)}`);
+    await new Promise(r => setTimeout(r, 1000 * attempt));
+  }
+  throw new Error('google synthesis failed');
+}
+
+async function synth(text, voice, temperature = 0.7, rate = 1.0, locale = '') {
+  if (voice.startsWith('google:')) {
+    // "google:Zephyr@1.12" = that voice at a base speaking rate of 1.12.
+    const [name, base] = voice.slice(7).split('@');
+    return synthGoogle(text, name, locale, +(rate * Number(base || 1)).toFixed(2));
+  }
   const audioConfig = { audioEncoding: 'MP3', sampleRateHertz: 22050 };
   if (rate !== 1.0) audioConfig.speakingRate = rate;
   const body = { text, voiceId: voice, modelId: 'inworld-tts-1.5-max', audioConfig, temperature, applyTextNormalization: 'ON' };
@@ -157,13 +211,13 @@ function removeFile(out) {
 
 async function run(lang) {
   let tr = null, out_dir = OUT;
-  const { cast, source, skip } = castFor(lang);
+  const { cast, source, skip, gloc } = castFor(lang);
   if (skip && !CAST_FILE) { console.log(`skip ${lang}: ${skip}`); return; }
   const unknown = [...new Set(beats.map(b => b.speaker))].filter(s => !cast[s]);
   if (unknown.length) { console.error(`no voice for speaker(s): ${unknown.join(', ')} (add them to the cast)`); process.exit(3); }
   if (lang) {
     tr = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n', 'tr', `${lang}.json`), 'utf8'));
-    out_dir = path.join(OUT, lang);
+    out_dir = OUT_DIR ? path.join(path.resolve(OUT_DIR), lang) : path.join(OUT, lang);
     if (!DRY) fs.mkdirSync(out_dir, { recursive: true });
   } else if (!DRY) {
     fs.mkdirSync(OUT, { recursive: true });
@@ -172,6 +226,7 @@ async function run(lang) {
   const failed = [];
   for (const b of beats) {
     if (ONLY && !b.file.includes(ONLY)) continue;
+    if (SPEAKERS.length && !SPEAKERS.includes(b.speaker)) continue;
     const voices = cast[b.speaker];
     let text = b.text;
     if (tr) {
@@ -206,7 +261,7 @@ async function run(lang) {
       const voice = voices[Math.min(vi, voices.length - 1)];
       const rate = tooLong ? fastRate : 1.0;
       try {
-        fs.writeFileSync(raw, await synth(text, voice, temp, rate));
+        fs.writeFileSync(raw, await synth(text, voice, temp, rate, gloc));
       } catch (e) { tries.push({ voice, temp, rate, error: e.message }); continue; }
       let mz = measure(raw);
       finish(raw, out, en ? en.mean - mz.mean : 0);
@@ -240,4 +295,5 @@ if (LANG === 'all') {
 } else {
   await run(LANG);
 }
+if (googleChars) console.log(`google characters this run: ${googleChars}`);
 if (REPORT && !DRY) fs.writeFileSync(path.resolve(REPORT), JSON.stringify(report, null, 1));
