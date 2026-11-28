@@ -1,0 +1,191 @@
+0 spawn 0 size 0 shower 0 hp 4
+0 money on field 0
+0 score 0
+7 death 0 at 140,4 score 15
+7 drop type 5 value 5 at 132,4
+7 money on field 5
+7 score 15
+15 spawn 1 size 1 shower 0 hp 11
+24 death 1 at 155,20 score 50
+24 score 50
+30 spawn 2 size 2 shower 0 hp 24
+42 death 2 at 170,44 score 130
+42 drop type 5 value 35 at 161,44
+42 money on field 40
+42 score 130
+45 spawn 3 size 0 shower 0 hp 4
+48 spawn 4 size 1 shower 1 hp 11
+52 death 3 at 185,4 score 145
+52 drop type 5 value 5 at 194,4
+52 money on field 45
+52 score 145
+54 spawn 5 size 0 shower 1 hp 4
+55 death 4 at 296,43 score 162
+55 score 162
+59 spawn 6 size 1 shower 1 hp 11
+60 spawn 7 size 1 shower 0 hp 11
+60 death 5 at 118,14 score 169
+60 score 169
+65 spawn 8 size 0 shower 1 hp 4
+66 death 6 at 1156,35 score 186
+66 drop type 5 value 15 at 1161,35
+66 money on field 60
+66 score 186
+69 death 7 at 200,20 score 221
+69 drop type 5 value 15 at 197,20
+69 money on field 75
+69 score 221
+70 death 8 at 150,9 score 228
+70 score 228
+71 spawn 9 size 0 shower 1 hp 4
+75 spawn 10 size 2 shower 0 hp 24
+75 death 9 at -101,7 score 235
+75 score 235
+77 spawn 11 size 0 shower 1 hp 4
+83 death 11 at 126,15 score 242
+83 score 242
+84 spawn 12 size 0 shower 1 hp 4
+88 death 10 at 215,52 score 322
+88 drop type 5 value 35 at 211,52
+88 money on field 110
+88 score 322
+89 spawn 13 size 0 shower 1 hp 4
+89 death 12 at 801,9 score 329
+89 score 329
+90 spawn 14 size 0 shower 0 hp 4
+94 death 13 at 832,12 score 336
+94 score 336
+95 spawn 15 size 0 shower 1 hp 4
+97 death 14 at 230,4 score 351
+97 drop type 5 value 5 at 230,4
+97 drop type 11 value 0 at 234,4
+97 money on field 115
+97 score 351
+99 death 15 at 1422,2 score 358
+99 score 358
+100 spawn 16 size 0 shower 1 hp 4
+105 spawn 17 size 1 shower 0 hp 11
+105 death 16 at 193,4 score 365
+105 score 365
+106 spawn 18 size 0 shower 1 hp 4
+111 spawn 19 size 0 shower 1 hp 4
+111 death 18 at 1198,16 score 372
+111 score 372
+114 death 17 at 245,20 score 407
+114 drop type 5 value 15 at 248,20
+114 money on field 130
+114 score 407
+116 death 19 at 251,7 score 414
+116 score 414
+118 spawn 20 size 1 shower 1 hp 11
+120 spawn 21 size 2 shower 0 hp 24
+124 death 20 at 670,39 score 431
+124 drop type 5 value 15 at 676,39
+124 money on field 145
+124 score 431
+125 spawn 22 size 0 shower 1 hp 4
+131 spawn 23 size 0 shower 1 hp 4
+131 death 22 at 1374,43 score 438
+131 score 438
+133 death 21 at 260,52 score 518
+133 drop type 5 value 35 at 260,52
+133 money on field 180
+133 score 518
+135 spawn 24 size 0 shower 0 hp 4
+135 death 23 at 661,11 score 525
+135 score 525
+137 spawn 25 size 0 shower 1 hp 4
+141 death 25 at 1289,0 score 532
+141 score 532
+142 death 24 at 275,4 score 547
+142 score 547
+143 spawn 26 size 0 shower 1 hp 4
+148 death 26 at 890,12 score 554
+148 score 554
+150 spawn 27 size 0 shower 1 hp 4
+150 spawn 28 size 1 shower 0 hp 11
+155 spawn 29 size 0 shower 1 hp 4
+155 death 27 at 934,8 score 561
+155 score 561
+159 death 28 at 290,20 score 596
+159 score 596
+160 death 29 at 683,5 score 603
+160 score 603
+162 spawn 30 size 0 shower 1 hp 4
+165 spawn 31 size 2 shower 0 hp 24
+166 death 30 at 634,11 score 610
+166 score 610
+168 spawn 32 size 0 shower 1 hp 4
+174 spawn 33 size 0 shower 1 hp 4
+174 death 32 at 56,23 score 617
+174 score 617
+178 death 31 at 305,52 score 697
+178 drop type 5 value 35 at 307,52
+178 money on field 215
+178 score 697
+179 spawn 34 size 0 shower 1 hp 4
+179 death 33 at 863,12 score 704
+179 score 704
+180 spawn 35 size 0 shower 0 hp 4
+183 death 34 at 456,4 score 711
+183 drop type 5 value 5 at 446,4
+183 money on field 220
+183 score 711
+184 spawn 36 size 1 shower 1 hp 11
+187 death 35 at 320,4 score 726
+187 score 726
+190 spawn 37 size 1 shower 1 hp 11
+191 death 36 at 1248,46 score 743
+191 score 743
+195 spawn 38 size 1 shower 0 hp 11
+196 death 37 at 288,48 score 760
+196 score 760
+197 spawn 39 size 0 shower 1 hp 4
+202 spawn 40 size 0 shower 1 hp 4
+202 death 39 at 655,6 score 767
+202 score 767
+205 death 38 at 335,28 score 802
+205 score 802
+207 death 40 at -159,7 score 809
+207 score 809
+208 spawn 41 size 1 shower 1 hp 11
+210 spawn 42 size 2 shower 0 hp 24
+213 spawn 43 size 0 shower 1 hp 4
+215 death 41 at 217,48 score 826
+215 drop type 5 value 15 at 209,48
+215 money on field 235
+215 score 826
+217 death 43 at 74,12 score 833
+217 score 833
+220 spawn 44 size 0 shower 1 hp 4
+223 death 42 at 350,52 score 913
+223 drop type 5 value 35 at 341,52
+223 money on field 270
+223 score 913
+224 death 44 at 97,9 score 920
+224 score 920
+225 spawn 45 size 0 shower 0 hp 4
+226 spawn 46 size 0 shower 1 hp 4
+230 death 46 at -13,9 score 927
+230 score 927
+232 death 45 at 365,4 score 942
+232 score 942
+240 spawn 47 size 1 shower 0 hp 11
+249 death 47 at 380,20 score 977
+249 drop type 5 value 15 at 382,20
+249 money on field 285
+249 score 977
+255 spawn 48 size 2 shower 0 hp 24
+267 death 48 at 395,44 score 1057
+267 drop type 5 value 35 at 394,44
+267 money on field 320
+267 score 1057
+270 spawn 49 size 0 shower 0 hp 4
+274 spawn 50 size 2 shower 0 hp 397
+277 death 49 at 410,4 score 1072
+277 score 1072
+285 spawn 51 size 1 shower 0 hp 11
+294 death 51 at 425,20 score 1107
+294 score 1107
+end rocks 52 randf 134617
+end gamerng 238803

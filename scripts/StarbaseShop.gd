@@ -66,6 +66,22 @@ const ITEMS: Array = [
 	[&"charge", "Your weapons fire for longer.", TEX_ENERGY],
 	[&"sidekick", "Pepper flies with you, even if you say no.", TEX_SIDEKICK],
 ]
+## Art round (28/11, art review finding 1): every card shows the cartoon icon set (ui/icons_q, the same
+## Arcade Cel look as Zibbo, Kai and the HUD) instead of the dark painted pictures in ITEMS, which stay as
+## the fallback. The shield and thruster cards no longer show the orange ship (that is Pepper, the sidekick);
+## the sidekick card shows Pepper's orange ship on purpose. The three torpedo cards share one icon, so the
+## bay gets a "+" badge and the warhead a blast behind it. Picture only: ITEMS, prices and buying are as before.
+const CARD_ICON_PATH := "res://assets/sprites/ui/icons_q/%s.png"
+const CARD_ICON: Dictionary = {
+	&"repair": "repair", &"shield": "shield", &"power_phaser": "phaser", &"power_beam": "beam",
+	&"power_missile": "missile", &"torp_refill": "torpedo", &"torp_bay": "torpedo", &"torp_power": "torpedo",
+	&"speed": "speed", &"charge": "energy", &"sidekick": "sidekick",
+}
+const CARD_BADGE: Dictionary = {&"torp_bay": "plus", &"torp_power": "blast"}
+## Space around a cel icon on its plate (the painted pictures filled the plate edge to edge).
+const CARD_ICON_INSET := 16.0
+## The GOOD PICK tag sits this far up, across the plate's top edge, so it no longer covers a cel icon.
+const CARD_TAG_LIFT := 26.0
 ## Never the suggested item: they are not upgrades.
 const NOT_SUGGESTED: Array[StringName] = [&"repair", &"torp_refill"]
 const COACH_ID := "shop_buy"
@@ -507,16 +523,21 @@ func _add_item(item_name: String, item_desc: String, kind: StringName, icon: Tex
 	pic.add_child(aura)
 	var icon_btn: TextureButton = null
 	if icon != null:
+		var art: Texture2D = card_art(kind, icon)
+		var cel: bool = art != icon
 		icon_btn = TextureButton.new()
 		icon_btn.name = "ShopPic_%s" % kind
-		icon_btn.texture_normal = icon
+		icon_btn.texture_normal = art
 		icon_btn.ignore_texture_size = true
 		icon_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		icon_btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var inset: float = CARD_ICON_INSET if cel else SbTheme.SPACE_XS
 		for side in [SIDE_LEFT, SIDE_TOP]:
-			icon_btn.set_offset(side, SbTheme.SPACE_XS)
+			icon_btn.set_offset(side, inset)
 		for side in [SIDE_RIGHT, SIDE_BOTTOM]:
-			icon_btn.set_offset(side, -SbTheme.SPACE_XS)
+			icon_btn.set_offset(side, -inset)
+		if cel and CARD_BADGE.has(kind):
+			icon_btn.add_child(_CardBadge.new(String(CARD_BADGE[kind])))
 		icon_btn.process_mode = Node.PROCESS_MODE_ALWAYS
 		icon_btn.focus_mode = Control.FOCUS_NONE
 		icon_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -527,6 +548,8 @@ func _add_item(item_name: String, item_desc: String, kind: StringName, icon: Tex
 	var tag := _make_tag(tr("GOOD PICK"))
 	tag.name = "GoodPick"
 	tag.visible = false
+	if icon != null and card_art(kind, icon) != icon:
+		tag.position.y = -CARD_TAG_LIFT		# art round: on the plate's top edge, off the cel icon
 	pic.add_child(tag)
 
 	var name_label := SbKit.label(tr(item_name), SbTheme.BODY, SbTheme.TEXT, "center", "line")
@@ -1571,6 +1594,52 @@ func _try_coach() -> void:
 
 ## Filled / empty dots for a level out of a small cap (pips), or a hull bar (bar). Fills from the start side
 ## (right in Hebrew / Arabic). pop_at(i) makes one dot pop when it fills.
+## The picture a card shows: the cel icon for its kind, or the painted picture when the icon is missing.
+static func card_art(kind: StringName, painted: Texture2D) -> Texture2D:
+	var path: String = CARD_ICON_PATH % String(CARD_ICON.get(kind, ""))
+	if CARD_ICON.has(kind) and ResourceLoader.exists(path):
+		var t := load(path) as Texture2D
+		if t != null:
+			return t
+	return painted
+
+
+## Art round: what sets the torpedo bay and warhead cards apart from the refill card. "plus": a green "+"
+## disc on the icon's top-right corner. "blast": an orange cel starburst behind the torpedo. Never takes a tap.
+class _CardBadge extends Control:
+	var kind := "plus"
+
+	func _init(k: String) -> void:
+		kind = k
+		name = "CardBadge"
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		show_behind_parent = k == "blast"
+
+	func _draw() -> void:
+		var side := minf(size.x, size.y)
+		var c := size * 0.5
+		if kind == "blast":
+			var outer := PackedVector2Array()
+			var inner := PackedVector2Array()
+			for i in 20:
+				var a := TAU * float(i) / 20.0 - PI * 0.5
+				var ro := side * (0.5 if i % 2 == 0 else 0.34)
+				outer.append(c + Vector2(cos(a), sin(a)) * ro)
+				inner.append(c + Vector2(cos(a), sin(a)) * ro * 0.66)
+			var ring := outer.duplicate()
+			ring.append(outer[0])
+			draw_colored_polygon(outer, Color(1.0, 0.541, 0.122))
+			draw_polyline(ring, SbTheme.OUTLINE, 4.0, true)
+			draw_colored_polygon(inner, Color(1.0, 0.824, 0.247))
+			return
+		var r := side * 0.17
+		var at := c + Vector2(side * 0.36, -side * 0.30)
+		draw_circle(at, r + 4.0, SbTheme.OUTLINE)
+		draw_circle(at, r, SbTheme.GOOD)
+		SbKit.draw_glyph(self, "plus", at, r * 0.62, Color.WHITE)
+
+
 class _Pips extends Control:
 	var mode := "pips"
 	var have := 0

@@ -22,6 +22,9 @@ var hit_half: Vector2 = Vector2.ZERO
 ## centres, a 400 px rock must stop it at its edge too).
 var beam_half_w: float = 0.0
 
+## Art round (28/11): rock light reaches this far (in radii); the HP bar is drawn below it.
+const MEGA_INSIDE_R: float = 1.08
+const MEGA_BAR_GAP: float = 26.0
 var _ram_cd: float = 0.0
 var _vein_pts: Array = []
 
@@ -30,6 +33,7 @@ func _ready() -> void:
 	size = Size.LARGE   # base fields, overwritten in _configure
 	super._ready()
 	add_to_group(&"mega_asteroids")
+	material = rock_material(radius, MEGA_INSIDE_R)   # art round: the HP bar below sits outside the lit rock
 	live.append(self)
 	spin_speed = randf_range(-0.25, 0.25)
 
@@ -70,8 +74,9 @@ func _generate_shape() -> void:
 		var p0 := Vector2(cos(a), sin(a)) * radius * randf_range(0.1, 0.3)
 		var p1 := p0 + Vector2(cos(a + 0.6), sin(a + 0.6)) * radius * randf_range(0.35, 0.55)
 		_vein_pts.append([p0, p1])
-	_rock_color = Color(0.46, 0.40, 0.36)
-	_rock_dark = Color(0.24, 0.21, 0.19)
+	# Art round (28/11): palette warm grey, a step darker than the small rocks (no brown).
+	_rock_color = Color(0.52, 0.48, 0.52)
+	_rock_dark = Color(0.28, 0.26, 0.34)
 
 
 func _process(delta: float) -> void:
@@ -100,8 +105,8 @@ func _draw() -> void:
 	var w: float = radius * 1.2
 	var frac: float = clampf(float(hp) / float(max_hp), 0.0, 1.0)
 	draw_set_transform(Vector2.ZERO, -rotation, Vector2.ONE)
-	draw_rect(Rect2(-w * 0.5, radius + 10.0, w, 8.0), Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(-w * 0.5, radius + 10.0, w * frac, 8.0), Color(1.0, 0.7, 0.25))
+	draw_rect(Rect2(-w * 0.5, radius + MEGA_BAR_GAP, w, 8.0), Color(0, 0, 0, 0.6))
+	draw_rect(Rect2(-w * 0.5, radius + MEGA_BAR_GAP, w * frac, 8.0), Color(1.0, 0.7, 0.25))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

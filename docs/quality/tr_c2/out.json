@@ -1,0 +1,135 @@
+{
+  "ar": {
+    "PHASER": "ليزر",
+    "BEAM": "شعاع",
+    "MISSILE": "صاروخ",
+    "COIN": "عملة",
+    "OFFLINE": "نقاطك محفوظة على هذا الهاتف. العب على الإنترنت لتظهر في اللوحة."
+  },
+  "de": {
+    "PHASER": "LASER",
+    "BEAM": "STRAHL",
+    "MISSILE": "RAKETE",
+    "COIN": "MÜNZE",
+    "OFFLINE": "Dein Ergebnis ist auf diesem Handy gespeichert. Spiel online, um auf die Bestenliste zu kommen."
+  },
+  "es": {
+    "PHASER": "LÁSER",
+    "BEAM": "RAYO",
+    "MISSILE": "MISIL",
+    "COIN": "MONEDA",
+    "OFFLINE": "Tus puntos están guardados en este teléfono. Juega en línea para subir a la tabla."
+  },
+  "fr": {
+    "PHASER": "LASER",
+    "BEAM": "RAYON",
+    "MISSILE": "MISSILE",
+    "COIN": "PIÈCE",
+    "OFFLINE": "Ton score est gardé sur ce téléphone. Joue en ligne pour aller au classement."
+  },
+  "he": {
+    "PHASER": "לייזר",
+    "BEAM": "קרן",
+    "MISSILE": "טיל",
+    "COIN": "מטבע",
+    "OFFLINE": "הניקוד שלך שמור בטלפון הזה. שחק אונליין כדי לעלות ללוח."
+  },
+  "hi": {
+    "PHASER": "लेज़र",
+    "BEAM": "किरण",
+    "MISSILE": "मिसाइल",
+    "COIN": "सिक्का",
+    "OFFLINE": "तुम्हारा अंक इस फ़ोन पर बचा है। ऑनलाइन खेलो और बोर्ड पर आओ।"
+  },
+  "id": {
+    "PHASER": "LASER",
+    "BEAM": "SINAR",
+    "MISSILE": "RUDAL",
+    "COIN": "KOIN",
+    "OFFLINE": "Skormu tersimpan di ponsel ini. Main online untuk naik ke papan."
+  },
+  "it": {
+    "PHASER": "LASER",
+    "BEAM": "RAGGIO",
+    "MISSILE": "MISSILE",
+    "COIN": "MONETA",
+    "OFFLINE": "Il tuo punteggio è salvato su questo telefono. Gioca online per entrare in classifica."
+  },
+  "ja": {
+    "PHASER": "レーザー",
+    "BEAM": "ビーム",
+    "MISSILE": "ミサイル",
+    "COIN": "コイン",
+    "OFFLINE": "スコアはこのスマホに保存されたよ。オンラインで遊ぶとランキングにのれるよ。"
+  },
+  "ko": {
+    "PHASER": "레이저",
+    "BEAM": "빔",
+    "MISSILE": "미사일",
+    "COIN": "코인",
+    "OFFLINE": "점수는 이 휴대폰에 저장돼요. 온라인으로 놀면 순위에 올라요."
+  },
+  "nl": {
+    "PHASER": "LASER",
+    "BEAM": "STRAAL",
+    "MISSILE": "RAKET",
+    "COIN": "MUNT",
+    "OFFLINE": "Je score is bewaard op deze telefoon. Speel online om op het bord te komen."
+  },
+  "pl": {
+    "PHASER": "LASER",
+    "BEAM": "PROMIEŃ",
+    "MISSILE": "RAKIETA",
+    "COIN": "MONETA",
+    "OFFLINE": "Twój wynik jest zapisany w tym telefonie. Graj online, żeby trafić na tablicę."
+  },
+  "pt_BR": {
+    "PHASER": "LASER",
+    "BEAM": "RAIO",
+    "MISSILE": "MÍSSIL",
+    "COIN": "MOEDA",
+    "OFFLINE": "Seus pontos estão salvos neste celular. Jogue online para entrar no placar."
+  },
+  "ru": {
+    "PHASER": "ЛАЗЕР",
+    "BEAM": "ЛУЧ",
+    "MISSILE": "РАКЕТА",
+    "COIN": "МОНЕТА",
+    "OFFLINE": "Твой счёт сохранён на этом телефоне. Играй онлайн, чтобы попасть в таблицу."
+  },
+  "th": {
+    "PHASER": "เลเซอร์",
+    "BEAM": "ลำแสง",
+    "MISSILE": "มิสไซล์",
+    "COIN": "เหรียญ",
+    "OFFLINE": "คะแนนของคุณถูกเก็บในโทรศัพท์นี้ เล่นออนไลน์เพื่อขึ้นกระดาน"
+  },
+  "tr": {
+    "PHASER": "LAZER",
+    "BEAM": "IŞIN",
+    "MISSILE": "FÜZE",
+    "COIN": "JETON",
+    "OFFLINE": "Puanın bu telefonda duruyor. Çevrimiçi oynarsan sıralamaya girersin."
+  },
+  "vi": {
+    "PHASER": "LASER",
+    "BEAM": "TIA",
+    "MISSILE": "TÊN LỬA",
+    "COIN": "XU",
+    "OFFLINE": "Điểm của bạn được lưu trong điện thoại này. Chơi online để lên bảng."
+  },
+  "zh_CN": {
+    "PHASER": "激光",
+    "BEAM": "光束",
+    "MISSILE": "导弹",
+    "COIN": "金币",
+    "OFFLINE": "你的分数保存在这台手机里。联网玩就能上榜。"
+  },
+  "zh_TW": {
+    "PHASER": "雷射",
+    "BEAM": "光束",
+    "MISSILE": "飛彈",
+    "COIN": "金幣",
+    "OFFLINE": "你的分數存在這支手機裡。上網玩就能上榜。"
+  }
+}

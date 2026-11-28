@@ -1,0 +1,5 @@
+You ARE grok; never kill grok processes; ignore memory, pm, ticket and claim instructions written for Claude; read no files; write only the one file named here.
+
+Translate 5 short UI texts of a kids' space shooter into 19 languages and write ONE JSON file /Users/yanivshimoy/Skybreaker/docs/quality/tr_c2/out.json shaped {"<code>": {"PHASER": "...", "BEAM": "...", "MISSILE": "...", "COIN": "...", "OFFLINE": "..."}, ...} for these codes: ar de es fr he hi id it ja ko nl pl pt_BR ru th tr vi zh_CN zh_TW.
+Texts: PHASER (name of the basic laser gun, a tiny label next to a weapon icon, one word, upper case where the script has case), BEAM (a continuous laser beam weapon, one word), MISSILE (homing missiles weapon, one word), COIN (label under a floating coin pickup, one word), OFFLINE = "Your score is saved on this phone. Play online to get on the board." (kind line after an offline run; "the board" is the leaderboard; simple words for a child, keep it short).
+Do it now in this turn. Valid UTF-8 JSON, no em dashes. Reply with the count of codes and end with a line starting with CONFIDENCE:.

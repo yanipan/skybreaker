@@ -408,25 +408,82 @@ func weapon_slot() -> int:
 	return -1
 
 
+## Art round (28/11, art review finding 5): the face shows a filled, bold picture with its own SHAPE, so
+## the kinds no longer differ only by colour. Navy plate with a ring in the pickup's colour (the colour
+## family stays), and on it: the cartoon icon set (ui/icons_q, the same pictures as the shop cards) for
+## the guns, the torpedo and Pepper; a chunky outlined cross for repairs; the kit's heart for a life; two
+## chasing arrows for a weapon change. The "up" arrow and "+1" chips stay. Picture only, no random draws.
+const ICON_PHASER: Texture2D = preload("res://assets/sprites/ui/icons_q/phaser.png")
+const ICON_BEAM: Texture2D = preload("res://assets/sprites/ui/icons_q/beam.png")
+const ICON_MISSILE: Texture2D = preload("res://assets/sprites/ui/icons_q/missile.png")
+const ICON_TORPEDO: Texture2D = preload("res://assets/sprites/ui/icons_q/torpedo.png")
+const ICON_SIDEKICK: Texture2D = preload("res://assets/sprites/ui/icons_q/sidekick.png")
+const PLATE := Color(0.075, 0.09, 0.23)
+## Icon square, as a share of the plate's radius (the art fills about 80% of its square, so it pops a
+## little past the plate like a sticker).
+const ICON_SPAN: float = 2.6
+
+
 func _draw_face_badge(r: float) -> void:
 	var br: float = r * 0.95
-	draw_circle(Vector2.ZERO, br + 3.0, Color(1, 1, 1, 0.95))			# friendly white rim
-	draw_circle(Vector2.ZERO, br, Color(SbTheme.OUTLINE, 0.92))
+	draw_circle(Vector2.ZERO, br + 5.0, SbTheme.OUTLINE)
+	draw_circle(Vector2.ZERO, br + 2.5, _color.lightened(0.2))			# ring in the pickup's colour
+	draw_circle(Vector2.ZERO, br - 1.0, PLATE)
 	var slot := weapon_slot()
 	if slot >= 0:
-		MobileFireWheel.draw_weapon_icon(self, slot, Vector2(-br * 0.1, br * 0.08), br * 0.62, MobileFireWheel.COLORS[slot])
-		_draw_up_arrow(Vector2(br * 0.72, -br * 0.72), br * 0.4)
+		_draw_icon_tex([ICON_PHASER, ICON_BEAM, ICON_MISSILE][clampi(slot, 0, 2)], Vector2(-br * 0.06, br * 0.04), br)
+		_draw_up_arrow(Vector2(br * 0.78, -br * 0.78), br * 0.42)
 		return
 	match type:
 		Type.TORPEDO:
-			_BTN.draw_torpedo(self, Vector2(br * 0.05, br * 0.12), br * 0.5, MobileFireWheel.TORPEDO_COLOR)
-			_draw_plus_one(Vector2(br * 0.62, -br * 0.62), br * 0.62)
+			_draw_icon_tex(ICON_TORPEDO, Vector2(-br * 0.04, br * 0.06), br)
+			_draw_plus_one(Vector2(br * 0.7, -br * 0.7), br * 0.6)
 		Type.HEALTH_SMALL, Type.HEALTH_MEDIUM, Type.HEALTH_FULL:
-			SbKit.draw_glyph(self, "plus", Vector2.ZERO, br * 0.66, SbTheme.GOOD)
+			_draw_bold_cross(br * 0.78)
 		Type.LIFE:
-			SbKit.draw_glyph(self, "heart", Vector2.ZERO, br * 0.66, SbTheme.DANGER)
+			SbKit.draw_glyph(self, "heart", Vector2.ZERO, br * 0.78, SbTheme.DANGER)
+		Type.SIDEKICK:
+			_draw_icon_tex(ICON_SIDEKICK, Vector2.ZERO, br)
+		Type.WEAPON_CHANGE:
+			_draw_cycle_arrows(br * 0.66)
 		_:
 			_draw_icon()
+
+
+func _draw_icon_tex(tex: Texture2D, c: Vector2, br: float) -> void:
+	var side: float = br * ICON_SPAN
+	draw_texture_rect(tex, Rect2(c - Vector2(side, side) * 0.5, Vector2(side, side)), false)
+
+
+## A chunky repair cross: navy outline, green body, one hard shade and a white gloss (bible 2).
+func _draw_bold_cross(s: float) -> void:
+	var t: float = s * 0.62
+	for pass_i in 2:
+		var grow: float = 4.0 if pass_i == 0 else 0.0
+		var col: Color = SbTheme.OUTLINE if pass_i == 0 else SbTheme.GOOD
+		draw_rect(Rect2(-t * 0.5 - grow, -s - grow, t + grow * 2.0, s * 2.0 + grow * 2.0), col)
+		draw_rect(Rect2(-s - grow, -t * 0.5 - grow, s * 2.0 + grow * 2.0, t + grow * 2.0), col)
+	var shade := SbTheme.GOOD.darkened(0.3)
+	draw_rect(Rect2(t * 0.22, -s, t * 0.28, s * 2.0), shade)
+	draw_rect(Rect2(-s, t * 0.22, s * 2.0, t * 0.28), shade)
+	draw_rect(Rect2(-t * 0.36, -s + t * 0.16, t * 0.2, s * 0.55), Color(1, 1, 1, 0.85))
+
+
+## Two arrows chasing each other round a circle: "switch weapon".
+func _draw_cycle_arrows(s: float) -> void:
+	for k in 2:
+		var a0: float = PI * float(k) + 0.35
+		var a1: float = a0 + PI - 0.7
+		draw_arc(Vector2.ZERO, s * 0.72, a0, a1, 16, SbTheme.OUTLINE, s * 0.42 + 4.0, true)
+		draw_arc(Vector2.ZERO, s * 0.72, a0, a1, 16, Color.WHITE, s * 0.42, true)
+		var tip := Vector2(cos(a1), sin(a1)) * s * 0.72
+		var fwd := Vector2(-sin(a1), cos(a1))
+		var out := Vector2(cos(a1), sin(a1))
+		var head := PackedVector2Array([tip + fwd * s * 0.55, tip + out * s * 0.42, tip - out * s * 0.42])
+		var ring := head.duplicate()
+		ring.append(head[0])
+		draw_polyline(ring, SbTheme.OUTLINE, 4.0, true)
+		draw_colored_polygon(head, Color.WHITE)
 
 
 ## Display round 2 (28/11): the torpedo pickup is a "+1" item, not a second torpedo button (a kid tapped the

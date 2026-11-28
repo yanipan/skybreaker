@@ -163,18 +163,29 @@ func _draw() -> void:
 	# Backdrop — deep space gradient feel via the per-level base color
 	draw_rect(Rect2(Vector2.ZERO, _viewport_size), _backdrop_color, true)
 	# Per-level nebula bands. Top band uses the top color, lower bands fade to bottom.
-	for i in 8:
-		var k: float = float(i) / 7.0
-		var y: float = _viewport_size.y * (_nebula_y_offset + k * 0.08)
-		var h: float = _viewport_size.y * 0.09
-		var c: Color = _nebula_top.lerp(_nebula_bottom, k)
-		# Fade alpha along the band so it doesn't read as hard rectangles
-		c.a *= (1.0 - k * 0.6)
-		draw_rect(Rect2(0.0, y, _viewport_size.x, h), c, true)
+	_draw_nebula_band()
 
 	_draw_layer(_far, _star_tint.lerp(Color(0.75, 0.80, 1.0), 0.35))
 	_draw_layer(_mid, _star_tint.lerp(Color(0.85, 0.90, 1.0), 0.20))
 	_draw_layer(_near, _star_tint)
+
+
+## Art round (28/11): the act's nebula glow as one soft vertical gradient. It was eight stacked
+## hard-edged strips, whose top edge read as a seam across the play field (art review finding 2).
+## Same colours and about the same peak strength; the top edge now fades in over 240 px.
+func _draw_nebula_band() -> void:
+	var w: float = _viewport_size.x
+	var hgt: float = _viewport_size.y
+	var y_mid: float = hgt * (_nebula_y_offset + 0.085)
+	var y_top: float = y_mid - 240.0
+	var y_end: float = hgt * (_nebula_y_offset + 0.32)
+	var top := Color(_nebula_top, 0.0)
+	var peak := Color(_nebula_top, _nebula_top.a * 4.0)
+	var low := Color(_nebula_bottom, 0.0)
+	draw_polygon(PackedVector2Array([Vector2(0, y_top), Vector2(w, y_top), Vector2(w, y_mid), Vector2(0, y_mid)]),
+		PackedColorArray([top, top, peak, peak]))
+	draw_polygon(PackedVector2Array([Vector2(0, y_mid), Vector2(w, y_mid), Vector2(w, y_end), Vector2(0, y_end)]),
+		PackedColorArray([peak, peak, low, low]))
 
 
 func _draw_layer(arr: Array, tint: Color) -> void:

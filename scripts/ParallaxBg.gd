@@ -61,6 +61,21 @@ const BANDS: Array = [
 	{ "scale_min": 0.40, "scale_max": 0.85, "speed_min": 48.0, "speed_max": 70.0, "alpha": 0.95, "target": 1 },  # NEAR
 ]
 
+## Art round (28/11, art review finding 2): the props sit BEHIND the action. Every body and nebula
+## sheet draws through bg_prop.gdshader (less saturation, lower value, pulled toward the space navy),
+## no body is drawn wider than PROP_MAX_W_FRAC of the screen, and a body is only seen inside the
+## play band: it fades to nothing before any part of its picture reaches the HUD band at the top
+## (HUD_ZONE_PX under the safe area) or the touch controls at the bottom (CONTROL_ZONE_FRAC of the
+## height above the safe area). Picture only: the random draws, drift, spawn and cull timing are
+## exactly as before (the cull still uses the body's original size), so a seeded run is unchanged.
+const PROP_SHADER: Shader = preload("res://assets/shaders/bg_prop.gdshader")
+const PROP_MAX_W_FRAC: float = 0.35
+const HUD_ZONE_PX: float = 300.0
+const CONTROL_ZONE_FRAC: float = 0.36
+const ZONE_FADE_PX: float = 90.0
+const NEBULA_ALPHA: float = 0.22
+static var _prop_mat: ShaderMaterial = null
+
 var _viewport_size: Vector2
 # Per-body: { sprite, speed, spin, band }
 var _bodies: Array = []
@@ -103,10 +118,12 @@ func _process(delta: float) -> void:
 			continue
 		sprite.position.y += b["speed"] * delta
 		sprite.rotation += b["spin"] * delta
-		var half_h: float = sprite.texture.get_height() * sprite.scale.y * 0.5
+		var half_h: float = float(b.get("half_h", sprite.texture.get_height() * sprite.scale.y * 0.5))
 		if sprite.position.y - half_h > _viewport_size.y + 60.0:
 			sprite.queue_free()
 			continue
+		if int(b.get("band", -1)) >= 0:
+			_apply_zone_fade(b)
 		still_alive.append(b)
 	_bodies = still_alive
 
@@ -162,13 +179,20 @@ func _spawn_body(band: int, start_onscreen: bool) -> void:
 	var tint_g: float = lerp(0.62, 1.00, float(band) / 2.0)
 	var tint_b: float = lerp(0.85, 1.05, float(band) / 2.0)
 	sprite.modulate = Color(tint_r, tint_g, tint_b, cfg["alpha"])
+	var art_r: float = art_radius(tex)
+	var shown: float = minf(s, _viewport_size.x * PROP_MAX_W_FRAC * 0.5 / maxf(1.0, art_r))
+	sprite.scale = Vector2(shown, shown)
+	sprite.material = prop_material()
 	add_child(sprite)
 	# Speed scales with band. Spin is gentle on far bodies, more visible
 	# on near bodies (so the foreground reads as actually spinning).
 	var speed: float = randf_range(cfg["speed_min"], cfg["speed_max"])
 	var spin_max: float = lerp(1.5, 6.0, float(band) / 2.0)
 	var spin: float = deg_to_rad(randf_range(-spin_max, spin_max))
-	_bodies.append({"sprite": sprite, "speed": speed, "spin": spin, "band": band})
+	var body := {"sprite": sprite, "speed": speed, "spin": spin, "band": band,
+		"half_h": half_h, "alpha": float(cfg["alpha"]), "vis_r": art_r * shown}
+	_apply_zone_fade(body)
+	_bodies.append(body)
 
 
 # Giant nebula sheet — overlays the depth field, doesn't participate in the
@@ -187,10 +211,54 @@ func _spawn_nebula() -> void:
 	sprite.position.y = -half_h - 40.0
 	sprite.rotation = randf_range(0.0, TAU)
 	var tint: float = randf_range(0.55, 0.75)
-	sprite.modulate = Color(tint, tint * 0.98, tint * 1.05, 0.32)
+	sprite.modulate = Color(tint, tint * 0.98, tint * 1.05, NEBULA_ALPHA)
+	sprite.material = prop_material()
 	add_child(sprite)
 	# Slower than even the FAR planet band — the deepest layer.
 	var speed: float = randf_range(2.0, 5.0)
 	var spin: float = deg_to_rad(randf_range(-0.6, 0.6))
 	_bodies.append({"sprite": sprite, "speed": speed, "spin": spin, "band": -1})
+
+
+static func prop_material() -> ShaderMaterial:
+	if _prop_mat == null:
+		_prop_mat = ShaderMaterial.new()
+		_prop_mat.shader = PROP_SHADER
+	return _prop_mat
+
+
+## Radius (texture px, from the centre) that holds every visible pixel of `tex` (alpha > 8 / 255), at any
+## rotation. Measured once from the PNGs (art round, 28/11) so no image is read back during play; a picture
+## not listed falls back to its half diagonal (safe: larger).
+const ART_RADIUS: Dictionary = {
+	"asteroid_cluster.png": 561.0, "bioluminescent_jellyfish.png": 788.0, "cracked_red_dwarf.png": 380.0,
+	"crystal_sentinel_vortex.png": 756.0, "crystalline_shard_cluster.png": 589.0, "derelict_cruiser.png": 760.0,
+	"dust_pillars.png": 900.0, "ice_moon_aurora.png": 388.0, "nebula_cyan_magenta.png": 808.0,
+	"ringed_gas_giant.png": 516.0, "shattered_moon.png": 585.0, "warp_gate_ruins.png": 702.0,
+}
+
+
+static func art_radius(tex: Texture2D) -> float:
+	var r: float = float(ART_RADIUS.get(tex.resource_path.get_file(), 0.0))
+	if r <= 0.0:
+		r = Vector2(tex.get_width(), tex.get_height()).length() * 0.5
+	return r * 1.02
+
+
+## Top and bottom of the play band (canvas y) where a body may be seen.
+func play_band() -> Vector2:
+	var ins: Dictionary = SbKit.safe_insets(get_viewport())
+	var top: float = float(ins.get("top", 0.0)) + HUD_ZONE_PX
+	var bottom: float = _viewport_size.y - float(ins.get("bottom", 0.0)) - _viewport_size.y * CONTROL_ZONE_FRAC
+	return Vector2(top, bottom)
+
+
+func _apply_zone_fade(b: Dictionary) -> void:
+	var sprite: Sprite2D = b["sprite"]
+	var band := play_band()
+	var r: float = float(b["vis_r"])
+	var y: float = sprite.position.y
+	var f: float = clampf((y - r - band.x) / ZONE_FADE_PX, 0.0, 1.0) * clampf((band.y - (y + r)) / ZONE_FADE_PX, 0.0, 1.0)
+	sprite.modulate.a = float(b["alpha"]) * f
+	sprite.visible = f > 0.0
 

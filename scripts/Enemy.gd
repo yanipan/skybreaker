@@ -143,6 +143,25 @@ var _spawn_x: float
 var _time: float = 0.0
 var _hit_flash: float = 0.0   ## Flashes the sprite white briefly after a hit
 var _sprite: Sprite2D = null  ## Set when this enemy type has art; null = procedural _draw
+## Art round (28/11), picture only: every enemy sprite shares the cel shader (navy outline, flatter
+## brighter colour). The types painted in the hero's sky blue / cyan turn their blue parts to a raider hue;
+## every other type turns its small blue lights to raider red. One material per hue, shared (batching).
+const CEL_SHADER: Shader = preload("res://assets/shaders/cel_sprite.gdshader")
+const CEL_HUE_DEFAULT: float = 0.01
+const CEL_HUE: Dictionary = {Type.BEAMER: 0.90, Type.SPLITTER: 0.97, Type.SHARD: 0.97, Type.STRAFER: 0.80, Type.BOMBER: 0.76}
+static var _cel_mats: Dictionary = {}
+
+
+static func cel_material(t: int) -> ShaderMaterial:
+	var hue: float = float(CEL_HUE.get(t, CEL_HUE_DEFAULT))
+	if not _cel_mats.has(hue):
+		var m := ShaderMaterial.new()
+		m.shader = CEL_SHADER
+		m.set_shader_parameter(&"blue_hue_to", hue)
+		_cel_mats[hue] = m
+	return _cel_mats[hue]
+
+
 
 # Damage smoke — replaces the HP bar. Each puff: {pos, age, life, radius, drift}
 var _smoke: Array = []
@@ -731,6 +750,8 @@ func _build_sprite() -> void:
 	_sprite = Sprite2D.new()
 	_sprite.texture = tex
 	_sprite.modulate = _sprite_tint
+	if not OS.has_feature("dedicated_server"):
+		_sprite.material = cel_material(type)
 	# Sprites are authored at 1024x1024 — scale to roughly enemy_size, slightly bigger
 	# so the readable silhouette matches the collision footprint.
 	var s: float = (enemy_size / float(tex.get_width())) * 1.6

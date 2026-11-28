@@ -201,6 +201,25 @@ static func _optional_tex(path: String, fallback: Texture2D) -> Texture2D:
 	return fallback
 
 
+## Art round (28/11), picture only: the boss sprites share the enemies' cel shader (navy outline,
+## flatter brighter colour; each boss keeps its own hue). A softer, warmer face glow on the three
+## skull-faced bosses (BOSS3, BOSS5, FINAL) was tried and dropped: the art review found the dull
+## mustard eyes weaker to aim at and no friendlier. Those three need a redraw (see the art round report).
+const CEL_SHADER: Shader = preload("res://assets/shaders/cel_sprite.gdshader")
+static var _cel_mats: Dictionary = {}
+
+
+static func cel_material(t: int) -> Material:
+	if OS.has_feature("dedicated_server"):
+		return null
+	if not _cel_mats.has(t):
+		var m := ShaderMaterial.new()
+		m.shader = CEL_SHADER
+		m.set_shader_parameter(&"outline_px", 3.0)
+		_cel_mats[t] = m
+	return _cel_mats[t]
+
+
 func _build_sprite() -> void:
 	var tex: Texture2D = null
 	match type:
@@ -233,6 +252,7 @@ func _build_sprite() -> void:
 		var s: float = boss_size / max_side
 		_sprite.scale = Vector2(s, s)
 	_sprite_base_scale = _sprite.scale
+	_sprite.material = cel_material(type)
 	add_child(_sprite)
 
 
@@ -714,7 +734,7 @@ func _on_arrived() -> void:
 	shown_arrived = true
 	arrive_t = 0.0
 	if _sprite != null:
-		_sprite.material = null
+		_sprite.material = cel_material(type)
 		_sprite.scale = _sprite_base_scale
 	for p in _parts:
 		if is_instance_valid(p):

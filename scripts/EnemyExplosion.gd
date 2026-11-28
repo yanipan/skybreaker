@@ -174,6 +174,17 @@ func _draw() -> void:
 	# Center offset so the burst isn't perfectly symmetrical
 	var oc: Vector2 = _asymmetry
 
+	# 0. Smoke puffs (art round: drawn first, BEHIND the fire, so they never read as holes in it)
+	for i in smoke_count:
+		var dir2: Vector2 = _smoke_dirs[i]
+		var dist2: float = _smoke_speeds[i] * t
+		var pos2: Vector2 = dir2 * dist2
+		var size2: float = _smoke_sizes[i] * (0.5 + t * 0.7)
+		var smoke_alpha: float = inv * 0.40
+		# Art round: navy smoke (bible palette), never brown
+		var sc := Color(PAL_SMOKE, smoke_alpha * 0.9)
+		draw_circle(pos2, size2, sc)
+
 	# 1. Initial white-hot flash — peaks in the first ~10% of life, then dies fast
 	var flash_t: float = clamp(_time / (lifetime * 0.12), 0.0, 1.0)
 	var flash_alpha: float = (1.0 - flash_t) * 0.95
@@ -191,8 +202,14 @@ func _draw() -> void:
 	if _hot:
 		# Critical pop: the core runs white-blue for the first half
 		core_color = core_color.lerp(Color(0.75, 0.9, 1.0), clamp(1.0 - t * 2.0, 0.0, 1.0))
-	draw_circle(oc, core_r * 1.35, Color(core_color.r, core_color.g, core_color.b, inv * 0.35))
-	draw_circle(oc, core_r, Color(core_color.r, core_color.g, core_color.b, inv * 0.85))
+	# Art round: an orange rim around an opaque core (cel: flat bands, not a see-through disc)
+	draw_circle(oc, core_r * 1.3, Color(PAL_ORANGE.lerp(PAL_RED, t), inv * 0.75))
+	draw_circle(oc, core_r, Color(core_color.r, core_color.g, core_color.b, inv))
+	# Art round (28/11): a hard-edged bright inner core (cel look): yellow, white-hot at first
+	var hot_k: float = clampf(1.0 - t * 1.6, 0.0, 1.0)
+	if hot_k > 0.0:
+		var inner: Color = PAL_YELLOW.lerp(Color(1, 1, 1), clampf(1.0 - t * 4.0, 0.0, 1.0))
+		draw_circle(oc + Vector2(-core_r * 0.12, -core_r * 0.12), core_r * (0.35 + 0.25 * hot_k), Color(inner, hot_k * 0.95))
 
 	# 3. Expanding shockwave ring — thin bright arc that races outward
 	var ring_r: float = burst_radius * (0.4 + ease(t, 0.25) * 1.6) * _ring_speed_mul
@@ -226,14 +243,14 @@ func _draw() -> void:
 	if not _chunk_polys.is_empty():
 		var fade: float = clampf((1.0 - t) / 0.45, 0.0, 1.0)
 		var fill := Color(base_color.r, base_color.g, base_color.b, fade)
-		var rim := Color(0.06, 0.05, 0.04, 0.8 * fade)
+		var rim := Color(PAL_NAVY, 0.9 * fade)
 		var sc: float = 1.0 - 0.25 * t
 		for i in _chunk_polys.size():
 			var poly: PackedVector2Array = _chunk_polys[i]
 			var pos: Vector2 = _chunk_dirs[i] * (_chunk_start[i] + _chunk_dist[i] * ease(t, 0.5))
 			draw_set_transform(pos, _chunk_spin[i] * _time, Vector2(sc, sc))
 			draw_colored_polygon(poly, fill)
-			draw_polyline(poly, rim, 2.0, true)
+			draw_polyline(poly, rim, 3.0, true)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# 4. Sparks — bright streaks with trails. Drawn as a line from past pos to current pos.
@@ -247,16 +264,6 @@ func _draw() -> void:
 		draw_line(tail, pos, spark_color, 2.0)
 		draw_circle(pos, 1.6 * inv + 0.4, Color(1, 1, 1, inv))
 
-	# 5. Smoke puffs — dark drifting circles that linger and grow slightly
-	for i in smoke_count:
-		var dir2: Vector2 = _smoke_dirs[i]
-		var dist2: float = _smoke_speeds[i] * t
-		var pos2: Vector2 = dir2 * dist2
-		var size2: float = _smoke_sizes[i] * (0.5 + t * 0.7)
-		var smoke_alpha: float = inv * 0.45
-		# Smoke fades from warm dark gray toward cold dark
-		var sc := Color(lerp(0.35, 0.18, t), lerp(0.25, 0.18, t), lerp(0.18, 0.18, t), smoke_alpha)
-		draw_circle(pos2, size2, sc)
 
 	# 6. Debris chunks — small rectangles that fly out and spin, lit by remaining fire
 	for i in debris_count:
@@ -265,21 +272,34 @@ func _draw() -> void:
 		var pos3: Vector2 = dir3 * dist3
 		var size3: float = _debris_sizes[i] * (1.0 - t * 0.5)
 		var rot: float = _debris_rot[i] + _debris_spin[i] * _time
-		var dc := Color(lerp(1.0, 0.4, t), lerp(0.7, 0.25, t), lerp(0.3, 0.15, t), inv)
-		_draw_rotated_square(pos3, size3, rot, dc)
+		# Art round: angular hot shards (orange, then red) with a navy rim instead of brown squares;
+		# never round or gold, so a chunk never reads as a coin (art review)
+		var dc: Color = PAL_ORANGE.lerp(PAL_RED, clampf(t * 1.4, 0.0, 1.0))
+		var shard := PackedVector2Array([pos3 + Vector2(cos(rot), sin(rot)) * size3 * 1.25,
+			pos3 + Vector2(cos(rot + 2.3), sin(rot + 2.3)) * size3 * 0.8,
+			pos3 + Vector2(cos(rot + 3.9), sin(rot + 3.9)) * size3 * 0.7])
+		var rim_s := shard.duplicate()
+		rim_s.append(shard[0])
+		draw_polyline(rim_s, Color(PAL_NAVY, inv * 0.85), 2.5, true)
+		draw_colored_polygon(shard, Color(dc, inv))
+
+
+## Art round (28/11): the game's palette only (bible 3): white -> #FFD23F -> #FF8A1F -> torpedo red
+## #D7263D as it fades. No brown, no dark red.
+const PAL_YELLOW := Color(1.0, 0.824, 0.247)
+const PAL_ORANGE := Color(1.0, 0.541, 0.122)
+const PAL_RED := Color(0.843, 0.149, 0.239)
+const PAL_NAVY := Color(0.055, 0.063, 0.188)
+const PAL_SMOKE := Color(0.16, 0.18, 0.38)
 
 
 ## Color shift for the fire core through the explosion's life.
 func _fire_color(t: float) -> Color:
 	if t < 0.25:
-		var k: float = t / 0.25
-		return Color(1.0, lerp(1.0, 0.95, k), lerp(0.85, 0.4, k))     # white → yellow
+		return Color(1, 1, 1).lerp(PAL_YELLOW, t / 0.25)          # white → yellow
 	elif t < 0.55:
-		var k2: float = (t - 0.25) / 0.30
-		return Color(1.0, lerp(0.95, 0.55, k2), lerp(0.4, 0.15, k2))  # yellow → orange
-	else:
-		var k3: float = (t - 0.55) / 0.45
-		return Color(lerp(1.0, 0.55, k3), lerp(0.55, 0.15, k3), lerp(0.15, 0.05, k3))  # orange → dark red
+		return PAL_YELLOW.lerp(PAL_ORANGE, (t - 0.25) / 0.30)     # yellow → orange
+	return PAL_ORANGE.lerp(PAL_RED, (t - 0.55) / 0.45)            # orange → red, fading
 
 
 ## Draws a square rotated around its center.

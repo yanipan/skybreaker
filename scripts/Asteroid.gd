@@ -78,6 +78,30 @@ static var last_chips = null
 ## The co-op room server has no screen: no chips or jolt there.
 static var _no_screen: bool = OS.has_feature("dedicated_server")
 
+## Art round (28/11), picture only: cel light (rock_cel.gdshader: hard shade bottom-right, highlight
+## top-left, fixed to the screen while the rock turns), a navy outline (#0E1030, bible 1) instead of the
+## grey halo and black line, and the cracks glow cyan at stage 3 (the sky-crack motif). One shared
+## material per rock radius. The outline, craters and cracks are the same shapes as before.
+const ROCK_SHADER: Shader = preload("res://assets/shaders/rock_cel.gdshader")
+const ROCK_OUTLINE := Color(0.055, 0.063, 0.188)
+const ROCK_INSIDE_R: float = 1.16
+const CRACK_GLOW := Color(0.21, 0.88, 1.0)
+static var _rock_mats: Dictionary = {}
+
+
+static func rock_material(r: float, inside_r: float) -> ShaderMaterial:
+	if OS.has_feature("dedicated_server"):
+		return null
+	var key := Vector2(r, inside_r)
+	if not _rock_mats.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = ROCK_SHADER
+		m.set_shader_parameter(&"radius", r)
+		m.set_shader_parameter(&"inside_r", inside_r)
+		_rock_mats[key] = m
+	return _rock_mats[key]
+
+
 var _crack_lines: Array[PackedVector2Array] = []   ## dark crack polylines (local space)
 var _crack_edges: Array[PackedVector2Array] = []   ## the same, nudged: the light edge
 var _crack_stage_of: PackedInt32Array = PackedInt32Array()
@@ -94,6 +118,7 @@ func _ready() -> void:
 	_generate_shape()
 	add_to_group(&"enemies")     # Reuses bullet/beam/contact pipelines
 	add_to_group(&"asteroids")   # So future logic can find rocks specifically
+	material = rock_material(radius, ROCK_INSIDE_R)
 	if spin_speed == 0.0:
 		spin_speed = randf_range(-1.6, 1.6)
 	queue_redraw()
@@ -166,8 +191,9 @@ func _generate_shape() -> void:
 		_crater_pts.append({"pos": p, "r": cr})
 	# Slight grey tint variation per rock
 	var k: float = randf_range(0.85, 1.10)
-	_rock_color = Color(0.55 * k, 0.50 * k, 0.45 * k)
-	_rock_dark = Color(0.30 * k, 0.27 * k, 0.24 * k)
+	# Art round (28/11): warm grey from the palette instead of beige-brown (bible 3: no brown).
+	_rock_color = Color(0.62 * k, 0.58 * k, 0.60 * k)
+	_rock_dark = Color(0.36 * k, 0.33 * k, 0.40 * k)
 	_generate_cracks()
 
 
@@ -271,26 +297,29 @@ func _draw() -> void:
 		# Shake the picture, not the body: collision stays where it is.
 		var k: float = _jolt_left / JOLT_SECS
 		draw_set_transform((_jolt_dir * JOLT_PX[clampi(size, 0, 2)] * k).rotated(-rotation), 0.0, Vector2.ONE)
-	# Subtle outer glow so the rock reads against the busy starfield
-	draw_circle(Vector2.ZERO, radius * 1.15, Color(0.20, 0.18, 0.15, 0.25))
-	# Body — flash white briefly when hit
+	# Body: flash white briefly when hit (the shader adds the cel shade and highlight)
 	var body: Color = _rock_color.lerp(Color(1, 1, 1), _hit_flash)
 	draw_colored_polygon(_shape_pts, body)
-	# Outline
-	var outline := PackedVector2Array(_shape_pts)
-	outline.append(_shape_pts[0])
-	draw_polyline(outline, Color(0, 0, 0, 0.6), 2.0, true)
-	# Craters
+	# Craters: a dark pit with a lit lower lip (light from the top-left)
 	for c in _crater_pts:
 		draw_circle(c.pos, c.r, _rock_dark)
-		draw_circle(c.pos + Vector2(-c.r * 0.25, -c.r * 0.25), c.r * 0.55, _rock_color * 0.8)
+		draw_circle(c.pos + Vector2(c.r * 0.22, c.r * 0.22), c.r * 0.62, _rock_color * 0.82)
+	# Navy outline, closed (bible 1)
+	var outline := PackedVector2Array(_shape_pts)
+	outline.append(_shape_pts[0])
+	draw_polyline(outline, ROCK_OUTLINE, clampf(radius * 0.08, 3.0, 9.0), true)
 	# Cracks by damage stage (pre-built, picked by stage; no random here)
 	if _crack_stage > 0:
 		var w: float = clampf(radius * 0.075, 2.4, 4.5)
 		var lite := Color(_rock_color.r * 1.55, _rock_color.g * 1.55, _rock_color.b * 1.5, 0.75)
 		var dark := Color(0.07, 0.06, 0.05, 0.92)
+		if _crack_stage >= 3:
+			lite = Color(CRACK_GLOW, 0.95)
+			dark = ROCK_OUTLINE
 		for i in _crack_lines.size():
 			if _crack_stage_of[i] <= _crack_stage:
+				if _crack_stage >= 3:
+					draw_polyline(_crack_lines[i], Color(CRACK_GLOW, 0.35), w * 2.6, true)
 				draw_polyline(_crack_edges[i], lite, w * 0.55, true)
 		for i in _crack_lines.size():
 			if _crack_stage_of[i] <= _crack_stage:

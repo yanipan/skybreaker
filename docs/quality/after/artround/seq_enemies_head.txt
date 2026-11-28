@@ -1,0 +1,138 @@
+0 spawn 0 type 0 hp 11
+0 score 0
+1 kill 0 at 120,179
+1 drop type 5 value 8 at 125,179
+1 score 10
+12 spawn 1 type 1 hp 23
+15 kill 1 at 282,229
+15 score 35
+24 spawn 2 type 2 hp 61
+34 kill 2 at 272,216
+34 drop type 5 value 68 at 262,216
+34 score 95
+36 spawn 3 type 3 hp 15
+38 kill 3 at 406,160
+38 drop type 5 value 20 at 410,160
+38 score 130
+48 spawn 4 type 4 hp 42
+54 kill 4 at 424,188
+54 score 180
+60 spawn 5 type 5 hp 34
+65 kill 5 at 500,195
+65 drop type 5 value 32 at 503,195
+65 score 235
+72 spawn 6 type 6 hp 19
+75 kill 6 at 576,188
+75 drop type 5 value 36 at 567,188
+75 score 275
+84 spawn 7 type 7 hp 68
+95 kill 7 at 652,205
+95 drop type 5 value 61 at 644,205
+95 score 350
+96 spawn 8 type 8 hp 23
+99 kill 8 at 168,240
+99 drop type 5 value 37 at 161,240
+99 score 395
+108 spawn 9 type 9 hp 27
+112 kill 9 at 344,200
+112 score 450
+120 spawn 10 type 10 hp 83
+132 spawn 11 type 11 hp 34
+133 kill 10 at 320,205
+133 drop type 5 value 98 at 319,205
+133 score 540
+139 kill 11 at 487,160
+139 score 600
+144 spawn 12 type 12 hp 53
+152 kill 12 at 472,213
+152 drop type 5 value 41 at 462,213
+152 score 670
+153 spawn 13 type 14 hp 11
+153 spawn 14 type 14 hp 11
+154 kill 13 at 403,246
+154 drop type 5 value 11 at 402,246
+154 score 685
+156 spawn 15 type 13 hp 46
+156 kill 14 at 567,279
+156 score 700
+164 kill 15 at 548,196
+164 drop type 5 value 63 at 556,196
+164 score 780
+168 spawn 16 type 14 hp 11
+169 kill 16 at 624,192
+169 drop type 5 value 14 at 617,192
+169 score 795
+180 spawn 17 type 15 hp 38
+186 kill 17 at 258,205
+186 drop type 5 value 37 at 254,205
+186 score 860
+192 spawn 18 type 16 hp 49
+200 kill 18 at 216,204
+200 drop type 5 value 66 at 217,204
+200 score 945
+204 spawn 19 type 17 hp 27
+208 kill 19 at 292,200
+208 drop type 5 value 40 at 301,200
+208 score 1000
+216 spawn 20 type 0 hp 11
+217 kill 20 at 368,179
+217 drop type 5 value 5 at 356,179
+217 score 1010
+228 spawn 21 type 1 hp 23
+231 kill 21 at 530,229
+231 score 1035
+240 spawn 22 type 2 hp 61
+250 kill 22 at 520,216
+250 score 1095
+252 spawn 23 type 3 hp 15
+254 kill 23 at 654,160
+254 score 1130
+264 spawn 24 type 4 hp 42
+270 kill 24 at 672,188
+270 drop type 4 value 0 at 674,188
+270 score 1180
+276 spawn 25 type 5 hp 34
+281 kill 25 at 188,195
+281 score 1235
+288 spawn 26 type 6 hp 19
+291 kill 26 at 264,188
+291 score 1275
+300 spawn 27 type 7 hp 68
+311 kill 27 at 340,205
+311 score 1350
+312 spawn 28 type 8 hp 23
+315 kill 28 at 416,240
+315 score 1395
+324 spawn 29 type 9 hp 27
+328 kill 29 at 592,200
+328 score 1450
+336 spawn 30 type 10 hp 83
+348 spawn 31 type 11 hp 34
+349 kill 30 at 568,205
+349 drop type 1 value 0 at 569,205
+349 score 1540
+355 kill 31 at 735,160
+355 score 1600
+360 spawn 32 type 12 hp 53
+368 kill 32 at 160,213
+368 score 1670
+369 spawn 33 type 14 hp 11
+369 spawn 34 type 14 hp 11
+370 kill 33 at 92,246
+370 score 1685
+372 spawn 35 type 13 hp 46
+372 kill 34 at 255,279
+372 score 1700
+380 kill 35 at 236,196
+380 score 1780
+384 spawn 36 type 14 hp 11
+385 kill 36 at 312,192
+385 score 1795
+396 spawn 37 type 15 hp 38
+402 kill 37 at 506,205
+402 score 1860
+408 spawn 38 type 16 hp 49
+416 kill 38 at 464,204
+416 score 1945
+end spawned 39 randf 118491
+end gamerng 407257

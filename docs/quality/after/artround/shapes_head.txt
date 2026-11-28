@@ -1,0 +1,339 @@
+enemy GRUNT
+  enemy_size 67.6372
+  max_hp 11
+  speed 196.1053
+  _sprite scale (0.105683, 0.105683) rot 3.142 tex res://assets/sprites/enemy_grunt.png offset (0.0, 0.0)
+  shape 0 rect (67.63724, 67.63724) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+enemy DODGER
+  enemy_size 53.2205
+  max_hp 23
+  speed 348.6316
+  _sprite scale (0.083157, 0.083157) rot 3.142 tex res://assets/sprites/enemy_dodger.png offset (0.0, 0.0)
+  shape 0 rect (53.22046, 53.22046) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+enemy TANK
+  enemy_size 150.0159
+  max_hp 61
+  speed 103.5000
+  _sprite scale (0.2344, 0.2344) rot 3.142 tex res://assets/sprites/enemy_tank.png offset (0.0, 0.0)
+  shape 0 rect (150.0159, 150.0159) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+enemy STRAFER
+  enemy_size 53.1629
+  max_hp 15
+  speed 392.2105
+  _sprite scale (0.083067, 0.083067) rot -1.571 tex res://assets/sprites/enemy_strafer.png offset (0.0, 0.0)
+  shape 0 rect (53.16293, 53.16293) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+enemy BOMBER
+  enemy_size 120.8752
+  max_hp 42
+  speed 81.7105
+  _sprite scale (0.188868, 0.188868) rot 3.142 tex res://assets/sprites/enemy_bomber.png offset (0.0, 0.0)
+  shape 0 rect (120.8752, 120.8752) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+enemy SWARMER
+  enemy_size 100.0761
+  max_hp 34
+  speed 119.8421
+  _sprite scale (0.156369, 0.156369) rot 3.142 tex res://assets/sprites/enemy_swarmer.png offset (0.0, 0.0)
+  shape 0 rect (100.0761, 100.0761) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+enemy LANCER
+  enemy_size 86.3455
+  max_hp 19
+  speed 141.6316
+  _sprite scale (0.134915, 0.134915) rot 3.142 tex res://assets/sprites/enemy_lancer.png offset (0.0, 0.0)
+  shape 0 rect (86.34549, 86.34549) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+enemy BROODER
+  enemy_size 136.3948
+  max_hp 68
+  speed 76.2632
+  _sprite scale (0.213117, 0.213117) rot 3.142 tex res://assets/sprites/enemy_brooder.png offset (0.0, 0.0)
+  shape 0 rect (136.3948, 136.3948) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+enemy REAPER
+  enemy_size 86.8461
+  max_hp 23
+  speed 392.2105
+  _sprite scale (0.135697, 0.135697) rot 3.142 tex res://assets/sprites/enemy_reaper.png offset (0.0, 0.0)
+  shape 0 rect (86.84614, 86.84614) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+enemy SHADE
+  enemy_size 74.1890
+  max_hp 27
+  speed 163.4211
+  _sprite scale (0.11592, 0.11592) rot 3.142 tex res://assets/sprites/enemy_shade.png offset (0.0, 0.0)
+  shape 0 rect (74.18904, 74.18904) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+enemy ARTILLERY
+  enemy_size 111.1871
+  max_hp 83
+  speed 65.3684
+  _sprite scale (0.17373, 0.17373) rot 3.142 tex res://assets/sprites/enemy_artillery.png offset (0.0, 0.0)
+  shape 0 rect (111.1871, 111.1871) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+enemy MINELAYER
+  enemy_size 85.4694
+  max_hp 34
+  speed 228.7895
+  _sprite scale (0.133546, 0.133546) rot -1.571 tex res://assets/sprites/enemy_minelayer.png offset (0.0, 0.0)
+  shape 0 rect (85.46942, 85.46942) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+enemy SPLITTER
+  enemy_size 100.2689
+  max_hp 53
+  speed 119.8421
+  _sprite scale (0.15667, 0.15667) rot 3.142 tex res://assets/sprites/enemy_splitter.png offset (0.0, 0.0)
+  shape 0 rect (100.2689, 100.2689) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+enemy PULSAR
+  enemy_size 96.0199
+  max_hp 46
+  speed 81.7105
+  _sprite scale (0.150031, 0.150031) rot 3.142 tex res://assets/sprites/enemy_pulsar.png offset (0.0, 0.0)
+  shape 0 rect (96.01987, 96.01987) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+enemy SHARD
+  enemy_size 53.2706
+  max_hp 11
+  speed 326.8421
+  _sprite scale (0.083235, 0.083235) rot 3.142 tex res://assets/sprites/enemy_splitter.png offset (0.0, 0.0)
+  shape 0 rect (53.2706, 53.2706) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+enemy HUNTER
+  enemy_size 88.7682
+  max_hp 38
+  speed 130.7368
+  _sprite scale (0.1387, 0.1387) rot 3.142 tex res://assets/sprites/enemy_hunter.png offset (0.0, 0.0)
+  shape 0 rect (88.76823, 88.76823) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+enemy BEAMER
+  enemy_size 113.8470
+  max_hp 49
+  speed 98.0526
+  _sprite scale (0.177886, 0.177886) rot 3.142 tex res://assets/sprites/enemy_beamer.png offset (0.0, 0.0)
+  shape 0 rect (113.847, 113.847) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+enemy JINKER
+  enemy_size 73.3471
+  max_hp 27
+  speed 163.4211
+  _sprite scale (0.114605, 0.114605) rot 3.142 tex res://assets/sprites/enemy_jinker.png offset (0.0, 0.0)
+  shape 0 rect (73.34708, 73.34708) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+rock 0
+  radius 22.0000
+  max_hp 5
+  drift (0.0, 140.0)
+  shape 0 circle r 18.700 at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+rock 1
+  radius 38.0000
+  max_hp 13
+  drift (0.0, 140.0)
+  shape 0 circle r 32.300 at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+rock 2
+  radius 60.0000
+  max_hp 29
+  drift (0.0, 140.0)
+  shape 0 circle r 51.000 at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+mega
+  radius 200.0000
+  max_hp 545
+  hit_half (144.0, 144.0)
+  beam_half_w 150.0000
+  shape 0 circle r 170.000 at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+boss BOSS1
+  boss_size 320.0000
+  max_hp 1441
+  hit_half (136.0, 120.0)
+  _sprite scale (0.3125, 0.3125) rot 0.000 tex res://assets/sprites/boss1.png offset (0.0, 0.0)
+  _sprite_base_scale (0.3125, 0.3125)
+  shape 0 rect (272.0, 240.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+boss BOSS2
+  boss_size 360.0000
+  max_hp 1712
+  hit_half (46.0, 46.0)
+  _sprite scale (0.351562, 0.351562) rot 0.000 tex res://assets/sprites/boss2.png offset (0.0, 0.0)
+  _sprite_base_scale (0.351562, 0.351562)
+  shape 0 rect (306.0, 270.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  shape 1 rect (76.0, 68.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  shape 2 rect (76.0, 68.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  shape 3 rect (76.0, 68.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  shape 4 rect (60.0, 60.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  shape 5 rect (60.0, 60.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  shape 6 rect (60.0, 60.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  shape 7 rect (60.0, 60.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+  part 0
+  hit_half (38.0, 34.0)
+  max_hp 248
+  position (-74.0, -6.0)
+  shape 0 rect (76.0, 68.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+  part 1
+  hit_half (38.0, 34.0)
+  max_hp 248
+  position (74.0, -6.0)
+  shape 0 rect (76.0, 68.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+  part 2
+  hit_half (38.0, 34.0)
+  max_hp 248
+  position (0.0, 74.0)
+  shape 0 rect (76.0, 68.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+  part 3
+  hit_half (30.0, 30.0)
+  max_hp 248
+  position (-118.0, -104.0)
+  shape 0 rect (60.0, 60.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+  part 4
+  hit_half (30.0, 30.0)
+  max_hp 248
+  position (118.0, -104.0)
+  shape 0 rect (60.0, 60.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+  part 5
+  hit_half (30.0, 30.0)
+  max_hp 248
+  position (-128.0, 96.0)
+  shape 0 rect (60.0, 60.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+  part 6
+  hit_half (30.0, 30.0)
+  max_hp 248
+  position (128.0, 96.0)
+  shape 0 rect (60.0, 60.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+boss BOSS3
+  boss_size 380.0000
+  max_hp 3513
+  hit_half (161.5, 142.5)
+  _sprite scale (0.371094, 0.371094) rot 0.000 tex res://assets/sprites/boss3.png offset (0.0, 0.0)
+  _sprite_base_scale (0.371094, 0.371094)
+  shape 0 rect (323.0, 285.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+boss BOSS4
+  boss_size 360.0000
+  max_hp 4730
+  hit_half (153.0, 135.0)
+  _sprite scale (0.351562, 0.351562) rot 0.000 tex res://assets/sprites/boss4.png offset (0.0, 0.0)
+  _sprite_base_scale (0.351562, 0.351562)
+  shape 0 rect (306.0, 270.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+boss BOSS5
+  boss_size 400.0000
+  max_hp 6081
+  hit_half (170.0, 150.0)
+  _sprite scale (0.390625, 0.390625) rot 0.000 tex res://assets/sprites/boss5.png offset (0.0, 0.0)
+  _sprite_base_scale (0.390625, 0.390625)
+  shape 0 rect (340.0, 300.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+boss FINAL
+  boss_size 480.0000
+  max_hp 9910
+  hit_half (204.0, 180.0)
+  _sprite scale (0.46875, 0.46875) rot 0.000 tex res://assets/sprites/finalboss.png offset (0.0, 0.0)
+  _sprite_base_scale (0.46875, 0.46875)
+  shape 0 rect (408.0, 360.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+boss ARCHON
+  boss_size 420.0000
+  max_hp 7207
+  hit_half (178.5, 157.5)
+  _sprite scale (0.410156, 0.410156) rot 0.000 tex res://assets/sprites/boss6.png offset (0.0, 0.0)
+  _sprite_base_scale (0.410156, 0.410156)
+  shape 0 rect (357.0, 315.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+boss HERALD
+  boss_size 400.0000
+  max_hp 6757
+  hit_half (170.0, 150.0)
+  _sprite scale (0.390625, 0.390625) rot 0.000 tex res://assets/sprites/boss7.png offset (0.0, 0.0)
+  _sprite_base_scale (0.390625, 0.390625)
+  shape 0 rect (340.0, 300.0) at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+pickup HEALTH_SMALL
+  _radius 22.0000
+  pickup_size 32.0000
+  magnet_radius 180.0000
+  shape 0 circle r 22.000 at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+pickup HEALTH_MEDIUM
+  _radius 26.1250
+  pickup_size 32.0000
+  magnet_radius 180.0000
+  shape 0 circle r 26.125 at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+pickup HEALTH_FULL
+  _radius 31.6250
+  pickup_size 32.0000
+  magnet_radius 180.0000
+  shape 0 circle r 31.625 at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+pickup POWER
+  _radius 26.1250
+  pickup_size 32.0000
+  magnet_radius 180.0000
+  shape 0 circle r 26.125 at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+pickup TORPEDO
+  _radius 26.1250
+  pickup_size 32.0000
+  magnet_radius 180.0000
+  shape 0 circle r 26.125 at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+pickup MONEY
+  _radius 19.2500
+  pickup_size 32.0000
+  magnet_radius 180.0000
+  shape 0 circle r 19.250 at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+pickup WEAPON_CHANGE
+  _radius 30.2500
+  pickup_size 32.0000
+  magnet_radius 180.0000
+  shape 0 circle r 30.250 at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+pickup LIFE
+  _radius 35.7500
+  pickup_size 32.0000
+  magnet_radius 180.0000
+  shape 0 circle r 35.750 at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+pickup SIDEKICK
+  _radius 35.7500
+  pickup_size 32.0000
+  magnet_radius 180.0000
+  shape 0 circle r 35.750 at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+pickup POWER_PHASER
+  _radius 26.1250
+  pickup_size 32.0000
+  magnet_radius 180.0000
+  shape 0 circle r 26.125 at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+pickup POWER_BEAM
+  _radius 26.1250
+  pickup_size 32.0000
+  magnet_radius 180.0000
+  shape 0 circle r 26.125 at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+pickup POWER_MISSILE
+  _radius 26.1250
+  pickup_size 32.0000
+  magnet_radius 180.0000
+  shape 0 circle r 26.125 at (0.0, 0.0) rot 0.000 scale (1.0, 1.0) disabled false
+  layer 1 mask 1
+partner
+  _sprite scale (0.115625, 0.115625) rot 0.000 tex res://assets/sprites/playership.png offset (0.0, 0.0)
+  partner sprite modulate (0.72, 0.9, 1.0, 1.0)
