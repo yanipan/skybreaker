@@ -86,6 +86,14 @@ Reading: parents (money look) and art improved by more than a point. Kids did NO
 - QUEUED after clarity 2 lands (same files): art consistency round, code only: shop cards use assets/sprites/ui/icons_q instead of painted pictures; background props dimmed and kept off the controls; pickup icons filled, not thin outlines; enemies tinted away from the hero's blue. Needs new art (later, list for Yaniv): bosses 2 to final share one design, skull faces; asteroid and explosion look.
 - Then: capture after_r4, panels again, final verify (suite, smoke release stage, simulator, old saves), gate message. No upload.
 
+## UPDATE 28/11 11:35
+
+Committed since 08:50: a184fd8 final round (first-run controls guide, HOW TO PLAY in settings, declutter; auto-fire removed), full suite clean, c981466 boss voice tool + English clips, a649266 / a542ce5 boss art (final set in docs/art/bosses/final, lineup sheet sent to Yaniv), 9d327fd boss install (sprites, tortoise part sprites, BossComm window + defeat bubble, 64 lines x 19 languages via tr, boss tests order-independent through scripts/tools/BossTestState.gd), 6ef8294 voices 19 languages (1,280 clips, 27 MB: flag app size at the gate; ru has substitute voices).
+Yaniv: wait with TestFlight until everything running is finished; use Grok where possible and effective.
+Running: finale locks agent a380d3a6aa4888697 (FINAL boss only, budget: total HP within 5 percent, TTK within 10 percent, no wire format change; docs/quality/FINALE_LOCKS.md; lock sprites in assets/sprites/boss/final_lock*.png). Grok proof runner (scratchpad boss_proof/run.sh): change lists land in docs/art/bosses/lines/proof/<code>.md and the lane edits docs/art/bosses/lines/<code>.json in place; after it, re-merge into i18n/tr (key = English line), rebuild, re-voice only changed lines with boss_lines_tts.mjs --lang <code> --only DRIVER:n --force.
+Left: verify + commit finale; full suite (scratchpad suite.sh); smoke.sh --release-only (qa_home_smoke); simulator pass; final panel round on Grok; gate message; memory + PM event.
+Scope note: the other seven boss signature moves are NOT in scope until Yaniv or the kids played the finale.
+
 ## UPDATE 28/11 08:50 (decisions)
 
 Yaniv 28/11: NO auto-fire default ("reduces a lot of the skill"); build a first-run controls guide instead (final round agent a9550e2617aa8a51b re-scoped: remove auto-fire default entirely, guide shown once for new players, reopen from Settings, seen flag in SbPrefs). Boss mechanics: "you decide". Bosses and panels on Grok where effective. Then "Decide do".
