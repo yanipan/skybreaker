@@ -466,3 +466,7 @@ Set 1 is committed as the base (a649266); the five replaced ships are kept as `f
 | finalboss | unchanged | The Grok redraws of the chest door either lost the face or put an emblem on the door; the snout read stays as a known flag. |
 
 Unchanged: boss2, boss6, finalboss, all part sprites and all portraits. Known mismatch: Mimi's portraits (soft, smiling) are friendlier than the new stern Hive Mother ship, and Dusty's portraits still hold a straw broom while his ship has none; both are ChatGPT redos if the owner wants the faces to match.
+
+### 8c. Mimi and Dusty portraits redone (28/11/2026)
+
+ChatGPT, with the new ship sprite as reference 1 (`final/boss3.png`, `final/boss5.png`) so the portrait face is the ship face; prompts `mimi_driver_v2.txt`, `dusty_driver_v2.txt`. Mimi: stern, heavy brows, armoured hive collar, mint lamp, no blush. Dusty: silver helmet rim matching the crescent plates, cap, polishing cloth, no broom (he now reads as an old man in a helmet rather than a robot, as in the ship's porthole). Hit mood on both is a flinch with one spark, no star ring; defeated is sulking in the bubble. Old sets in `final/rejected/*_set1.png`.

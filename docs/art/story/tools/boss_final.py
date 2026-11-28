@@ -29,9 +29,9 @@ PICK = [
 DRIVERS = {
     'zuzu': ('hornet_driver_v1_1', ['taunt', 'hit', 'defeated']),
     'bolo': ('tortoise_driver_v2_1', ['taunt', 'hit', 'defeated']),
-    'mimi': ('mimi_driver_v1_1', ['taunt', 'hit', 'defeated']),
+    'mimi': ('mimi_driver_v2_1', ['taunt', 'hit', 'defeated']),
     'lumi': ('lumi_driver_v1_1', ['taunt', 'hit', 'defeated']),
-    'dusty': ('dusty_driver_v1_1', ['taunt', 'hit', 'defeated']),
+    'dusty': ('dusty_driver_v2_1', ['taunt', 'hit', 'defeated']),
     'archon': ('archon_driver_v3_1', ['taunt', 'hit', 'defeated']),
     'tuba': ('tuba_driver_v1_1', ['taunt', 'hit', 'defeated']),
     'skybreaker': ('sky_driver_v2_1', ['taunt', 'hit', 'defeated']),
