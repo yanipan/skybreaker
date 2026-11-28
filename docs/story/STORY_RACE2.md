@@ -445,31 +445,31 @@ Build notes (not text):
 
 ## 7. LOCKED SCRIPT
 
-Locked for art, voices and the game build, 28/11/2026. 23 beats (4, 3, 3, 3, 3, 4, 3). Every beat has 2 sentences and is 8.0 s or less. **Longest sentence: 10 words** (a3_2, second sentence).
+Locked for art, voices and the game build, 28/11/2026. **10 lines replaced by the clarity pass the same day (section 8); this table holds the new lines.** 23 beats (4, 3, 3, 3, 3, 4, 3). Every beat has 2 sentences and is 8.0 s or less. **Longest sentence: 9 words** (a5_3, second sentence).
 
 | beat id | image_file | speaker | exact line | seconds | has clip |
 |---|---|---|---|---|---|
-| i1 | cutscene_00_intro_01_sky_cracks | KAI | Sky on your head, Orbi! The big race begins. | 6.0 | no |
-| i2 | cutscene_00_intro_02_orbi_legend | ORBI | Race to the Skybreaker! The winner's shape shines over every home. | 7.0 | no |
-| i3 | cutscene_00_intro_03_vex_on_screen | VEX | Captain Vex here, already first! My hat will shine over your home! | 7.5 | no |
-| i4 | cutscene_00_intro_04_kai_launch | KAI | Not over my home, Vex. Orbi, go, I will get there first! | 8.0 | yes |
+| i1 | cutscene_00_intro_01_sky_cracks | KAI | Look, Orbi, the sky is cracking! The big race begins. | 6.5 | no |
+| i2 | cutscene_00_intro_02_orbi_legend | ORBI | Race to the giant Skybreaker! The winner's picture shines over every home. | 7.5 | no |
+| i3 | cutscene_00_intro_03_vex_on_screen | VEX | Captain Vex here, already first! If I win, my hat shines over your home! | 8.0 | no |
+| i4 | cutscene_00_intro_04_kai_launch | KAI | Vex cheated! His hat will not shine over my home! | 8.0 | yes |
 | a1_1 | cutscene_01_act1_01_vex_practice_ship | VEX | My Hornet Queen! Fine, that was only my practice ship. | 6.5 | no |
 | a1_2 | cutscene_01_act1_02_hat_in_sky | PEPPER | Vex's hat is in our sky, Kai! You shoot ahead, I shoot behind. | 8.0 | no |
 | a1_3 | cutscene_01_act1_03_pepper_follows | KAI | Thanks, Pepper, but I am faster alone. Watch me pass his Iron Tortoise. | 8.0 | yes |
 | a2_1 | cutscene_02_act2_01_vex_in_window | ZIBBO | Friend, Vex came through the wormhole first. Right into my window! | 7.0 | no |
-| a2_2 | cutscene_02_act2_02_zibbo_toaster | ZIBBO | My toaster also shows old races. Blue ship, red ship, side by side. | 8.0 | no |
-| a2_3 | cutscene_02_act2_03_blue_wins | KAI | Blue looks in front, so blue won. Me next, through the bug hive! | 8.0 | yes |
+| a2_2 | cutscene_02_act2_02_zibbo_toaster | ZIBBO | My toaster shows an old race. Two ships reached the giant's door together. | 8.0 | no |
+| a2_3 | cutscene_02_act2_03_blue_wins | KAI | Blue is my color, so blue won! Next, the bug hive! | 8.0 | yes |
 | a3_1 | cutscene_03_act3_01_vex_honey | VEX | First in the Hive Mother's honey! I got stuck on purpose. | 7.0 | no |
-| a3_2 | cutscene_03_act3_02_pepper_tow | PEPPER | Hold still, Kai! You are very fast for someone stuck to a wall. | 8.0 | yes |
+| a3_2 | cutscene_03_act3_02_pepper_tow | PEPPER | Stuck in the honey, Kai? I will pull you out, fast pilot. | 8.0 | yes |
 | a3_3 | cutscene_03_act3_03_crystal_sky | KAI | Fine, you can stay, and do not smile. Next, the Crystal Prism! | 7.5 | no |
 | a4_1 | cutscene_04_act4_01_giant_found | ORBI | Kai, that is not a moon. It is the Skybreaker, still asleep! | 7.5 | yes |
 | a4_2 | cutscene_04_act4_02_vex_snore | VEX | First! Wake up, big one, the winner is here! | 6.0 | no |
-| a4_3 | cutscene_04_act4_03_kai_goes_alone | KAI | Vex needs one more star! Stay safe here, I am faster alone. | 7.5 | no |
-| a5_1 | cutscene_05_act5_01_both_flat | VEX | Welcome to first place, Kai. Now the giant is falling asleep! | 7.0 | no |
+| a4_3 | cutscene_04_act4_03_kai_goes_alone | KAI | Vex's hat needs one more star! Stay safe, I am faster alone. | 7.5 | no |
+| a5_1 | cutscene_05_act5_01_both_flat | VEX | Welcome to first place, Kai. Now the giant sleeps even deeper! | 7.0 | no |
 | a5_2 | cutscene_05_act5_02_archon_offer | NULL ARCHON | Blue pilot, fly home alone. Only your stars will shine, never his. | 8.0 | no |
 | a5_3 | cutscene_05_act5_03_kai_refuses | KAI | Keep your stars. Vex, fly in with me, and Pepper, tow him! | 7.5 | no |
 | a5_4 | cutscene_05_act5_04_locks_fight | VEX | Fine, together. But I shoot the first gold lock! | 6.0 | yes |
-| e1 | cutscene_06_ending_01_locks_open | SKYBREAKER | Every lock is open, Skybreakers. Now, break the sky! | 6.5 | no |
+| e1 | cutscene_06_ending_01_locks_open | SKYBREAKER | You opened every lock, pilots! Now, break the sky! | 6.0 | no |
 | e2 | cutscene_06_ending_02_sky_opens | ZIBBO | Friend, a whole new sky! And still nobody fixed my window. | 7.0 | no |
 | e3 | cutscene_06_ending_03_next_race | VEX | Fine, we were both first. But next race, I am first! | 8.0 | yes |
 
@@ -477,12 +477,49 @@ Locked for art, voices and the game build, 28/11/2026. 23 beats (4, 3, 3, 3, 3, 
 
 | Cutscene | Counts |
 |---|---|
-| Intro | i1 5/4, i2 4/7, i3 5/7, i4 5/7 |
+| Intro | i1 6/4, i2 5/7, i3 5/8, i4 2/8 |
 | Act 1 | a1_1 3/7, a1_2 7/6, a1_3 7/6 |
-| Act 2 | a2_1 7/4, a2_2 6/7, a2_3 7/6 |
-| Act 3 | a3_1 6/5, a3_2 3/10, a3_3 8/4 |
-| Act 4 | a4_1 6/6, a4_2 1/8, a4_3 5/7 |
+| Act 2 | a2_1 7/4, a2_2 6/7, a2_3 7/4 |
+| Act 3 | a3_1 6/5, a3_2 5/6, a3_3 8/4 |
+| Act 4 | a4_1 6/6, a4_2 1/8, a4_3 6/6 |
 | Act 5 | a5_1 5/6, a5_2 5/7, a5_3 3/9, a5_4 2/7 |
 | Ending | e1 5/4, e2 5/6, e3 5/6 |
 
-**Maximum: 10 words.** Total per beat: at most 13 words, so at most 8.0 s. Speakers: Kai 8, Vex 8, Zibbo 3, Pepper 2, Orbi 2, Null Archon 1, Skybreaker 1.
+**Maximum: 9 words.** Total per beat: at most 13 words, so at most 8.0 s. Speakers: Kai 8, Vex 8, Zibbo 3, Pepper 2, Orbi 2, Null Archon 1, Skybreaker 1.
+
+---
+
+## 8. Clarity pass (28/11/2026)
+
+**Why:** fresh kid and parent panels on the game frames (`docs/quality/audits_r4/kid_panel_A.md`, `kid_panel_B.md`, `parent_panel.md`) liked the pictures but not the words. Some lines "read like riddles" ("Sky on your head, Orbi!", "The winner's shape shines over every home", "Blue looks in front, so blue won"), 12 and 13 year olds called a few lines babyish, the translations copied the oddness, and Japanese captions ran to 3 or 4 lines. Kid story scores were 3.8 and 5.2 of 10. The pictures and the story do not change.
+
+**Rules for a new line:** at most 2 sentences of at most 10 words, at most 13 words a beat (8 s), words an 8 year old reads, a plain statement a 7 year old follows without the previous beat, no idioms, nothing that needs English word order to be funny, same speaker, same picture. The joke lives in the picture. The intro must say in plain words: there is a race to the giant Skybreaker, Vex cheats and is ahead, and if Vex wins his hat shines over Kai's home.
+
+**Kept on purpose:** every line the panels liked (the window, the honey, "faster alone", the Archon's offer, "Keep your stars"), Vex's "first" gag and the last line.
+
+| beat | speaker | old line | new line | why |
+|---|---|---|---|---|
+| i1 | KAI | Sky on your head, Orbi! The big race begins. | Look, Orbi, the sky is cracking! The big race begins. | Idiom with no meaning, copied word for word into he and ja. Now it says what the picture shows. |
+| i2 | ORBI | Race to the Skybreaker! The winner's shape shines over every home. | Race to the giant Skybreaker! The winner's picture shines over every home. | "Shape" was a riddle. "Giant" says what the Skybreaker is. |
+| i3 | VEX | Captain Vex here, already first! My hat will shine over your home! | Captain Vex here, already first! If I win, my hat shines over your home! | States the stakes as a condition. |
+| i4 | KAI | Not over my home, Vex. Orbi, go, I will get there first! | Vex cheated! His hat will not shine over my home! | The cheat is said out loud, and "my home" ties the stakes to Kai. |
+| a2_2 | ZIBBO | My toaster also shows old races. Blue ship, red ship, side by side. | My toaster shows an old race. Two ships reached the giant's door together. | Babyish to 12 year olds, and "also" pointed at nothing. Now it plants the ending's rule plainly. |
+| a2_3 | KAI | Blue looks in front, so blue won. Me next, through the bug hive! | Blue is my color, so blue won! Next, the bug hive! | The misread is now plain kid logic, not clumsy English. |
+| a3_2 | PEPPER | Hold still, Kai! You are very fast for someone stuck to a wall. | Stuck in the honey, Kai? I will pull you out, fast pilot. | The picture shows honey, not a wall; the tease is shorter and drier. |
+| a4_3 | KAI | Vex needs one more star! Stay safe here, I am faster alone. | Vex's hat needs one more star! Stay safe, I am faster alone. | Says which star race is meant. Keeps Kai's relapse. |
+| a5_1 | VEX | Welcome to first place, Kai. Now the giant is falling asleep! | Welcome to first place, Kai. Now the giant sleeps even deeper! | The giant was already asleep at a4_1: readers saw a contradiction. |
+| e1 | SKYBREAKER | Every lock is open, Skybreakers. Now, break the sky! | You opened every lock, pilots! Now, break the sky! | "Skybreakers" for the pilots mixed them up with the robot. |
+
+Not changed although a reader stumbled: a1_2 "You shoot ahead, I shoot behind" and a5_3's two stacked commands (both awkward read aloud by a parent); a3_3 "do not smile" (a parent found it cold; the revised line tied, so the old one stays).
+
+**Blind test (one fresh Opus reviewer as a panel: kids 7, 8, 9 dyslexic, 11, 12, 13 and a non-native parent reading aloud; 23 lines with a one-line picture description; old and new sets unlabelled as A and B by coin flip, new = A).**
+- Round 1: new won i1, i4, a2_2, a2_3, a3_2 and e1; tied i2, i3, a3_3, a4_3. "I understand what is happening": new 7.3, old 6.0.
+- Revised once: i2, i3, i4, a4_3, a5_1 (a5_1 added for the asleep contradiction the reviewer found), a3_3 put back to the old line. Round 2: the new line won all five. Average new 7.7 (7: 8, 8: 8, 9: 7, 11: 8, 12: 8, 13: 7, parent: 8), old 6.0. After the intro only, the 7 year old can say all three facts (race to the Skybreaker, Vex cheated and is ahead, his hat over Kai's home); with the old lines: partly, partly, yes.
+- Simulated readers, not real children. A real read-aloud with kids is still the test that counts.
+
+**Build:** captions and durations in `scripts/CutsceneData.gd` (0.5 s a word + 1.5 s, at least the English voice + 1 s; the three beats with a clip, i4, a2_3 and a3_2, keep 8.0 s, the clip's length), keys in `i18n/keys_q_story.txt`, the 10 lines rewritten (not word for word) in all 19 languages in `i18n/tr/<code>.json`, old caption keys removed. Captions now fit per sentence from HEADING down to SMALL in `scripts/Cutscene.gd`, so a sentence keeps to one row where it can. Voices regenerated for the 10 beats in English and the 19 languages (`docs/story/NARRATION_REPORT.md` checks).
+
+**Caption lines after the fix (750x1334, checked by eye in ja, de, ru, th, hi, ar, he and en):** every beat is 2 lines in all eight. Six translations of unchanged English beats were shortened so no caption needs 3 rows even at SMALL: ja a2_1, a5_2, a5_3 and ru a1_3, a4_2, a5_2 (voices regenerated for those too). Long sentences now render at SMALL (30) instead of wrapping at HEADING.
+
+**Hebrew:** the game name stays "SKYBREAKER" in Latin letters inside the story lines (ה-SKYBREAKER), as in the rest of the Hebrew UI and the boss name. The parent panel asks for סקייבריקר; that is one decision for the whole Hebrew UI, not for the story alone.
+

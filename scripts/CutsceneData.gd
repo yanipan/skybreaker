@@ -88,10 +88,10 @@ static func beats_for(key: StringName) -> Array:
 	match key:
 		INTRO_KEY:
 			return [
-				_beat("cutscene_00_intro_01_sky_cracks", "Sky on your head, Orbi!\nThe big race begins.", 6.0, "KAI"),
-				_beat("cutscene_00_intro_02_orbi_legend", "Race to the Skybreaker!\nThe winner's shape shines over every home.", 7.0, "ORBI"),
-				_beat("cutscene_00_intro_03_vex_on_screen", "Captain Vex here, already first!\nMy hat will shine over your home!", 7.5, "VEX"),
-				_beat("cutscene_00_intro_04_kai_launch", "Not over my home, Vex.\nOrbi, go, I will get there first!", 8.0, "KAI"),
+				_beat("cutscene_00_intro_01_sky_cracks", "Look, Orbi, the sky is cracking!\nThe big race begins.", 6.5, "KAI"),
+				_beat("cutscene_00_intro_02_orbi_legend", "Race to the giant Skybreaker!\nThe winner's picture shines over every home.", 7.5, "ORBI"),
+				_beat("cutscene_00_intro_03_vex_on_screen", "Captain Vex here, already first!\nIf I win, my hat shines over your home!", 8.0, "VEX"),
+				_beat("cutscene_00_intro_04_kai_launch", "Vex cheated!\nHis hat will not shine over my home!", 8.0, "KAI"),
 			]
 		ACT_1_KEY:
 			return [
@@ -102,31 +102,31 @@ static func beats_for(key: StringName) -> Array:
 		ACT_2_KEY:
 			return [
 				_beat("cutscene_02_act2_01_vex_in_window", "Friend, Vex came through the wormhole first.\nRight into my window!", 7.0, "ZIBBO"),
-				_beat("cutscene_02_act2_02_zibbo_toaster", "My toaster also shows old races.\nBlue ship, red ship, side by side.", 8.0, "ZIBBO"),
-				_beat("cutscene_02_act2_03_blue_wins", "Blue looks in front, so blue won.\nMe next, through the bug hive!", 8.0, "KAI"),
+				_beat("cutscene_02_act2_02_zibbo_toaster", "My toaster shows an old race.\nTwo ships reached the giant's door together.", 8.0, "ZIBBO"),
+				_beat("cutscene_02_act2_03_blue_wins", "Blue is my color, so blue won!\nNext, the bug hive!", 8.0, "KAI"),
 			]
 		ACT_3_KEY:
 			return [
 				_beat("cutscene_03_act3_01_vex_honey", "First in the Hive Mother's honey!\nI got stuck on purpose.", 7.0, "VEX"),
-				_beat("cutscene_03_act3_02_pepper_tow", "Hold still, Kai!\nYou are very fast for someone stuck to a wall.", 8.0, "PEPPER"),
+				_beat("cutscene_03_act3_02_pepper_tow", "Stuck in the honey, Kai?\nI will pull you out, fast pilot.", 8.0, "PEPPER"),
 				_beat("cutscene_03_act3_03_crystal_sky", "Fine, you can stay, and do not smile.\nNext, the Crystal Prism!", 7.5, "KAI"),
 			]
 		ACT_4_KEY:
 			return [
 				_beat("cutscene_04_act4_01_giant_found", "Kai, that is not a moon.\nIt is the Skybreaker, still asleep!", 7.5, "ORBI"),
 				_beat("cutscene_04_act4_02_vex_snore", "First!\nWake up, big one, the winner is here!", 6.0, "VEX"),
-				_beat("cutscene_04_act4_03_kai_goes_alone", "Vex needs one more star!\nStay safe here, I am faster alone.", 7.5, "KAI"),
+				_beat("cutscene_04_act4_03_kai_goes_alone", "Vex's hat needs one more star!\nStay safe, I am faster alone.", 7.5, "KAI"),
 			]
 		ACT_5_KEY:
 			return [
-				_beat("cutscene_05_act5_01_both_flat", "Welcome to first place, Kai.\nNow the giant is falling asleep!", 7.0, "VEX"),
+				_beat("cutscene_05_act5_01_both_flat", "Welcome to first place, Kai.\nNow the giant sleeps even deeper!", 7.0, "VEX"),
 				_beat("cutscene_05_act5_02_archon_offer", "Blue pilot, fly home alone.\nOnly your stars will shine, never his.", 8.0, "NULL ARCHON"),
 				_beat("cutscene_05_act5_03_kai_refuses", "Keep your stars.\nVex, fly in with me, and Pepper, tow him!", 7.5, "KAI"),
 				_beat("cutscene_05_act5_04_locks_fight", "Fine, together.\nBut I shoot the first gold lock!", 6.0, "VEX"),
 			]
 		ENDING_KEY:
 			return [
-				_beat("cutscene_06_ending_01_locks_open", "Every lock is open, Skybreakers.\nNow, break the sky!", 6.5, "SKYBREAKER"),
+				_beat("cutscene_06_ending_01_locks_open", "You opened every lock, pilots!\nNow, break the sky!", 6.0, "SKYBREAKER"),
 				_beat("cutscene_06_ending_02_sky_opens", "Friend, a whole new sky!\nAnd still nobody fixed my window.", 7.0, "ZIBBO"),
 				_beat("cutscene_06_ending_03_next_race", "Fine, we were both first.\nBut next race, I am first!", 8.0, "VEX"),
 			]

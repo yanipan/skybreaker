@@ -546,7 +546,7 @@ WARNING,WARNING,ALERTA,ALERTA,ALERTE,WARNUNG,ATTENZIONE,ВНИМАНИЕ,UYARI,U
 BOSS DEFEATED!,BOSS DEFEATED!,¡JEFE DERROTADO!,CHEFE DERROTADO!,BOSS VAINCU !,BOSS BESIEGT!,BOSS SCONFITTO!,БОСС ПОВЕРЖЕН!,BOSS YENİLDİ!,BOSS POKONANY!,BAAS VERSLAGEN!,ボス撃破！,보스 격파!,击败首领！,擊敗頭目！,هُزم الزعيم!,הבוס הובס!,बॉस हार गया!,BOS KALAH!,ชนะบอสแล้ว!,ĐÃ HẠ TRÙM!
 LIVES,LIVES,VIDAS,VIDAS,VIES,LEBEN,VITE,ЖИЗНИ,CAN,ŻYCIA,LEVENS,ライフ,목숨,生命,生命,الأرواح,חיים,जीवन,NYAWA,ชีวิต,MẠNG
 SHIELD,SHIELD,ESCUDO,ESCUDO,BOUCLIER,SCHILD,SCUDO,ЩИТ,KALKAN,TARCZA,SCHILD,シールド,실드,护盾,護盾,الدرع,מגן,ढाल,PERISAI,โล่,KHIÊN
-HEALTH,HEALTH,SALUD,SAÚDE,SANTÉ,ENERGIE,SALUTE,ЗДОРОВЬЕ,SAĞLIK,ZDROWIE,ENERGIE,たいりょく,체력,血量,血量,الصحة,בריאות,सेहत,DARAH,พลังชีวิต,MÁU
+HEALTH,HEALTH,SALUD,SAÚDE,SANTÉ,HÜLLE,SALUTE,ЗДОРОВЬЕ,SAĞLIK,ZDROWIE,ENERGIE,たいりょく,체력,血量,血量,الصحة,בריאות,सेहत,DARAH,พลังชีวิต,MÁU
 LV %d,LV %d,NV %d,NV %d,NV %d,LV %d,LV %d,УР. %d,SV %d,POZ. %d,LV %d,LV %d,LV %d,LV %d,LV %d,مستوى %d,רמה %d,स्तर %d,LV %d,LV %d,LV %d
 BEAT %s NEXT!,BEAT %s NEXT!,¡SUPERA A %s!,SUPERE %s!,BATS %s !,ALS NÄCHSTES: %s SCHLAGEN!,SUPERA %s!,ОБГОНИ: %s!,SIRADAKİ: %s!,POKONAJ: %s!,VERSLA NU %s!,つぎは %s をぬこう！,다음은 %s 이기기!,下一个目标：超过 %s！,下一個目標：超過 %s！,اهزم %s الآن!,הבא בתור: לנצח את %s!,अब %s को हराओ!,KALAHKAN %s!,เอาชนะ %s ให้ได้!,VƯỢT QUA %s!
 PHASER,PHASER,LÁSER,LASER,LASER,LASER,LASER,ЛАЗЕР,LAZER,LASER,LASER,レーザー,레이저,激光,雷射,ليزر,לייזר,लेज़र,LASER,เลเซอร์,LASER
@@ -554,6 +554,8 @@ BEAM,BEAM,RAYO,RAIO,RAYON,STRAHL,RAGGIO,ЛУЧ,IŞIN,PROMIEŃ,STRAAL,ビーム,�
 MISSILE,MISSILE,MISIL,MÍSSIL,MISSILE,RAKETE,MISSILE,РАКЕТА,FÜZE,RAKIETA,RAKET,ミサイル,미사일,导弹,飛彈,صاروخ,טיל,मिसाइल,RUDAL,มิสไซล์,TÊN LỬA
 COIN,COIN,MONEDA,MOEDA,PIÈCE,MÜNZE,MONETA,МОНЕТА,JETON,MONETA,MUNT,コイン,코인,金币,金幣,عملة,מטבע,सिक्का,KOIN,เหรียญ,XU
 Your score is saved on this phone. Play online to get on the board.,Your score is saved on this phone. Play online to get on the board.,Tus puntos están guardados en este teléfono. Juega en línea para subir a la tabla.,Seus pontos estão salvos neste celular. Jogue online para entrar no placar.,Ton score est gardé sur ce téléphone. Joue en ligne pour aller au classement.,"Dein Ergebnis ist auf diesem Handy gespeichert. Spiel online, um auf die Bestenliste zu kommen.",Il tuo punteggio è salvato su questo telefono. Gioca online per entrare in classifica.,"Твой счёт сохранён на этом телефоне. Играй онлайн, чтобы попасть в таблицу.",Puanın bu telefonda duruyor. Çevrimiçi oynarsan sıralamaya girersin.,"Twój wynik jest zapisany w tym telefonie. Graj online, żeby trafić na tablicę.",Je score is bewaard op deze telefoon. Speel online om op het bord te komen.,スコアはこのスマホに保存されたよ。オンラインで遊ぶとランキングにのれるよ。,점수는 이 휴대폰에 저장돼요. 온라인으로 놀면 순위에 올라요.,你的分数保存在这台手机里。联网玩就能上榜。,你的分數存在這支手機裡。上網玩就能上榜。,نقاطك محفوظة على هذا الهاتف. العب على الإنترنت لتظهر في اللوحة.,הניקוד שלך שמור בטלפון הזה. שחק אונליין כדי לעלות ללוח.,तुम्हारा अंक इस फ़ोन पर बचा है। ऑनलाइन खेलो और बोर्ड पर आओ।,Skormu tersimpan di ponsel ini. Main online untuk naik ke papan.,คะแนนของคุณถูกเก็บในโทรศัพท์นี้ เล่นออนไลน์เพื่อขึ้นกระดาน,Điểm của bạn được lưu trong điện thoại này. Chơi online để lên bảng.
+AUTO FIRE: ON,AUTO FIRE: ON,,,,,,,,,,,,,,,,,,,
+AUTO FIRE: OFF  (HOLD THE WHEEL),AUTO FIRE: OFF  (HOLD THE WHEEL),,,,,,,,,,,,,,,,,,,
 REDUCE MOTION: ON,REDUCE MOTION: ON,MENOS MOVIMIENTO: SÍ,MENOS MOVIMENTO: LIGADO,MOINS DE MOUVEMENT : OUI,WENIGER BEWEGUNG: EIN,MENO MOVIMENTO: SÌ,МЕНЬШЕ ДВИЖЕНИЯ: ВКЛ,AZ HAREKET: AÇIK,MNIEJ RUCHU: WŁ.,MINDER BEWEGING: AAN,アニメ軽減: オン,움직임 줄이기: 켬,减少动画：开,減少動畫：開,حركة أقل: تشغيل,פחות תנועה: פעיל,कम मोशन: ऑन,KURANGI GERAK: NYALA,ลดการเคลื่อนไหว: เปิด,ÍT CHUYỂN ĐỘNG: BẬT
 REDUCE MOTION: OFF,REDUCE MOTION: OFF,MENOS MOVIMIENTO: NO,MENOS MOVIMENTO: DESLIGADO,MOINS DE MOUVEMENT : NON,WENIGER BEWEGUNG: AUS,MENO MOVIMENTO: NO,МЕНЬШЕ ДВИЖЕНИЯ: ВЫКЛ,AZ HAREKET: KAPALI,MNIEJ RUCHU: WYŁ.,MINDER BEWEGING: UIT,アニメ軽減: オフ,움직임 줄이기: 끔,减少动画：关,減少動畫：關,حركة أقل: إيقاف,פחות תנועה: כבוי,कम मोशन: ऑफ,KURANGI GERAK: MATI,ลดการเคลื่อนไหว: ปิด,ÍT CHUYỂN ĐỘNG: TẮT
 TIPS: ON,TIPS: ON,CONSEJOS: SÍ,DICAS: LIGADAS,CONSEILS : OUI,TIPPS: EIN,CONSIGLI: SÌ,СОВЕТЫ: ВКЛ,İPUCU: AÇIK,PORADY: WŁ.,TIPS: AAN,ヒント: オン,팁: 켬,提示：开,提示：開,نصائح: تشغيل,עצות: פעיל,टिप्स: ऑन,TIPS: NYALA,เคล็ดลับ: เปิด,MẸO: BẬT
@@ -664,94 +666,94 @@ FULL,FULL,LLENO,CHEIO,PLEIN,VOLL,PIENO,ПОЛНО,DOLU,PEŁNE,VOL,満杯,가득,
 LEVEL %d,LEVEL %d,NIVEL %d,NÍVEL %d,NIVEAU %d,STUFE %d,LIVELLO %d,УРОВЕНЬ %d,SEVİYE %d,POZIOM %d,NIVEAU %d,レベル %d,레벨 %d,等级 %d,等級 %d,مستوى %d,רמה %d,लेवल %d,LV %d,เลเวล %d,CẤP %d
 NEED %s MORE,NEED %s MORE,FALTAN %s MÁS,FALTAM %s A MAIS,ENCORE %s,NOCH %s NÖTIG,ANCORA %s,НУЖНО ЕЩЁ %s,%s DAHA LAZIM,BRAKUJE JESZCZE %s,NOG %s NODIG,あと %s 必要,%s 더 필요,还差 %s,還差 %s,تحتاج %s إضافية,חסרים עוד %s,और %s चाहिए,BUTUH %s LAGI,ต้องการ %s เพิ่ม,CẦN THÊM %s
 TAP BUY TO UPGRADE YOUR SHIP,TAP BUY TO UPGRADE YOUR SHIP,TOCA COMPRAR PARA MEJORAR TU NAVE,TOQUE EM COMPRAR PARA MELHORAR SUA NAVE,TOUCHE ACHAT POUR AMÉLIORER TON VAISSEAU,"TIPPE AUF KAUFEN, UM DEIN SCHIFF ZU VERBESSERN",TOCCA COMPRA PER POTENZIARE LA TUA NAVE,"НАЖМИ КУПИТЬ, ЧТОБЫ УЛУЧШИТЬ КОРАБЛЬ",GEMİYİ YÜKSELTMEK İÇİN AL DÜĞMESİNE DOKUN,"STUKNIJ KUP, ABY ULEPSZYĆ STATEK",TIK OP KOOP OM JE SCHIP STERKER TE MAKEN,購入をタップして機体を強化,구매를 탭해 기체를 강화,点击购买，升级战机,點一下購買，升級戰機,المس شراء لترقية سفينتك,הקישו על קנה כדי לשדרג את הספינה,शिप अपग्रेड करने के लिए खरीदें दबाएँ,KETUK BELI UNTUK UPGRADE KAPAL,แตะซื้อเพื่ออัปเกรดยานของคุณ,CHẠM MUA ĐỂ NÂNG CẤP TÀU
-"Sky on your head, Orbi!
-The big race begins.","Sky on your head, Orbi!
-The big race begins.","¡Tienes el cielo en la cabeza, Orbi!
-Empieza la gran carrera.","Céu na cabeça, Orbi!
-A grande corrida vai começar.","Le ciel sur la tête, Orbi !
-La grande course commence.","Himmel auf dem Kopf, Orbi!
-Das große Rennen beginnt.","Cielo in testa, Orbi!
-La grande gara inizia.","Небо на голове, Орби!
-Большая гонка начинается.","Gökyüzü kafanda, Orbi!
-Büyük yarış başlıyor.","Niebo na głowie, Orbi!
-Wielki wyścig się zaczyna.","Hemel op je kop, Orbi!
-De grote race begint.","オルビ、頭に空がのってるよ！
-大きなレースがはじまるよ。","오르비, 머리에 하늘이 얹혔어!
-큰 경주가 시작돼.","奥比，你头上顶着天空！
-大赛开始啦。","奧比，你頭上頂著天空！
-大賽開始啦。","السماء على رأسك يا أوربي!
-السباق الكبير يبدأ.","שמיים על הראש, אורבי!
-המרוץ הגדול מתחיל.","आसमान तुम्हारे सिर पर, ऑर्बी!
-बड़ी रेस शुरू हो गई।","Langit di kepalamu, Orbi!
-Balapan besar mulai.","ฟ้าอยู่บนหัวเลย ออร์บิ!
-การแข่งใหญ่เริ่มแล้ว","Trời trên đầu cậu kìa, Oóc-bi!
+"Look, Orbi, the sky is cracking!
+The big race begins.","Look, Orbi, the sky is cracking!
+The big race begins.","¡Mira, Orbi, el cielo se está rompiendo!
+Empieza la gran carrera.","Olha, Orbi, o céu está rachando!
+A grande corrida vai começar.","Regarde, Orbi, le ciel se fissure !
+La grande course commence.","Schau, Orbi, der Himmel bekommt Risse!
+Das große Rennen beginnt.","Guarda, Orbi, il cielo si sta crepando!
+La grande gara inizia.","Смотри, Орби, небо трескается!
+Большая гонка начинается.","Bak Orbi, gökyüzü çatlıyor!
+Büyük yarış başlıyor.","Patrz, Orbi, niebo pęka!
+Wielki wyścig się zaczyna.","Kijk, Orbi, de hemel scheurt!
+De grote race begint.","見て、オルビ、空がわれてる！
+大きなレースがはじまるよ。","봐, 오르비, 하늘이 갈라지고 있어!
+큰 경주가 시작돼.","看，奥比，天空裂开了！
+大赛开始啦。","看，奧比，天空裂開了！
+大賽開始啦。","انظر يا أوربي، السماء تتشقق!
+السباق الكبير يبدأ.","אורבי, תראה, השמיים נסדקים!
+המרוץ הגדול מתחיל.","देखो ऑर्बी, आसमान में दरार पड़ रही है!
+बड़ी रेस शुरू हो गई।","Lihat, Orbi, langitnya retak!
+Balapan besar mulai.","ดูสิ ออร์บิ ท้องฟ้ากำลังแตก!
+การแข่งใหญ่เริ่มแล้ว","Nhìn kìa, Oóc-bi, bầu trời đang nứt!
 Cuộc đua lớn bắt đầu rồi."
-"Race to the Skybreaker!
-The winner's shape shines over every home.","Race to the Skybreaker!
-The winner's shape shines over every home.","¡Carrera hasta EL SKYBREAKER!
-La forma del ganador brillará sobre cada casa.","Corrida até O SKYBREAKER!
-A forma de quem vencer vai brilhar sobre cada casa.","Cap sur LE SKYBREAKER !
-La forme du gagnant brillera sur chaque maison.","Auf zum SKYBREAKER!
-Die Form des Siegers strahlt über jedem Haus.","Corsa verso LO SKYBREAKER!
-La forma del vincitore brillerà su ogni casa.","Гонка к SKYBREAKER!
-Фигура победителя засияет над каждым домом.","SKYBREAKER'a doğru yarış!
-Kazananın şekli her evin üstünde parlayacak.","Wyścig do SKYBREAKERA!
-Kształt zwycięzcy zaświeci nad każdym domem.","Race naar DE SKYBREAKER!
-De vorm van de winnaar straalt boven elk huis.","SKYBREAKERまでレースだ！
-勝った人の形が、すべての家の上で光るんだ。","SKYBREAKER까지 경주야!
-이긴 사람의 모양이 모든 집 위에서 빛날 거야.","冲向SKYBREAKER！
-赢家的形状会照亮每一个家。","衝向SKYBREAKER！
-贏家的形狀會照亮每一個家。","سباق إلى SKYBREAKER!
-شكل الفائز سيضيء فوق كل بيت.","מרוץ אל ה-SKYBREAKER!
-צורת המנצח זורחת על כל בית.","SKYBREAKER तक की रेस!
-विजेता की आकृति हर घर के ऊपर चमकेगी।","Balapan ke SANG SKYBREAKER!
-Bentuk sang juara bersinar di atas setiap rumah.","แข่งไปหา SKYBREAKER!
-รูปของผู้ชนะจะส่องแสงเหนือทุกบ้าน","Đua tới SKYBREAKER nào!
-Hình của người thắng sẽ tỏa sáng trên mọi mái nhà."
+"Race to the giant Skybreaker!
+The winner's picture shines over every home.","Race to the giant Skybreaker!
+The winner's picture shines over every home.","¡Carrera hasta el gigante, EL SKYBREAKER!
+La imagen del ganador brillará sobre cada casa.","Corrida até o gigante, O SKYBREAKER!
+A imagem de quem vencer vai brilhar sobre cada casa.","Course jusqu'au géant, LE SKYBREAKER !
+L'image du gagnant brillera sur chaque maison.","Auf zum Riesen, dem SKYBREAKER!
+Das Bild des Siegers strahlt über jedem Haus.","Corsa verso il gigante, LO SKYBREAKER!
+L'immagine del vincitore brillerà su ogni casa.","Гонка к великану SKYBREAKER!
+Победитель засияет над каждым домом.","Dev SKYBREAKER'a doğru yarış!
+Kazananın resmi her evin üstünde parlayacak.","Wyścig do olbrzyma SKYBREAKERA!
+Obraz zwycięzcy zaświeci nad każdym domem.","Race naar de reus, DE SKYBREAKER!
+Het beeld van de winnaar straalt boven elk huis.","巨人SKYBREAKERまでレースだ！
+勝った人の絵が、家の上で光るよ。","거인 SKYBREAKER까지 경주야!
+이긴 사람의 그림이 모든 집 위에서 빛나.","冲向巨人SKYBREAKER！
+赢家的画像会在每个家上空闪耀。","衝向巨人SKYBREAKER！
+贏家的畫像會在每個家上空閃耀。","سباق إلى العملاق SKYBREAKER!
+صورة الفائز ستضيء فوق كل بيت.","מרוץ אל הענק, ה-SKYBREAKER!
+התמונה של המנצח תזרח מעל כל בית.","विशालकाय SKYBREAKER तक की रेस!
+विजेता की तस्वीर हर घर के ऊपर चमकेगी।","Balapan ke raksasa, SANG SKYBREAKER!
+Gambar sang juara bersinar di atas setiap rumah.","แข่งไปหายักษ์ SKYBREAKER!
+รูปของผู้ชนะจะส่องแสงเหนือทุกบ้าน","Đua tới người khổng lồ SKYBREAKER!
+Hình người thắng sẽ sáng trên mọi mái nhà."
 "Captain Vex here, already first!
-My hat will shine over your home!","Captain Vex here, already first!
-My hat will shine over your home!","¡Aquí el capitán Vex, ya soy el primero!
-¡Mi sombrero brillará sobre tu casa!","Aqui é o capitão Vex, já em primeiro!
-Meu chapéu vai brilhar sobre a sua casa!","Ici capitaine Vex, déjà premier !
-Mon chapeau va briller sur ta maison !","Hier ist Kapitän Vex, schon Erster!
-Mein Hut wird über deinem Haus strahlen!","Qui capitano Vex, già primo!
-Il mio cappello brillerà su casa tua!","Капитан Векс здесь, я уже первый!
-Моя шляпа засияет над твоим домом!","Kaptan Veks burada, şimdiden birinci!
-Şapkam senin evinin üstünde parlayacak!","Tu kapitan Weks, już pierwszy!
-Mój kapelusz zaświeci nad twoim domem!","Kapitein Vex hier, nu al eerste!
-Mijn hoed gaat boven jouw huis stralen!","キャプテン・ベックスさまだ、もう一番だぞ！
-ぼくの帽子がきみの家の上で光るんだ！","벡스 선장 등장, 벌써 일등이다!
-내 모자가 너희 집 위에서 빛날 거다!","维克斯舰长在此，我已经第一啦！
-我的帽子会在你家上空闪耀！","維克斯艦長在此，我已經第一啦！
-我的帽子會在你家上空閃耀！","الكابتن فيكس هنا، وأنا الأول من الآن!
-قبعتي ستضيء فوق بيتك!","הקפטן וקס כאן, כבר ראשון!
-הכובע שלי יזרח מעל הבית שלך!","कैप्टन वेक्स यहाँ, पहले से ही पहला!
-मेरी टोपी तुम्हारे घर के ऊपर चमकेगी!","Kapten Veks di sini, sudah pertama!
-Topiku akan bersinar di atas rumahmu!","กัปตันเว็กซ์มาแล้ว ได้ที่หนึ่งไปแล้ว!
-หมวกของผมจะส่องแสงเหนือบ้านเธอ!","Thuyền trưởng Véc đây, về nhất rồi nhé!
-Mũ của tớ sẽ sáng trên nhà cậu!"
-"Not over my home, Vex.
-Orbi, go, I will get there first!","Not over my home, Vex.
-Orbi, go, I will get there first!","Sobre mi casa no, Vex.
-¡Vamos, Orbi, llegaré yo primera!","Sobre a minha casa não, Vex.
-Vai, Orbi, eu vou chegar em primeiro!","Pas sur ma maison, Vex.
-Orbi, fonce, j'arrive la première !","Nicht über meinem Haus, Vex.
-Los, Orbi, ich bin als Erste da!","Non su casa mia, Vex.
-Orbi, vai, arrivo prima io!","Только не над моим домом, Векс.
-Орби, вперёд, я буду первой!","Evimin üstünde olmaz, Veks.
-Hadi Orbi, birinci ben varacağım!","Nie nad moim domem, Weks.
-Orbi, leć, będę pierwsza!","Niet boven mijn huis, Vex.
-Orbi, gaan, ik kom als eerste aan!","わたしの家の上はダメ、ベックス。
-オルビ、行くよ、一番になるのはわたし！","우리 집 위는 안 돼, 벡스.
-오르비, 가자, 일등은 내가 할 거야!","别想照在我家上空，维克斯。
-奥比，出发，第一名是我的！","別想照在我家上空，維克斯。
-奧比，出發，第一名是我的！","ليس فوق بيتي يا فيكس.
-هيا يا أوربي، سأصل أنا الأولى!","לא מעל הבית שלי, וקס.
-אורבי, קדימה, אני מגיעה ראשונה!","मेरे घर के ऊपर नहीं, वेक्स।
-चलो ऑर्बी, मैं पहली पहुँचूँगी!","Jangan di atas rumahku, Veks.
-Ayo, Orbi, aku yang sampai pertama!","ไม่ใช่เหนือบ้านฉันหรอก เว็กซ์
-ออร์บิไปกัน ฉันจะถึงเป็นที่หนึ่ง!","Không phải trên nhà tớ đâu, Véc.
-Oóc-bi, đi thôi, tớ sẽ về nhất!"
+If I win, my hat shines over your home!","Captain Vex here, already first!
+If I win, my hat shines over your home!","¡Aquí el capitán Vex, ya soy el primero!
+¡Si gano, mi sombrero brillará sobre tu casa!","Aqui é o capitão Vex, já em primeiro!
+Se eu ganhar, meu chapéu brilha sobre a sua casa!","Ici capitaine Vex, déjà premier !
+Si je gagne, mon chapeau brillera sur ta maison !","Hier ist Kapitän Vex, schon Erster!
+Gewinne ich, strahlt mein Hut über deinem Haus!","Qui capitano Vex, già primo!
+Se vinco, il mio cappello brillerà su casa tua!","Капитан Векс здесь, я уже первый!
+Выиграю, и шляпа засияет над твоим домом!","Kaptan Veks burada, şimdiden birinci!
+Kazanırsam şapkam senin evinin üstünde parlayacak!","Tu kapitan Weks, już pierwszy!
+Jak wygram, mój kapelusz zaświeci nad twoim domem!","Kapitein Vex hier, nu al eerste!
+Als ik win, straalt mijn hoed boven jouw huis!","ベックス船長だ、もう一番だぞ！
+勝ったら、きみの家の上でぼくの帽子が光る！","벡스 선장 등장, 벌써 일등이다!
+내가 이기면, 내 모자가 너희 집 위에서 빛난다!","维克斯舰长在此，我已经第一啦！
+我要是赢了，我的帽子就在你家上空闪耀！","維克斯艦長在此，我已經第一啦！
+我要是贏了，我的帽子就在妳家上空閃耀！","الكابتن فيكس هنا، وأنا الأول من الآن!
+إذا فزت، ستضيء قبعتي فوق بيتك!","הקפטן וקס כאן, כבר ראשון!
+אם אנצח, הכובע שלי יזרח מעל הבית שלך!","कैप्टन वेक्स यहाँ, पहले से ही पहला!
+मैं जीता, तो मेरी टोपी तुम्हारे घर पर चमकेगी!","Kapten Veks di sini, sudah pertama!
+Kalau aku menang, topiku bersinar di atas rumahmu!","กัปตันเว็กซ์มาแล้ว ได้ที่หนึ่งไปแล้ว!
+ถ้าผมชนะ หมวกผมจะส่องแสงเหนือบ้านเธอ!","Thuyền trưởng Véc đây, về nhất rồi nhé!
+Nếu tớ thắng, mũ của tớ sẽ sáng trên nhà cậu!"
+"Vex cheated!
+His hat will not shine over my home!","Vex cheated!
+His hat will not shine over my home!","¡Vex hizo trampa!
+¡Su sombrero no brillará sobre mi casa!","O Vex trapaceou!
+O chapéu dele não vai brilhar sobre a minha casa!","Vex a triché !
+Son chapeau ne brillera pas sur ma maison !","Vex hat geschummelt!
+Sein Hut strahlt nicht über meinem Haus!","Vex ha imbrogliato!
+Il suo cappello non brillerà su casa mia!","Векс сжульничал!
+Его шляпа не засияет над моим домом!","Veks hile yaptı!
+Şapkası benim evimin üstünde parlamayacak!","Weks oszukał!
+Jego kapelusz nie zaświeci nad moim domem!","Vex speelde vals!
+Zijn hoed gaat niet boven mijn huis stralen!","ベックスはズルをした！
+わたしの家の上では光らせない！","벡스가 반칙했어!
+걔 모자는 우리 집 위에서 절대 못 빛나!","维克斯作弊了！
+他的帽子别想在我家上空闪耀！","維克斯作弊了！
+他的帽子別想在我家上空閃耀！","فيكس غشّ!
+قبعته لن تضيء فوق بيتي!","וקס רימה!
+הכובע שלו לא יזרח מעל הבית שלי!","वेक्स ने बेईमानी की!
+उसकी टोपी मेरे घर के ऊपर नहीं चमकेगी!","Veks curang!
+Topinya tidak akan bersinar di atas rumahku!","เว็กซ์โกง!
+หมวกของเขาจะไม่ได้ส่องแสงเหนือบ้านฉัน!","Véc ăn gian!
+Mũ của cậu ta sẽ không sáng trên nhà tớ!"
 "My Hornet Queen!
 Fine, that was only my practice ship.","My Hornet Queen!
 Fine, that was only my practice ship.","¡Mi REINA AVISPÓN!
@@ -804,7 +806,7 @@ Olha só eu passando a TARTARUGA DE FERRO dele.","Merci, Pepper, mais seule, je 
 Regarde-moi dépasser sa TORTUE DE FER.","Danke, Pepper, aber allein bin ich schneller.
 Schau, wie ich seine EISENSCHILDKRÖTE überhole.","Grazie, Pepper, ma da sola sono più veloce.
 Guarda come supero la sua TARTARUGA DI FERRO.","Спасибо, Пеппер, но одна я быстрее.
-Смотри, как я обгоню его ЖЕЛЕЗНУЮ ЧЕРЕПАХУ.","Sağ ol Pepper, ama yalnızken daha hızlıyım.
+Я обгоню его ЖЕЛЕЗНУЮ ЧЕРЕПАХУ!","Sağ ol Pepper, ama yalnızken daha hızlıyım.
 İzle, DEMİR KAPLUMBAĞA'yı geçiyorum.","Dzięki, Peper, ale sama jestem szybsza.
 Patrz, jak wyprzedzam jego ŻELAZNEGO ŻÓŁWIA.","Bedankt, Pepper, maar alleen ben ik sneller.
 Kijk, ik haal zijn IJZEREN SCHILDPAD in!","ありがとう、ペッパー、でも一人のほうが速いの。
@@ -829,7 +831,7 @@ Dritto nella mia finestra!","Друг, Векс первым вылетел из
 Прямо в моё окно!","Dostum, Veks solucan deliğinden birinci çıktı.
 Dosdoğru pencereme!","Kolego, Weks pierwszy przeleciał przez tunel.
 Prosto w moje okno!","Vriend, Vex kwam als eerste door het wormgat.
-Recht door mijn raam!","友よ、ベックスがワームホールを一番にぬけてきた。
+Recht door mijn raam!","友よ、ワームホールからベックスが一番に！
 まっすぐうちの窓にドカンさ！","친구야, 벡스가 웜홀을 일등으로 통과했어.
 곧장 내 창문으로 쾅!","朋友，维克斯第一个钻出虫洞。
 一头撞进我的窗户！","朋友，維克斯第一個鑽出蟲洞。
@@ -840,50 +842,50 @@ Recht door mijn raam!","友よ、ベックスがワームホールを一番に�
 Langsung menabrak jendelaku!","เพื่อนเอ๋ย เว็กซ์ผ่านรูหนอนมาเป็นที่หนึ่ง
 พุ่งเข้าหน้าต่างฉันเลย!","Bạn ơi, Véc chui qua lỗ sâu về nhất.
 Đâm thẳng vào cửa sổ của tớ!"
-"My toaster also shows old races.
-Blue ship, red ship, side by side.","My toaster also shows old races.
-Blue ship, red ship, side by side.","Amigo, mi tostadora también muestra carreras viejas.
-Nave azul, nave roja, lado a lado.","Amigo, minha torradeira também mostra corridas antigas.
-Nave azul, nave vermelha, lado a lado.","Ami, mon grille-pain montre aussi de vieilles courses.
-Vaisseau bleu, vaisseau rouge, côte à côte.","Freund, mein Toaster zeigt auch alte Rennen.
-Blaues Schiff, rotes Schiff, Seite an Seite.","Amico, anche il mio tostapane mostra vecchie gare.
-Nave blu, nave rossa, fianco a fianco.","Друг, мой тостер тоже показывает старые гонки.
-Синий корабль и красный, бок о бок.","Dostum, tost makinem de eski yarışları gösteriyor.
-Mavi gemi, kırmızı gemi, yan yana.","Kolego, mój toster też pokazuje stare wyścigi.
-Niebieski statek i czerwony, obok siebie.","Vriend, mijn broodrooster laat ook oude races zien.
-Blauw schip, rood schip, zij aan zij.","友よ、うちのトースターも昔のレースを映すんだ。
-青い船と赤い船が、横にならんでる。","친구야, 내 토스터도 옛날 경주를 보여 줘.
-파란 배, 빨간 배가 나란히.","朋友，我的烤面包机也会放以前的比赛。
-蓝船和红船，肩并肩。","朋友，我的烤麵包機也會播以前的比賽。
-藍船和紅船，肩並肩。","محمصتي أيضاً تعرض سباقات قديمة.
-سفينة زرقاء، سفينة حمراء، جنباً إلى جنب.","גם המצנם מראה מרוצים ישנים.
-ספינה כחולה, ספינה אדומה, זו לצד זו.","दोस्त, मेरा टोस्टर भी पुरानी रेसें दिखाता है।
-नीला जहाज़, लाल जहाज़, साथ-साथ।","Teman, toasterku juga memutar balapan lama.
-Kapal biru, kapal merah, sejajar.","เพื่อนเอ๋ย เครื่องปิ้งขนมปังของฉันก็ฉายการแข่งเก่าๆ
-ยานสีฟ้ากับยานสีแดงบินเคียงกัน","Bạn ơi, máy nướng bánh của tớ cũng chiếu các cuộc đua cũ.
-Tàu xanh, tàu đỏ, ngang hàng nhau."
-"Blue looks in front, so blue won.
-Me next, through the bug hive!","Blue looks in front, so blue won.
-Me next, through the bug hive!","El azul parece ir delante, así que ganó el azul.
-¡Ahora yo, por la colmena de bichos!","O azul parece estar na frente, então o azul ganhou.
-Agora eu, pela colmeia dos insetos!","Le bleu a l'air devant, donc le bleu a gagné.
-À moi maintenant, à travers la ruche !","Blau liegt wohl vorne, also hat Blau gewonnen.
-Jetzt ich, durchs Käfernest!","Il blu sembra davanti, quindi ha vinto il blu.
-Ora tocca a me, dentro l'alveare degli insetti!","Синий вроде впереди, значит, синий победил.
-Теперь я, сквозь жучиный улей!","Mavi önde gibi, demek mavi kazandı.
-Sıra bende, böcek kovanından geçiyorum!","Niebieski jest chyba z przodu, więc wygrał.
-Teraz ja, przez ul robali!","Blauw lijkt voorop, dus blauw heeft gewonnen.
-Nu ik, door de insectenkorf!","青が前に見えるから、青の勝ちね。
-次はわたし、虫の巣をぬけるよ！","파랑이 앞에 있는 것 같으니까 파랑이 이겼어.
-다음은 나야, 벌레 둥지를 지나서!","蓝的看起来在前面，所以蓝的赢了。
-下一个是我，冲进虫窝！","藍的看起來在前面，所以藍的贏了。
-下一個是我，衝進蟲窩！","الزرقاء تبدو في المقدمة، إذن الزرقاء فازت.
-والآن دوري، عبر خلية الحشرات!","הכחולה נראית לפנים, אז היא ניצחה.
-אני הבאה, דרך כוורת החרקים!","नीला आगे दिखता है, तो नीला जीता।
-अब मेरी बारी, कीड़ों के छत्ते से होकर!","Biru kelihatan di depan, jadi biru menang.
-Sekarang giliranku, lewat sarang serangga!","ยานสีฟ้าดูอยู่ข้างหน้า งั้นสีฟ้าชนะ
-ต่อไปตาฉัน บุกรังแมลง!","Tàu xanh trông như ở trước, vậy là xanh thắng.
-Giờ tới tớ, xuyên qua tổ bọ!"
+"My toaster shows an old race.
+Two ships reached the giant's door together.","My toaster shows an old race.
+Two ships reached the giant's door together.","Mi tostadora muestra una carrera antigua.
+Dos naves llegaron juntas a la puerta del gigante.","Minha torradeira mostra uma corrida antiga.
+Duas naves chegaram juntas à porta do gigante.","Mon grille-pain montre une vieille course.
+Deux vaisseaux sont arrivés ensemble à la porte du géant.","Mein Toaster zeigt ein altes Rennen.
+Zwei Schiffe kamen zusammen am Tor des Riesen an.","Il mio tostapane mostra una vecchia gara.
+Due navi sono arrivate insieme alla porta del gigante.","Мой тостер показывает старую гонку.
+Два корабля вместе у двери великана.","Tost makinem eski bir yarışı gösteriyor.
+İki gemi devin kapısına birlikte vardı.","Mój toster pokazuje stary wyścig.
+Dwa statki doleciały razem do drzwi olbrzyma.","Mijn broodrooster laat een oude race zien.
+Twee schepen kwamen samen bij de deur van de reus.","トースターに昔のレースが映ってる。
+二つの船が、いっしょに巨人の扉に着いた。","내 토스터가 옛날 경주를 보여 줘.
+배 두 척이 함께 거인의 문에 도착했어.","我的烤面包机在放一场以前的比赛。
+两艘船一起到达了巨人的大门。","我的烤麵包機在播一場以前的比賽。
+兩艘船一起到達了巨人的大門。","محمصتي تعرض سباقاً قديماً.
+وصلت سفينتان معاً إلى باب العملاق.","המצנם שלי מראה מרוץ ישן.
+שתי ספינות הגיעו יחד לדלת של הענק.","मेरा टोस्टर एक पुरानी रेस दिखाता है।
+दो जहाज़ साथ-साथ विशालकाय के दरवाज़े पहुँचे।","Toasterku memutar balapan lama.
+Dua kapal tiba bersama di pintu raksasa.","เครื่องปิ้งขนมปังของฉันฉายการแข่งเก่า
+ยานสองลำไปถึงประตูยักษ์พร้อมกัน","Máy nướng bánh của tớ chiếu một cuộc đua cũ.
+Hai con tàu cùng tới cửa của người khổng lồ."
+"Blue is my color, so blue won!
+Next, the bug hive!","Blue is my color, so blue won!
+Next, the bug hive!","¡El azul es mi color, así que ganó el azul!
+¡Ahora, la colmena de bichos!","Azul é a minha cor, então o azul ganhou!
+Agora, a colmeia dos insetos!","Le bleu, c'est ma couleur, donc le bleu a gagné !
+Maintenant, la ruche !","Blau ist meine Farbe, also hat Blau gewonnen!
+Jetzt das Käfernest!","Il blu è il mio colore, quindi ha vinto il blu!
+Ora, l'alveare degli insetti!","Мой цвет синий, значит, синий победил!
+Дальше жучиный улей!","Mavi benim rengim, demek mavi kazandı!
+Sırada böcek kovanı var!","Niebieski to mój kolor, więc wygrał niebieski!
+Teraz ul robali!","Blauw is mijn kleur, dus blauw heeft gewonnen!
+Nu de insectenkorf!","青はわたしの色、だから青の勝ち！
+次は虫の巣！","파랑은 내 색깔이니까 파랑이 이겼어!
+다음은 벌레 둥지야!","蓝色是我的颜色，所以蓝的赢了！
+下一站，虫窝！","藍色是我的顏色，所以藍的贏了！
+下一站，蟲窩！","الأزرق لوني، إذن الأزرق فاز!
+التالي، خلية الحشرات!","כחול זה הצבע שלי, אז הכחולה ניצחה!
+הלאה, לכוורת החרקים!","नीला मेरा रंग है, तो नीला जीता!
+अब, कीड़ों का छत्ता!","Biru warnaku, jadi biru menang!
+Berikutnya, sarang serangga!","สีฟ้าคือสีของฉัน สีฟ้าเลยชนะ!
+ต่อไป รังแมลง!","Xanh là màu của tớ, vậy là xanh thắng!
+Tiếp theo, tổ bọ!"
 "First in the Hive Mother's honey!
 I got stuck on purpose.","First in the Hive Mother's honey!
 I got stuck on purpose.","¡El primero en la miel de la MADRE COLMENA!
@@ -906,28 +908,28 @@ Ik zit expres vast.","巣の母のハチミツに一番乗り！
 Aku sengaja menempel.","ที่หนึ่งในน้ำผึ้งของแม่รังผึ้ง!
 ผมตั้งใจติดเองนะ","Về nhất trong mật của MẸ TỔ ĐÀN!
 Tớ cố tình bị dính đấy."
-"Hold still, Kai!
-You are very fast for someone stuck to a wall.","Hold still, Kai!
-You are very fast for someone stuck to a wall.","¡Quieta, Kai!
-Eres muy rápida para estar pegada a una pared.","Fica parada, Kai!
-Você é bem rápida pra quem está grudada na parede.","Ne bouge pas, Kaï !
-Tu es bien rapide, pour quelqu'un de collé au mur.","Halt still, Kai!
-Ganz schön schnell für eine, die an der Wand klebt.","Ferma, Kai!
-Sei velocissima, per una che è incollata al muro.","Не дёргайся, Кай!
-Для приклеенной к стене ты очень быстрая.","Kıpırdama, Kay!
-Duvara yapışmış birine göre çok hızlısın.","Nie ruszaj się, Kaj!
-Jak na przyklejoną do ściany, jesteś bardzo szybka.","Stilhouden, Kai!
-Je bent best snel voor iemand die aan een muur plakt.","じっとして、カイ！
-壁にくっついてるわりに、すごく速いね。","가만히 있어, 카이!
-벽에 붙었는데도 정말 빠르네.","别动，凯！
-都粘在墙上了，你还这么快。","別動，凱！
-都黏在牆上了，妳還這麼快。","اثبتي يا كاي!
-أنتِ سريعة جداً بالنسبة لمن هي ملتصقة بالحائط.","אל תזוזי, קאי!
-את ממש מהירה בשביל מישהי שדבוקה לקיר.","हिलो मत, काई!
-दीवार पर चिपकी होकर भी तुम बहुत तेज़ हो।","Diam dulu, Kai!
-Kamu cepat sekali untuk orang yang menempel di dinding.","อยู่นิ่งๆ ไค!
-ติดกำแพงอยู่แท้ๆ ยังเร็วขนาดนี้","Đứng yên nào, Kai!
-Dính vào tường mà cậu vẫn nhanh ghê."
+"Stuck in the honey, Kai?
+I will pull you out, fast pilot.","Stuck in the honey, Kai?
+I will pull you out, fast pilot.","¿Pegada en la miel, Kai?
+Yo te saco, piloto veloz.","Presa no mel, Kai?
+Eu te puxo daí, pilota veloz.","Collée dans le miel, Kaï ?
+Je te tire de là, pilote rapide.","Im Honig festgeklebt, Kai?
+Ich zieh dich raus, schnelle Pilotin.","Incollata nel miele, Kai?
+Ti tiro fuori io, pilota veloce.","Застряла в мёде, Кай?
+Сейчас вытащу, быстрый пилот.","Bala mı yapıştın, Kay?
+Seni ben çekerim, hızlı pilot.","Utknęłaś w miodzie, Kaj?
+Wyciągnę cię, szybka pilotko.","Vast in de honing, Kai?
+Ik trek je eruit, snelle piloot.","ハチミツにはまったの、カイ？
+出してあげる、速いパイロットさん。","꿀에 붙어 버렸어, 카이?
+내가 꺼내 줄게, 빠른 파일럿 씨.","被蜂蜜粘住啦，凯？
+我把你拉出来，飞毛腿。","被蜂蜜黏住啦，凱？
+我把妳拉出來，飛毛腿。","عالقة في العسل يا كاي؟
+سأسحبك للخارج، يا طيارتنا السريعة.","נתקעת בדבש, קאי?
+אני אמשוך אותך החוצה, טייסת מהירה.","शहद में फँस गई, काई?
+मैं तुम्हें बाहर खींचती हूँ, तेज़ पायलट।","Terjebak di madu, Kai?
+Aku tarik kamu keluar, pilot cepat.","ติดน้ำผึ้งเหรอ ไค?
+เดี๋ยวฉันดึงออกให้ นักบินจอมเร็ว","Dính mật ong rồi hả, Kai?
+Để tớ kéo cậu ra, phi công siêu nhanh."
 "Fine, you can stay, and do not smile.
 Next, the Crystal Prism!","Fine, you can stay, and do not smile.
 Next, the Crystal Prism!","Bueno, puedes quedarte, y no sonrías.
@@ -980,7 +982,7 @@ Acorda, grandão, o vencedor chegou!","Premier !
 Debout, le géant, le gagnant est là !","Erster!
 Wach auf, Großer, der Sieger ist da!","Primo!
 Sveglia, gigante, il vincitore è qui!","Первый!
-Просыпайся, громадина, победитель уже здесь!","Birinci!
+Просыпайся, громадина, победитель здесь!","Birinci!
 Uyan dev, kazanan burada!","Pierwszy!
 Pobudka, wielkoludzie, zwycięzca już tu jest!","Eerste!
 Wakker worden, grote, de winnaar is er!","一番！
@@ -994,50 +996,50 @@ Wakker worden, grote, de winnaar is er!","一番！
 Bangun, raksasa, juaranya sudah datang!","ที่หนึ่ง!
 ตื่นได้แล้วเจ้ายักษ์ ผู้ชนะมาแล้ว!","Về nhất!
 Dậy đi, ông khổng lồ, người thắng tới rồi!"
-"Vex needs one more star!
-Stay safe here, I am faster alone.","Vex needs one more star!
-Stay safe here, I am faster alone.","¡A Vex le falta una estrella!
-Quédense aquí a salvo, sola soy más rápida.","O Vex só precisa de mais uma estrela!
-Fiquem seguros aqui, sozinha sou mais rápida.","Il manque une étoile à Vex !
-Restez ici à l'abri, seule, je vais plus vite.","Vex fehlt nur noch ein Stern!
-Bleibt hier in Sicherheit, allein bin ich schneller.","A Vex manca una stella!
-Restate qui al sicuro, da sola sono più veloce.","Вексу нужна ещё одна звезда!
-Ждите тут, в безопасности, одна я быстрее.","Veks'e bir yıldız daha lazım!
-Burada güvende kalın, yalnız daha hızlıyım.","Weksowi brakuje jeszcze jednej gwiazdy!
-Zostańcie tu, gdzie bezpiecznie, sama jestem szybsza.","Vex heeft nog één ster nodig!
-Blijf hier veilig, alleen ben ik sneller.","ベックスはあと星一つ！
-ここで安全にしてて、一人のほうが速いから。","벡스는 별이 하나만 더 있으면 돼!
-너희는 여기 안전하게 있어, 혼자가 더 빨라.","维克斯只差一颗星了！
-你们在这儿安全待着，我一个人更快。","維克斯只差一顆星了！
-你們在這裡安全待著，我一個人比較快。","فيكس يحتاج نجمة أخرى!
-ابقيا هنا بأمان، أنا أسرع وحدي.","וקס צריך עוד כוכב אחד!
-הישארו כאן בבטחה, אני מהירה לבד.","वेक्स को बस एक तारा और चाहिए!
-तुम लोग यहाँ सुरक्षित रहो, अकेले मैं ज़्यादा तेज़ हूँ।","Veks butuh satu bintang lagi!
-Kalian tunggu di sini biar aman, sendirian aku lebih cepat.","เว็กซ์ขาดดาวอีกดวงเดียว!
-อยู่ตรงนี้ให้ปลอดภัยนะ ฉันไปคนเดียวเร็วกว่า","Véc chỉ cần thêm một ngôi sao!
-Các cậu ở đây cho an toàn, một mình tớ nhanh hơn."
+"Vex's hat needs one more star!
+Stay safe, I am faster alone.","Vex's hat needs one more star!
+Stay safe, I am faster alone.","¡Al sombrero de Vex le falta una estrella!
+Quédense a salvo, sola soy más rápida.","O chapéu do Vex só precisa de mais uma estrela!
+Fiquem seguros, sozinha sou mais rápida.","Il manque une étoile au chapeau de Vex !
+Restez à l'abri, seule, je vais plus vite.","Vex' Hut fehlt nur noch ein Stern!
+Bleibt in Sicherheit, allein bin ich schneller.","Al cappello di Vex manca una stella!
+Restate al sicuro, da sola sono più veloce.","Шляпе Векса нужна ещё одна звезда!
+Будьте в безопасности, одна я быстрее.","Veks'in şapkasına bir yıldız kaldı!
+Güvende kalın, yalnız daha hızlıyım.","Kapeluszowi Weksa brakuje jednej gwiazdy!
+Zostańcie tu bezpieczni, sama jestem szybsza.","Vex' hoed mist nog één ster!
+Blijf veilig, alleen ben ik sneller.","ベックスの帽子、あと星一つ！
+安全にしてて、一人のほうが速いから。","벡스 모자에 별이 하나만 더 있으면 돼!
+너희는 안전하게 있어, 혼자가 더 빨라.","维克斯的帽子只差一颗星了！
+你们待在安全的地方，我一个人更快。","維克斯的帽子只差一顆星了！
+你們待在安全的地方，我一個人比較快。","قبعة فيكس تحتاج نجمة واحدة فقط!
+ابقيا بأمان، أنا أسرع وحدي.","לכובע של וקס חסר רק עוד כוכב!
+הישארו בבטחה, לבד אני מהירה יותר.","वेक्स की टोपी को बस एक तारा और चाहिए!
+तुम सुरक्षित रहो, अकेले मैं ज़्यादा तेज़ हूँ।","Topi Veks butuh satu bintang lagi!
+Kalian tetap aman, sendirian aku lebih cepat.","หมวกของเว็กซ์ขาดดาวอีกดวงเดียว!
+อยู่ให้ปลอดภัยนะ ฉันไปคนเดียวเร็วกว่า","Mũ của Véc chỉ thiếu một ngôi sao!
+Các cậu ở lại an toàn, một mình tớ nhanh hơn."
 "Welcome to first place, Kai.
-Now the giant is falling asleep!","Welcome to first place, Kai.
-Now the giant is falling asleep!","Bienvenida al primer puesto, Kai.
-¡Y ahora el gigante se está durmiendo!","Bem-vinda ao primeiro lugar, Kai.
-E agora o gigante está pegando no sono!","Bienvenue à la première place, Kaï.
-Et maintenant, le géant s'endort !","Willkommen auf dem ersten Platz, Kai.
-Und jetzt schläft der Riese ein!","Benvenuta al primo posto, Kai.
-E ora il gigante si addormenta!","Добро пожаловать на первое место, Кай.
-А гигант-то засыпает!","Birinci sıraya hoş geldin, Kay.
-Dev şimdi uykuya dalıyor!","Witaj na pierwszym miejscu, Kaj.
-A teraz olbrzym zasypia!","Welkom op de eerste plaats, Kai.
-En nu valt de reus in slaap!","一番の席へようこそ、カイ。
-今度は巨人が眠っちゃうぞ！","일등 자리에 온 걸 환영해, 카이.
-이제 거인이 잠들고 있어!","欢迎来到第一名，凯。
-现在巨人要睡着啦！","歡迎來到第一名，凱。
-現在巨人要睡著啦！","أهلاً بكِ في المركز الأول يا كاي.
-والآن العملاق يغفو!","ברוכה הבאה למקום הראשון, קאי.
-ועכשיו הענק נרדם!","पहले स्थान पर स्वागत है, काई।
-अब दानव को नींद आ रही है!","Selamat datang di tempat pertama, Kai.
-Sekarang raksasanya mulai tertidur!","ยินดีต้อนรับสู่ที่หนึ่ง ไค
-ตอนนี้ยักษ์กำลังจะหลับแล้ว!","Chào mừng cậu tới hạng nhất, Kai.
-Giờ thì ông khổng lồ đang ngủ gật kìa!"
+Now the giant sleeps even deeper!","Welcome to first place, Kai.
+Now the giant sleeps even deeper!","Bienvenida al primer puesto, Kai.
+¡Ahora el gigante duerme aún más profundo!","Bem-vinda ao primeiro lugar, Kai.
+Agora o gigante dorme ainda mais fundo!","Bienvenue à la première place, Kaï.
+Maintenant, le géant dort encore plus profondément !","Willkommen auf Platz eins, Kai.
+Jetzt schläft der Riese noch tiefer!","Benvenuta al primo posto, Kai.
+Ora il gigante dorme ancora più profondamente!","Добро пожаловать на первое место, Кай.
+А теперь великан спит ещё крепче!","Birinciliğe hoş geldin, Kay.
+Şimdi dev daha da derin uyuyor!","Witaj na pierwszym miejscu, Kaj.
+Teraz olbrzym śpi jeszcze mocniej!","Welkom op de eerste plaats, Kai.
+Nu slaapt de reus nog dieper!","一番乗りへようこそ、カイ。
+巨人はもっと深く眠っちゃった！","일등 자리에 온 걸 환영해, 카이.
+이제 거인이 더 깊이 잠들었어!","欢迎来到第一名，凯。
+现在巨人睡得更沉了！","歡迎來到第一名，凱。
+現在巨人睡得更沉了！","مرحباً بكِ في المركز الأول يا كاي.
+والآن العملاق ينام أعمق!","ברוכה הבאה למקום הראשון, קאי.
+עכשיו הענק ישן עוד יותר עמוק!","पहले नंबर पर स्वागत है, काई।
+अब विशालकाय और गहरी नींद में है!","Selamat datang di posisi pertama, Kai.
+Sekarang raksasanya tidur makin nyenyak!","ยินดีต้อนรับสู่ที่หนึ่งนะ ไค
+ตอนนี้ยักษ์หลับลึกกว่าเดิมอีก!","Chào mừng tới vị trí số một, Kai.
+Giờ người khổng lồ còn ngủ say hơn!"
 "Blue pilot, fly home alone.
 Only your stars will shine, never his.","Blue pilot, fly home alone.
 Only your stars will shine, never his.","Piloto azul, vuela sola a casa.
@@ -1046,11 +1048,11 @@ Só as suas estrelas vão brilhar, nunca as dele.","Pilote bleue, rentre seule c
 Seules tes étoiles brilleront, jamais les siennes.","Blaue Pilotin, flieg allein nach Hause.
 Nur deine Sterne werden leuchten, seine nie.","Pilota blu, vola a casa da sola.
 Brilleranno solo le tue stelle, mai le sue.","Синий пилот, лети домой одна.
-Сиять будут только твои звёзды, а его никогда.","Mavi pilot, eve yalnız uç.
+Засияют только твои звёзды, не его.","Mavi pilot, eve yalnız uç.
 Sadece senin yıldızların parlayacak, onunkiler asla.","Niebieska pilotko, leć sama do domu.
 Będą świecić tylko twoje gwiazdy, nigdy jego.","Blauwe piloot, vlieg alleen naar huis.
 Alleen jouw sterren stralen, de zijne nooit.","青いパイロットよ、一人で家へ帰れ。
-光るのはおまえの星だけ、あいつの星は決して光らない。","파란 조종사, 혼자 집으로 날아가라.
+光るのはおまえの星だけ、あいつのはなしだ。","파란 조종사, 혼자 집으로 날아가라.
 네 별만 빛날 거다, 그 녀석 별은 절대 안 빛나.","蓝色飞行员，独自飞回家吧。
 只有你的星星会亮，他的永远不会。","藍色飛行員，獨自飛回家吧。
 只有妳的星星會亮，他的永遠不會。","أيتها الطيارة الزرقاء، طيري إلى البيت وحدك.
@@ -1072,7 +1074,7 @@ Vex, entra con me, e Pepper, trainalo!","Оставь свои звёзды се
 Veks, benimle içeri uç, sen de Pepper, onu çek!","Zatrzymaj swoje gwiazdy.
 Weks, wlatuj ze mną, a ty, Peper, holuj go!","Hou je sterren maar.
 Vex, vlieg met me mee naar binnen, en Pepper, sleep hem!","星なんていらない。
-ベックス、いっしょに飛びこんで、ペッパー、引っぱってあげて！","네 별은 네가 가져.
+ベックス、いっしょに！ペッパー、引っぱって！","네 별은 네가 가져.
 벡스, 나랑 같이 날아 들어가, 페퍼는 벡스를 끌어 줘!","你的星星自己留着吧。
 维克斯，跟我一起飞进去，佩珀，拖着他！","你的星星自己留著吧。
 維克斯，跟我一起飛進去，佩珀，拖著他！","احتفظ بنجومك.
@@ -1104,27 +1106,27 @@ Maar ik schiet op het eerste gouden slot!","いいさ、いっしょだ。
 Tapi kunci emas pertama aku yang tembak!","ก็ได้ ไปด้วยกัน
 แต่ล็อกทองอันที่หนึ่ง ผมยิงเอง!","Được rồi, cùng nhau.
 Nhưng tớ bắn ổ khóa vàng thứ nhất!"
-"Every lock is open, Skybreakers.
-Now, break the sky!","Every lock is open, Skybreakers.
-Now, break the sky!","Todos los candados están abiertos, Skybreakers.
-¡Ahora, rompan el cielo!","Todos os cadeados estão abertos, Skybreakers.
-Agora, quebrem o céu!","Tous les verrous sont ouverts, Skybreakers.
-Maintenant, brisez le ciel !","Alle Schlösser sind offen, Skybreaker.
-Jetzt brecht den Himmel auf!","Tutti i lucchetti sono aperti, Skybreaker.
-Ora, rompete il cielo!","Все замки открыты, Скайбрейкеры.
-А теперь разбейте небо!","Bütün kilitler açık, Skybreaker'lar.
-Şimdi göğü kırın!","Wszystkie zamki otwarte, Skybreakerzy.
-Teraz rozbijcie niebo!","Elk slot is open, Skybreakers.
-Breek nu de hemel open!","錠はすべて開いた、空を破る者たちよ。
-さあ、空を破れ！","자물쇠가 모두 열렸다, 하늘을 깨는 자들이여.
-이제 하늘을 깨라!","锁全打开了，破天的勇士们。
-现在，打破天空吧！","鎖全打開了，破天的勇士們。
-現在，打破天空吧！","كل الأقفال مفتوحة يا كاسرَي السماء.
-والآن، اكسرا السماء!","כל המנעולים פתוחים, שוברי השמיים.
-עכשיו, שברו את השמיים!","हर ताला खुल गया, स्काईब्रेकर्स।
-अब आसमान तोड़ दो!","Semua kunci terbuka, para Skybreaker.
-Sekarang, pecahkan langit!","ล็อกเปิดหมดแล้ว เหล่านักทลายฟ้า
-ทีนี้ทลายฟ้าเลย!","Mọi ổ khóa đã mở, các Skybreaker.
+"You opened every lock, pilots!
+Now, break the sky!","You opened every lock, pilots!
+Now, break the sky!","¡Abrieron todos los candados, pilotos!
+¡Ahora, rompan el cielo!","Vocês abriram todos os cadeados, pilotos!
+Agora, quebrem o céu!","Vous avez ouvert tous les verrous, pilotes !
+Maintenant, brisez le ciel !","Ihr habt alle Schlösser geöffnet, Piloten!
+Jetzt brecht den Himmel auf!","Avete aperto tutti i lucchetti, piloti!
+Ora, rompete il cielo!","Вы открыли все замки, пилоты!
+А теперь разбейте небо!","Bütün kilitleri açtınız, pilotlar!
+Şimdi göğü kırın!","Otworzyliście wszystkie zamki, piloci!
+Teraz rozbijcie niebo!","Jullie hebben elk slot geopend, piloten!
+Breek nu de hemel open!","パイロットたち、錠をすべて開けたな！
+さあ、空を破れ！","모든 자물쇠를 열었구나, 파일럿들이여!
+이제 하늘을 깨라!","你们打开了每一把锁，飞行员们！
+现在，打破天空吧！","你們打開了每一把鎖，飛行員們！
+現在，打破天空吧！","فتحتما كل الأقفال أيها الطياران!
+والآن، اكسرا السماء!","פתחתם את כל המנעולים, טייסים!
+עכשיו, שברו את השמיים!","तुमने हर ताला खोल दिया, पायलटो!
+अब आसमान तोड़ दो!","Kalian membuka semua kunci, para pilot!
+Sekarang, pecahkan langit!","พวกเธอเปิดล็อกครบทุกอันแล้ว นักบิน!
+ทีนี้ทลายฟ้าเลย!","Các cậu đã mở mọi ổ khóa, phi công!
 Giờ thì phá tung bầu trời đi!"
 "Friend, a whole new sky!
 And still nobody fixed my window.","Friend, a whole new sky!

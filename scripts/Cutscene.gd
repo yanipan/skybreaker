@@ -174,7 +174,7 @@ func _build_ui() -> void:
 	fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_gradient.add_child(fade_rect)
 
-	# Caption (27/11 kit pass): rounded body face at HEADING (never below BODY),
+	# Caption (27/11 kit pass): rounded body face at HEADING (never below SMALL),
 	# on a dark rounded backing, anchored to the safe bottom so a long line
 	# grows upward and never runs off the screen.
 	var cap_frame := SbKit.safe_frame(SbTheme.SPACE_M)
@@ -230,7 +230,10 @@ func _build_ui() -> void:
 	_tag_label.add_theme_font_override(&"font", SbTheme.strong_font())
 	_tag_label.autowrap_mode = TextServer.AUTOWRAP_OFF		# the pill hugs the name (see _fit_tag)
 	_tag_panel.add_child(_tag_label)
-	_caption = SbKit.label("", SbTheme.HEADING, SbTheme.TEXT, "center", "para")
+	# Fit per sentence (28/11 clarity pass): the biggest size from HEADING down to
+	# SMALL at which each sentence stays on one row, so a caption is two lines in
+	# every language where it can be (ja / de / ru ran to 3 or 4 lines at HEADING).
+	_caption = SbKit.label("", SbTheme.HEADING, SbTheme.TEXT, "center", "line")
 	_caption.name = "Caption"
 	_caption.add_theme_font_override(&"font", SbTheme.strong_font())
 	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
