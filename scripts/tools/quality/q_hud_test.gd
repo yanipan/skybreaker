@@ -595,7 +595,9 @@ func t_game_over_new_best() -> bool:
 		var txt: String = sc.text if sc != null else ""
 		_check_kai(m._game_over_layer, "GameOverPopup", "happy" if rec else "sad", "game over, new best" if rec else "game over, no record")
 		if rec:
-			_check(txt.begins_with("NEW BEST") and txt.contains("4,321") and GameState.high_score >= 4324, "record run: NEW BEST with the RUN OVER number", txt)
+			# final round 28/11 (item D): the card shows the number the game saved (the record with the dwell's
+			# survival points), the same one RUN OVER and its best line now show. Was "4,321".
+			_check(txt.begins_with("NEW BEST") and txt.contains(SbKit.fmt_int(GameState.high_score)) and GameState.high_score >= 4324, "record run: NEW BEST with the RUN OVER number", txt)
 		else:
 			_check(txt.begins_with("SCORE") and GameState.high_score == 999999, "run under the best: SCORE, not NEW BEST", txt)
 		m._on_game_over_menu()

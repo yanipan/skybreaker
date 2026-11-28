@@ -895,11 +895,13 @@ func open_last_run() -> void:
 		GameState.last_run = {}
 		close()
 	var box := _open(tr("VICTORY!") if lr.get("won", false) else tr("RUN OVER"), leave)
-	var score_l := SbKit.label(tr("SCORE  %s") % fmt(int(lr["score"])), SbTheme.TITLE, SbTheme.PRIMARY, "center", "line")
+	# Final round 28/11: the number the game over card showed (Main._final_score: the saved record when this
+	# run holds it), so SCORE and the best line below never differ by the death dwell's survival points.
+	var final_score: int = int(lr.get("shown_score", lr["score"]))
+	var score_l := SbKit.label(tr("SCORE  %s") % fmt(final_score), SbTheme.TITLE, SbTheme.PRIMARY, "center", "line")
 	score_l.name = "RunScore"
 	score_l.add_theme_font_override(&"font", SbTheme.strong_font())
 	box.add_child(score_l)
-	var final_score: int = int(lr["score"])
 	var tw := SbKit.tween(score_l)
 	if tw != null:
 		tw.tween_method(func(v: float) -> void:
@@ -911,9 +913,9 @@ func open_last_run() -> void:
 				SbKit.bump(score_l, 0.12))
 	box.add_child(SbKit.label(tr("Reached sector %d") % int(lr["sector"]), SbTheme.BODY, SbTheme.MUTED, "center", "para"))
 	# Display round 2 (28/11): the player's own best, big, so the card never reads as only "not ranked".
-	var best: int = maxi(GameState.high_score, int(lr["score"]))
+	var best: int = maxi(GameState.high_score, final_score)
 	if best > 0:
-		var new_best: bool = int(lr["score"]) >= best
+		var new_best: bool = final_score >= best
 		var bl := SbKit.label(tr("NEW BEST!  %s") % fmt(best) if new_best else tr("BEST RUN: %s") % fmt(best), SbTheme.HEADING, SbTheme.GOOD if new_best else SbTheme.PRIMARY, "center", "line")
 		bl.name = "BestLine"
 		bl.add_theme_font_override(&"font", SbTheme.strong_font())

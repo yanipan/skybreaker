@@ -664,6 +664,7 @@ func _build_hp_bar() -> void:
 	_hp_label.size = Vector2(_viewport_size.x, 40)
 	_hp_label.position = Vector2(0, 118)
 	_hp_label.top_level = true
+	_hp_label.z_index = 20		# final round 28/11: the boss name sits above the boss and its parts
 	add_child(_hp_label)
 	_set_bar_visible(false)
 

@@ -179,11 +179,11 @@ func _draw() -> void:
 		# number under it, instead of "P / B / M" and "L1" (code, not words,
 		# and the Hebrew "L" tag read backwards). Number at the kit's floor size.
 		# Clarity pass 27/11: a bigger picture and the level as an "LV 3" badge (a bare "1" read as nothing).
-		var at: Vector2 = c + slot_dir(s, right_side) * radius * 0.62
-		var icon_r: float = radius * 0.2
-		var icon_col: Color = col.lightened(0.25) if (held or selected) else col
-		draw_weapon_icon(self, s, at + Vector2(0, -icon_r * 0.75), icon_r, icon_col)
-		_level_badge(font, at + Vector2(0, icon_r * 0.85), int(_levels[s]), col, held or selected)
+		# Final round 28/11 (kid panels r4: "LV 1 three times, which one is my gun?"): the gun's NAME is on its
+		# slice all the time, with "LV n" beside it. The picture moved off the wheel to make room.
+		var lay: Dictionary = slot_labels(s)
+		_name_pill(font, lay, col, held or selected)
+		_level_badge(font, (lay.lv_rect as Rect2).get_center(), int(_levels[s]), col, held or selected)
 	_draw_hub(c, r_in, pulse)
 	if teach:
 		_draw_teach_ring(c)
@@ -215,6 +215,7 @@ func level_text(level: int) -> String:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED:
 		_lv_fmt = ""
+		_name_cache.clear()
 		queue_redraw()
 
 
@@ -223,8 +224,79 @@ func badge_room() -> float:
 	return radius * 0.62 * 2.0 * sin(deg_to_rad(HALF_WEDGE_DEG)) * 0.86
 
 
+## Text size of the names and levels on the wheel: the kit's floor, bigger on a big wheel (tablet).
+func label_px() -> int:
+	return maxi(SbTheme.SMALL, int(radius * 0.25))
+
+
+## Widest a name may be drawn before it is narrowed (kept on the wheel and on screen at 750 px wide).
+func name_room() -> float:
+	return radius * 0.95
+
+
+var _name_cache: Dictionary = {}		## slot -> [translated name, width at label_px], per language
+
+
+## Where slot `s` draws its name and its level, in this control's coordinates. Phaser (top): name over
+## the level along the wedge's middle. Beam / missile (the two lower slices): the level near the hub,
+## the name under it, pushed outward so the two names never meet. Keys: name, name_w (drawn width),
+## squeeze (horizontal scale, 1 = none), name_rect (the pill), lv_rect (room for the level badge).
+func slot_labels(s: int) -> Dictionary:
+	var font: Font = SbTheme.strong_font()
+	var px: int = label_px()
+	if not _name_cache.has(s):
+		var t: String = tr(String(NAMES[s]))
+		_name_cache[s] = [t, font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x]
+	var name: String = _name_cache[s][0]
+	var w: float = float(_name_cache[s][1])
+	var squeeze: float = minf(1.0, name_room() / maxf(1.0, w))
+	var dw: float = w * squeeze
+	var pad: float = 8.0
+	var h: float = float(px) * 1.12
+	var c: Vector2 = size * 0.5
+	var r: float = radius
+	var name_c: Vector2
+	var lv_c: Vector2
+	if s == 0:
+		name_c = c + Vector2(0, -r * 0.70)
+		lv_c = c + Vector2(0, -r * 0.70 + h + 2.0)
+	else:
+		var side: float = slot_dir(s, right_side).x
+		side = 1.0 if side > 0.0 else -1.0
+		lv_c = c + Vector2(side * r * 0.60, r * 0.13)
+		name_c = c + Vector2(side * maxf(r * 0.50, dw * 0.5 + pad + 6.0), r * 0.13 + h + 2.0)
+	# keep the whole pill on screen (the missile slice points at the screen corner)
+	var gx: float = get_global_rect().position.x if is_inside_tree() else position.x
+	var vw: float = get_viewport_rect().size.x if is_inside_tree() else 816.0
+	var half_w: float = dw * 0.5 + pad
+	name_c.x = clampf(name_c.x, SbTheme.SPACE_XS - gx + half_w, maxf(SbTheme.SPACE_XS - gx + half_w, vw - gx - SbTheme.SPACE_XS - half_w))
+	return {"name": name, "name_w": dw, "squeeze": squeeze, "px": px,
+		"name_rect": Rect2(name_c - Vector2(dw * 0.5 + pad, h * 0.5), Vector2(dw + pad * 2.0, h)),
+		"lv_rect": Rect2(lv_c - Vector2(h, h * 0.5), Vector2(h * 2.0, h))}
+
+
+func _name_pill(font: Font, lay: Dictionary, col: Color, bright: bool) -> void:
+	var r: Rect2 = lay.name_rect
+	var px: int = int(lay.px)
+	var sb := _name_sb
+	sb.bg_color = Color(SbTheme.OUTLINE, 0.88)
+	sb.set_corner_radius_all(int(r.size.y * 0.5))
+	sb.set_border_width_all(3)
+	sb.border_color = Color(col, 1.0 if bright else 0.75)
+	draw_style_box(sb, r)
+	var k: float = float(lay.squeeze)
+	var base_y: float = r.get_center().y + font.get_ascent(px) * 0.5 - font.get_descent(px) * 0.5
+	var x0: float = r.get_center().x - float(lay.name_w) * 0.5
+	draw_set_transform(Vector2(x0, base_y), 0.0, Vector2(k, 1.0))
+	draw_string(font, Vector2.ZERO, String(lay.name), HORIZONTAL_ALIGNMENT_LEFT, -1, px, col.lightened(0.55) if bright else Color(1, 1, 1, 0.95))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+var _name_sb: StyleBoxFlat = StyleBoxFlat.new()
+
+
 func _level_badge(font: Font, at: Vector2, level: int, col: Color, bright: bool) -> void:
-	var px: int = maxi(SbTheme.SMALL, int(radius * 0.22))
+	var px: int = label_px()
 	var txt: String = level_text(level)
 	var room: float = badge_room()
 	var tw: float = font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x

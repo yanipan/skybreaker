@@ -17,6 +17,8 @@ const INSETS := {"small": {"top": 43.0, "bottom": 0.0, "left": 0.0, "right": 0.0
 var runner := false
 var passed := 0
 var failed := 0
+var original_prefs_path := ""
+var original_test_prefs := {}
 
 
 func _ready() -> void:
@@ -32,16 +34,21 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	original_prefs_path = SbPrefs.file_path
+	for p in [PREFS, PREFS + ".tmp", PREFS + ".corrupt", PREFS + ".bak"]:
+		if FileAccess.file_exists(p):
+			original_test_prefs[p] = FileAccess.get_file_as_bytes(p)
 	SbPrefs.file_path = PREFS
 	_wipe_prefs()
 	SbPrefs.reread()
+	SbPrefs.mark_seen(ControlsGuide.SEEN_ID)
 	SbKit.motion_override = 0.0
 	SbKit.fake_insets = null
 	Online.name_asked = true
 	GameState.app_can_quit = true
 	GameState.language = ""
 	Lang.apply("en")
-	for t in ["t_new_player", "t_new_game_fresh", "t_staged_reveal", "t_veteran", "t_new_game_confirm", "t_continue",
+	for t in ["t_new_player", "t_first_controls_guide", "t_new_game_fresh", "t_staged_reveal", "t_veteran", "t_new_game_confirm", "t_continue",
 			"t_leaderboard_and_back", "t_coop", "t_settings_rows", "t_language_drag", "t_back_and_exit_confirm",
 			"t_ios", "t_no_clipping"]:
 		var ok: Variant = await call(t)
@@ -72,6 +79,7 @@ func _player(run: bool, best: int, level: int, keep_prefs: bool = false) -> void
 	if not keep_prefs:
 		_wipe_prefs()
 		SbPrefs.reread()
+	SbPrefs.mark_seen(ControlsGuide.SEEN_ID)
 
 
 ## Opens a fresh start screen as the current scene and returns it.
@@ -169,12 +177,29 @@ func _has_badge(c: Control) -> bool:
 
 
 func _wipe_prefs() -> void:
-	for p in [PREFS, PREFS + ".tmp", PREFS + ".corrupt"]:
+	for p in [PREFS, PREFS + ".tmp", PREFS + ".corrupt", PREFS + ".bak"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
 
 # ---------------------------------------------------------------- checks
+
+func t_first_controls_guide() -> bool:
+	_player(false, 0, 1)
+	var intro_seen := GameState.intro_seen
+	GameState.intro_seen = false
+	var seen := SbPrefs.seen()
+	seen.remove_at(seen.find(ControlsGuide.SEEN_ID))
+	SbPrefs.set_value(SbPrefs.SEEN_KEY, seen)
+	await _open()
+	await _tap(_btn("NewGameButton"))
+	var guide := _ss().get_node_or_null("ControlsGuide") as ControlsGuide
+	_check(guide != null and guide.is_inside_tree() and not GameState.has_active_run and not bool(_ss().get("_transitioning")),
+			"first NEW GAME shows the controls guide without starting a run")
+	SbPrefs.mark_seen(ControlsGuide.SEEN_ID)
+	GameState.intro_seen = intro_seen
+	return true
+
 
 func t_new_player() -> bool:
 	_player(false, 0, 1)
@@ -572,7 +597,11 @@ func t_exit() -> void:
 	_touch(p, true)
 	await _frames(2)
 	_wipe_prefs()
-	SbPrefs.file_path = SbPrefs.DEFAULT_PATH
+	for path in original_test_prefs:
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		if file != null:
+			file.store_buffer(original_test_prefs[path])
+	SbPrefs.file_path = original_prefs_path
 	SbPrefs.reread()
 	_touch(p, false)		# release: _on_exit runs now and asks the tree to quit at the end of this frame
 	_check(n[0] == 1, "EXIT fires once on a real tap")

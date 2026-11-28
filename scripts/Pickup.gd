@@ -924,6 +924,18 @@ class TagPicture extends Control:
 # close, so it never covers the ship. Display only: no random number, nothing the game reads.
 
 const FLIGHT_TAG_COLLECTS: int = 2
+## Final round 28/11, text layers (boss > guide > combo > tags), set by Main every frame: true while a boss
+## banner is up (no tag at all), and the canvas boxes of the guide and combo words a tag must not touch.
+static var tags_held: bool = false
+static var tag_blockers: Array[Rect2] = []
+
+
+static func _tag_blocked(r: Rect2) -> bool:
+	for b in tag_blockers:
+		if b.intersects(r):
+			return true
+	return false
+
 const PREF_COLLECTS := "pickup_collects_"
 ## Clear space kept between a tag and the ship's box.
 const FLIGHT_TAG_SHIP_GAP: float = 24.0
@@ -970,7 +982,7 @@ static func flight_word(t: int, slot: int) -> String:
 		Type.POWER, Type.POWER_PHASER, Type.POWER_BEAM, Type.POWER_MISSILE, Type.WEAPON_CHANGE:
 			return TranslationServer.translate(String(MobileFireWheel.NAMES[clampi(slot, 0, 2)]))
 		Type.MONEY:
-			return TranslationServer.translate("COIN")
+			return ""		# final round 28/11: no COIN tag (the coin is obvious; panels r4 + art director)
 	return collect_word(t)
 
 
@@ -1001,6 +1013,15 @@ func _resolve_flight_tag() -> void:
 ## The word shown under this pickup now ("" = none: an experienced player, or hidden near the ship).
 func flight_tag_text() -> String:
 	return _flight_word if _flight_alpha > 0.01 else ""
+
+
+## The tag's box in canvas coordinates even while it waits hidden under a higher text layer (empty when this
+## pickup has no word). Guides use it to pick a spot clear of the tags.
+func flight_tag_box() -> Rect2:
+	if _flight_word == "" or _flight_rect.size.x <= 0.0:
+		return Rect2()
+	var xf: Transform2D = get_global_transform_with_canvas()
+	return Rect2(xf.origin + _flight_rect.position * xf.get_scale(), _flight_rect.size * xf.get_scale())
 
 
 ## The tag's box in canvas coordinates (empty when hidden). Tests read it.
@@ -1039,6 +1060,11 @@ func _update_flight_tag(delta: float) -> void:
 			if ship.intersects(Rect2(me + above.position, above.size)):
 				want = 0.0		# right at the ship: no tag at all
 	_flight_rect = pick
+	# Final round 28/11: text layers. A tag is the lowest layer: it gives way to a boss banner (all tags go),
+	# a guide box or a combo word it would touch (Main sets these every frame).
+	if want > 0.0 and (tags_held or _tag_blocked(Rect2(get_global_transform_with_canvas().origin + pick.position, pick.size))):
+		want = 0.0
+		_flight_alpha = 0.0
 	if not SbKit.animating():
 		_flight_alpha = want
 	else:

@@ -1296,11 +1296,19 @@
   "context": "Line on the run-over card when the run was played offline; kind, short"
  },
  {
-  "key": "AUTO FIRE: ON",
+  "key": "HOW TO PLAY",
   "context": ""
  },
  {
-  "key": "AUTO FIRE: OFF  (HOLD THE WHEEL)",
+  "key": "GOT IT",
+  "context": ""
+ },
+ {
+  "key": "KEEP THESE FULL",
+  "context": ""
+ },
+ {
+  "key": "COINS BUY UPGRADES",
   "context": ""
  },
  {

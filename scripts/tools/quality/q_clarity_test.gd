@@ -663,7 +663,9 @@ func t_boss_hint_and_score() -> bool:
 	# overlaps it (q_clarity2_test t_score_dodges_boss covers it in full). "Off the boss" = faded, or not on it.
 	var bh: float = 0.5 * b.boss_size
 	var on_boss: bool = m.score_rect(m.score_dodged).intersects(Rect2(b.global_position - Vector2(bh, bh), Vector2(bh, bh) * 2.0))
-	_check(m._hud_right.modulate.a < 0.5 or not on_boss, "boss up: SCORE / BEST fade off the boss", str(m._hud_right.modulate.a))
+	# Final round 28/11: the score keeps its one place and a dark backing sits behind it while a boss is here.
+	var backed: bool = m.hud_backing().size() == 2 and (m.hud_backing()[1] as Control).visible
+	_check(m._hud_right.modulate.a < 0.5 or not on_boss or backed, "boss up: SCORE / BEST fade off the boss", str(m._hud_right.modulate.a))
 	b.queue_free()
 	await _frames(3)
 	m._update_score_fade(false, 10.0)

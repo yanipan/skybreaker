@@ -765,9 +765,31 @@ func _confirm_exit() -> void:
 	p.body.add_child(leave)
 
 
+## The controls guide on screen, if any (final round 28/11).
+var _controls_guide: ControlsGuide = null
+
+
+## SETTINGS > HOW TO PLAY: settings close, the controls guide shows, and closing it (GOT IT or back) opens
+## settings again (one back press = one screen back, never past the guide).
+func _open_how_to_play() -> void:
+	if _controls_guide != null and is_instance_valid(_controls_guide):
+		return
+	if _settings_popup != null and is_instance_valid(_settings_popup) and not _settings_popup.closing:
+		_settings_popup.close("code")
+	_controls_guide = ControlsGuide.open(self, func() -> void:
+		if _settings_layer == null:
+			_open_settings(), true)
+
+
 ## Display-level guard (27/11): with a saved run, NEW GAME asks first. Confirming calls _on_new_game unchanged.
 func _on_new_game_pressed() -> void:
 	if _transitioning:
+		return
+	# Final round 28/11: a new player sees how the controls work once, before the first run; GOT IT goes on
+	# with NEW GAME exactly as before (ControlsGuide is display only).
+	if ControlsGuide.should_show_first():
+		if _controls_guide == null or not is_instance_valid(_controls_guide):
+			_controls_guide = ControlsGuide.open(self, _on_new_game_pressed)
 		return
 	if not GameState.has_active_run:
 		_on_new_game()
@@ -951,6 +973,7 @@ func _open_settings() -> void:
 	_music_pips = _volume_row(rows, "Music", tr("MUSIC"), AudioManager.get_music_volume, AudioManager.set_music_volume)
 	_sound_pips = _volume_row(rows, "Sound", tr("SOUND"), AudioManager.get_sfx_volume, AudioManager.set_sfx_volume)
 	_stats_btn = _setting_row(rows, "StatsButton", _stats_text(), _on_stats)
+	_setting_row(rows, "HowToPlayButton", tr("HOW TO PLAY"), _open_how_to_play)
 	var note := SbKit.label(tr("Play stats help us make the game better. They never include your name. No account, no ads."),
 			SbTheme.SMALL, SbTheme.TEXT, "center", "para")
 	note.name = "StatsNote"

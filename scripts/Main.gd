@@ -709,6 +709,7 @@ func _spawn_hud() -> void:
 	_money_counter.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_hud_left.add_child(_money_counter)
 	_money_label = _money_counter.value_label
+	_coin_seen = GameState.money
 
 	_hud_left.minimum_size_changed.connect(_queue_hud_layout)
 	_hud_right = VBoxContainer.new()
@@ -752,6 +753,7 @@ func _spawn_hud() -> void:
 	_guide_root.theme = _hud_root.theme
 	gl.add_child(_guide_root)
 	_guide_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_ensure_guide_placer.call_deferred()		# final round 28/11: it also places the shop's guide
 
 	_curtain_layer = CanvasLayer.new()
 	_curtain_layer.name = "CurtainLayer"
@@ -958,8 +960,10 @@ func _update_hud(delta: float) -> void:
 		if stale:
 			_hud_bosses.clear()		# looked up again next frame
 	_update_score_fade(boss_count > 0, delta)
+	_update_hud_backing(boss_count > 0, delta)
 	_feel_boss_warning_poll()
 	_update_guides(delta)
+	arbitrate_text_layers()
 
 
 const LOW_HULL_FRAC: float = 0.3
@@ -980,12 +984,11 @@ var _score_align: Dictionary = {}		## label -> its home alignment
 func _update_score_fade(boss_up: bool, delta: float) -> void:
 	if _hud_right == null:
 		return
+	# Final round 28/11 (kid panel B, art director): the score keeps ONE home, top right, in every boss fight.
+	# The HUD layer draws above the boss and a soft dark backing (_update_hud_backing) keeps it readable, so the
+	# block no longer moves under the coins or hides.
 	var want_dodge: bool = false
 	var want: float = 1.0
-	if boss_up and _hud_bosses_over(score_rect(false)):
-		want_dodge = true
-		if _hud_bosses_over(score_rect(true)):
-			want = 0.0
 	if want_dodge != score_dodged:
 		score_dodged = want_dodge
 		_place_score_block()
@@ -1072,8 +1075,189 @@ func _snap_hud() -> void:
 
 func _on_money_changed(_value: int) -> void:
 	if _money_counter != null:
+		if GameState.money > _coin_seen and _coin_seen >= 0:
+			_coin_tick()
+		_coin_seen = GameState.money
 		_money_counter.set_value(GameState.money)
 	_refresh_hud()
+
+
+## Final round 28/11 (panels r4: "my coin number says 0 with coins everywhere"): the moment a coin is taken
+## the counter ticks: the number lights white and fades back to gold, and the row bumps (the bump obeys
+## reduce motion; the colour flash is not motion). Display only.
+var _coin_seen: int = -1
+var coin_ticks: int = 0		## how many times the counter ticked (tests)
+const COIN_TICK_SECS: float = 0.35
+
+
+func _coin_tick() -> void:
+	coin_ticks += 1
+	var l: Label = _money_label
+	if l == null or not is_instance_valid(l) or not l.is_inside_tree():
+		return
+	if _money_counter != null and is_instance_valid(_money_counter) and _money_counter.is_inside_tree():
+		SbKit.bump(_money_counter, 0.18)
+	l.self_modulate = Color(2.2, 2.2, 2.2, 1.0)
+	if _coin_tick_tw != null and _coin_tick_tw.is_valid():
+		_coin_tick_tw.kill()
+	_coin_tick_tw = l.create_tween()
+	if _coin_tick_tw == null:
+		l.self_modulate = Color.WHITE
+		return
+	_coin_tick_tw.tween_property(l, "self_modulate", Color.WHITE, COIN_TICK_SECS)
+
+
+var _coin_tick_tw: Tween = null
+
+
+# ---------------------------------------------------------------- final round 28/11: boss HUD backing
+# The HUD layer already draws above the boss, but a boss picture behind LIVES / SHIELD / coins / SCORE made
+# them hard to read (frames 84, 89). While a boss is here, a soft dark rounded panel sits behind each HUD
+# column. Display only.
+const HUD_BACK_ALPHA: float = 0.62
+var _hud_back: Array[Panel] = []
+
+
+func _update_hud_backing(boss_up: bool, delta: float) -> void:
+	if _hud_root == null or _hud_left == null:
+		return
+	if _hud_back.is_empty():
+		for i in 2:
+			var pn := Panel.new()
+			pn.name = "HudBackLeft" if i == 0 else "HudBackRight"
+			pn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(SbTheme.OUTLINE, HUD_BACK_ALPHA)
+			sb.set_corner_radius_all(SbTheme.SPACE_M)
+			pn.add_theme_stylebox_override(&"panel", sb)
+			pn.modulate.a = 0.0
+			pn.visible = false
+			_hud_root.add_child(pn)
+			_hud_root.move_child(pn, _hud_left.get_index())
+			_hud_back.append(pn)
+	var want: float = 1.0 if boss_up else 0.0
+	for i in 2:
+		var pn := _hud_back[i]
+		var col: Control = _hud_left if i == 0 else _hud_right
+		var a: float = want if not SbKit.animating() else move_toward(pn.modulate.a, want, 4.0 * delta)
+		pn.modulate.a = a
+		pn.visible = a > 0.01
+		if pn.visible:
+			var r := Rect2(col.position, col.size)
+			if i == 1:
+				r = score_rect(false)
+			r = r.grow(SbTheme.SPACE_S)
+			pn.position = r.position
+			pn.size = r.size
+
+
+## The HUD's backing panels (tests).
+func hud_backing() -> Array[Panel]:
+	return _hud_back
+
+
+# ---------------------------------------------------------------- final round 28/11: text layers
+# Kids and the art director saw a pickup tag, a combo word, a boss banner and a guide box on top of each other.
+# One layer wins by priority: boss banner > guide > combo word > pickup tag. A lower one that would touch a
+# higher one waits (hidden) until the way is clear; while a boss banner is up no pickup tag shows at all.
+# Display only: reads the screen, hides words, never changes what they say or anything in the game.
+
+## Visible text boxes per layer, canvas coordinates: {"boss": [], "guide": [], "combo": [], "tags": []}.
+## `include_hidden`: also the ones this rule is holding back (tests).
+func text_layer_rects(include_hidden: bool = false) -> Dictionary:
+	var out := {"boss": [], "guide": [], "combo": [], "tags": []}
+	if not is_inside_tree():
+		return out
+	if _hud_root != null:
+		for n in [_boss_warning, _hud_root.get_node_or_null(^"BossNameCard"), _hud_root.get_node_or_null(^"BossDefeatedCard")]:
+			if not is_instance_valid(n) or not (n as CanvasItem).is_visible_in_tree():
+				continue
+			var band: Control = (n as Node).get_node_or_null(^"BossWarningBand") as Control
+			var c: Control = band if band != null else n as Control
+			out.boss.append(c.get_global_rect())
+	for b in _hud_bosses:
+		if not is_instance_valid(b) or not b.is_inside_tree():
+			continue
+		for h in (b as Node).get_children():
+			if h is Label and String(h.name).begins_with("BossHint") and (h as Label).is_visible_in_tree() and (h as Label).modulate.a > 0.05:
+				var hl := h as Label
+				out.boss.append(Rect2(hl.get_global_transform_with_canvas().origin, hl.size * hl.get_global_transform_with_canvas().get_scale()))
+	var c0 := SbCoach.current()
+	if c0 != null and c0._bubble != null and is_instance_valid(c0._bubble) and c0._bubble.is_visible_in_tree():
+		out.guide.append(c0._bubble.get_global_rect())
+	if _callout_root != null:
+		var destroyed: String = tr("DESTROYED!")
+		for n in _callout_root.get_children():
+			if n is ScorePopup:
+				var sp := n as ScorePopup
+				if sp._label == null or (not include_hidden and not sp.visible):
+					continue
+				var r := sp._label.get_global_rect()
+				(out.boss if sp.text == destroyed else out.combo).append(r)
+			elif String(n.name).contains(Pickup.TAG_NAME) and n is Control and (include_hidden or (n as Control).visible):
+				out.tags.append((n as Control).get_global_rect())
+	for pk in get_tree().get_nodes_in_group(&"pickups"):
+		if is_instance_valid(pk) and pk.has_method(&"flight_tag_canvas_rect"):
+			var fr: Rect2 = pk.flight_tag_canvas_rect()
+			if fr.size.x > 0.0:
+				out.tags.append(fr)
+	return out
+
+
+func _exit_tree() -> void:
+	Pickup.tags_held = false
+	Pickup.tag_blockers = []
+
+
+## Runs every frame after the HUD: hides lower text layers that touch higher ones.
+func arbitrate_text_layers() -> void:
+	if not is_inside_tree():
+		return
+	var L: Dictionary = text_layer_rects(true)
+	var boss: Array = L.boss
+	var guide: Array = []
+	# a guide box gives way (waits, hidden) while it would touch a boss banner
+	var c0 := SbCoach.current()
+	if c0 != null and c0._bubble != null and is_instance_valid(c0._bubble):
+		var gr: Rect2 = c0._bubble.get_global_rect()
+		var wait: bool = _touches(gr, boss)
+		if c0.visible == wait:
+			c0.visible = not wait
+		if not wait:
+			guide.append(gr.grow(SbTheme.SPACE_S))		# a margin: lower words also move during the frame
+	# combo words give way to a boss banner or a guide
+	var combo_up: Array[Rect2] = []
+	if _callout_root != null:
+		var destroyed: String = tr("DESTROYED!")
+		for n in _callout_root.get_children():
+			if n is ScorePopup and (n as ScorePopup)._label != null and (n as ScorePopup).text != destroyed:
+				var sp := n as ScorePopup
+				var r := sp._label.get_global_rect()
+				var rg := r.grow_individual(r.size.x * 0.3, r.size.y * 0.3, r.size.x * 0.3, r.size.y * 0.3)		# it pops and rises
+				var hide: bool = _touches(rg, boss) or _touches(rg, guide)
+				sp.visible = not hide
+				if not hide:
+					combo_up.append(r)
+	# pickup tags give way to everything above them
+	var block: Array[Rect2] = []
+	for r in guide:
+		block.append(r)
+	for r in combo_up:
+		block.append(r.grow_individual(r.size.x * 0.3, r.size.y * 0.3, r.size.x * 0.3, r.size.y * 0.3))		# room for the pop-in growth
+	Pickup.tags_held = not boss.is_empty()
+	Pickup.tag_blockers = block
+	if _callout_root != null:
+		for n in _callout_root.get_children():
+			if String(n.name).contains(Pickup.TAG_NAME) and n is Control:
+				var tr_: Rect2 = (n as Control).get_global_rect()
+				(n as Control).visible = not (Pickup.tags_held or _touches(tr_, block))
+
+
+static func _touches(r: Rect2, list: Array) -> bool:
+	for o in list:
+		if (o as Rect2).intersects(r):
+			return true
+	return false
 
 
 func _on_score_changed(_value: int) -> void:
@@ -1628,12 +1812,8 @@ func _update_guides(delta: float) -> void:
 	_guide_fired = 1 if fired else 0
 	var mc := _touch_layer()
 	var touch: bool = mc != null and mc.visible
-	# 0. Display round 2: the fire wheel's names, once, in sector 1, a moment after the first shot.
-	if touch and fired and _guide_first_shot_at >= 0.0 and _guide_play_secs - _guide_first_shot_at >= WHEEL_NAMES_AFTER \
-			and GameState.current_level == 1 and not SbPrefs.is_seen(PREF_WHEEL_NAMES):
-		SbPrefs.mark_seen(PREF_WHEEL_NAMES)
-		mc.show_wheel_names()
-		return
+	# 0. (Display round 2 showed the wheel's names once here. Final round 28/11: the names are on the wheel's
+	# slices all the time, so the one-time name boxes would only repeat them on top of the wheel.)
 	# 1. DRAG TO MOVE, on the ship, a second into the first run.
 	if _guide_play_secs > 1.0 and not SbPrefs.is_seen(GUIDE_MOVE) and not names_up:
 		var ship_top: Vector2 = p.get_global_transform_with_canvas().origin - Vector2(0, 0.5 * float(p.get("ship_size")) if "ship_size" in p else 30.0)
@@ -1771,8 +1951,18 @@ var _guide_placer: GuidePlacer = null
 
 ## Rects a guide bubble must never cover, in canvas coordinates: the ship and the space around it where
 ## enemy shots come in, the fire wheel, the torpedo button, the stick and the pause button.
-func guide_keep_out() -> Array[Rect2]:
+func guide_keep_out(with_tags: bool = false) -> Array[Rect2]:
 	var out: Array[Rect2] = []
+	# Final round 28/11 (tablet 121: the torpedo guide sat on "+1 TORPEDO" and REPAIR): when a guide picks its
+	# place, the pickup words on screen are kept clear too. (Afterwards a tag that drifts under it waits.)
+	if with_tags and is_inside_tree():
+		for pk in get_tree().get_nodes_in_group(&"pickups"):
+			if is_instance_valid(pk) and pk.has_method(&"flight_tag_box"):
+				var fr: Rect2 = pk.flight_tag_box()
+				if fr.size.x > 0.0:
+					out.append(fr.grow(SbTheme.SPACE_XS))
+		for r in text_layer_rects(true).tags:
+			out.append((r as Rect2).grow(SbTheme.SPACE_XS))
 	var p := _hud_player_node()
 	if p != null:
 		out.append(guide_ship_rect(p))
@@ -1782,6 +1972,38 @@ func guide_keep_out() -> Array[Rect2]:
 			if c != null and is_instance_valid(c) and (c as Control).visible:
 				out.append((c as Control).get_global_rect())
 	return out
+
+
+## Final round 28/11 (frame 126, de 16: "TAP BUY TO UPGRADE YOUR SHIP" covered the card's words): for a guide
+## shown by another screen (the shop), every visible word and button of that screen except the guide's own
+## target, in canvas coordinates, clipped to scroll lists.
+func guide_text_keep_out(c: SbCoach) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if c == null or not is_instance_valid(c) or c.get_parent() == null or not is_inside_tree() or not c.is_inside_tree():
+		return out
+	var view := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size)
+	_collect_text_rects(c.get_parent(), c, c.target, view, out)
+	return out
+
+
+func _collect_text_rects(n: Node, coach: Node, target: Node, clip: Rect2, out: Array[Rect2]) -> void:
+	for ch in n.get_children():
+		if ch == coach or ch == target:
+			continue
+		if ch is CanvasItem and not (ch as CanvasItem).visible:
+			continue
+		var cl := clip
+		if ch is Control:
+			var ctl := ch as Control
+			var r := ctl.get_global_rect()
+			if ch is ScrollContainer:
+				cl = clip.intersection(r)
+			var words: bool = (ch is Label and (ch as Label).text.strip_edges() != "") or (ch is Button and (ch as Button).text != "")
+			if words and ctl.modulate.a > 0.05:
+				var vis := cl.intersection(r)
+				if vis.size.x > 1.0 and vis.size.y > 1.0:
+					out.append(vis)
+		_collect_text_rects(ch, coach, target, cl, out)
 
 
 ## The ship's rect plus a margin for shots near it (tests read the same rect).
@@ -1810,9 +2032,15 @@ class GuidePlacer extends Node:
 
 	func _process(_delta: float) -> void:
 		var c := SbCoach.current()
-		if c == null or main == null or not is_instance_valid(main) or c._bubble == null:
+		if c == null or main == null or not is_instance_valid(main) or not main.is_inside_tree() or not is_inside_tree() \
+				or not c.is_inside_tree() or c._bubble == null or not is_instance_valid(c._bubble):
 			return
-		var keep: Array[Rect2] = main.guide_keep_out()
+		if c.get_parent() != main._guide_root:
+			_place_foreign(c)
+			return
+		# the first moments of a guide (its bubble measures its text a frame or two late): keep off the tags too
+		var fresh: bool = c.get_instance_id() != _last_id or _last == Vector2.INF or c._age < 0.35
+		var keep: Array[Rect2] = main.guide_keep_out(fresh)
 		var p: Node2D = main._hud_player_node()
 		_ship = main.guide_ship_rect(p) if p != null else Rect2()
 		var bs: Vector2 = c._bubble.size
@@ -1873,6 +2101,79 @@ class GuidePlacer extends Node:
 	var _check_arrow: bool = true
 	var _ship: Rect2 = Rect2()
 	var _tip: Vector2 = Vector2.ZERO
+	var _foreign_id: int = 0
+	var _foreign_pick: Vector2 = Vector2.INF
+	var _foreign_below: bool = false
+
+	## Final round 28/11: a guide from another screen (the shop) is moved off that screen's words. It tries
+	## above its target, then below (the arrow then points up at the target's bottom edge), and takes the
+	## nearest spot where neither the bubble nor its arrow crosses a word. Nowhere clear: the kit's place stays.
+	func _place_foreign(c: SbCoach) -> void:
+		if c.target == null or not is_instance_valid(c.target) or not c.target.is_inside_tree():
+			return
+		var t: Rect2 = c.target.get_global_rect()
+		var bs: Vector2 = c._bubble.size
+		var view: Vector2 = c.get_viewport_rect().size
+		var ins: Dictionary = SbKit.safe_insets(c.get_viewport())
+		var top_lim: float = float(ins.top) + SbTheme.SPACE_M
+		var bot_lim: float = view.y - float(ins.bottom) - SbTheme.SPACE_M
+		var lo: float = float(ins.left) + SbTheme.SPACE_M
+		var hi: float = maxf(lo, view.x - float(ins.right) - SbTheme.SPACE_M - bs.x)
+		var keep: Array[Rect2] = main.guide_text_keep_out(c)
+		if c.get_instance_id() != _foreign_id:
+			_foreign_id = c.get_instance_id()
+			_foreign_pick = Vector2.INF
+		if _foreign_pick == Vector2.INF or not _foreign_ok(Rect2(_foreign_pick, bs), _foreign_below, t, keep, top_lim, bot_lim):
+			_foreign_pick = Vector2.INF
+			var kit_pos: Vector2 = c._bubble.position
+			if _foreign_ok(Rect2(kit_pos, bs), kit_pos.y + bs.y <= t.position.y, t, keep, top_lim, bot_lim):
+				_foreign_pick = kit_pos
+				_foreign_below = kit_pos.y + bs.y > t.position.y
+			else:
+				var cx: float = clampf(t.get_center().x - bs.x * 0.5, lo, hi)
+				var xs: Array[float] = [cx, lo, hi]
+				for k in 80:
+					for below in [true, false]:
+						var y: float = (t.end.y + SbCoach.GAP * 0.5 + 12.0 * k) if below else (t.position.y - SbCoach.GAP * 0.5 - bs.y - 12.0 * k)
+						for x in xs:
+							if _foreign_pick == Vector2.INF and _foreign_ok(Rect2(Vector2(x, y), bs), below, t, keep, top_lim, bot_lim):
+								_foreign_pick = Vector2(x, y)
+								_foreign_below = below
+					if _foreign_pick != Vector2.INF:
+						break
+		if _foreign_pick == Vector2.INF:
+			return
+		c._bubble.position = _foreign_pick
+		var b := Rect2(_foreign_pick, bs)
+		var tx: float = clampf(t.get_center().x, b.position.x + 34.0, b.end.x - 34.0)
+		if _foreign_below:
+			c._tip = Vector2(tx, t.end.y + 6.0)
+			c._tail = Vector2(tx, b.position.y)
+			c._dir = Vector2.UP
+		else:
+			c._tip = Vector2(tx, t.position.y - 6.0)
+			c._tail = Vector2(tx, b.end.y)
+			c._dir = Vector2.DOWN
+
+	func _foreign_ok(r: Rect2, below: bool, t: Rect2, keep: Array[Rect2], top_lim: float, bot_lim: float) -> bool:
+		if r.position.y < top_lim - 0.5 or r.end.y > bot_lim + 0.5:
+			return false
+		var g := r.grow(4.0)
+		if g.intersects(t):
+			return false
+		for k in keep:
+			if g.intersects(k):
+				return false
+		var tx: float = clampf(t.get_center().x, r.position.x + 34.0, r.end.x - 34.0)
+		var y0: float = t.end.y if below else r.end.y
+		var y1: float = r.position.y if below else t.position.y
+		if y1 < y0:
+			return false		# the bubble is on the wrong side of the target
+		var arrow := Rect2(Vector2(tx - 12.0, y0), Vector2(24.0, y1 - y0))
+		for k in keep:
+			if arrow.intersects(k):
+				return false
+		return true
 
 	func _clear(r: Rect2, keep: Array[Rect2], top_lim: float, bot_lim: float) -> bool:
 		if r.position.y < top_lim - 0.5 or r.end.y > bot_lim + 0.5:
@@ -2986,10 +3287,21 @@ func _new_best_sound_later(card: Control) -> void:
 ## The run's score as the start screen's RUN OVER card shows it: the number
 ## sent when the run ended (Online.finish_run), not one the death dwell may
 ## have added to since (Q-105 is a logic fix, not done here).
+##
+## Final round 28/11 (frames 103 to 105: "NEW BEST! 84,251" then "BEST RUN: 84,253"): the death dwell adds a
+## few survival points after Online.finish_run, and commit_high_score saves the record WITH them. When this
+## run holds the saved record, the card shows the saved record, so the game over card, the RUN OVER card and
+## its best line all read the same number. Stored as last_run["shown_score"] (memory only, never saved) for
+## the RUN OVER card. Display only: the score, the record and what is sent are unchanged.
 func _final_score() -> int:
+	var s: int = GameState.run_score
 	if not GameState.last_run.is_empty() and GameState.last_run.has("score"):
-		return int(GameState.last_run["score"])
-	return GameState.run_score
+		s = int(GameState.last_run["score"])
+	if GameState.run_score > 0 and GameState.run_score >= GameState.high_score and GameState.high_score > s:
+		s = GameState.high_score
+	if not GameState.last_run.is_empty():
+		GameState.last_run["shown_score"] = s
+	return s
 
 
 ## One useful tip from simple facts this screen already knows.

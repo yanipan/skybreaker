@@ -468,5 +468,9 @@
  "PHASER": "レーザー",
  "BEAM": "ビーム",
  "MISSILE": "ミサイル",
- "COIN": "コイン"
+ "COIN": "コイン",
+ "HOW TO PLAY": "遊び方",
+ "GOT IT": "わかった",
+ "KEEP THESE FULL": "これらを満タンのままにしよう",
+ "COINS BUY UPGRADES": "コインで強化を買おう"
 }

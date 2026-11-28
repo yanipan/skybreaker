@@ -440,7 +440,7 @@ func t_pickup_tags() -> bool:
 	await _frames(2)
 	var cases := {
 		Pickup.Type.HEALTH_MEDIUM: [tr("REPAIR"), "repair"], Pickup.Type.TORPEDO: [tr("+1 TORPEDO"), "torpedo"],
-		Pickup.Type.MONEY: [tr("COIN"), "coin"], Pickup.Type.LIFE: [tr("1UP!"), "life"],
+		Pickup.Type.MONEY: ["", "coin"], Pickup.Type.LIFE: [tr("1UP!"), "life"],		# final round 28/11: no COIN tag
 		Pickup.Type.POWER_PHASER: [tr("PHASER"), "power0"], Pickup.Type.POWER_BEAM: [tr("BEAM"), "power1"],
 		Pickup.Type.POWER_MISSILE: [tr("MISSILE"), "power2"],
 	}
@@ -574,20 +574,13 @@ func t_wheel_names_and_badge() -> bool:
 	var mc: MobileControls = m._mobile_controls
 	SbPrefs.mark_seen("hud_move")
 	await _frames(2)
-	_check(not mc.wheel_names_up(), "no names before the first shot")
+	# Final round 28/11: the names are drawn on the wheel's slices all the time (q_final_test t_wheel_names
+	# checks their fit); the one-time name boxes beside the wheel are no longer shown.
 	await _hold_wheel(mc, 0.4)		# the first shot, a real finger on the wheel
-	var up := await _until(func() -> bool: return mc.wheel_names_up(), 3.0)
-	_check(up, "sector 1, new player: the wheel names show after the first shot")
-	if up:
-		await _frames(3)
-		var boxes: Array = mc.wheel_name_boxes()
-		var texts: Array = []
-		for b in boxes:
-			texts.append((b as Control).find_child("Word", true, false).text)
-		_check(texts == [tr("PHASER"), tr("BEAM"), tr("MISSILE")], "the names read PHASER, BEAM, MISSILE", str(texts))
-		_check(not SbCoach.is_up(), "no guide while the names show")
-	var gone := await _until(func() -> bool: return not mc.wheel_names_up(), MobileControls.WHEEL_NAMES_SECS + 2.0)
-	_check(gone, "the names go after %.0f s" % MobileControls.WHEEL_NAMES_SECS)
+	var texts: Array = []
+	for si in 3:
+		texts.append(String((mc._pad as MobileFireWheel).slot_labels(si).name))
+	_check(texts == [tr("PHASER"), tr("BEAM"), tr("MISSILE")], "the names read PHASER, BEAM, MISSILE", str(texts))
 	await _hold_wheel(mc, 0.3)
 	await _wait(2.0)
 	_check(not mc.wheel_names_up(), "the names show only once")
@@ -791,15 +784,19 @@ func t_score_dodges_boss() -> bool:
 			var br := Rect2(b.global_position - Vector2(half, half), Vector2(half, half) * 2.0)
 			var shown: bool = m._hud_right.modulate.a > 0.05
 			var sr: Rect2 = m.score_rect(m.score_dodged)
-			if shown and sr.intersects(br):
+			# final round 28/11: the score keeps its place on a dark backing (Main._update_hud_backing)
+			var backed: bool = m.hud_backing().size() == 2 and (m.hud_backing()[1] as Control).visible \
+				and Rect2((m.hud_backing()[1] as Control).position, (m.hud_backing()[1] as Control).size).encloses(sr)
+			if shown and sr.intersects(br) and not backed:
 				bad.append("boss at %.2f,%d: score block %s on the boss %s" % [x, int(y), sr, br])
 	_check(bad.is_empty(), "SCORE / BEST never drawn on a boss (moved under the left column or hidden)", "; ".join(PackedStringArray(bad.slice(0, 2))))
 	b.position = Vector2(vs.x * 0.74, 200.0)
 	for i in 4:
 		await get_tree().process_frame
 		m._update_score_fade(true, 10.0)
-	var moved_ok: bool = m.score_dodged and m._hud_right.modulate.a > 0.95 and m._hud_right.position.x < vs.x * 0.3
-	_check(moved_ok, "a boss over the top right: the score moves under the coins, fully shown", "dodged %s a %.2f x %.0f" % [m.score_dodged, m._hud_right.modulate.a, m._hud_right.position.x])
+	# final round 28/11 (owner brief): one stable place for the score in boss fights, on its backing
+	var moved_ok: bool = not m.score_dodged and m._hud_right.modulate.a > 0.95 and m._hud_right.position.x > vs.x * 0.4 and (m.hud_backing()[1] as Control).visible
+	_check(moved_ok, "a boss over the top right: the score stays top right on its dark backing, fully shown", "dodged %s a %.2f x %.0f" % [m.score_dodged, m._hud_right.modulate.a, m._hud_right.position.x])
 	# moved score labels stay clear of the left column's words
 	var lefts: Array = []
 	for l in m._hud_left.find_children("*", "Label", true, false):
@@ -1002,7 +999,7 @@ func t_layout_langs() -> bool:
 					m.add_child(pk)
 					await _frames(2)
 					var tr_r: Rect2 = pk.flight_tag_canvas_rect()
-					if pk.flight_tag_text() == "" or not screen.encloses(tr_r):
+					if (pk.flight_tag_text() == "") != (t == Pickup.Type.MONEY) or (t != Pickup.Type.MONEY and not screen.encloses(tr_r)):		# final round: no COIN tag
 						bad.append("tag %s at x %.0f: '%s' %s" % [Pickup.Type.keys()[t], x, pk.flight_tag_text(), tr_r])
 					pk.free()
 			m.queue_free()

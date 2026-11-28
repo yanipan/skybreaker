@@ -1,0 +1,47 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 Metal - 90.5 - Compatibility - Using Device: Apple - Apple M5 Max
+
+QFINALVIEW_SNAP 01_controls_guide (1290, 2796)
+QFINALVIEW_SNAP 02_controls_guide_controls_right (1290, 2796)
+=== Skybreaker booting ===
+Viewport size = (816.0, 1768.0)
+Player _ready: pos=(408.0, 1379.04) size=74.0
+Player spawned at (408.0, 1379.04)
+EnemySpawner _ready: level=1 name=Sector 1: First Contact pool=[0]
+EnemySpawner active
+=== Boot complete ===
+Weapon switched to 1 (level 6)
+QFINALVIEW_SNAP 03_wheel_names_beam_held (1290, 2796)
+QFINALVIEW_SNAP 04_busy_fight_layers (1290, 2796)
+Picked up MONEY +12 (total=12)
+QFINALVIEW_SNAP 05_coin_counter_tick (1290, 2796)
+=== Skybreaker booting ===
+Viewport size = (816.0, 1768.0)
+Player _ready: pos=(408.0, 1379.04) size=74.0
+Player spawned at (408.0, 1379.04)
+EnemySpawner _ready: level=4 name=Sector 4: Carpet Run pool=[0, 4]
+EnemySpawner active
+=== Boot complete ===
+QFINALVIEW_SNAP 06_boss_over_lives_shield (1290, 2796)
+QFINALVIEW_SNAP 07_boss_over_score (1290, 2796)
+QFINALVIEW_SNAP 08_boss_name_over_pickups (1290, 2796)
+=== Skybreaker booting ===
+Viewport size = (816.0, 1768.0)
+Player _ready: pos=(408.0, 1379.04) size=74.0
+Player spawned at (408.0, 1379.04)
+EnemySpawner _ready: level=3 name=Sector 3: Crosswinds pool=[0, 3]
+EnemySpawner active
+=== Boot complete ===
+GAME OVER — waiting for PLAY AGAIN or MAIN MENU
+QFINALVIEW_SNAP 09_game_over_card (1290, 2796)
+QFINALVIEW_SNAP 10_run_over_card (1290, 2796)
+QFINALVIEW_SNAP 11_settings_how_to_play (1290, 2796)
+=== Skybreaker booting ===
+Viewport size = (816.0, 1768.0)
+Player _ready: pos=(408.0, 1379.04) size=74.0
+Player spawned at (408.0, 1379.04)
+EnemySpawner _ready: level=2 name=Sector 2: Hornet's Nest pool=[0, 1]
+EnemySpawner active
+=== Boot complete ===
+QFINALVIEW_SNAP 12_shop_guide (1290, 2796)
+QFINALVIEW done -> /Users/yanivshimoy/Skybreaker/docs/quality/after/final/after/tall-de
