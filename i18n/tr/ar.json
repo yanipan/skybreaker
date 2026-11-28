@@ -382,7 +382,7 @@
  "Everyone can see this name. Use a nickname, not your real name.": "الجميع يرى هذا الاسم. استخدم اسمًا مستعارًا، لا اسمك الحقيقي.",
  "Name saved!": "تم حفظ الاسم!",
  "No connection. Your name is not saved yet.": "لا يوجد اتصال. لم يُحفظ اسمك بعد.",
- "Your score is saved on this phone. Play online to get on the board.": "نتيجتك محفوظة على هذا الهاتف. العب وأنت متصل لتظهر في لوحة المتصدرين.",
+ "Your score is saved on this phone. Play online to get on the board.": "نقاطك محفوظة على هذا الهاتف. العب على الإنترنت لتظهر في اللوحة.",
  "Co-op needs the internet.\nTry again when you are online.": "اللعب التعاوني يحتاج إلى الإنترنت.\nحاول مجددًا عندما تتصل.",
  "Team up with another pilot right now.": "تعاون مع طيار آخر الآن.",
  "Get a code and send it to your friend.": "احصل على رمز وأرسله إلى صديقك.",
@@ -464,5 +464,9 @@
  "VEX WANTS A REMATCH. BEAT YOUR TIME!": "فيكس يريد جولة ثأر. اهزم وقتك!",
  "Pepper flies with you, even if you say no.": "بيبر تطير معك، حتى لو قلت لا.",
  "PEPPER IS HERE!": "بيبر هنا!",
- "THE LOCKS FIGHT BACK!": "الأقفال تردّ بالنار!"
+ "THE LOCKS FIGHT BACK!": "الأقفال تردّ بالنار!",
+ "PHASER": "ليزر",
+ "BEAM": "شعاع",
+ "MISSILE": "صاروخ",
+ "COIN": "عملة"
 }

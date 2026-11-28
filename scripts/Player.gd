@@ -593,23 +593,32 @@ func _draw_power_indicator() -> void:
 ## Selected-weapon badge on the ship's left (6/11), mirroring the torpedo
 ## slots on the right: the player sees which weapon is up without looking
 ## at the button corner. Grows and flashes for a moment on every switch.
+## Display round 2 (28/11): it showed a bare "P" that meant nothing to kids (panel B: "the P bubble"). It
+## now shows the same gun picture, in the same colour, as the lit wedge of the fire wheel.
 const WEAPON_MARK_LETTERS: Array = ["P", "B", "M"]
 const WEAPON_MARK_COLORS: Array = [Color(0.55, 0.95, 1.0), Color(0.6, 1.0, 0.5), Color(1.0, 0.85, 0.4)]
 var _weapon_mark_flash: float = 0.0
 
+## Display round 2: true while the touch layer's fire wheel is on screen. The wheel already lights the
+## active gun's slice, so the badge carries no extra information there and is not drawn (Main sets it).
+var weapon_mark_hidden: bool = false
+
+## The fire wheel slot whose picture the badge shows (tests).
+func weapon_mark_slot() -> int:
+	return clampi(weapon_type, 0, 2)
+
+
 func _draw_weapon_marker() -> void:
-	var wt: int = clampi(weapon_type, 0, 2)
-	var col: Color = WEAPON_MARK_COLORS[wt]
+	if weapon_mark_hidden:
+		return
+	var wt: int = weapon_mark_slot()
+	var col: Color = MobileFireWheel.COLORS[wt]
 	var r: float = 17.0 + 7.0 * _weapon_mark_flash
 	var c := Vector2(-(ship_size * 0.5) - 40.0 - r, 0.0)   # clear of the shield bubble
 	draw_circle(c, r + 3.0, Color(col, 0.18 + 0.5 * _weapon_mark_flash))
 	draw_circle(c, r, Color(0.02, 0.06, 0.12, 0.75))
 	draw_arc(c, r, 0.0, TAU, 32, col, 2.5, true)
-	var fs: int = int(r * 1.25)
-	var font: Font = SbTheme.strong_font()
-	var mark: String = tr(String(WEAPON_MARK_LETTERS[wt]))
-	var tw: Vector2 = font.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
-	draw_string(font, c + Vector2(-tw.x * 0.5, fs * 0.36), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+	MobileFireWheel.draw_weapon_icon(self, wt, c, r * 0.62, col)
 
 
 func _draw_torpedo_indicator() -> void:

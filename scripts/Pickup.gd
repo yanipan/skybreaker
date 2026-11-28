@@ -197,6 +197,7 @@ func _ready() -> void:
 	_resolve_visuals()
 	_radius *= SIZE_SCALE
 	_build_collision()
+	_resolve_flight_tag()
 	queue_redraw()
 
 
@@ -286,6 +287,7 @@ func _draw() -> void:
 	else:
 		_draw_orb()
 	_draw_twinkles()
+	_draw_flight_tag()
 
 
 ## Turn angle of the disc right now. `dwell` (0..0.45) makes it linger when a
@@ -417,13 +419,31 @@ func _draw_face_badge(r: float) -> void:
 		return
 	match type:
 		Type.TORPEDO:
-			_BTN.draw_torpedo(self, Vector2(br * 0.15, 0), br * 0.58, MobileFireWheel.TORPEDO_COLOR)
+			_BTN.draw_torpedo(self, Vector2(br * 0.05, br * 0.12), br * 0.5, MobileFireWheel.TORPEDO_COLOR)
+			_draw_plus_one(Vector2(br * 0.62, -br * 0.62), br * 0.62)
 		Type.HEALTH_SMALL, Type.HEALTH_MEDIUM, Type.HEALTH_FULL:
 			SbKit.draw_glyph(self, "plus", Vector2.ZERO, br * 0.66, SbTheme.GOOD)
 		Type.LIFE:
 			SbKit.draw_glyph(self, "heart", Vector2.ZERO, br * 0.66, SbTheme.DANGER)
 		_:
 			_draw_icon()
+
+
+## Display round 2 (28/11): the torpedo pickup is a "+1" item, not a second torpedo button (a kid tapped the
+## sky, panel B frame 57). A green chip with "+1" sits on its corner, like the weapon pickups' up arrow.
+const PLUS_ONE_TEXT := "+1"
+
+static func badge_text(t: int) -> String:
+	return PLUS_ONE_TEXT if t == Type.TORPEDO else ""
+
+
+func _draw_plus_one(c: Vector2, s: float) -> void:
+	draw_circle(c, s + 3.0, SbTheme.OUTLINE)
+	draw_circle(c, s, SbTheme.GOOD)
+	var f: Font = SbTheme.strong_font()
+	var px: int = maxi(12, int(s * 1.25))
+	var tw: Vector2 = f.get_string_size(PLUS_ONE_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
+	draw_string(f, c + Vector2(-tw.x * 0.5, f.get_ascent(px) * 0.5 - f.get_descent(px) * 0.5), PLUS_ONE_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, px, SbTheme.OUTLINE)
 
 
 ## A small green "level up" arrow on a dark disc.
@@ -713,11 +733,14 @@ static func feedback_words(t: int) -> Array[String]:
 
 
 func _exit_tree() -> void:
-	if type == Type.MONEY or not visible or not is_queued_for_deletion():
+	if not visible or not is_queued_for_deletion():
 		return
 	var p := get_tree().get_first_node_in_group(&"player") as Node2D if get_tree() != null else null
 	if p == null or not is_instance_valid(p) or p.global_position.distance_to(global_position) > COLLECT_NEAR:
 		return		# fell off the screen, or freed with the field: not taken
+	note_collected(tag_kind(type, _tag_slot))
+	if type == Type.MONEY:
+		return
 	show_collect_tag(p, type)
 
 
@@ -835,6 +858,163 @@ class TagPicture extends Control:
 				SbKit.draw_glyph(self, "plus", c, r * 0.85, SbTheme.GOOD)
 
 
+# --- Flight tag (display round 2, 28/11) ---
+# A new player sees a short word under each pickup while it floats (all six kids of panel B could not name
+# the floating circles): the same words the ship pops when it takes one (REPAIR, +1 TORPEDO, 1UP!), the gun's
+# name with an up arrow, COIN. Each kind keeps its tag until the player has taken it FLIGHT_TAG_COLLECTS
+# times (a display pref in SbPrefs, never the save), then the screen stays clean. The tag faces the camera
+# (no wobble), stays on screen, moves above the pickup when the pickup nears the ship and goes when it is
+# close, so it never covers the ship. Display only: no random number, nothing the game reads.
+
+const FLIGHT_TAG_COLLECTS: int = 2
+const PREF_COLLECTS := "pickup_collects_"
+## Clear space kept between a tag and the ship's box.
+const FLIGHT_TAG_SHIP_GAP: float = 24.0
+const FLIGHT_TAG_GAP: float = 8.0
+const FLIGHT_TAG_FADE_PER_SEC: float = 6.0
+var _tag_slot: int = -1
+var _flight_word: String = ""
+var _flight_w: float = 0.0
+var _flight_alpha: float = 0.0
+var _flight_up: bool = false
+var _flight_rect: Rect2 = Rect2()		## local, unrotated
+var _flight_sb: StyleBoxFlat = null
+
+
+## Which counter a pickup type feeds ("" = none).
+static func tag_kind(t: int, slot: int) -> String:
+	match t:
+		Type.HEALTH_SMALL, Type.HEALTH_MEDIUM, Type.HEALTH_FULL: return "repair"
+		Type.TORPEDO: return "torpedo"
+		Type.MONEY: return "coin"
+		Type.LIFE: return "life"
+		Type.SIDEKICK: return "sidekick"
+		Type.POWER, Type.POWER_PHASER, Type.POWER_BEAM, Type.POWER_MISSILE, Type.WEAPON_CHANGE:
+			return "power%d" % clampi(slot, 0, 2)
+	return ""
+
+
+static func collects(kind: String) -> int:
+	return int(SbPrefs.get_value(PREF_COLLECTS + kind, 0)) if kind != "" else FLIGHT_TAG_COLLECTS
+
+
+## One more of `kind` taken. Written only while it still matters (the first FLIGHT_TAG_COLLECTS times).
+static func note_collected(kind: String) -> void:
+	if kind == "":
+		return
+	var n: int = collects(kind)
+	if n < FLIGHT_TAG_COLLECTS:
+		SbPrefs.set_value(PREF_COLLECTS + kind, n + 1)
+
+
+## The word under a floating pickup, already translated ("" = none).
+static func flight_word(t: int, slot: int) -> String:
+	match t:
+		Type.POWER, Type.POWER_PHASER, Type.POWER_BEAM, Type.POWER_MISSILE, Type.WEAPON_CHANGE:
+			return TranslationServer.translate(String(MobileFireWheel.NAMES[clampi(slot, 0, 2)]))
+		Type.MONEY:
+			return TranslationServer.translate("COIN")
+	return collect_word(t)
+
+
+## Weapon tags end in a drawn up arrow (a picture, no word).
+static func flight_has_arrow(t: int) -> bool:
+	return t in [Type.POWER, Type.POWER_PHASER, Type.POWER_BEAM, Type.POWER_MISSILE, Type.WEAPON_CHANGE]
+
+
+func _resolve_flight_tag() -> void:
+	_tag_slot = weapon_slot()
+	_flight_word = ""
+	if collects(tag_kind(type, _tag_slot)) >= FLIGHT_TAG_COLLECTS:
+		return
+	_flight_word = flight_word(type, _tag_slot)
+	if _flight_word == "":
+		return
+	var f: Font = SbTheme.strong_font()
+	_flight_w = f.get_string_size(_flight_word, HORIZONTAL_ALIGNMENT_LEFT, -1, SbTheme.SMALL).x + 2.0 * SbTheme.SPACE_S
+	if flight_has_arrow(type):
+		_flight_w += float(SbTheme.SMALL) * 0.9 + SbTheme.SPACE_XS
+	_flight_sb = SbKit.panel_style("panel")
+	_flight_sb.border_color = tag_color(type, _tag_slot)
+	_flight_sb.set_border_width_all(3)
+	_flight_sb.set_corner_radius_all(int(SbTheme.SMALL * 0.6))
+	_flight_sb.bg_color = Color(SbTheme.OUTLINE, 0.88)
+
+
+## The word shown under this pickup now ("" = none: an experienced player, or hidden near the ship).
+func flight_tag_text() -> String:
+	return _flight_word if _flight_alpha > 0.01 else ""
+
+
+## The tag's box in canvas coordinates (empty when hidden). Tests read it.
+func flight_tag_canvas_rect() -> Rect2:
+	if flight_tag_text() == "":
+		return Rect2()
+	var xf: Transform2D = get_global_transform_with_canvas()
+	var c: Vector2 = xf.origin
+	return Rect2(c + _flight_rect.position * xf.get_scale(), _flight_rect.size * xf.get_scale())
+
+
+func _update_flight_tag(delta: float) -> void:
+	if _flight_word == "":
+		_flight_alpha = 0.0
+		return
+	var h: float = float(SbTheme.SMALL) * 1.3
+	var halo: float = _radius * 1.35
+	var below := Rect2(Vector2(-_flight_w * 0.5, halo + FLIGHT_TAG_GAP), Vector2(_flight_w, h))
+	var above := Rect2(Vector2(-_flight_w * 0.5, -halo - FLIGHT_TAG_GAP - h), Vector2(_flight_w, h))
+	# keep it on screen sideways (local x = canvas x minus this pickup's x; the field is not scaled)
+	var cx: float = global_position.x
+	var lo: float = float(SbTheme.SPACE_XS) - (cx - _flight_w * 0.5)
+	var hi: float = (_viewport_size.x - SbTheme.SPACE_XS) - (cx + _flight_w * 0.5)
+	var dx: float = clampf(0.0, lo, maxf(lo, hi))
+	below.position.x += dx
+	above.position.x += dx
+	var want: float = 1.0
+	var pick: Rect2 = below
+	var p := get_tree().get_first_node_in_group(&"player") as Node2D
+	if p != null and is_instance_valid(p):
+		var half: float = 0.5 * float(p.get("ship_size")) if "ship_size" in p else 40.0
+		var ship := Rect2(p.global_position - Vector2(half, half), Vector2(half, half) * 2.0).grow(FLIGHT_TAG_SHIP_GAP)
+		var me: Vector2 = global_position
+		if ship.intersects(Rect2(me + below.position, below.size)):
+			pick = above
+			if ship.intersects(Rect2(me + above.position, above.size)):
+				want = 0.0		# right at the ship: no tag at all
+	_flight_rect = pick
+	if not SbKit.animating():
+		_flight_alpha = want
+	else:
+		_flight_alpha = move_toward(_flight_alpha, want, FLIGHT_TAG_FADE_PER_SEC * delta)
+	# never over the ship, even while fading: a box that would touch it is dropped at once
+	if want == 0.0 and _flight_alpha > 0.0 and p != null:
+		_flight_alpha = 0.0
+
+
+func _draw_flight_tag() -> void:
+	if _flight_alpha <= 0.01 or _flight_word == "" or _flight_sb == null:
+		return
+	draw_set_transform(Vector2.ZERO, -rotation, Vector2.ONE)		# upright: the pickup wobbles, its word does not
+	var r := _flight_rect
+	var a: float = _flight_alpha
+	_flight_sb.bg_color.a = 0.88 * a
+	_flight_sb.border_color.a = a
+	draw_style_box(_flight_sb, r)
+	var f: Font = SbTheme.strong_font()
+	var px: int = SbTheme.SMALL
+	var base := Vector2(r.position.x + SbTheme.SPACE_S, r.get_center().y + f.get_ascent(px) * 0.5 - f.get_descent(px) * 0.5)
+	draw_string_outline(f, base, _flight_word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 6, Color(SbTheme.OUTLINE, a))
+	draw_string(f, base, _flight_word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(SbTheme.TEXT, a))
+	if flight_has_arrow(type):
+		var s: float = float(px) * 0.45
+		var ac := Vector2(r.end.x - SbTheme.SPACE_S - s, r.get_center().y)
+		draw_circle(ac, s + 2.0, Color(SbTheme.OUTLINE, a))
+		draw_circle(ac, s - 1.0, Color(SbTheme.GOOD, a))
+		draw_colored_polygon(PackedVector2Array([ac + Vector2(0, -s * 0.62), ac + Vector2(s * 0.55, s * 0.05), ac + Vector2(-s * 0.55, s * 0.05)]), Color(SbTheme.OUTLINE, a))
+		draw_rect(Rect2(ac + Vector2(-s * 0.2, 0), Vector2(s * 0.4, s * 0.55)), Color(SbTheme.OUTLINE, a))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 func _build_collision() -> void:
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
@@ -863,6 +1043,7 @@ func _process(delta: float) -> void:
 
 	# Gentle bob (vertical) plus wobble (rotation) — reads as "alive"
 	rotation = sin(_time * 4.0) * 0.10
+	_update_flight_tag(delta)
 	queue_redraw()
 	if position.y > _viewport_size.y + 50:
 		queue_free()

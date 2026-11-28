@@ -382,7 +382,7 @@
  "Everyone can see this name. Use a nickname, not your real name.": "この名前はみんなが見ます。本名ではなく、ニックネームを使おう。",
  "Name saved!": "名前を保存した！",
  "No connection. Your name is not saved yet.": "接続がありません。名前はまだ保存されていません。",
- "Your score is saved on this phone. Play online to get on the board.": "スコアはこのスマホに保存した。オンラインでプレイするとランキングに入る。",
+ "Your score is saved on this phone. Play online to get on the board.": "スコアはこのスマホに保存されたよ。オンラインで遊ぶとランキングにのれるよ。",
  "Co-op needs the internet.\nTry again when you are online.": "協力プレイにはインターネットが必要です。\nオンラインのとき、もう一度試そう。",
  "Team up with another pilot right now.": "今すぐ、別のパイロットと協力しよう。",
  "Get a code and send it to your friend.": "コードを受け取って、友達に送ろう。",
@@ -464,5 +464,9 @@
  "VEX WANTS A REMATCH. BEAT YOUR TIME!": "ベックスが再戦を申しこんできた。自分のタイムを超えろ！",
  "Pepper flies with you, even if you say no.": "ことわっても、ペッパーはいっしょに飛んでくれる。",
  "PEPPER IS HERE!": "ペッパー参上！",
- "THE LOCKS FIGHT BACK!": "錠が反撃してくる！"
+ "THE LOCKS FIGHT BACK!": "錠が反撃してくる！",
+ "PHASER": "レーザー",
+ "BEAM": "ビーム",
+ "MISSILE": "ミサイル",
+ "COIN": "コイン"
 }

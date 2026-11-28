@@ -272,6 +272,14 @@ func open_leaderboard() -> void:
 	_goal.add_theme_font_override(&"font", SbTheme.strong_font())
 	_goal.visible = false
 	box.add_child(_goal)
+	# Display round 2 (28/11): "999+" read as "you are nowhere" (panel B, frame 115). The player's own best
+	# shows big under the tabs whenever their own row is off the list; far down, the pinned row shows a star
+	# instead of "999+".
+	_my_best = SbKit.label("", SbTheme.BODY, SbTheme.PRIMARY, "center", "line")
+	_my_best.name = "MyBestLine"
+	_my_best.add_theme_font_override(&"font", SbTheme.strong_font())
+	_my_best.visible = false
+	box.add_child(_my_best)
 	var well := SbKit.panel("inset")
 	well.name = "ListWell"
 	var ws := SbKit.panel_style("inset")
@@ -382,6 +390,8 @@ func _board_state(state: String, text: String) -> void:
 	_hint.visible = false
 	if _goal != null and is_instance_valid(_goal):
 		_goal.visible = false
+	if _my_best != null and is_instance_valid(_my_best):
+		_my_best.visible = false
 	_state_box.visible = true
 	_state_art.set("kind", state)
 	_tint(_status, SbTheme.WARNING if state == "offline" else SbTheme.TEXT)
@@ -441,6 +451,11 @@ func _board_result(kind: String, r: Dictionary) -> void:
 			room.custom_minimum_size = Vector2(0, ROW_H + SbTheme.SPACE_XS)
 			room.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_list.add_child(room)
+	if me is Dictionary and _my_best != null and is_instance_valid(_my_best):
+		var in_list: bool = rows.any(func(r: Variant) -> bool: return r.get("me", false))
+		_my_best.visible = not in_list and int(me.get("score", 0)) > 0
+		if _my_best.visible:
+			SbKit.set_text(_my_best, tr("BEST RUN: %s") % fmt(int(me["score"])))
 	if me is Dictionary:
 		var sector: int = 0
 		for row in rows:
@@ -456,6 +471,7 @@ func _board_result(kind: String, r: Dictionary) -> void:
 
 ## The pilot just above the player's own row, as "BEAT <name> NEXT!" (only when the own row is in the list).
 var _goal: Label = null
+var _my_best: Label = null
 
 func _show_goal(rows: Array) -> void:
 	if _goal == null or not is_instance_valid(_goal):
@@ -515,6 +531,7 @@ func _board_row(row: Dictionary) -> Control:
 	h.add_theme_constant_override(&"separation", SbTheme.SPACE_XS)
 	var medal := Medal.new()
 	medal.rank = int(row["rank"])
+	medal.mine = mine
 	medal.custom_minimum_size = Vector2(84, 80)   # room for "999+" at SMALL
 	medal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(medal)
@@ -893,6 +910,14 @@ func open_last_run() -> void:
 				score_l.text = tr("SCORE  %s") % fmt(final_score)
 				SbKit.bump(score_l, 0.12))
 	box.add_child(SbKit.label(tr("Reached sector %d") % int(lr["sector"]), SbTheme.BODY, SbTheme.MUTED, "center", "para"))
+	# Display round 2 (28/11): the player's own best, big, so the card never reads as only "not ranked".
+	var best: int = maxi(GameState.high_score, int(lr["score"]))
+	if best > 0:
+		var new_best: bool = int(lr["score"]) >= best
+		var bl := SbKit.label(tr("NEW BEST!  %s") % fmt(best) if new_best else tr("BEST RUN: %s") % fmt(best), SbTheme.HEADING, SbTheme.GOOD if new_best else SbTheme.PRIMARY, "center", "line")
+		bl.name = "BestLine"
+		bl.add_theme_font_override(&"font", SbTheme.strong_font())
+		box.add_child(bl)
 	var rank := SbKit.label("", SbTheme.BODY, SbTheme.TEXT, "center", "para")
 	rank.name = "RankLine"
 	box.add_child(rank)
@@ -915,7 +940,9 @@ func open_last_run() -> void:
 		var r: Dictionary = GameState.last_run
 		var rank_text: String
 		if str(r.get("token", "")) == "":
-			rank_text = tr("Not ranked: this run started offline.")		# nothing is kept to send later
+			# Display round 2 (28/11): "Not ranked" read as failure to a kid (panel A rank 11). Same fact (this run
+			# is not on the board), kinder words, an existing line. Ranking logic unchanged.
+			rank_text = tr("Your score is saved on this phone. Play online to get on the board.")
 		elif r.get("ranked", false):
 			rank_text = tr("Rank #%d all time  ·  #%d this week") % [int(r.get("rank_all", 0)), int(r.get("rank_week", 0))]
 		elif r.get("queued", false):
@@ -1068,6 +1095,11 @@ class StateArt extends Control:
 ## Rank: a medal for 1 to 3, "#n" after that, "999+" above 999 (kit rule).
 class Medal extends Control:
 	var rank: int = 1
+	var mine: bool = false
+
+	## Display round 2: the player's own row past the last shown rank draws a star, not "999+".
+	func shows_star() -> bool:
+		return mine and rank > SbTheme.RANK_MAX_SHOWN
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1088,6 +1120,9 @@ class Medal extends Control:
 			var px: int = SbTheme.BODY
 			var sz := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
 			draw_string(f, c + Vector2(-sz.x * 0.5, f.get_ascent(px) * 0.5 - 4.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, SbTheme.OUTLINE)
+		elif shows_star():
+			var rs: float = minf(size.x, size.y) * 0.36
+			SbKit.draw_glyph(self, "star", c, rs, SbTheme.PRIMARY)
 		else:
 			var t2 := SbKit.fmt_rank(rank)   # "#1".."#999", then "999+" (never below SMALL)
 			var px2: int = SbTheme.BODY

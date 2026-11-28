@@ -257,6 +257,118 @@ func _build_button_pad() -> void:
 	_pad_centers = [wheel.slot_center(0), wheel.slot_center(1), wheel.slot_center(2), lay[2]]
 	_torpedo_center = lay[2]
 	_torpedo_radius = lay[3]
+	_build_wheel_names()
+
+
+# --- Wheel names (display round 2, 28/11) ---
+# The wedges show a picture and "LV n" only; kids did not know which slice was which gun (panel A frames 60,
+# 61, 120). Main shows the three names ONCE, in sector 1 for a new player, right after the first shot: PHASER
+# above the wheel, BEAM beside its wedge toward the middle, MISSILE on its own wedge (the corner side has no
+# room). They fade after WHEEL_NAMES_SECS. Display only: the names take no touches.
+
+const WHEEL_NAMES_SECS: float = 5.0
+var _wheel_names: Control = null
+var _wheel_names_tween: Tween = null
+
+
+func _build_wheel_names() -> void:
+	_wheel_names = Control.new()
+	_wheel_names.name = "WheelNames"
+	_wheel_names.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wheel_names.visible = false
+	_wheel_names.theme = SbTheme.make_theme()
+	add_child(_wheel_names)
+	for s in MobileFireWheel.SLOTS:
+		var box := PanelContainer.new()
+		box.name = "WheelName%d" % s
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var st := SbKit.panel_style("panel")
+		st.bg_color = Color(SbTheme.OUTLINE, 0.9)
+		st.border_color = MobileFireWheel.COLORS[s]
+		st.set_border_width_all(3)
+		st.set_corner_radius_all(int(SbTheme.SMALL * 0.6))
+		st.content_margin_left = SbTheme.SPACE_S
+		st.content_margin_right = SbTheme.SPACE_S
+		st.content_margin_top = 2
+		st.content_margin_bottom = 2
+		box.add_theme_stylebox_override(&"panel", st)
+		var l := SbKit.label(tr(String(MobileFireWheel.NAMES[s])), SbTheme.SMALL, SbTheme.TEXT, "center", "line")
+		l.name = "Word"
+		l.add_theme_font_override(&"font", SbTheme.strong_font())
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		box.add_child(l)
+		_wheel_names.add_child(box)
+
+
+## The three name boxes, slot order (tests).
+func wheel_name_boxes() -> Array:
+	return _wheel_names.get_children() if _wheel_names != null else []
+
+
+func wheel_names_up() -> bool:
+	return _wheel_names != null and is_instance_valid(_wheel_names) and _wheel_names.visible
+
+
+## Places the names round the wheel, clear of the torpedo button and inside the safe area.
+func layout_wheel_names() -> void:
+	if _wheel_names == null or _pad == null:
+		return
+	var wheel := _pad as MobileFireWheel
+	var c: Vector2 = wheel.position + wheel.size * 0.5
+	var r: float = wheel.radius
+	var inward: float = -1.0 if wheel.right_side else 1.0
+	var safe := _safe_area()
+	var lo: float = safe.position.x + SbTheme.SPACE_XS
+	var hi: float = safe.end.x - SbTheme.SPACE_XS
+	var torp := Rect2(_torpedo_center - Vector2(_torpedo_radius, _torpedo_radius), Vector2(_torpedo_radius, _torpedo_radius) * 2.0).grow(SbTheme.SPACE_XS)
+	var boxes := wheel_name_boxes()
+	for s in boxes.size():
+		var b := boxes[s] as Control
+		var sz: Vector2 = b.get_combined_minimum_size()
+		b.size = sz
+		var pos := Vector2.ZERO
+		match s:
+			0:
+				pos = Vector2(c.x - sz.x * 0.5, c.y - r - SbTheme.SPACE_S - sz.y)
+				# slide away from the torpedo button if it would touch it
+				var rr := Rect2(pos, sz)
+				if rr.intersects(torp):
+					pos.x = (torp.position.x - sz.x) if inward > 0.0 else torp.end.x
+			1:
+				var rim: Vector2 = c + MobileFireWheel.slot_dir(1, wheel.right_side) * r
+				pos = Vector2(rim.x + SbTheme.SPACE_S if inward > 0.0 else rim.x - SbTheme.SPACE_S - sz.x, rim.y - sz.y * 0.5)
+			_:
+				var at: Vector2 = c + MobileFireWheel.slot_dir(2, wheel.right_side) * r * 0.62 + Vector2(0, r * 0.2 * 0.85)
+				pos = Vector2(at.x - sz.x * 0.5, at.y - sz.y * 0.5)
+		pos.x = clampf(pos.x, lo, maxf(lo, hi - sz.x))
+		pos.y = clampf(pos.y, safe.position.y, maxf(safe.position.y, safe.end.y - sz.y))
+		b.position = pos
+
+
+## Shows the names for `secs`, then fades them (reduce motion: they simply go).
+func show_wheel_names(secs: float = WHEEL_NAMES_SECS) -> void:
+	if _wheel_names == null:
+		return
+	layout_wheel_names()
+	_wheel_names.visible = true
+	_wheel_names.modulate.a = 1.0
+	if _wheel_names_tween != null and _wheel_names_tween.is_valid():
+		_wheel_names_tween.kill()
+	_wheel_names_tween = SbKit.tween(_wheel_names)
+	if _wheel_names_tween == null:
+		get_tree().create_timer(secs, false).timeout.connect(hide_wheel_names)
+		return
+	_wheel_names.modulate.a = 0.0
+	_wheel_names_tween.tween_property(_wheel_names, "modulate:a", 1.0, SbTheme.POP_SEC)
+	_wheel_names_tween.tween_interval(maxf(0.0, secs - SbTheme.POP_SEC - SbTheme.LEAVE_SEC * 3.0))
+	_wheel_names_tween.tween_property(_wheel_names, "modulate:a", 0.0, SbTheme.LEAVE_SEC * 3.0)
+	_wheel_names_tween.tween_callback(hide_wheel_names)
+	(func() -> void: layout_wheel_names()).call_deferred()		# labels measure their text a frame late
+
+
+func hide_wheel_names() -> void:
+	if _wheel_names != null and is_instance_valid(_wheel_names):
+		_wheel_names.visible = false
 
 
 func _wheel_slot(local_pos: Vector2, current: int) -> int:

@@ -382,7 +382,7 @@
  "Everyone can see this name. Use a nickname, not your real name.": "כולם רואים את השם הזה. השתמשו בכינוי, לא בשם האמיתי.",
  "Name saved!": "השם נשמר!",
  "No connection. Your name is not saved yet.": "אין חיבור. השם שלך עוד לא נשמר.",
- "Your score is saved on this phone. Play online to get on the board.": "הניקוד נשמר בטלפון הזה. שחקו מחוברים כדי לעלות לטבלת השיאים.",
+ "Your score is saved on this phone. Play online to get on the board.": "הניקוד שלך שמור בטלפון הזה. שחק אונליין כדי לעלות ללוח.",
  "Co-op needs the internet.\nTry again when you are online.": "שיתופי צריך אינטרנט.\nנסו שוב כשאתם מחוברים.",
  "Team up with another pilot right now.": "הצטרפו לטייס אחר עכשיו.",
  "Get a code and send it to your friend.": "קבלו קוד ושלחו אותו לחבר.",
@@ -464,5 +464,9 @@
  "VEX WANTS A REMATCH. BEAT YOUR TIME!": "וקס רוצה מרוץ חוזר. שברו את הזמן שלכם!",
  "Pepper flies with you, even if you say no.": "פפר טסה איתכם, גם אם תגידו לא.",
  "PEPPER IS HERE!": "פפר כאן!",
- "THE LOCKS FIGHT BACK!": "המנעולים יורים בחזרה!"
+ "THE LOCKS FIGHT BACK!": "המנעולים יורים בחזרה!",
+ "PHASER": "לייזר",
+ "BEAM": "קרן",
+ "MISSILE": "טיל",
+ "COIN": "מטבע"
 }

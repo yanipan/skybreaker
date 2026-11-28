@@ -382,7 +382,7 @@
  "Everyone can see this name. Use a nickname, not your real name.": "Bu adı herkes görür. Takma ad kullan, gerçek adını değil.",
  "Name saved!": "Ad kaydedildi!",
  "No connection. Your name is not saved yet.": "Bağlantı yok. Adın henüz kaydedilmedi.",
- "Your score is saved on this phone. Play online to get on the board.": "Skorun bu telefonda kayıtlı. Sıralamaya girmek için çevrimiçi oyna.",
+ "Your score is saved on this phone. Play online to get on the board.": "Puanın bu telefonda duruyor. Çevrimiçi oynarsan sıralamaya girersin.",
  "Co-op needs the internet.\nTry again when you are online.": "Ortak oyun internet ister.\nÇevrimiçi olunca tekrar dene.",
  "Team up with another pilot right now.": "Hemen başka bir pilotla birlikte oyna.",
  "Get a code and send it to your friend.": "Bir kod al ve arkadaşına gönder.",
@@ -464,5 +464,9 @@
  "VEX WANTS A REMATCH. BEAT YOUR TIME!": "VEKS RÖVANŞ İSTİYOR. KENDİ SÜRENİ GEÇ!",
  "Pepper flies with you, even if you say no.": "Pepper, hayır desen bile seninle uçar.",
  "PEPPER IS HERE!": "PEPPER GELDİ!",
- "THE LOCKS FIGHT BACK!": "KİLİTLER KARŞILIK VERİYOR!"
+ "THE LOCKS FIGHT BACK!": "KİLİTLER KARŞILIK VERİYOR!",
+ "PHASER": "LAZER",
+ "BEAM": "IŞIN",
+ "MISSILE": "FÜZE",
+ "COIN": "JETON"
 }

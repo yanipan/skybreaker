@@ -659,7 +659,11 @@ func t_boss_hint_and_score() -> bool:
 		_check(not hint.get_global_rect().intersects(card.get_global_rect()), "the boss name card never sits on the hint", "%s vs %s" % [hint.get_global_rect(), card.get_global_rect()])
 	m._update_score_fade(true, 10.0)
 	await _frames(2)
-	_check(m._hud_right.modulate.a < 0.5, "boss up: SCORE / BEST fade off the boss", str(m._hud_right.modulate.a))
+	# Display round 2 (28/11): the block no longer fades under any boss; it moves or hides only when the boss
+	# overlaps it (q_clarity2_test t_score_dodges_boss covers it in full). "Off the boss" = faded, or not on it.
+	var bh: float = 0.5 * b.boss_size
+	var on_boss: bool = m.score_rect(m.score_dodged).intersects(Rect2(b.global_position - Vector2(bh, bh), Vector2(bh, bh) * 2.0))
+	_check(m._hud_right.modulate.a < 0.5 or not on_boss, "boss up: SCORE / BEST fade off the boss", str(m._hud_right.modulate.a))
 	b.queue_free()
 	await _frames(3)
 	m._update_score_fade(false, 10.0)

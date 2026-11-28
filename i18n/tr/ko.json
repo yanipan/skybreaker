@@ -382,7 +382,7 @@
  "Everyone can see this name. Use a nickname, not your real name.": "이 이름은 모두가 봐요. 진짜 이름 말고 별명을 쓰세요.",
  "Name saved!": "이름을 저장했어요!",
  "No connection. Your name is not saved yet.": "연결이 없어요. 이름은 아직 저장되지 않았어요.",
- "Your score is saved on this phone. Play online to get on the board.": "점수는 이 휴대폰에 저장됐어요. 온라인으로 플레이해야 순위표에 올라요.",
+ "Your score is saved on this phone. Play online to get on the board.": "점수는 이 휴대폰에 저장돼요. 온라인으로 놀면 순위에 올라요.",
  "Co-op needs the internet.\nTry again when you are online.": "협동은 인터넷이 필요해요.\n온라인이 되면 다시 시도하세요.",
  "Team up with another pilot right now.": "지금 바로 다른 파일럿과 함께해요.",
  "Get a code and send it to your friend.": "코드를 받아서 친구에게 보내세요.",
@@ -464,5 +464,9 @@
  "VEX WANTS A REMATCH. BEAT YOUR TIME!": "벡스가 재대결을 원해. 네 기록을 깨!",
  "Pepper flies with you, even if you say no.": "싫다고 해도 페퍼는 같이 날아요.",
  "PEPPER IS HERE!": "페퍼 등장!",
- "THE LOCKS FIGHT BACK!": "자물쇠가 반격한다!"
+ "THE LOCKS FIGHT BACK!": "자물쇠가 반격한다!",
+ "PHASER": "레이저",
+ "BEAM": "빔",
+ "MISSILE": "미사일",
+ "COIN": "코인"
 }

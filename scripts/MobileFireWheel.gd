@@ -20,6 +20,9 @@ const COLORS: Array = [
 ]
 const TORPEDO_COLOR: Color = Color(1.00, 0.42, 0.36)   ## the separate button uses this
 const LETTERS: Array = ["P", "B", "M"]
+## Display round 2 (28/11): the guns' names, as a new player sees them once beside the wheel (MobileControls
+## wheel names) and under a weapon pickup. English keys, translated at the call site.
+const NAMES: Array = ["PHASER", "BEAM", "MISSILE"]
 ## Inner hub as a fraction of the radius. A touch inside it keeps the wedge
 ## the finger came from, so crossing the middle never flickers.
 const HUB_FRAC: float = 0.24
@@ -38,6 +41,13 @@ var _held_slot: int = -1        ## wedge under a finger right now, -1 = none
 var _levels: Array = [1, 1, 1]
 var _time: float = 0.0
 var _flash: Array = [0.0, 0.0, 0.0]   ## per-wedge press flash, decays
+## Display round 2 (28/11): true while the fire guide points here. A ring pulses round the wheel, so a new
+## player who only drags the ship sees where the second thumb goes. Display only.
+var teach: bool = false:
+	set(v):
+		if v != teach:
+			teach = v
+			queue_redraw()
 
 
 func _ready() -> void:
@@ -107,7 +117,7 @@ func flash(slot: int) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	var animating: bool = _held_slot >= 0
+	var animating: bool = _held_slot >= 0 or teach
 	for i in SLOTS:
 		if _flash[i] > 0.0:
 			_flash[i] = maxf(0.0, _flash[i] - delta * 4.0)
@@ -175,6 +185,20 @@ func _draw() -> void:
 		draw_weapon_icon(self, s, at + Vector2(0, -icon_r * 0.75), icon_r, icon_col)
 		_level_badge(font, at + Vector2(0, icon_r * 0.85), int(_levels[s]), col, held or selected)
 	_draw_hub(c, r_in, pulse)
+	if teach:
+		_draw_teach_ring(c)
+
+
+## The pulsing ring of the fire guide: two rings in the guide's yellow, the outer one growing and fading.
+## With reduce motion: one steady ring.
+func _draw_teach_ring(c: Vector2) -> void:
+	var m: float = SbKit.motion_scale()
+	var k: float = fposmod(_time * 1.2, 1.0) if m > 0.0 else 0.0
+	var r0: float = radius + 14.0
+	draw_arc(c, r0, 0.0, TAU, 64, SbTheme.OUTLINE, 12.0, true)
+	draw_arc(c, r0, 0.0, TAU, 64, SbTheme.PRIMARY, 7.0, true)
+	if m > 0.0:
+		draw_arc(c, r0 + 26.0 * k, 0.0, TAU, 64, Color(SbTheme.PRIMARY, 0.8 * (1.0 - k)), 6.0, true)
 
 
 ## "LV n" (translated once per language) on a dark pill in the wedge's colour, at the kit's floor size or

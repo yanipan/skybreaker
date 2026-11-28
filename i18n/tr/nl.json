@@ -382,7 +382,7 @@
  "Everyone can see this name. Use a nickname, not your real name.": "Iedereen kan deze naam zien. Gebruik een bijnaam, niet je echte naam.",
  "Name saved!": "Naam opgeslagen!",
  "No connection. Your name is not saved yet.": "Geen verbinding. Je naam is nog niet opgeslagen.",
- "Your score is saved on this phone. Play online to get on the board.": "Je score staat op deze telefoon. Speel online om op de ranglijst te komen.",
+ "Your score is saved on this phone. Play online to get on the board.": "Je score is bewaard op deze telefoon. Speel online om op het bord te komen.",
  "Co-op needs the internet.\nTry again when you are online.": "Co-op heeft internet nodig.\nProbeer opnieuw als je online bent.",
  "Team up with another pilot right now.": "Speel nu samen met een andere piloot.",
  "Get a code and send it to your friend.": "Haal een code en stuur die naar je vriend.",
@@ -464,5 +464,9 @@
  "VEX WANTS A REMATCH. BEAT YOUR TIME!": "VEX WIL REVANCHE. VERSLA JE TIJD!",
  "Pepper flies with you, even if you say no.": "Pepper vliegt met je mee, ook als je nee zegt.",
  "PEPPER IS HERE!": "PEPPER IS ER!",
- "THE LOCKS FIGHT BACK!": "DE SLOTEN VECHTEN TERUG!"
+ "THE LOCKS FIGHT BACK!": "DE SLOTEN VECHTEN TERUG!",
+ "PHASER": "LASER",
+ "BEAM": "STRAAL",
+ "MISSILE": "RAKET",
+ "COIN": "MUNT"
 }

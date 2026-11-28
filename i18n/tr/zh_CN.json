@@ -382,7 +382,7 @@
  "Everyone can see this name. Use a nickname, not your real name.": "所有人都能看到这个名字。请用昵称，不要用真名。",
  "Name saved!": "名字已保存！",
  "No connection. Your name is not saved yet.": "没有网络。你的名字还没保存。",
- "Your score is saved on this phone. Play online to get on the board.": "分数存在这台手机里。联网玩才能上排行榜。",
+ "Your score is saved on this phone. Play online to get on the board.": "你的分数保存在这台手机里。联网玩就能上榜。",
  "Co-op needs the internet.\nTry again when you are online.": "合作需要网络。\n联网后再试一次。",
  "Team up with another pilot right now.": "马上和另一名飞行员一起玩。",
  "Get a code and send it to your friend.": "获取代码，发给朋友。",
@@ -464,5 +464,9 @@
  "VEX WANTS A REMATCH. BEAT YOUR TIME!": "维克斯要再比一场。打破你的纪录！",
  "Pepper flies with you, even if you say no.": "就算你说不，佩珀也会跟你一起飞。",
  "PEPPER IS HERE!": "佩珀来啦！",
- "THE LOCKS FIGHT BACK!": "金锁反击了！"
+ "THE LOCKS FIGHT BACK!": "金锁反击了！",
+ "PHASER": "激光",
+ "BEAM": "光束",
+ "MISSILE": "导弹",
+ "COIN": "金币"
 }

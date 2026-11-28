@@ -797,6 +797,9 @@ func _layout_hud() -> void:
 	_hud_right.position = Vector2(right_edge - w, top)
 	_hud_touch_seen = mc != null and mc.visible
 	ScorePopup.hud_bottom = maxf(_hud_left.position.y + _hud_left.size.y, _hud_right.position.y + _hud_right.size.y)
+	if score_dodged:
+		_hud_right.position = _score_dodge_pos()
+	_aim_popups()
 
 
 var _hud_layout_queued: bool = false
@@ -866,6 +869,11 @@ func _write_score() -> void:
 		_score_written = shown
 		_score_label.text = _fmt_score % SbKit.fmt_int(shown)
 	if _high_score_label != null:
+		# Display round 2 (28/11): no BEST on the very first run (no saved record yet): it only ever repeated
+		# SCORE and kids asked which number they chase (panel review r2).
+		var has_record: bool = GameState.high_score > 0
+		if _high_score_label.visible != has_record:
+			_high_score_label.visible = has_record
 		# Show the higher of saved best vs the current run, so a new record
 		# updates live as the player passes their previous best.
 		var best: int = max(GameState.high_score, GameState.run_score)
@@ -907,6 +915,8 @@ func _update_hud(delta: float) -> void:
 			_score_shown = move_toward(_score_shown, target, maxf(30.0, absf(target - _score_shown) * 6.0) * delta)
 		_write_score()
 	var p := _hud_player_node()
+	if p != null and "weapon_mark_hidden" in p:
+		p.weapon_mark_hidden = mc != null and mc.visible		# the wheel shows the active gun
 	if p != null and "hp" in p and "max_hp" in p:
 		var frac: float = clampf(float(p.hp) / maxf(1.0, float(p.max_hp)), 0.0, 1.0)
 		var sh: float = float(p.shield) if "shield" in p else 0.0
@@ -954,20 +964,102 @@ func _update_hud(delta: float) -> void:
 
 const LOW_HULL_FRAC: float = 0.3
 
-## Clarity pass 27/11: while a boss is on screen the SCORE / BEST block (top right, where bosses fly in) fades
-## to SCORE_BOSS_ALPHA so it never sits on the boss; it comes back when the boss is gone. Display only.
+## Clarity pass 27/11: while a boss is on screen the SCORE / BEST block faded to 15%. Display round 2
+## (28/11): that was not enough when the boss sprite sits on it (kid panels, frames 84 / 89). Now the block
+## stays fully shown while no boss touches it; when a boss's picture overlaps it, the block moves under the
+## left column (below the coins), and if a boss covers that spot too it hides until the way is clear. The
+## boss itself is never touched. Display only.
 const SCORE_BOSS_ALPHA: float = 0.15
 const SCORE_FADE_PER_SEC: float = 3.0
+## Space kept between the block and a boss's picture.
+const SCORE_BOSS_GAP: float = 12.0
+var score_dodged: bool = false		## the block sits under the left column now (tests read it)
+var _score_align: Dictionary = {}		## label -> its home alignment
+
 
 func _update_score_fade(boss_up: bool, delta: float) -> void:
 	if _hud_right == null:
 		return
-	var want: float = SCORE_BOSS_ALPHA if boss_up else 1.0
+	var want_dodge: bool = false
+	var want: float = 1.0
+	if boss_up and _hud_bosses_over(score_rect(false)):
+		want_dodge = true
+		if _hud_bosses_over(score_rect(true)):
+			want = 0.0
+	if want_dodge != score_dodged:
+		score_dodged = want_dodge
+		_place_score_block()
 	var a: float = _hud_right.modulate.a
 	if is_equal_approx(a, want):
 		return
-	a = want if not SbKit.animating() else move_toward(a, want, SCORE_FADE_PER_SEC * delta)
+	a = want if not SbKit.animating() else move_toward(a, want, SCORE_FADE_PER_SEC * 2.0 * delta)
 	_hud_right.modulate.a = a
+
+
+## Where the score block's words are (canvas), at home (top right) or dodged (under the left column).
+func score_rect(dodged: bool) -> Rect2:
+	var w: float = 0.0
+	for c in _hud_right.get_children():
+		if c is Label and (c as Label).visible:
+			var l := c as Label
+			var px: int = l.get_theme_font_size(&"font_size")
+			w = maxf(w, l.get_theme_font(&"font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
+	w = minf(w + 8.0, _hud_right.size.x)
+	var h: float = _hud_right.size.y
+	if dodged:
+		return Rect2(_score_dodge_pos(), Vector2(w, h))
+	var home: Vector2 = _score_home_pos()
+	return Rect2(Vector2(home.x + _hud_right.size.x - w, home.y), Vector2(w, h))
+
+
+func _score_home_pos() -> Vector2:
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var ins: Dictionary = SbKit.safe_insets(get_viewport())
+	var right_edge: float = vp.x - float(ins.right) - SbTheme.SPACE_M
+	var pr := _pause_rect(_touch_layer())
+	if pr.size.x > 0.0:
+		right_edge = minf(right_edge, pr.position.x - SbTheme.SPACE_S)
+	return Vector2(right_edge - _hud_right.size.x, float(ins.top) + SbTheme.SPACE_S)
+
+
+func _score_dodge_pos() -> Vector2:
+	return Vector2(_hud_left.position.x, _hud_left.position.y + _hud_left.size.y + SbTheme.SPACE_S)
+
+
+## True when any boss's picture (its size box, grown by SCORE_BOSS_GAP) overlaps `r`.
+func _hud_bosses_over(r: Rect2) -> bool:
+	for b in _hud_bosses:
+		if not is_instance_valid(b) or not b.is_inside_tree() or not "boss_size" in b:
+			continue
+		var xf: Transform2D = (b as Node2D).get_global_transform_with_canvas()
+		var half: float = 0.5 * float(b.boss_size) * absf(xf.get_scale().x)
+		if Rect2(xf.origin - Vector2(half, half), Vector2(half, half) * 2.0).grow(SCORE_BOSS_GAP).intersects(r):
+			return true
+	return false
+
+
+## Puts the block at home (right aligned) or under the left column (left aligned).
+func _place_score_block() -> void:
+	if _hud_right == null:
+		return
+	for c in _hud_right.get_children():
+		if c is Label:
+			var l := c as Label
+			if not _score_align.has(l):
+				_score_align[l] = l.horizontal_alignment
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if score_dodged else int(_score_align[l])
+	_hud_right.position = _score_dodge_pos() if score_dodged else _score_home_pos()
+	_aim_popups()
+
+
+## Display round 2: score popups fly into SCORE, coin popups into the coin counter (canvas points).
+func _aim_popups() -> void:
+	if _score_label != null and _hud_right != null:
+		var r := score_rect(score_dodged)
+		ScorePopup.score_target = Vector2(r.position.x + r.size.x * 0.5, r.position.y + _score_label.size.y * 0.5)
+	if _money_counter != null:
+		var mr: Rect2 = _money_counter.get_global_rect()
+		ScorePopup.coin_target = mr.position + Vector2(minf(mr.size.x, 60.0) * 0.5, mr.size.y * 0.5)
 
 
 ## Writes every HUD number at once (screenshot tools call it).
@@ -1507,6 +1599,7 @@ func _update_guides(delta: float) -> void:
 		if _guide_fired != 1:
 			_guide_fired = 1
 			SbPrefs.set_value(PREF_FIRED, true)		# the one write, on the first shot
+			_guide_first_shot_at = _guide_play_secs
 		if SbCoach.is_up():
 			_guide_first_shot.emit()
 	if _guide_ship_start == Vector2.INF:
@@ -1517,27 +1610,45 @@ func _update_guides(delta: float) -> void:
 	if _guide_weapon >= 0 and wt != _guide_weapon:
 		_guide_weapon_switched.emit()
 	_guide_weapon = wt
+	_guard_guides(delta)
 	if _guides_quiet() or _guide_root == null:
 		return
 	_guide_play_secs += delta
+	if _guide_fired == 0 and _guide_combat and not SbCoach.is_up():
+		_fire_quiet_secs += delta		# no shot yet, enemies on screen, nothing on screen to teach it
 	_guide_check_in -= delta
 	if _guide_check_in > 0.0:
 		return
 	_guide_check_in = GUIDE_CHECK_SECS
-	if SbCoach.is_up() or not SbPrefs.tips_on():
+	_guide_combat = _enemies_on_screen()
+	if SbCoach.is_up() or not SbPrefs.tips_on() or _guides_held():
 		return
+	var names_up: bool = _touch_layer() != null and _touch_layer().wheel_names_up()
 	var fired: bool = bool(SbPrefs.get_value(PREF_FIRED, false))
 	_guide_fired = 1 if fired else 0
 	var mc := _touch_layer()
 	var touch: bool = mc != null and mc.visible
+	# 0. Display round 2: the fire wheel's names, once, in sector 1, a moment after the first shot.
+	if touch and fired and _guide_first_shot_at >= 0.0 and _guide_play_secs - _guide_first_shot_at >= WHEEL_NAMES_AFTER \
+			and GameState.current_level == 1 and not SbPrefs.is_seen(PREF_WHEEL_NAMES):
+		SbPrefs.mark_seen(PREF_WHEEL_NAMES)
+		mc.show_wheel_names()
+		return
 	# 1. DRAG TO MOVE, on the ship, a second into the first run.
-	if _guide_play_secs > 1.0 and not SbPrefs.is_seen(GUIDE_MOVE):
+	if _guide_play_secs > 1.0 and not SbPrefs.is_seen(GUIDE_MOVE) and not names_up:
 		var ship_top: Vector2 = p.get_global_transform_with_canvas().origin - Vector2(0, 0.5 * float(p.get("ship_size")) if "ship_size" in p else 30.0)
 		if _offer(GUIDE_MOVE, tr("DRAG TO MOVE"), ship_top, {"action": _guide_ship_moved, "side": "above", "timeout": GUIDE_SHORT_SECS}) != "budget":
 			return
-	# 2. HOLD HERE TO FIRE, on the wheel, until the first shot.
+	# 2. HOLD HERE TO FIRE, on the wheel, until the first shot. Display round 2: in a fight it is capped
+	# (GUIDE_COMBAT_CAP_SECS); then, in sector 1, it comes back after FIRE_RETURN_SECS without a shot while
+	# enemies are on screen, at most FIRE_RETURNS_MAX times. Never again once the player has fired.
 	if touch and not fired and _guide_play_secs > 1.5:
-		_offer_fire_guide(mc)
+		if not bool(SbPrefs.get_value(PREF_FIRE_CAPPED, false)):
+			_offer_fire_guide(mc)
+		elif GameState.current_level == 1 and _fire_quiet_secs >= FIRE_RETURN_SECS and fire_guide_returns() < FIRE_RETURNS_MAX:
+			if _offer_fire_guide(mc):
+				SbPrefs.set_value(PREF_FIRE_RETURNS, fire_guide_returns() + 1)
+				_fire_quiet_secs = 0.0
 		return
 	if not touch:
 		return
@@ -1561,10 +1672,85 @@ func _update_guides(delta: float) -> void:
 	# sign with an arrow) already says it; the second bubble sat half over it (kid panels, frames 71 / 125).
 
 
+# ---------------------------------------------------------------- display round 2 (28/11): guide rules
+# Kids saw "TAP TO FIRE A TORPEDO" over several frames of a fight and two boxes at once at the starbase
+# (panel A rank 5 and 8). Rules, everywhere in a run: one guide (or the wheel names) on screen at a time;
+# none while the boss warning, the boss name card or the starbase sign is up (an open guide gives way);
+# in a fight (enemies on screen) a guide stays at most GUIDE_COMBAT_CAP_SECS. Display only.
+
+const GUIDE_COMBAT_CAP_SECS: float = 5.0
+const FIRE_RETURN_SECS: float = 5.0
+const FIRE_RETURNS_MAX: int = 3
+const WHEEL_NAMES_AFTER: float = 1.0
+## SbPrefs keys: the fire guide was cut by the fight cap at least once (from then on it only comes back by
+## the return rule); how many times it came back; the wheel names were shown.
+const PREF_FIRE_CAPPED := "hud_fire_capped"
+const PREF_FIRE_RETURNS := "hud_fire_returns"
+const PREF_WHEEL_NAMES := "hud_wheel_names"
+var _guide_combat: bool = false
+var _guide_combat_secs: float = 0.0
+var _guide_combat_id: int = 0
+var _fire_quiet_secs: float = 0.0
+var _guide_first_shot_at: float = -1.0
+var _guide_cap_closing: bool = false
+
+
+static func fire_guide_returns() -> int:
+	return int(SbPrefs.get_value(PREF_FIRE_RETURNS, 0))
+
+
+## Something big has the screen: no guide may show, and an open one gives way.
+func _guides_held() -> bool:
+	if _boss_warning != null and is_instance_valid(_boss_warning):
+		return true
+	if _hud_root != null and _hud_root.get_node_or_null(^"BossNameCard") != null:
+		return true
+	return get_tree().get_node_count_in_group(&"starbases") > 0
+
+
+## Enemies (bosses included) whose centre is on screen.
+func _enemies_on_screen() -> bool:
+	var vr := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size)
+	for e in get_tree().get_nodes_in_group(&"enemies"):
+		if is_instance_valid(e) and e is Node2D and vr.has_point((e as Node2D).get_global_transform_with_canvas().origin):
+			return true
+	return false
+
+
+## Runs every frame: the fight cap and the "something big is up" rule for the guide on screen.
+func _guard_guides(delta: float) -> void:
+	var c := SbCoach.current()
+	var mc := _touch_layer()
+	if mc != null and mc._pad != null and is_instance_valid(mc._pad):
+		(mc._pad as MobileFireWheel).teach = c != null and c.guide_id == GUIDE_FIRE
+	if c == null:
+		_guide_combat_secs = 0.0
+		return
+	if c.get_instance_id() != _guide_combat_id:
+		_guide_combat_id = c.get_instance_id()
+		_guide_combat_secs = 0.0
+	if _guides_held():
+		_guide_cap_closing = true
+		c.close("interrupted")
+		_guide_cap_closing = false
+		return
+	if _guide_combat and not get_tree().paused:
+		_guide_combat_secs += delta
+		if _guide_combat_secs >= GUIDE_COMBAT_CAP_SECS:
+			if c.guide_id == GUIDE_FIRE:
+				SbPrefs.set_value(PREF_FIRE_CAPPED, true)
+				_fire_quiet_secs = 0.0
+			c.close("timeout")
+
+
 func _offer(id: String, text: String, at: Variant, opts: Dictionary) -> String:
 	var got := SbCoach.try_offer(_guide_root, id, text, at, opts)
 	if got == "shown":
 		_ensure_guide_placer()
+		# one teaching thing at a time: a guide that is due (a torpedo in a fight) wins over the wheel names
+		var mc := _touch_layer()
+		if mc != null:
+			mc.hide_wheel_names()
 	return got
 
 
@@ -1708,18 +1894,24 @@ class GuidePlacer extends Node:
 ## not close it. If something closes it first (pause, death, a cutscene), it
 ## is not remembered and comes back. It never counts against the kit's limit
 ## of two new guides per session.
-func _offer_fire_guide(mc: MobileControls) -> void:
+func _offer_fire_guide(mc: MobileControls) -> bool:
 	if mc._pad == null or not is_instance_valid(mc._pad):
-		return
+		return false
 	_unsee(GUIDE_FIRE)
 	var got := _offer(GUIDE_FIRE, tr("HOLD HERE TO FIRE"), mc._pad, {"action": _guide_first_shot, "timeout": 100000.0, "side": "above", "budget": false})
 	if got != "shown":
-		return
+		return false
 	_guide_fire_shown = true
+	fire_guide_shows += 1
 	var c := SbCoach.current()
 	if c != null:
 		c.set_process_input(false)
 		c.closed.connect(_on_fire_guide_closed)
+	return true
+
+
+## How many times this scene showed the fire guide (tests).
+var fire_guide_shows: int = 0
 
 
 func _on_fire_guide_closed(_id: String, how: String) -> void:

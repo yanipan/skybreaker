@@ -1,0 +1,5 @@
+PHASER
+BEAM
+MISSILE
+COIN
+Your score is saved on this phone. Play online to get on the board.	Line on the run-over card when the run was played offline; kind, short

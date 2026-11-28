@@ -309,10 +309,15 @@ func _make_video_player() -> VideoStreamPlayer:
 	return v
 
 
+## Display round 2 (28/11): SKIP is a solid blue button (the kit's "secondary": the colour kids already tap on
+## every menu), bigger than the floor touch size, so a 7 year old finds it at once. Same place (top right of
+## the safe area), same handler.
+const SKIP_SIZE := Vector2(260, 104)
+
 func _make_skip_button() -> Control:
-	var btn := SbKit.button(tr("SKIP  >>"), "quiet")
+	var btn := SbKit.button(tr("SKIP  >>"), "secondary")
 	btn.name = "SkipButton"
-	btn.custom_minimum_size = Vector2(220, SbTheme.MIN_TOUCH.y)
+	btn.custom_minimum_size = SKIP_SIZE
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	btn.gui_input.connect(_on_skip_input)

@@ -382,7 +382,7 @@
  "Everyone can see this name. Use a nickname, not your real name.": "ทุกคนเห็นชื่อนี้ ใช้ชื่อเล่น ไม่ใช่ชื่อจริง",
  "Name saved!": "บันทึกชื่อแล้ว!",
  "No connection. Your name is not saved yet.": "ไม่มีการเชื่อมต่อ ชื่อของคุณยังไม่ถูกบันทึก",
- "Your score is saved on this phone. Play online to get on the board.": "คะแนนของคุณบันทึกในโทรศัพท์นี้แล้ว เล่นออนไลน์เพื่อขึ้นตารางอันดับ",
+ "Your score is saved on this phone. Play online to get on the board.": "คะแนนของคุณถูกเก็บในโทรศัพท์นี้ เล่นออนไลน์เพื่อขึ้นกระดาน",
  "Co-op needs the internet.\nTry again when you are online.": "เล่นคู่ต้องใช้อินเทอร์เน็ต\nลองใหม่เมื่อคุณออนไลน์",
  "Team up with another pilot right now.": "จับคู่กับนักบินคนอื่นตอนนี้",
  "Get a code and send it to your friend.": "รับรหัสแล้วส่งให้เพื่อน",
@@ -464,5 +464,9 @@
  "VEX WANTS A REMATCH. BEAT YOUR TIME!": "เว็กซ์ขอแข่งใหม่ ทำเวลาให้ดีกว่าเดิม!",
  "Pepper flies with you, even if you say no.": "เปปเปอร์บินไปกับคุณ แม้คุณจะบอกว่าไม่",
  "PEPPER IS HERE!": "เปปเปอร์มาแล้ว!",
- "THE LOCKS FIGHT BACK!": "ล็อกยิงสวนกลับ!"
+ "THE LOCKS FIGHT BACK!": "ล็อกยิงสวนกลับ!",
+ "PHASER": "เลเซอร์",
+ "BEAM": "ลำแสง",
+ "MISSILE": "มิสไซล์",
+ "COIN": "เหรียญ"
 }

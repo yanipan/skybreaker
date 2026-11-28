@@ -1276,6 +1276,26 @@
   "context": ""
  },
  {
+  "key": "PHASER",
+  "context": ""
+ },
+ {
+  "key": "BEAM",
+  "context": ""
+ },
+ {
+  "key": "MISSILE",
+  "context": ""
+ },
+ {
+  "key": "COIN",
+  "context": ""
+ },
+ {
+  "key": "Your score is saved on this phone. Play online to get on the board.",
+  "context": "Line on the run-over card when the run was played offline; kind, short"
+ },
+ {
   "key": "REDUCE MOTION: ON",
   "context": "Settings toggle, see VIBRATION: ON"
  },
@@ -1474,10 +1494,6 @@
  {
   "key": "No connection. Your name is not saved yet.",
   "context": "Pilot name screen, save failed because the phone is offline"
- },
- {
-  "key": "Your score is saved on this phone. Play online to get on the board.",
-  "context": "End of run panel, run started offline so it is not on the leaderboard"
  },
  {
   "key": "Co-op needs the internet.\nTry again when you are online.",

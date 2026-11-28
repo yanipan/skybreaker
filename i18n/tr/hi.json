@@ -382,7 +382,7 @@
  "Everyone can see this name. Use a nickname, not your real name.": "यह नाम सबको दिखेगा। असली नाम नहीं, कोई उपनाम लिखें।",
  "Name saved!": "नाम सेव हो गया!",
  "No connection. Your name is not saved yet.": "कनेक्शन नहीं है। आपका नाम अभी सेव नहीं हुआ।",
- "Your score is saved on this phone. Play online to get on the board.": "स्कोर इस फ़ोन पर सेव है। लीडरबोर्ड पर आने के लिए ऑनलाइन खेलें।",
+ "Your score is saved on this phone. Play online to get on the board.": "तुम्हारा अंक इस फ़ोन पर बचा है। ऑनलाइन खेलो और बोर्ड पर आओ।",
  "Co-op needs the internet.\nTry again when you are online.": "को-ऑप के लिए इंटरनेट चाहिए।\nऑनलाइन हों, तब फिर कोशिश करें।",
  "Team up with another pilot right now.": "अभी किसी दूसरे पायलट के साथ जुड़ें।",
  "Get a code and send it to your friend.": "कोड लें और दोस्त को भेजें।",
@@ -464,5 +464,9 @@
  "VEX WANTS A REMATCH. BEAT YOUR TIME!": "वेक्स दोबारा रेस चाहता है। अपना समय हराओ!",
  "Pepper flies with you, even if you say no.": "पेप्पर तुम्हारे साथ उड़ती है, चाहे तुम मना करो।",
  "PEPPER IS HERE!": "पेप्पर आ गई!",
- "THE LOCKS FIGHT BACK!": "ताले पलटवार कर रहे हैं!"
+ "THE LOCKS FIGHT BACK!": "ताले पलटवार कर रहे हैं!",
+ "PHASER": "लेज़र",
+ "BEAM": "किरण",
+ "MISSILE": "मिसाइल",
+ "COIN": "सिक्का"
 }

@@ -382,7 +382,7 @@
  "Everyone can see this name. Use a nickname, not your real name.": "Mọi người đều thấy tên này. Hãy dùng biệt danh, không dùng tên thật.",
  "Name saved!": "Đã lưu tên!",
  "No connection. Your name is not saved yet.": "Không có kết nối. Tên của bạn chưa được lưu.",
- "Your score is saved on this phone. Play online to get on the board.": "Điểm đã lưu trên điện thoại này. Chơi trực tuyến để lên bảng xếp hạng.",
+ "Your score is saved on this phone. Play online to get on the board.": "Điểm của bạn được lưu trong điện thoại này. Chơi online để lên bảng.",
  "Co-op needs the internet.\nTry again when you are online.": "Co-op cần internet.\nHãy thử lại khi bạn trực tuyến.",
  "Team up with another pilot right now.": "Hãy lập đội với một phi công khác ngay.",
  "Get a code and send it to your friend.": "Lấy một mã và gửi cho bạn bè.",
@@ -464,5 +464,9 @@
  "VEX WANTS A REMATCH. BEAT YOUR TIME!": "VÉC MUỐN ĐẤU LẠI. HÃY VƯỢT THỜI GIAN CỦA BẠN!",
  "Pepper flies with you, even if you say no.": "Pép-pơ bay cùng bạn, kể cả khi bạn nói không.",
  "PEPPER IS HERE!": "PÉP-PƠ ĐẾN RỒI!",
- "THE LOCKS FIGHT BACK!": "CÁC Ổ KHÓA BẮN TRẢ!"
+ "THE LOCKS FIGHT BACK!": "CÁC Ổ KHÓA BẮN TRẢ!",
+ "PHASER": "LASER",
+ "BEAM": "TIA",
+ "MISSILE": "TÊN LỬA",
+ "COIN": "XU"
 }

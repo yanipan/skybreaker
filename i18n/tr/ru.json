@@ -382,7 +382,7 @@
  "Everyone can see this name. Use a nickname, not your real name.": "Это имя видят все. Возьми прозвище, а не настоящее имя.",
  "Name saved!": "Имя сохранено!",
  "No connection. Your name is not saved yet.": "Нет подключения. Имя ещё не сохранено.",
- "Your score is saved on this phone. Play online to get on the board.": "Счёт сохранён на этом телефоне. Играй онлайн, чтобы попасть в таблицу.",
+ "Your score is saved on this phone. Play online to get on the board.": "Твой счёт сохранён на этом телефоне. Играй онлайн, чтобы попасть в таблицу.",
  "Co-op needs the internet.\nTry again when you are online.": "Коопу нужен интернет.\nПопробуй снова, когда будешь в сети.",
  "Team up with another pilot right now.": "Объединись с другим пилотом прямо сейчас.",
  "Get a code and send it to your friend.": "Получи код и отправь его другу.",
@@ -464,5 +464,9 @@
  "VEX WANTS A REMATCH. BEAT YOUR TIME!": "ВЕКС ХОЧЕТ РЕВАНША. ПОБЕЙ СВОЁ ВРЕМЯ!",
  "Pepper flies with you, even if you say no.": "Пеппер летит с тобой, даже если ты скажешь «нет».",
  "PEPPER IS HERE!": "ПЕППЕР ЗДЕСЬ!",
- "THE LOCKS FIGHT BACK!": "ЗАМКИ ОТСТРЕЛИВАЮТСЯ!"
+ "THE LOCKS FIGHT BACK!": "ЗАМКИ ОТСТРЕЛИВАЮТСЯ!",
+ "PHASER": "ЛАЗЕР",
+ "BEAM": "ЛУЧ",
+ "MISSILE": "РАКЕТА",
+ "COIN": "МОНЕТА"
 }

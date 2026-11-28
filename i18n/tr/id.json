@@ -382,7 +382,7 @@
  "Everyone can see this name. Use a nickname, not your real name.": "Semua orang bisa melihat nama ini. Pakai nama panggilan, bukan nama aslimu.",
  "Name saved!": "Nama tersimpan!",
  "No connection. Your name is not saved yet.": "Tidak ada koneksi. Namamu belum tersimpan.",
- "Your score is saved on this phone. Play online to get on the board.": "Skormu tersimpan di ponsel ini. Main online untuk masuk papan peringkat.",
+ "Your score is saved on this phone. Play online to get on the board.": "Skormu tersimpan di ponsel ini. Main online untuk naik ke papan.",
  "Co-op needs the internet.\nTry again when you are online.": "Co-op butuh internet.\nCoba lagi saat kamu online.",
  "Team up with another pilot right now.": "Gabung dengan pilot lain sekarang.",
  "Get a code and send it to your friend.": "Dapatkan kode dan kirim ke temanmu.",
@@ -464,5 +464,9 @@
  "VEX WANTS A REMATCH. BEAT YOUR TIME!": "VEKS MINTA TANDING ULANG. KALAHKAN WAKTUMU!",
  "Pepper flies with you, even if you say no.": "Peper terbang bersamamu, walau kamu bilang tidak.",
  "PEPPER IS HERE!": "PEPER DATANG!",
- "THE LOCKS FIGHT BACK!": "KUNCI-KUNCINYA MELAWAN!"
+ "THE LOCKS FIGHT BACK!": "KUNCI-KUNCINYA MELAWAN!",
+ "PHASER": "LASER",
+ "BEAM": "SINAR",
+ "MISSILE": "RUDAL",
+ "COIN": "KOIN"
 }

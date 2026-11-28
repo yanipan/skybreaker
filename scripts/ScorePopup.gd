@@ -22,6 +22,16 @@ var kind: String = ""
 
 ## Canvas y under the HUD columns; popups start below it. 0 = no HUD.
 static var hud_bottom: float = 0.0
+## Display round 2 (28/11): kids read every "+10" as coins while the coin counter stayed 0 (panel B, frames
+## 55 to 63). A score popup is now always the score's white (never gold) and, after its pop, flies into
+## SCORE; a coin popup carries the coin and the money colour and flies into the coin counter. (A star icon was
+## tried first: the reviewer's kids read it as a coin, because the painted coin has a star on it.) Canvas points set by Main
+## (INF = no HUD: the old rise and fade). Amounts and caps are unchanged; no random draw is added.
+static var score_target: Vector2 = Vector2.INF
+static var coin_target: Vector2 = Vector2.INF
+## Share of the lifetime spent popping and rising before the flight starts.
+const FLY_FROM: float = 0.4
+const FLY_END_SCALE: float = 0.55
 const MAX_ALIVE: int = 4
 const MAX_PER_SEC: int = 6
 const HUD_GAP: float = 24.0
@@ -34,6 +44,9 @@ var _start_pos: Vector2
 var _tilt: float = 0.0       ## each popup leans a little, a different way every time
 var _drift_x: float = 0.0    ## and wanders sideways as it rises
 var _coin: Control = null
+var _fly_target: Vector2 = Vector2.INF
+var _fly_from: Vector2 = Vector2.ZERO
+var _fly_started: bool = false
 
 
 func _ready() -> void:
@@ -64,6 +77,8 @@ func _ready() -> void:
 	var col: Color = text_color if text != "" or text_color != Color(1, 1, 1) else _color_for_amount()
 	if kind == "coin":
 		col = SbTheme.MONEY
+	elif kind == "score":
+		col = SbTheme.TEXT		# the score's own colour (the HUD SCORE is white)
 	_label.add_theme_font_override(&"font", SbTheme.strong_font())
 	_label.add_theme_font_size_override(&"font_size", px)
 	_label.add_theme_color_override(&"font_color", col)
@@ -81,11 +96,17 @@ func _ready() -> void:
 	if kind == "coin":
 		# A coin left of the number: money never reads as score (Q-050).
 		var tw: float = SbTheme.strong_font().get_string_size(_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-		var cs: float = px * 0.95
+		var cs: float = maxf(px * 1.1, 32.0)		# big enough for the painted coin (SbTheme.PAINTED_MIN_PX)
 		_coin = SbKit.icon("coin", cs)
 		_label.add_child(_coin)
 		_coin.size = Vector2(cs, cs)
 		_coin.position = Vector2(w * 0.5 - tw * 0.5 - cs - 6.0, px * 0.8 - cs * 0.5)
+		_coin.name = "CoinIcon"
+	if SbKit.motion_scale() > 0.0:
+		if kind == "score":
+			_fly_target = score_target
+		elif kind == "coin":
+			_fly_target = coin_target
 
 
 ## Room for one more popup of `k`? Records it when yes.
@@ -117,18 +138,45 @@ func _process(delta: float) -> void:
 	if k >= 1.0:
 		queue_free()
 		return
+	if _fly_target != Vector2.INF and k >= FLY_FROM:
+		_fly(k)
+		return
 	# Ease-out rise: fast at first, slows toward the top
 	var ease_k: float = 1.0 - pow(1.0 - k, 2.0)
 	position.y = _start_pos.y - rise * ease_k
 	position.x = _start_pos.x + _drift_x * ease_k
 	# Hold full alpha for the first 60%, then fade
 	var a: float = 1.0 if k < 0.6 else (1.0 - (k - 0.6) / 0.4)
+	if _fly_target != Vector2.INF:
+		a = 1.0
 	_label.modulate = Color(1, 1, 1, a)
 	# Pop: starts small, shoots past full size, settles (a back-ease by hand)
 	var p: float = clamp(_age / 0.2, 0.0, 1.0)
 	var s: float = 1.0 + 0.55 * sin(p * PI) * (1.0 - p * 0.35) if p < 1.0 else 1.0
 	s *= 0.55 + 0.45 * clamp(_age / 0.05, 0.0, 1.0)
 	_label.scale = Vector2(s, s)
+
+
+## Second part of a score or coin popup's life: it flies into its counter (ease in), shrinks and fades as it
+## arrives. The target is a canvas point; the popup lives on the play field, so it is converted every frame.
+func _fly(k: float) -> void:
+	if not _fly_started:
+		_fly_started = true
+		_fly_from = get_global_transform_with_canvas().origin
+		_label.scale = Vector2.ONE
+	var u: float = clampf((k - FLY_FROM) / (1.0 - FLY_FROM), 0.0, 1.0)
+	var e: float = u * u
+	var at: Vector2 = _fly_from.lerp(_fly_target, e)
+	var parent_xf: Transform2D = (get_parent() as CanvasItem).get_global_transform_with_canvas() if get_parent() is CanvasItem else Transform2D.IDENTITY
+	position = parent_xf.affine_inverse() * at
+	var sc: float = lerpf(1.0, FLY_END_SCALE, e)
+	_label.scale = Vector2(sc, sc)
+	_label.modulate = Color(1, 1, 1, 1.0 if u < 0.7 else 1.0 - (u - 0.7) / 0.3)
+
+
+## Where the popup is on the canvas now (tests).
+func canvas_pos() -> Vector2:
+	return get_global_transform_with_canvas().origin
 
 
 ## Score is white; big kills yellow. Never the money colour (coins have it).

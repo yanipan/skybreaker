@@ -382,7 +382,7 @@
  "Everyone can see this name. Use a nickname, not your real name.": "Todos podem ver este nome. Use um apelido, não o seu nome real.",
  "Name saved!": "Nome salvo!",
  "No connection. Your name is not saved yet.": "Sem conexão. Seu nome ainda não foi salvo.",
- "Your score is saved on this phone. Play online to get on the board.": "Sua pontuação está salva neste celular. Jogue online para entrar no ranking.",
+ "Your score is saved on this phone. Play online to get on the board.": "Seus pontos estão salvos neste celular. Jogue online para entrar no placar.",
  "Co-op needs the internet.\nTry again when you are online.": "O co-op precisa de internet.\nTente de novo quando você estiver online.",
  "Team up with another pilot right now.": "Jogue com outro piloto agora.",
  "Get a code and send it to your friend.": "Receba um código e envie para o seu amigo.",
@@ -464,5 +464,9 @@
  "VEX WANTS A REMATCH. BEAT YOUR TIME!": "O VEX QUER REVANCHE. BATA O SEU TEMPO!",
  "Pepper flies with you, even if you say no.": "A Pepper voa com você, mesmo se você disser não.",
  "PEPPER IS HERE!": "A PEPPER CHEGOU!",
- "THE LOCKS FIGHT BACK!": "OS CADEADOS REVIDAM!"
+ "THE LOCKS FIGHT BACK!": "OS CADEADOS REVIDAM!",
+ "PHASER": "LASER",
+ "BEAM": "RAIO",
+ "MISSILE": "MÍSSIL",
+ "COIN": "MOEDA"
 }

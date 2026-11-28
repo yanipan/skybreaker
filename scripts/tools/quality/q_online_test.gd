@@ -474,7 +474,7 @@ func t_last_run() -> bool:
 	GameState.last_run = {"score": 84251, "sector": 6, "won": false, "ranked": false, "token": ""}
 	ui.call("open_last_run")
 	await _frames(3)
-	_check((_find(ui.get("_root"), "RankLine") as Label).text == tr("Not ranked: this run started offline."), "offline-started run: says only what is true (not ranked, nothing kept to send)")
+	_check((_find(ui.get("_root"), "RankLine") as Label).text == tr("Your score is saved on this phone. Play online to get on the board."), "offline-started run: says only what is true (not ranked, nothing kept to send)")
 	await _os_back()
 	_check(GameState.last_run.is_empty() and not ui.call("is_open"), "back on the run panel = CLOSE (clears last_run)")
 	# CLOSE itself, then back and CLOSE side by side on the same card: the same end state
