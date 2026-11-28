@@ -86,6 +86,14 @@ Reading: parents (money look) and art improved by more than a point. Kids did NO
 - QUEUED after clarity 2 lands (same files): art consistency round, code only: shop cards use assets/sprites/ui/icons_q instead of painted pictures; background props dimmed and kept off the controls; pickup icons filled, not thin outlines; enemies tinted away from the hero's blue. Needs new art (later, list for Yaniv): bosses 2 to final share one design, skull faces; asteroid and explosion look.
 - Then: capture after_r4, panels again, final verify (suite, smoke release stage, simulator, old saves), gate message. No upload.
 
+## UPDATE 28/11 08:05
+
+- Story clarity pass: verified by me (QStoryTest 103, FinaleTest, LangTest), committed 7560ae7.
+- Boss bible v0.1 + 3 concepts: committed dc57a11, sheet sent to Yaniv. Three judges (docs/art/bosses/panel: PANEL_KIDS.md, PANEL_GROK_KIDS.md, ART_DIRECTOR.md) say keep drivers and idea, redo ship sprites: seen from above, visible guns, harder and darker, player ship as first reference, Hornet away from coin gold, Archon no halo or cyan. Boss agent a2c1301fea625e195 is drawing Hornet v2 and Archon v2 and a concept_sheet_v2.jpg with in-game composites. Other five bosses wait for Yaniv.
+- Final round (agent a9550e2617aa8a51b), NOT committed: Codex review (lane sbq_final_review) found test cleanup deleting player files, missing guards, weak asserts; sent to agent. OPEN BLOCKER: QClarity2Test t_seeded_sector_unchanged differs in sector 3 with the diff (11 drops vs 10, coins 66 vs 61, same score). Do not commit until explained; if caused by the diff, remove the cause, never adjust the test.
+- Grok translations for the 2 auto-fire labels wait in scratchpad grok_final/auto_fire.json (merge into i18n/tr after the final round is accepted).
+- Decision for Yaniv: in AUTO mode firing stops while the weapon wheel is held (existing Player.gd behaviour); changing it is gameplay.
+
 ## RESUME HERE (28/11 about 07:10, before a context compaction)
 Yaniv is awake. His newest ask: "start with the bosses designs, build a strategy: bosses must feel unique and special; give them voices of their own with the Google API; maybe a character driving each boss ship." Strategy given to him: each boss = a driver character (face in a cockpit, voice, verbal habit) + its own silhouette, colour and bullet look + entrance / phase / defeat gags (nobody hurt) + a comm window with 3 portrait moods. Phase A display and sound only (build now); Phase B one signature mechanic per boss (gameplay, needs his yes).
 THREE AGENTS RUNNING (work uncommitted when they land; verify myself: tests, frames, diff; then commit):
