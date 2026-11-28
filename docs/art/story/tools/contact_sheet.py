@@ -11,8 +11,8 @@ def load(p,h):
     im=Image.open(p).convert('RGBA'); b=Image.new('RGBA',im.size,(27,31,75,255)); b.alpha_composite(im)
     return b.convert('RGB').resize((round(im.width*h/im.height),h),Image.LANCZOS)
 rows=[
- ('Character sheets (new)',[(D+'ref/orbi_sheet.png','Orbi'),(D+'ref/pepper_sheet.png','Pepper'),(D+'ref/vex_sheet.png','Captain Vex'),(D+'ref/skybreaker_sheet.png','Skybreaker (top: no heart, bottom: heart back)')]),
- ('Test stills (new, dashed line = caption zone)',[(D+'stills/'+n+'.png',n.replace('cutscene_','')) for n in ['cutscene_00_intro_01_sky_cracks','cutscene_00_intro_03_vex_wakes_it','cutscene_00_intro_04_kai_launch','cutscene_02_act2_02_zibbo_story','cutscene_04_act4_01_giant_found']]),
+ ('Character sheets (new)',[(D+'ref/orbi_sheet.png','Orbi'),(D+'ref/pepper_sheet.png','Pepper'),(D+'ref/vex_sheet.png','Captain Vex'),(D+'ref/skybreaker_sheet.png','Skybreaker (top: asleep+locked, bottom: free)'),(D+'ref/archon_sheet.png','Null Archon')]),
+ ('Test stills (new, dashed line = caption zone)',[(D+'stills/'+n+'.png',n.replace('cutscene_','')) for n in ['cutscene_00_intro_01_sky_cracks','cutscene_00_intro_03_vex_on_screen','cutscene_00_intro_04_kai_launch','cutscene_02_act2_02_zibbo_toaster','cutscene_04_act4_01_giant_found']]),
  ('Existing locked art (for comparison)',[(A+'pilot/kai_portrait_neutral.png','Kai portrait'),(A+'pilot/kai_full_still.png','Kai full'),(A+'shop/keeper_idle.png','Zibbo'),(A+'ui/keyart_start.png','Start key art'),(A+'playership.png','Player ship'),(A+'enemy_grunt.png','Raider')]),
 ]
 built=[]

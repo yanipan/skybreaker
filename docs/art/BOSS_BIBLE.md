@@ -1,6 +1,6 @@
 # Skybreaker boss bible, v0.1 (28/11/2026)
 
-Status: DESIGN PROPOSAL. Nothing in the game reads this file and no game file was changed. Three concept bosses (Hornet Queen, Iron Tortoise, Null Archon) are drawn as a style test in `docs/art/bosses/concepts/` and shown on `docs/art/bosses/concept_sheet.jpg`; the other five wait for the owner's verdict on those.
+Status: DESIGN PROPOSAL, v0.2 after the panel review (`bosses/panel/`, 28/11): the character layer (drivers, moods, gags, voices) is approved as a direction; the sprite rules below were tightened, see section 1b. Nothing in the game reads this file and no game file was changed. Three concept bosses (Hornet Queen, Iron Tortoise, Null Archon) are drawn as a style test in `docs/art/bosses/concepts/` and shown on `docs/art/bosses/concept_sheet.jpg`; the other five wait for the owner's verdict on those.
 
 Reads with: `ART_BIBLE.md` (how things are drawn, wins on line, shading and palette rules), `CHARACTER_BIBLE.md` (cast rules: friendly not grim, lines at most 7 words, never tease the player), `docs/story/STORY_RACE2.md` (locked story, section 5 says why each boss is fought), `docs/BOSS_DESIGNS.md` (engine pieces and older mechanic ideas), `scripts/Boss.gd`, `scripts/BossPart.gd`.
 
@@ -11,26 +11,44 @@ The problem today: the 8 in-game bosses are dark painted spider-mechs. Four shar
 ## 1. Design rules for the set
 
 1. **Silhouette alone names it, at 96 px.** Fill the sprite black, shrink it to 96 px wide, put the 8 side by side: a 7 year old must name each one. Each boss owns one shape that no other boss uses (table below).
-2. **One dominant shape, one dominant colour.** The dominant colour covers at least half of the painted area. No two bosses share a dominant hue. **Nobody uses the hero's sky blue `#2A9DF4`** or anything that reads as it.
+2. **One dominant shape, one dominant colour.** (v0.2, measured, the old "at least half" failed on all three concepts: 44%, 22%, 44%.) The dominant hue is the largest hue group, at least 35% of painted pixels without the outline, and no other hue over 25%. No two bosses share a dominant hue. No boss body colour within 25 hue degrees and 15% lightness of coin gold `#FFD933` unless dark stripes break it up (the Hornet v1 body measured `#FED026`, the coin's colour). **Nobody uses the hero's sky blue `#2A9DF4`** or anything that reads as it.
 3. **A visible driver.** Every boss has a cockpit bubble or a face where its driver sits, on the front half of the sprite (the half that points down the screen at the player), big enough to read the driver's mood at full boss size.
 4. **A weak point a kid can see.** One glowing, glossy, round or bracketed spot that says "shoot here". It is a cartoon battery, lamp, plate or lock, never a body part of a creature (no eyes, no hearts as organs).
-5. **Menace that is fun, never grim.** Frowns, bossy brows, puffed cheeks, folded arms. No skulls, no teeth, no fangs, no claws, no spikes as decoration, **no glowing eyes** (eyes are painted or are flat screen shapes like Orbi's), no red angry slits, no dripping, no cracks that look like wounds.
-6. **Same Arcade Cel look as Kai, Vex and the stills.** One closed navy outline `#0E1030`, base + one hard shade + one white highlight per colour, light from the top-left, glossy gradients only on glass, lenses, metal and engine glow (`ART_BIBLE.md` sections 1 to 3).
+5. **Menace that is fun, never grim.** Frowns, bossy brows, puffed cheeks, folded arms. No skulls, no teeth, no fangs, no claws, no spikes as decoration, **no glowing eyes** (eyes are painted, or matte screen shapes with dark pupils; never write "cyan eye screens" or "eye-lights" in a prompt, the generator always renders them as neon: the Archon v1 failed this), no red angry slits, no dripping, no cracks that look like wounds.
+6. **Same Arcade Cel look as Kai, Vex and the stills, with the hull of the player ship.** The face and driver are drawn like Kai and the stills; the hull is drawn like `playership.png` (plan view, armour panels, panel lines, nozzles, bolts). Hull detail per square inch at least that of `playership.png`: the boss is the most detailed object on screen. One closed navy outline `#0E1030`, base + one hard shade + one white highlight per colour, light from the top-left, glossy gradients only on glass, lenses, metal and engine glow (`ART_BIBLE.md` sections 1 to 3).
 7. **Match the stills.** The shape of each boss follows how the story stills already draw it (table in section 2). Where a still's colour breaks rule 2 (two bosses in the same yellow), the colour moves and the still is noted for a touch-up, never the other way round.
 8. **Nobody is hurt.** Defeat = the ship pops into sparkles and parts; the driver floats off in a clear bubble, grumbling or cheering. It always ends in the e2 picture: every boss in a bubble, cheering.
 9. **Bullets are signed.** Each boss's shots have their own colour and shape so a kid knows whose shot it is. **No round gold or yellow bullet** anywhere: that is the coin's shape and colour (Pickup.gd).
 10. **No text, numbers or symbols in the art.** Badges are a red disc with a cyan feather, nothing written.
 
+### 1b. Rules added after the panel review (v0.2)
+
+Scores of the v1 concepts (old sprite against new, "cool to fight"): kid panel Hornet 6.0 / 6.5, Tortoise 4.7 / 6.9, Archon 7.3 / 5.1; Grok kid panel 6.3 / 6.2, 5.7 / 6.3, 6.8 / 5.5; art director, direction 5 of 10. Ages 7 to 9 liked the new look, 10 to 13 wanted weapons and menace ("a toddler ride", "a microwave with a halo", "is he my friend now?").
+
+11. **One viewpoint for the whole set.** Plan view from straight above, front pointing down the screen, like `playership.png` and the enemies. Only the face or cockpit glass turns toward the camera. No floor, no ground shadow, no hover glow, no horizon. Engine flames point UP the picture (to the back). The Archon v1 was a front elevation standing on a floor glow and failed this.
+12. **Visible weapons.** Every boss shows cannons pointing down at the player, at least one pair on the outer edge of the body, with dark barrels. Harder edges, chamfered armour corners, a dark hard shade on the bottom-right of every part: friendly-menacing, not a toy. The faces keep the fun; the hull says "warship". Still no skulls, teeth, claws or decorative spikes.
+13. **Player ship is reference 1.** Every boss sprite job uploads `assets/sprites/playership.png` first, then the story still or model sheet, then (once it exists) the approved driver sheet. The driver sheet is made before the sprite.
+14. **One shoot-here colour per boss,** used nowhere else on its body and not the colour of its own shots: Hornet cyan ring, Tortoise amber plates (the code's target colour), Archon lime lamp. The body must not swallow the shots it fires: at least 70% of the painted area differs from every bullet colour it fires by 40 or more hue degrees or 30% lightness.
+15. **One face per boss.** Either the ship is the character (Hive Mother, Prism, Archon, Skybreaker) or a driver sits in a cockpit at least 25% of the sprite width (Hornet). Never both: the Tortoise v1 had a frowning head AND Bolo in a dome, and Bolo was 12 units on screen.
+16. **No glow baked into the art.** Glowing parts are flat bright colour with a white highlight; engine glow and lamp pulse are added in code. Sprites are generated on flat magenta `#FF00FF` (Hive Mother and Crystal Prism on flat green `#00FF00`) and cut out.
+17. **Check at game size before anyone judges.** Every candidate is composited at its `boss_size` on a sector background beside `playership.png`, two enemies, gold coins and every bullet colour (`docs/art/story/tools/boss_game_composite.py`), with its 96 px silhouette beside the old and earlier versions. The judgement is made on that picture, not on the concept alone.
+
+**Future collisions the director named, and how they are avoided:**
+- **Hornet vs Hive Mother** (both bees, round bodies, antennae, wings, and yellow in a1_1 and a3_1): the Hornet becomes a long, dark, striped gunship with swept jet wings (an X of points); the Hive Mother shows no wings from above and keeps her antennae folded flat, so her silhouette is a pure fuzzy disc with a scalloped cloud edge, in lilac. Neither may use a big yellow area.
+- **Tortoise vs Hive Mother** (the v1 shell came out a round blob with bumps): the shell is a hexagon with six straight sides and clear corners, "a hexagon you could cut with scissors"; the legs stick out from the corners. Round shapes belong to the Hive Mother only.
+- **Tortoise vs Skybreaker** (round body ringed by limbs): the Skybreaker keeps its long folded arms and 480 size; the Tortoise keeps straight hexagon sides and four short legs.
+- **Herald teal vs Tortoise green** (close in grayscale): the Tortoise shell darkens to olive-bronze `#5E7A2E`; the Herald moves to blue-green `#14A6B8`, checked in grayscale against both neighbours.
+
 ### The set at a glance
 
 | # | Boss | Sector | Driver | Dominant shape | Dominant colour | Weak point |
 |---|---|---|---|---|---|---|
-| 1 | HORNET QUEEN | 4 (mini 6) | Zuzu, Vex's robot bee | big **X** of four wings | lemon yellow `#FFD93D` | orange ring at the stinger base |
-| 2 | IRON TORTOISE | 8 (mini 10) | Bolo, Vex's old robot turtle | wide flat **hexagon dome** | moss green `#5FA84A` | 3 amber plates, then the gold centre hatch |
+| 1 | HORNET QUEEN | 4 (mini 6) | Zuzu, Vex's robot bee | big **X** of swept wings on a long striped body | charcoal hull `#3A3F55` with lemon `#FFE45C` stripes only (v0.2) | cyan ring at the stinger base (v0.2) |
+| 2 | IRON TORTOISE | 8 (mini 10) | Bolo, Vex's old robot turtle (his head is the tortoise's head, v0.2) | wide flat **hexagon** with straight sides | olive-bronze `#5E7A2E` (v0.2) | 3 amber plates (separate part sprites), then a round amber bolt-ring plate (not glass) |
 | 3 | HIVE MOTHER | 12 (mini 14) | Mimi, the Hive Mother herself | fuzzy **circle** with a fringe edge | lilac `#C58BEF` | honey-glow belly patch |
 | 4 | CRYSTAL PRISM | 16 (mini 17) | Lumi, the living crystal | tall **diamond** | rose crystal `#FF8FD0` | the one facet with the face |
 | 5 | VOID REAPER | 19 (mini 21) | Dusty, the grumpy sweeper | **crescent C** with a broom fan | moon silver `#DCE3F5` | star lamp on the crescent tip |
-| 6 | NULL ARCHON | 22 (mini 23) | Archon, the door guard itself | perfect **square** with a ring on top | slate `#4E5470` | cyan chest lamp |
+| 6 | NULL ARCHON | 22 (mini 23) | Archon, the door guard itself | heavy **square** slab with fists (no halo, v0.2) | near-black slate `#2B2F45` / `#4E5470` | lime chest lamp `#8CFF4A` (v0.2) |
 | 7 | THE HERALD | 24 (first) | Tuba, the alarm bird | long **horn / cone** | teal `#19B394` | the bell mouth (glows while it puffs) |
 | 8 | THE SKYBREAKER | 24 (last) | the Skybreaker giant | giant **circle ringed by arms** | raider red `#D7263D` + gunmetal | 4 gold locks (it is the victim, not the villain) |
 
@@ -61,25 +79,25 @@ Positions below use the sprite as the game shows it: the **front points down the
 
 - **Driver: ZUZU**, a small robot bee of Vex's crew. **Bossy, buzzy, sulky.** The robot bee who floats off in the bubble in a1_1.
 - **What it wants:** to be Vex's best blocker, put across the lane so Vex's hat lights its first star (i3 red wall, a1_1). Vex later calls it "only my practice ship", which Zuzu hates.
-- **Silhouette and shape language:** a round striped body with **four wide wings in a big X**; round head and two ball antennae at the back, a short round-tipped stinger cannon at the front pointing down. Circles (friendly) plus the X (busy, fast). No legs.
-- **Palette:** lemon yellow `#FFD93D` (body), charcoal stripe `#2E2B3F`, stinger orange-red `#FF6B3D`. Wings pale see-through white-blue with navy outline.
+- **Silhouette and shape language (v0.2):** a long segmented hornet gunship: striped abdomen at the back (top), armoured thorax with the cockpit, a sharp head and a big stinger cannon at the front (down), **four long swept-back pointed wings in an X** like jet wings, twin stinger cannons on the outer wing roots. Points and the X (fast, dangerous) with one cute face in the glass. No legs. (v1 was a round toy bee: "a toddler ride at the mall".)
+- **Palette (v0.2):** charcoal gunmetal hull `#3A3F55` (shade `#262A3A`), lemon `#FFE45C` only as warning stripes, wings icy white-blue `#DDEBFF` see-through (never cream), red muzzle tips. Yellow never forms a big area: coins `#FFD933` scatter over the boss at death.
 - **Cockpit / face:** a clear round glass bubble on the middle of the back; Zuzu's grey face plate and yellow helmet show inside, looking down the screen.
-- **Weak point:** the glowing orange-red ring around the stinger base (front centre).
+- **Weak point (v0.2):** a flat bright cyan ring around the stinger base, the only cyan on the ship (the v1 orange ring matched its own SHELL shots and flames).
 - **Signature shots:** yellow-and-charcoal **striped stinger darts** (pointed, never round), fired in threes; the light spread becomes short orange stingers.
 - **Entrance gag:** zooms in too fast, overshoots past its spot, brakes with a wing wobble and backs up into place; Zuzu salutes.
 - **Phase-change gag (33%):** Zuzu pulls a tiny pair of goggles down, the wings blur into fast motion lines and two baby hornets (the escorts the phase already calls) buzz out of a hatch.
 - **Defeat gag:** the wings pop off like petals, the body splits into yellow pieces and puffs (exactly a1_1), Zuzu floats away in a clear bubble, arms folded, sulking.
-- **In the lineup:** the only X, the only yellow, the smallest boss. First impression of the boss family: it must be the cutest.
+- **In the lineup:** the only X, the only striped hull, the smallest boss. First boss every player meets: cute driver, real gunship.
 
 ### 2.2 IRON TORTOISE (sector 8, mini-boss sector 10)
 
 - **Driver: BOLO**, Vex's oldest crew robot, a small green robot turtle with a screen face (the turtle in the e2 bubble). **Slow, proud, sleepy.**
 - **What it wants:** to be the wall nobody passes, a shell across the moon-town lane (a1_3: "Watch me pass his Iron Tortoise").
-- **Silhouette and shape language:** a **wide, flat rounded hexagon dome**, wider than tall, four stubby legs at the corners, head poking out at the front (down), short tail at the back. Squares and hexagons: solid, heavy, stubborn.
-- **Palette:** moss green `#5FA84A` (shell), amber `#F2A03D` (the three plates and the centre hatch), stone grey `#9AA0B4` (head, legs).
-- **Cockpit / face:** the big tortoise head has a frown (as in a1_3, painted eyes, never glowing); Bolo sits in a small glass dome on top of the head, half asleep.
-- **Weak point:** first the **three amber plates** (left flank, right flank, front above the head), already built as `BossPart` targets; once they are gone, the **gold centre hatch** on top of the shell.
-- **Signature shots:** fat, slow **amber pebbles** with a dark band (the shell volley) and green-grey darts from the leg cannons. Heavy and readable, never fast.
+- **Silhouette and shape language (v0.2):** a **wide flat hexagon with six straight sides and clear corners** (v1 came out a round blob), wider than tall, four stubby legs at the corners, head poking out at the front (down), short tail at the back. Squares and hexagons: solid, heavy, stubborn.
+- **Palette (v0.2):** olive-bronze `#5E7A2E` (shell, darker for value contrast and away from the Herald), amber `#F2A03D` (the three plates and the centre plate only), gunmetal `#4A4F5C` (legs, cannons), Bolo's green head.
+- **Cockpit / face (v0.2, one face only):** the tortoise's head IS Bolo: green robot-turtle head, white mustache, droopy frowning brows, painted eyes. No glass dome, no porthole, no second face.
+- **Weak point:** first the **three amber plates** (left flank, right flank, front above the head), already built as `BossPart` targets; once they are gone, a **round amber bolt-ring plate** in the centre of the shell (not glass, not a window: v1's porthole read as a second cockpit).
+- **Signature shots (v0.2):** fat, slow **purple pebbles** (amber or red-orange shots melt into the amber plates) and grey darts from the leg cannons. Heavy and readable, never fast.
 - **Entrance gag:** slides in so slowly that the WARNING card has time to blink twice; the head pops out of the shell last, with a big yawn.
 - **Phase-change gag (SHELL CRACKED, already in the game):** the plates clatter off, Bolo wakes with a start and the four legs paddle fast like a cartoon run; the tortoise is suddenly in a hurry.
 - **Defeat gag:** the whole shell pops off like a lid and spins away; Bolo floats out in a bubble in a striped vest, hugging himself, "Brr", holding a shell tile.
@@ -131,14 +149,14 @@ Positions below use the sprite as the game shows it: the **front points down the
 
 - **Driver: ARCHON**, the door guard itself, a living door press (story ref `archon_sheet.png`). **Strict, lonely, proper.**
 - **What it wants:** to flatten anyone who comes to the heart door alone, and it fights when Kai turns down its offer (a5_1 to a5_4). Its rule is "one pilot only"; it learns at the end that the rule was wrong.
-- **Silhouette and shape language:** a **perfect square block** with rounded corners, a **ring (halo) on top**, two huge square mitten fists at the sides. Squares: authority, rules, a door.
-- **Palette:** slate `#4E5470`, deep slate `#2B2F45`, cyan `#35E0FF` (edge strips, halo, eye screens). Cyan is only a line colour here; the mass is slate.
-- **Cockpit / face:** its face plate on the lower front: two wide rectangular screen eyes under one heavy brow plate, a flat line mouth. Flat screen shapes, never glowing slits.
-- **Weak point:** a round glossy cyan chest lamp under the face, which is also where the beam comes out (`Boss._pattern_beam` offset is 30% of the size below the centre).
-- **Signature shots:** cyan **square tiles** (small rounded squares, its shape), the cyan sweeping beam (already its signature), and spark spirals recoloured to cyan-white.
-- **Entrance gag:** drops down from above like a door slamming shut, a dust ring puffs out, and the halo lands on its head a beat later.
+- **Silhouette and shape language (v0.2):** a **heavy square slab** seen from above, chamfered corners, slightly wider shoulders, two huge closed mitten fists at the sides pointing down like a door press, twin cannons on the outer corners. **No halo:** it read as an angel, a night-light and "my friend"; it stays only in the story stills. Squares: authority, rules, a door.
+- **Palette (v0.2):** near-black slate `#2B2F45`, slate `#4E5470`, dull steel edges, matte blue-grey eyes `#9EB4C8`. **No cyan on the body:** cyan is the hero's accent and Orbi's colour, and its cyan SPARK shots vanished on cyan trim.
+- **Cockpit / face:** its face plate on the lower edge, tilted up to the camera: two wide rectangular matte eye screens with dark pupils under one heavy brow plate, a flat line mouth. Never lit, never glowing.
+- **Weak point (v0.2):** a round flat lime-green `#8CFF4A` lamp under the face (no other lime on the body, cyan shots stay visible on it), which is also where the beam comes out (`Boss._pattern_beam` offset is 30% of the size below the centre).
+- **Signature shots (v0.2):** orange-white **square tiles** (its shape) instead of cyan, magenta darts, and the sweeping beam (cyan with a white core is fine: it is a wide telegraphed column, not a small shot).
+- **Entrance gag:** drops down from above like a door slamming shut, a dust ring puffs out, and its fists slam shut a beat later.
 - **Phase-change gag (33%):** the brow plate drops lower, both fists come up (a5_3), and its edge strips blink like a "closed" sign without words.
-- **Defeat gag:** the block swings open like a door, Archon floats out in a bubble and smiles for the first time (e2: "finally smiling").
+- **Defeat gag (v0.2):** the block swings open like a door and Archon floats out in a bubble, arms folded, looking away, embarrassed (no smile and no wave in the fight: kids read that as "he is my friend now"). The first smile is saved for the ending (e2).
 - **In the lineup:** the only square, the darkest boss.
 
 ### 2.7 THE HERALD (sector 24, first of the pair)
@@ -294,7 +312,7 @@ Shared for every boss:
 | Boss | `Type` | Sprite file (today) | On screen (units, of 816 wide) | Mini | Separate parts (`BossPart`) | Must NOT change | Art files to produce |
 |---|---|---|---|---|---|---|---|
 | HORNET QUEEN | BOSS1 | `boss1.png` | 320 (39%) | 250 | none | hitbox 272 x 240 units; drift speed; teaching-fight stats | `boss1.png`, opt. `boss1_p2.png`; `boss_zuzu_taunt/hit/defeated.png`; `boss_zuzu_bubble.png`; frame tint |
-| IRON TORTOISE | BOSS2 | `boss2.png` | 360 (44%) | 281 | **yes**: 3 plates (`plate_l` -74,-6; `plate_r` 74,-6; `plate_f` 0,74; half 38 x 34) + 4 leg turrets (`turret_ul` -118,-104; `turret_ur` 118,-104; `turret_ll` -128,96; `turret_lr` 128,96; half 30), units at size 360. Core hitbox only 92 x 92 at the centre | all 7 part positions and boxes, the core box, the amber target colour and brackets (CLAUDE.md "Shielded boss cores"), the shell rule | `boss2.png` with plate and leg spots at these 1024-px points: plates L (302,495), R (722,495), F (512,722), each about 216 x 193; turrets UL (176,216), UR (848,216), LL (148,785), LR (876,785), each about 170 px; core hatch at (512,512) about 262 px. Parts are drawn in code today; part art (optional): `boss2_plate.png` (mirror for L/R), `boss2_plate_front.png`, `boss2_turret.png`, `boss2_turret_broken.png`, `boss2_shell_off.png` (soft body after SHELL CRACKED). Bolo x3 moods, bubble, frame tint |
+| IRON TORTOISE | BOSS2 | `boss2.png` | 360 (44%) | 281 | **yes**: 3 plates (`plate_l` -74,-6; `plate_r` 74,-6; `plate_f` 0,74; half 38 x 34) + 4 leg turrets (`turret_ul` -118,-104; `turret_ur` 118,-104; `turret_ll` -128,96; `turret_lr` 128,96; half 30), units at size 360. Core hitbox only 92 x 92 at the centre | all 7 part positions and boxes, the core box, the amber target colour and brackets (CLAUDE.md "Shielded boss cores"), the shell rule | (v0.2) `boss2.png` = plain hexagon shell with Bolo as the head and NO plates or cannons painted on (a prompt cannot hit exact points: v1 missed by 90 to 170 px); the part centres in 1024 px, where `BossPart` draws the part sprites, are: plates L (302,495), R (722,495), F (512,722), each about 216 x 193; turrets UL (176,216), UR (848,216), LL (148,785), LR (876,785), each about 170 px; core hatch at (512,512) about 262 px. Parts are drawn in code today; part sprites (required from v0.2, placed by `BossPart` at the code positions, which also gives SHELL CRACKED real art; same rule for the Skybreaker's locks and any future multi-part boss): `boss2_plate.png` (mirror for L/R), `boss2_plate_front.png`, `boss2_turret.png`, `boss2_turret_broken.png`, `boss2_shell_off.png` (soft body after SHELL CRACKED). Bolo x3 moods, bubble, frame tint |
 | HIVE MOTHER | BOSS3 | `boss3.png` (skull) | 380 (47%) | 296 | none | hitbox 323 x 285 | `boss3.png`, opt. p2; Mimi x3, bubble, tint |
 | CRYSTAL PRISM | BOSS4 | `boss4.png` | 360 (44%) | 281 | none | hitbox 306 x 270 (a tall diamond must still fill a wide box: put the floating shards at the sides) | `boss4.png`, opt. p2; Lumi x3, bubble, tint |
 | VOID REAPER | BOSS5 | `boss5.png` (skull) | 400 (49%) | 312 | none | hitbox 340 x 300 (the C must be filled by the broom fan so the open side is not a free hole in the box) | `boss5.png`, opt. p2; Dusty x3, bubble, tint |
@@ -331,7 +349,21 @@ Every new sprite goes in only after the checks of `ART_BIBLE.md`: beside its mas
 
 ## 6. Making each fight MECHANICALLY unique (gameplay, needs the owner's yes)
 
-**Nothing in this section is approved.** Art and voices above work without any of it. Each idea follows the rules of `BOSS_DESIGNS.md` (telegraph 0.8 s or more, always a free lane, no control hijacking) and reuses the engine pieces that exist (`BossPart`, core shield, `EnemyBeam`, escorts, homing, fused shells).
+**Status (28/11): approved in principle by the owner; the supervisor picks the order. Nothing is built.**
+
+Ranked by impact against risk to balance (impact = how much the fight changes and how well it tells the story; risk = how much it can change fight length, deaths or co-op numbers, which are tuned in `TUNING_CHANGELOG.md`):
+
+| Rank | Boss | Idea | Impact | Balance risk | Why this place |
+|---|---|---|---|---|---|
+| 1 | THE SKYBREAKER | Free the giant (locks as shielding parts) | very high | medium | Fixes the story contradiction on the last fight; reuses the Tortoise shield rule, so only lock HP needs tuning |
+| 2 | IRON TORTOISE | Shell spin after SHELL CRACKED | high | low | Extends a working multi-part fight at the known quit point; a no-shot window makes it easier, not harder |
+| 3 | HORNET QUEEN | Stinger dive down a marked lane | high | low | First boss every player meets; one telegraphed move, only in the last third |
+| 4 | THE HERALD | Puff and honk (bell window, double damage, cancels the volley) | medium | low | Pure reward for timing; players who ignore it fight today's Herald |
+| 5 | NULL ARCHON | Door press slam with an open lamp | high | medium | Big set piece, but a slam near the ship needs a careful telegraph and a fair hitbox |
+| 6 | CRYSTAL PRISM | Mirror copies without a face | medium | medium | Wasted shots on copies make the fight longer; needs a fight-time check |
+| 7 | VOID REAPER | Broom sweep with one gap | medium | medium-high | Gap dodging is the hardest skill for a 7 year old; needs a wide gap and the DDA hook |
+| 8 | HIVE MOTHER | Eggs that hatch swarmers | medium | high | Adds enemies and screen clutter, changes fight length and co-op enemy HP math the most |
+ Art and voices above work without any of it. Each idea follows the rules of `BOSS_DESIGNS.md` (telegraph 0.8 s or more, always a free lane, no control hijacking) and reuses the engine pieces that exist (`BossPart`, core shield, `EnemyBeam`, escorts, homing, fused shells).
 
 | Boss | What exists today | One signature mechanic |
 |---|---|---|
@@ -367,3 +399,29 @@ Engine: ChatGPT image generation through `art.mjs`, one job at a time, reference
 How well the style holds: all six sit in Arcade Cel (navy outline, flat cel colour, top-left light) and next to each other look like one game, far closer to the stills than to today's painted sprites. Open risk: the new sprites are much brighter and flatter than the enemies (`enemy_*.png`); check one new boss in `BossShot.tscn` beside the raiders before approving all 8, and decide whether the cel shader outline stays on.
 
 Privacy note for the art pipeline: `art.mjs` also saves a `*_page.png` screenshot of the ChatGPT window, which shows the owner's chat list. Those were moved out of this folder; `docs/art/story/raw/` still holds 41 of them from earlier rounds.
+
+### 7b. Second pass (v2, 28/11/2026, after the panel review)
+
+Sprites only, plus the Archon driver sheet. ChatGPT jobs had `playership.png` as reference 1; Grok takes no reference images in `art.mjs` (text only), so its prompts (`*_v2_grok.txt`) describe the player ship's look in words. Sprites were generated on flat magenta for cut-out. Overview: `docs/art/bosses/concept_sheet_v2.jpg` (per boss: today, v1, the v2 candidates labelled by engine, each v2 at game size, the driver sheet, 96 px silhouettes in the same order). Game-size composites per candidate: `docs/art/bosses/game_size/` (made by `docs/art/story/tools/boss_game_composite.py`: real `boss_size` on an 816-wide field with `playership.png` at 118, a grunt, a tank, gold coins and all five boss bullet colours over the body and in open space). The kid panel saw an unlabelled copy, `panel/panel_sheet_v2.jpg`.
+
+| File | Engine | Verdict |
+|---|---|---|
+| `hornet_sprite_v2_1.png` | ChatGPT | **Strong.** A real gunship: plan view, long striped charcoal body, swept see-through wings in an X, two cannon pairs and a central stinger pointing down, flames up, cyan ring as the only cyan. Coins now pop against it. Weak: Zuzu's cockpit is only about 13% of the width (rule 15 asks 25%), and the wings pick up a lilac cast from the magenta background. |
+| `hornet_sprite_v2_grok_1.png` | Grok | **Strong.** Hull detail closest to `playership.png` of all, clean X, clear cyan ring. Wings read more as jet wings than insect wings; driver smaller still. |
+| `hornet_sprite_v2_grok_3.png` | Grok | Good. Longest, sleekest silhouette; cyan weak point is a small lamp, not a ring. |
+| `archon_sprite_v2_1.png` | ChatGPT | **Strong.** Heavy near-black slab, matte eyes, no halo, no cyan, cannon pairs and a beam slot pointing down, flames up. Weak: the lime lamp landed above the face (the beam origin is below), and the fists read as shoulder blocks more than a door press. Still half front view: the face is a front panel. |
+| `archon_sprite_v2_grok_2.png` | Grok | Good. Most "fortress" of all; face smaller, lamp under the face as asked. |
+| `archon_sprite_v2_grok_4.png` | Grok | **Strong.** Heaviest brow, clearest face of the Grok set, lamp under the face, cannons on the shoulders. Nearly monochrome: needs one value break so it does not read as a dark lump at mini-boss size. |
+| `archon_driver_v2_1.png` | ChatGPT | **Keep.** Matches the v2 ship; closed mittens, no rude gesture; defeated = arms folded, looking away, no smile. Risk: the "^ ^" hit eyes can read as happy. |
+| `tortoise_sprite_v2_1.png` | ChatGPT | **Strong.** A clean hexagon with straight sides, plain flanks ready for part sprites, Bolo as the one face, flames up. Weak: the tail is a cone that reads as a small spike, the shell is bright olive rather than bronze, and the legs end in drum-like pads that look like cannons (fine, the code turrets sit there). |
+
+Cut-out notes for the final pipeline: closed rings and gaps keep magenta inside (the background is only removed where it touches the border), and see-through wings take a magenta cast. Use the green key for anything see-through, or key by colour inside closed shapes too.
+
+**Engine recommendation:** Grok holds the Arcade Cel ship style better than expected (heavier panel detail, harder edges, four variants a minute), but draws faces smaller and stiffer and cannot take the driver sheet or `playership.png` as a reference. Use **Grok for exploring and drafting ship hulls**, and **ChatGPT for the driver portraits and for any sprite where the face must match an approved driver sheet** (Hornet, Tortoise). The kid panel on the v2 sheet is in `panel/PANEL_GROK_KIDS_V2.md`.
+
+**Grok kid panel on v2** (`panel/PANEL_GROK_KIDS_V2.md`, 6 simulated kids aged 7 to 13, letters unlabelled; key kept here, not shown to the panel). Average "cool to fight":
+- Hornet: Grok #3 **7.5**, today 7.2, ChatGPT v2 6.3, Grok #1 6.0, v1 3.0. Complaint on all new hulls: no guns read on the front.
+- Tortoise: ChatGPT v2 **6.7** (3 of 6 favourites), today 6.0, v1 4.0.
+- Archon: ChatGPT v2 **7.2** (3 of 6 favourites), Grok #2 6.3, today 5.8, Grok #4 5.5, v1 3.5.
+
+Every v2 beats its v1 by 2 to 4 points; the new looks now match or beat today's sprites. The older kids still want cannons that read as pointing at the player at game size: the next pass makes barrels longer and brighter-tipped. A simulated panel is a direction check, not a verdict: the owner's look at `BossShot.tscn` decides.
