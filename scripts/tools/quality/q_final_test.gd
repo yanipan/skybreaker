@@ -652,14 +652,10 @@ func t_boss_hud() -> bool:
 	var hud_layer: int = m._hud_layer.layer
 	var boss_layer: int = boss.get_canvas_layer_node().layer if boss.get_canvas_layer_node() != null else 0
 	_check(hud_layer > boss_layer, "the HUD layer draws above the boss (%d > %d; structural, true before this round too)" % [hud_layer, boss_layer])
-	var backs: Array = m.hud_backing()
-	var ok_back: bool = backs.size() == 2
-	if ok_back:
-		ok_back = (backs[0] as Panel).visible and (backs[0] as Panel).modulate.a > 0.9 \
-			and Rect2((backs[0] as Panel).position, (backs[0] as Panel).size).encloses(Rect2(m._hud_left.position, m._hud_left.size))
-		ok_back = ok_back and (backs[1] as Panel).visible and Rect2((backs[1] as Panel).position, (backs[1] as Panel).size).encloses(m.score_rect(false))
-	_check(ok_back, "a boss is here: dark backing behind LIVES / SHIELD / coins and behind SCORE")
-	_check(not m.score_dodged and m._hud_right.position.is_equal_approx(home) and m._hud_right.modulate.a > 0.99, "the score keeps its one place during the boss fight", "%s vs %s" % [m._hud_right.position, home])
+	# boss HUD mode (28/11): the wide HUD steps aside for the compact column (QBossHudTest measures it)
+	var cmp: Control = m.get("_hud_compact")
+	_check(bool(m.boss_mode) and cmp != null and cmp.is_visible_in_tree() and not m._hud_left.is_visible_in_tree(), "a boss is here: the compact column replaces LIVES / SHIELD / coins")
+	_check(not m._hud_right.is_visible_in_tree(), "the score steps away during the boss fight (one place outside it)")
 	_check(boss._hp_label != null and boss._hp_label.z_index >= 20 and boss._hp_label.z_index > boss.z_index, "the boss name sits above the boss sprite")
 	var small: Array[String] = []
 	for n in m._hud_root.find_children("*", "Label", true, false):
@@ -670,7 +666,7 @@ func t_boss_hud() -> bool:
 	if is_instance_valid(boss):
 		boss.queue_free()
 	await _wait(0.6)
-	_check(not (backs[0] as Panel).visible, "boss gone: the backing goes")
+	_check(not bool(m.boss_mode) and m._hud_left.is_visible_in_tree() and m._hud_right.position.is_equal_approx(home), "boss gone: the wide HUD and the score are back in their place")
 	return true
 
 

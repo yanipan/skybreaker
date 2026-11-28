@@ -1029,6 +1029,13 @@ func _vmeasure(m: Node, b: Boss, size_name: String) -> void:
 
 ## Display only: the lives column's dark backing fades while a live lock is under it, the HUD text stays.
 func _t_hud_backing(m: Node, fin: Boss) -> void:
+	# 28/11 boss HUD mode: in a boss fight the wide HUD (and its backing) steps aside for a compact column, so
+	# this backing hook only runs with boss mode off. Checked there, unchanged (QBossHudTest covers boss mode).
+	var main_script: GDScript = load("res://scripts/Main.gd")
+	var boss_mode_was: bool = main_script.boss_hud_enabled
+	main_script.boss_hud_enabled = false
+	m.boss_mode_k = 0.0
+	m.boss_mode = false
 	for n in get_tree().get_nodes_in_group(&"bosses"):
 		if n != fin:
 			n.queue_free()
@@ -1075,6 +1082,7 @@ func _t_hud_backing(m: Node, fin: Boss) -> void:
 			free_k = k
 			break
 	_check(free_k != "" and absf(float(seen[free_k][0]) - back_full) < 0.01, "no lock under the panel (%s): backing back to %.2f (%.2f)" % [free_k, back_full, float(seen[free_k][0]) if free_k != "" else -1.0])
+	main_script.boss_hud_enabled = boss_mode_was
 	# the last lock breaks: the victory runs once and the ending cutscene is called once after the finale hold
 	var defeated_n := [0]
 	fin.defeated.connect(func(_x) -> void: defeated_n[0] += 1)

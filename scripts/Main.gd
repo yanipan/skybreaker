@@ -840,6 +840,8 @@ func _refresh_hud() -> void:
 	var shown_lives: int = clamp(0 if _game_over else GameState.lives, 0, GameState.MAX_LIVES)
 	for i in _lives_hearts.size():
 		_lives_hearts[i].visible = i < shown_lives
+	if _cmp_lives != null:
+		_cmp_lives.text = SbKit.fmt_int(shown_lives)
 
 
 ## Score counts up to the real number (exact at the end); best follows it live.
@@ -933,6 +935,8 @@ func _update_hud(delta: float) -> void:
 		_hud_hp_frac = frac
 		if _hull_gauge != null:
 			_hull_gauge.set_values(frac, sh, msh)
+		if _cmp_bars != null:
+			_cmp_bars.set_values(frac, sh, msh)
 		var low: bool = frac <= LOW_HULL_FRAC and frac > 0.0 and not _death_active
 		if low != _hud_low:
 			_hud_low = low
@@ -959,8 +963,9 @@ func _update_hud(delta: float) -> void:
 			_hud_boss_phase[key] = ph
 		if stale:
 			_hud_bosses.clear()		# looked up again next frame
+	_update_boss_mode(boss_count > 0 and boss_hud_enabled)
 	_update_score_fade(boss_count > 0, delta)
-	_update_hud_backing(boss_count > 0, delta)
+	_update_hud_backing(boss_count > 0 and not boss_mode, delta)
 	_feel_boss_warning_poll()
 	_update_guides(delta)
 	arbitrate_text_layers()
@@ -982,8 +987,8 @@ var _score_align: Dictionary = {}		## label -> its home alignment
 
 
 func _update_score_fade(boss_up: bool, delta: float) -> void:
-	if _hud_right == null:
-		return
+	if _hud_right == null or boss_mode or boss_mode_k > 0.0:
+		return		# boss mode owns the columns' alpha
 	# Final round 28/11 (kid panel B, art director): the score keeps ONE home, top right, in every boss fight.
 	# The HUD layer draws above the boss and a soft dark backing (_update_hud_backing) keeps it readable, so the
 	# block no longer moves under the coins or hides.
@@ -1115,6 +1120,8 @@ var _coin_tick_tw: Tween = null
 # them hard to read (frames 84, 89). While a boss is here, a soft dark rounded panel sits behind each HUD
 # column. Display only.
 const HUD_BACK_ALPHA: float = 0.62
+## Test hook (QBossHudSeq): false = the HUD never enters boss mode. Display only either way.
+static var boss_hud_enabled: bool = true
 var _hud_back: Array[Panel] = []
 
 
@@ -1157,6 +1164,158 @@ func _update_hud_backing(boss_up: bool, delta: float) -> void:
 ## The HUD's backing panels (tests).
 func hud_backing() -> Array[Panel]:
 	return _hud_back
+
+
+# ---------------------------------------------------------------- boss mode (owner, TestFlight 43, 28/11)
+# "The bosses are hidden behind the top info / bars." While a boss (or mini-boss) is on screen the wide top
+# HUD steps aside: a narrow column hugs the left safe edge BELOW the lowest point any boss on screen reaches
+# (its stop line, its bob and its size: bosses never come lower, so the column never sits on one), with the
+# lives as one heart and a number, and the shield and health as two slim vertical bars with their pictures on
+# top (no words, no backing box, dark outlines). Coins and SCORE / BEST step away and come back after. The
+# boss bar, its name and the driver talk stay where they are. The switch is a 0.25 s kit tween (reduce
+# motion: at once). The finale's "fade the backing over a live lock" hook is never reached in boss mode (no
+# backing is drawn there); it stays, harmless, for boss_hud_enabled = false. Display only.
+
+const BOSS_MODE_SECS: float = 0.25
+const CMP_W: float = 88.0
+var boss_mode: bool = false			## the compact column is the HUD now (tests read it)
+var boss_mode_k: float = 0.0:			## 0 = wide HUD, 1 = compact column
+	set(v):
+		boss_mode_k = v
+		_apply_boss_mode_k()
+var _hud_compact: Control = null
+var _cmp_lives: Label = null
+var _cmp_bars: CompactBars = null
+var _bm_tw: Tween = null
+var _cmp_floor: float = 0.0		## lowest bottom of the driver talk window seen this boss fight
+
+
+func _build_compact() -> void:
+	_hud_compact = VBoxContainer.new()
+	_hud_compact.name = "HudCompact"
+	_hud_compact.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_compact.add_theme_constant_override(&"separation", SbTheme.SPACE_XS)
+	_hud_compact.visible = false
+	_hud_root.add_child(_hud_compact)
+	var row := HBoxContainer.new()
+	row.name = "Lives"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override(&"separation", 2)
+	row.add_child(SbKit.icon("heart", HEART_PX))
+	_cmp_lives = SbKit.label(SbKit.fmt_int(clampi(GameState.lives, 0, GameState.MAX_LIVES)), SbTheme.SMALL, SbTheme.TEXT, "start", "line")
+	_cmp_lives.name = "LivesNumber"
+	_cmp_lives.add_theme_font_override(&"font", SbTheme.strong_font())
+	_cmp_lives.add_theme_color_override(&"font_outline_color", SbTheme.OUTLINE)
+	_cmp_lives.add_theme_constant_override(&"outline_size", SbTheme.TEXT_OUTLINE)
+	_cmp_lives.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_cmp_lives.add_theme_stylebox_override(&"normal", StyleBoxEmpty.new())
+	_cmp_lives.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_cmp_lives)
+	_hud_compact.add_child(row)
+	_cmp_bars = CompactBars.new()
+	_cmp_bars.name = "Bars"
+	_hud_compact.add_child(_cmp_bars)
+	if _hull_gauge != null:
+		_cmp_bars.set_values(_hull_gauge.hp_frac, _hull_gauge.shield, _hull_gauge.max_shield)
+
+
+func _update_boss_mode(on: bool) -> void:
+	if _hud_root == null:
+		return
+	if _hud_compact == null:
+		_build_compact()
+	if on and boss_mode:
+		_place_compact()
+	if on == boss_mode:
+		return
+	boss_mode = on
+	if on:
+		_cmp_floor = 0.0
+		_place_compact()
+	if _bm_tw != null and _bm_tw.is_valid():
+		_bm_tw.kill()
+	var to: float = 1.0 if on else 0.0
+	_bm_tw = SbKit.tween(self)
+	if _bm_tw == null:
+		boss_mode_k = to
+		return
+	_bm_tw.tween_property(self, "boss_mode_k", to, BOSS_MODE_SECS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _apply_boss_mode_k() -> void:
+	var k: float = boss_mode_k
+	for col in [_hud_left, _hud_right]:
+		if col != null and is_instance_valid(col):
+			(col as Control).modulate.a = 1.0 - k
+			(col as Control).visible = k < 0.99
+	if _hud_compact != null and is_instance_valid(_hud_compact):
+		_hud_compact.modulate.a = k
+		_hud_compact.visible = k > 0.01
+
+
+## The column hugs the left safe edge, its top under the lowest point of every boss on screen.
+func _place_compact() -> void:
+	var ins: Dictionary = SbKit.safe_insets(get_viewport())
+	var top: float = float(ins.top) + SbTheme.SPACE_S
+	for b in _hud_bosses:
+		if not is_instance_valid(b) or not b.is_inside_tree() or not "boss_size" in b:
+			continue
+		var xf: Transform2D = (b as Node2D).get_global_transform_with_canvas()
+		var stop: float = float(b._target_y) if "_target_y" in b else (b as Node2D).position.y
+		var low: float = (xf * Vector2(0, stop - (b as Node2D).position.y)).y + BOSS_BOB + 0.5 * float(b.boss_size) * absf(xf.get_scale().y)
+		top = maxf(top, low + SbTheme.SPACE_S)
+	# the driver talk window stays where it is: the column goes below the lowest place it has been this fight
+	var comm: Node = get_node_or_null(^"BossComm")
+	if comm != null and comm.has_method(&"window"):
+		var w: Variant = comm.call(&"window")
+		if w != null and is_instance_valid(w) and (w as Control).is_visible_in_tree():
+			var wxf: Transform2D = (w as Control).get_global_transform_with_canvas()
+			var vh: float = get_viewport().get_visible_rect().size.y
+			var wb: float = (wxf * Vector2(0, (w as Control).size.y)).y
+			if (w as Control).size.y < vh * 0.25 and wb < vh * 0.6:		# a window still measuring its text is ignored
+				_cmp_floor = maxf(_cmp_floor, wb + SbTheme.SPACE_S)
+	top = maxf(top, _cmp_floor)
+	_hud_compact.size = Vector2(CMP_W, 0)
+	_hud_compact.size = Vector2(CMP_W, _hud_compact.get_combined_minimum_size().y)
+	_hud_compact.position = Vector2(float(ins.left) + SbTheme.SPACE_XS, top)
+
+
+## Boss.gd's vertical bob (sin * 18 around its stop line), read here for the column's place.
+const BOSS_BOB: float = 18.0
+
+
+## Lives the compact column shows (tests).
+func compact_lives() -> int:
+	return int(_cmp_lives.text) if _cmp_lives != null else -1
+
+
+## Health fraction, shield and low warning the compact bars show (tests).
+func compact_values() -> Dictionary:
+	if _cmp_bars == null:
+		return {}
+	return {"hp": _cmp_bars.hp_frac, "shield": _cmp_bars.shield, "low": _cmp_bars.low}
+
+
+## Every lasting HUD element on screen now, canvas rects (tests measure how much of a boss they cover):
+## the left column's rows, the score block, the backing panels, the boss-mode column. Not the pause button
+## (MobileControls), not passing words (callouts, banners), not the boss's own bar.
+func hud_element_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if _hud_left != null and _hud_left.is_visible_in_tree() and _hud_left.modulate.a > 0.05:
+		for c in _hud_left.get_children():
+			if c is Control and (c as Control).visible:
+				out.append((c as Control).get_global_rect())
+	if _hud_right != null and _hud_right.is_visible_in_tree() and _hud_right.modulate.a > 0.05:
+		out.append(score_rect(score_dodged))
+	for pn in _hud_back:
+		if is_instance_valid(pn) and pn.visible and pn.modulate.a > 0.05:
+			out.append(pn.get_global_rect())
+	if _hud_compact != null and _hud_compact.is_visible_in_tree() and _hud_compact.modulate.a > 0.05:
+		for c in _hud_compact.get_children():
+			if c is Control and (c as Control).visible:
+				out.append((c as Control).get_global_rect())
+	return out
 
 
 ## Finale locks (28/11, display only): the lives column's backing fades to this alpha while a live gold lock of the
@@ -1289,6 +1448,8 @@ func _on_score_changed(_value: int) -> void:
 ## screen edges pulse red and the health gauge pulses. Reduce-motion: a
 ## steady red edge, no pulse.
 func _feel_low_hull(on: bool) -> void:
+	if _cmp_bars != null:
+		_cmp_bars.low = on
 	if _vignette != null:
 		_vignette.set_low(on)
 	if _hull_gauge != null:
@@ -1297,6 +1458,8 @@ func _feel_low_hull(on: bool) -> void:
 
 
 func _feel_shield_hit() -> void:
+	if _cmp_bars != null:
+		_cmp_bars.flash_shield(0.6)
 	if _hull_gauge != null:
 		_hull_gauge.flash_shield(0.6)
 	if _vignette != null:
@@ -1304,6 +1467,8 @@ func _feel_shield_hit() -> void:
 
 
 func _feel_shield_break() -> void:
+	if _cmp_bars != null:
+		_cmp_bars.flash_shield(1.0)
 	if _hull_gauge != null:
 		_hull_gauge.flash_shield(1.0)
 		SbKit.wiggle(_hull_gauge)
@@ -3379,6 +3544,95 @@ func _on_game_over_menu() -> void:
 ## The ONE health display (27/11, Q-017): a fat hull bar (green, amber under
 ## half, red when low) with the shield pips as blue blocks along its top. Kids
 ## read one thing: blue = shield, the long bar = ship. Drawn, no font needed.
+## Boss mode's shield and health: two slim vertical bars side by side, each with its picture on top (the same
+## shield and cross the wide gauge uses), filling from the bottom, dark outlines so they read on any boss.
+## Shield = one segment per pip; health = green, amber under half, red when low (pulses like the wide gauge).
+class CompactBars extends Control:
+	var hp_frac: float = 1.0
+	var shield: float = 0.0
+	var max_shield: int = 1
+	var low: bool = false:
+		set(v):
+			low = v
+			queue_redraw()
+	var _flash: float = 0.0
+	var _t: float = 0.0
+	const BAR_W := 26.0
+	const BAR_H := 170.0
+	const ICON := 34.0
+	const GAP := 10.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		custom_minimum_size = Vector2(BAR_W * 2.0 + GAP + 16.0, ICON + 8.0 + BAR_H)
+		process_mode = Node.PROCESS_MODE_ALWAYS
+
+	func set_values(frac: float, sh: float, msh: int) -> void:
+		if is_equal_approx(frac, hp_frac) and is_equal_approx(sh, shield) and msh == max_shield:
+			return
+		hp_frac = frac
+		shield = sh
+		max_shield = msh
+		queue_redraw()
+
+	func flash_shield(amount: float) -> void:
+		_flash = maxf(_flash, amount)
+		queue_redraw()
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _flash > 0.0:
+			_flash = maxf(0.0, _flash - delta * 3.0)
+			queue_redraw()
+		elif low and SbKit.animating():
+			queue_redraw()
+
+	func _bar(x: float) -> Rect2:
+		return Rect2(x, ICON + 8.0, BAR_W, BAR_H)
+
+	func _round(r: Rect2, c: Color, rad: float) -> void:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = c
+		sb.set_corner_radius_all(int(rad))
+		draw_style_box(sb, r)
+
+	func _draw() -> void:
+		var x0: float = (size.x - (BAR_W * 2.0 + GAP)) * 0.5
+		var xs := [x0, x0 + BAR_W + GAP]
+		# shield (left)
+		SbKit.draw_glyph(self, "shield", Vector2(xs[0] + BAR_W * 0.5, ICON * 0.5 + 2.0), ICON * 0.45, SbTheme.SECONDARY)
+		var sr: Rect2 = _bar(xs[0])
+		_round(sr.grow(4.0), SbTheme.OUTLINE, 10.0)
+		_round(sr, SbTheme.BG.lerp(SbTheme.PANEL, 0.5), 8.0)
+		var n: int = maxi(1, max_shield)
+		var seg: float = (sr.size.y - 4.0 * float(n - 1)) / float(n)
+		for i in n:
+			var fill: float = clampf(shield - float(i), 0.0, 1.0)
+			if fill <= 0.0:
+				continue
+			var c: Color = SbTheme.SECONDARY if fill >= 1.0 else SbTheme.SECONDARY.darkened(0.45)
+			c = c.lerp(SbTheme.TEXT, _flash * 0.6)
+			var y1: float = sr.end.y - float(i) * (seg + 4.0)
+			_round(Rect2(sr.position.x + 3.0, y1 - seg + 1.0, sr.size.x - 6.0, seg - 2.0), c, 6.0)
+		# health (right)
+		var low_now: bool = low
+		var hc: Color = SbTheme.GOOD
+		if hp_frac <= 0.3:
+			hc = SbTheme.DANGER
+		elif hp_frac <= 0.5:
+			hc = SbTheme.WARNING
+		SbKit.draw_glyph(self, "plus", Vector2(xs[1] + BAR_W * 0.5, ICON * 0.5 + 2.0), ICON * 0.45, SbTheme.DANGER if low_now else SbTheme.GOOD)
+		var hr: Rect2 = _bar(xs[1])
+		_round(hr.grow(4.0), SbTheme.OUTLINE, 10.0)
+		_round(hr, SbTheme.BG.lerp(SbTheme.PANEL, 0.4), 8.0)
+		var fh: float = (hr.size.y - 6.0) * clampf(hp_frac, 0.0, 1.0)
+		if fh > 0.5:
+			var col: Color = hc
+			if low_now and SbKit.animating():
+				col = hc.lerp(SbTheme.TEXT, 0.35 * (0.5 + 0.5 * sin(_t * 8.0)))
+			_round(Rect2(hr.position.x + 3.0, hr.end.y - 3.0 - fh, hr.size.x - 6.0, fh), col, 6.0)
+
+
 class HullGauge extends Control:
 	## Clarity pass 27/11: two labelled rows a child can read. Top: the shield picture and the word SHIELD over
 	## the shield pips. Bottom: the green cross (the same cross the repair pickups carry) and the word HEALTH

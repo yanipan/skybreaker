@@ -810,7 +810,8 @@ func t_score_dodges_boss() -> bool:
 		await get_tree().process_frame
 		m._update_score_fade(true, 10.0)
 	# final round 28/11 (owner brief): one stable place for the score in boss fights, on its backing
-	var moved_ok: bool = not m.score_dodged and m._hud_right.modulate.a > 0.95 and m._hud_right.position.x > vs.x * 0.4 and (m.hud_backing()[1] as Control).visible
+	# boss HUD mode (28/11): during a boss fight the score steps away and the compact column shows
+	var moved_ok: bool = (bool(m.boss_mode) and not m._hud_right.is_visible_in_tree()) or (not m.score_dodged and m._hud_right.modulate.a > 0.95 and m._hud_right.position.x > vs.x * 0.4 and (m.hud_backing()[1] as Control).visible)
 	_check(moved_ok, "a boss over the top right: the score stays top right on its dark backing, fully shown", "dodged %s a %.2f x %.0f" % [m.score_dodged, m._hud_right.modulate.a, m._hud_right.position.x])
 	# moved score labels stay clear of the left column's words
 	var lefts: Array = []
