@@ -86,6 +86,23 @@ Reading: parents (money look) and art improved by more than a point. Kids did NO
 - QUEUED after clarity 2 lands (same files): art consistency round, code only: shop cards use assets/sprites/ui/icons_q instead of painted pictures; background props dimmed and kept off the controls; pickup icons filled, not thin outlines; enemies tinted away from the hero's blue. Needs new art (later, list for Yaniv): bosses 2 to final share one design, skull faces; asteroid and explosion look.
 - Then: capture after_r4, panels again, final verify (suite, smoke release stage, simulator, old saves), gate message. No upload.
 
+## Morning state (28/11 about 07:00)
+Committed overnight (all local, nothing pushed or uploaded): story locked + in game c12bbb3; 20 languages; voices (Inworld English; Google Chirp3 + Inworld for 19 languages, all 23 lines each) d891848; clarity round 2 d31355c; art consistency round fe55992; 23 story stills b4f55d2; 7 clips + 3 redone stills 26f4885; Codex test fix 9ea6838. Release smoke 7/7. Full suite 59 tests: 57 green + BossNet and NetClient old failures.
+
+| Panel (simulated, fresh each round) | Baseline | Round 2 | Round 3 | Round 4 (final capture after_r4) |
+|---|---|---|---|---|
+| Kids A / B: know what to tap | 5.8 / 5.8 | 5.8 / 6.0 | 6.5 / 6.7 | 6.8 / 6.8 |
+| Kids A / B: numbers and icons | 4.2 / 4.2 | 4.0 / 4.0 | 5.2 / 4.8 | 4.8 / 5.3 |
+| Kids A / B: exciting | 6.5 / 6.7 | 6.8 / 6.7 | 6.7 / 7.2 | 6.5 / 6.8 |
+| Kids A / B: show a friend | 4.8 / 5.2 | 5.5 / 5.2 | 5.0 / 5.8 | 5.5 / 5.3 |
+| Kids A / B: story cutscenes | not asked | | | 3.8 / 5.2 |
+| Parents: trust / ads / purchases / online safety / keep it | 5.4 / 5.8 / 4.8 / 4.6 / 5.2 | 6.0 / 8.6 / 7.6 / 4.4 / 5.2 | | 6.6 / 8.8 / 8.6 / 5.0 / 6.8 (story 7.6) |
+| Art director: consistency / readability / charm / craft | 4 / 4 / 3 / 5 | 5.5 / 6.5 / 6 / 6.5 | 5 / 6 / 7 / 6 | 5 / 6 / 6 / 6 (story in game 7) |
+
+Running at 07:00 (uncommitted when they land): (1) Opus final round: AUTO-FIRE default for NEW installs only (my reversal of the HOLD bet after three panel rounds; one constant; existing players unchanged; Yaniv to confirm), declutter (no COIN tags, one text layer at a time), weapon names permanent on the wheel, card vs best number, boss HUD z-order, guides off shop text, German HEALTH label; test QFinalTest; frames docs/quality/after/final. (2) Opus story clarity pass: rewrite the 5 to 9 riddle-like lines, blind A/B, captions, 19 translations, voices for changed lines, Japanese caption wrap.
+Then: verify + commit both; full suite; release smoke; simulator pass (scripts/tools/quality/sim_build.sh); gate message; memory + PM event. NOT uploaded.
+For Yaniv: store listing text still tells the OLD story (grandmother, "save what's left of humanity", "Fly alone", "offline"): must be rewritten before the next store release (draft only, his go). Parents' top blocker: PLAY NOW matches a stranger or an unlabelled computer partner and there is no off switch (feature, his decision). Needs an artist: bosses and the 17 enemy sprites to match the cartoon story (story shows cute bosses; the fight shows dark mechs, two skull faces). Voices to listen to. Thai / Hindi / Vietnamese need a native read.
+
 ## OVERNIGHT ORDER (Yaniv 28/11 about 00:00, going to sleep)
 "Continue to improve and finish the build with all that's in the funnel. Test and use panels until high quality across the board. Use codex and grok where possible and if runs out of quota check every hour if it returns. The goal is a complete tested high scoring across the board build."
 - Funnel = story (race v2 merge -> blind A/B vs STORY_FINAL -> lock), story art (sheets, all stills, 7 clips), voices x20 languages (cast A), story built into the game + brighter cutscene cue, improvement rounds with fresh panels until scores are high on every question (kids, parents, art director) or the stop rule, final verify (suite, smoke release stage, simulator, old saves, capture after_r3).
