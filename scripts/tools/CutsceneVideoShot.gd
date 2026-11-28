@@ -27,7 +27,7 @@ func _ready() -> void:
 	_check(v.stream_position > 1.0, "the clip advances (%.1f s in)" % v.stream_position)
 	_check(v.size.x >= vp.x - 1.0 and v.size.y >= vp.y - 1.0, "the clip covers the whole screen")
 	_check(absf(v.size.x / v.size.y - 720.0 / 1096.0) < 0.02, "the clip keeps its aspect (no stretching)")
-	_check(cs._beat_duration >= 9.9, "the beat lasts as long as the 10 s clip (%.1f s)" % cs._beat_duration)
+	_check(cs._beat_duration >= 7.9, "the beat lasts as long as the 8 s clip (%.1f s)" % cs._beat_duration)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("user://cutscene_video.png")
 	var clips: int = 0

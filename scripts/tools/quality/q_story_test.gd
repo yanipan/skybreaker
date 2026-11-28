@@ -364,8 +364,8 @@ func t_missing_assets() -> bool:
 	var beats: Array = [
 		CutsceneData._beat("cutscene_99_no_such_still", "Missing still.\nNo clip, no voice.", 1.5, "KAI"),
 		CutsceneData._beat("cutscene_00_intro_01_sky_cracks", "An old still.\nIt still loads.", 1.5, "ORBI"),
-		CutsceneData._beat("cutscene_00_intro_04_launch", "An old clip.\nIt still plays.", 1.5, "PEPPER"),
-		CutsceneData._beat("cutscene_00_intro_03_decoded_sigil", "An old voice.\nThe beat waits for it.", 1.0, ""),
+		CutsceneData._beat("cutscene_00_intro_04_kai_launch", "An old clip.\nIt still plays.", 1.5, "PEPPER"),
+		CutsceneData._beat("cutscene_00_intro_03_vex_on_screen", "An old voice.\nThe beat waits for it.", 1.0, ""),
 	]
 	var cs := _make(beats)
 	await _frames(3)
@@ -386,7 +386,7 @@ func t_missing_assets() -> bool:
 	cs._on_advance_requested()
 	await _frames(3)
 	_check(not cs._tag_row.visible, "no speaker -> no tag")
-	var voice: AudioStream = AudioManager.narration_for("cutscene_00_intro_03_decoded_sigil")
+	var voice: AudioStream = AudioManager.narration_for("cutscene_00_intro_03_vex_on_screen")
 	_check(voice != null and absf(cs._beat_duration - maxf(1.0, voice.get_length() + Cutscene.NARRATION_TAIL_SECONDS)) < 0.01,
 		"a voice holds the beat until it ends + tail (%.2f s)" % cs._beat_duration)
 	await _kill(cs)
