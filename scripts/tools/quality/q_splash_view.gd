@@ -33,6 +33,7 @@ var out_dir := ""
 var mode := "full"
 var movie := false
 var launch := ""
+var card_strip := false
 var want := Vector2i(1290, 2796)
 var _n := 0
 var _t0_usec := 0
@@ -57,6 +58,10 @@ func _ready() -> void:
 			GameState.high_score = int(a.trim_prefix("--qbest="))
 		elif a == "--qmovie":
 			movie = true
+		elif a == "--qcard":
+			card_strip = true
+		elif a.begins_with("--lang="):
+			Lang.apply(a.trim_prefix("--lang="))
 		elif a.begins_with("--qlaunch="):
 			launch = a.trim_prefix("--qlaunch=")
 	want = SIZES.get(size_name, want)
@@ -77,6 +82,11 @@ func _run() -> void:
 	GameState.last_run = {}
 	if movie:
 		await _movie()
+		return
+	if card_strip:
+		await _card_strip()
+		print("QSPLASHVIEW DONE %d frames" % _n)
+		get_tree().quit(0)
 		return
 	await _frames_for(mode)
 	print("QSPLASHVIEW DONE %d frames" % _n)
@@ -147,6 +157,29 @@ func _frames_for(m: String) -> void:
 	await snap("%s_start-screen" % m)
 	SplashTitleScript.test_now_usec = -1
 	SplashTitleScript.test_mode = ""
+
+
+## The launch card (Boot.gd, 28/11): a real launch, one frame every 0.1 s from Boot's first frame to 1.8 s.
+func _card_strip() -> void:
+	get_tree().change_scene_to_file(BOOT)
+	var t0 := -1
+	while t0 < 0:
+		await get_tree().process_frame
+		var b := get_tree().current_scene
+		if b != null and b.name == "Boot" and float(b.get("_time")) >= 0.0:
+			t0 = Time.get_ticks_usec()
+	var step := 0
+	while step <= 18:
+		await get_tree().process_frame
+		var t := float(Time.get_ticks_usec() - t0) / 1e6
+		if t + 0.008 < float(step) * 0.1:
+			continue
+		var cur := get_tree().current_scene
+		var what := "card"
+		if cur != null and cur.name == "StartScreen":
+			what = "menu, card fading" if get_tree().root.get_node_or_null("LaunchCard") != null else "start screen"
+		await snap("card_%.2fs_%s" % [t, what.replace(" ", "-").replace(",", "")])
+		step += 1
 
 
 ## The real launch for the movie: the splash clock is the movie clock.

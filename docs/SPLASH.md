@@ -1,5 +1,7 @@
 # Opening title splash (27/11/2026)
 
+**28/11/2026: the animated title splash below is OFF** (owner after TestFlight: "we only need a second with both Skybreaker and Shimonster"). Launch is now ONE card in `scripts/Boot.gd`: the Skybreaker emblem where the engine's boot image is, the Shimonster mascot + SHIMONSTER wordmark under it, from the first frame; 1.0 s or the load, a tap ends the hold once loaded, 0.25 s fade into the start screen, menu music starts at the hand-over. Turn the title splash back on with `Boot.TITLE_SPLASH_ON = true`. Test `QSplashTest` (63), strips `docs/quality/after/splash/one_card_*.jpg`. On a 750 px wide phone the engine's 1024 px boot image (stretch_mode 0) is wider than the screen; the card fits the emblem inside the margins there (same centre), so that one phone has a small size step at launch.
+
 Method from `~/FleetDuel/docs/SPLASH_GUIDE_FOR_SKYBREAKER.md` (the Space Bananas splash the owner liked): the sting is composed first, the picture is locked to it, one clock, everything drawn in code from the game's own art, no seam at launch, tap to skip, tests. The scene, tune and joke are Skybreaker's own.
 
 ## Files

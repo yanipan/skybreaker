@@ -1,19 +1,28 @@
 extends Node
-## Title splash test (scenes/tools/QSplashTest.tscn, 27/11/2026). scripts/SplashTitle.gd + its hand-over in Boot.gd.
-## Taps are REAL events through Input.parse_input_event (a finger touch; the engine also makes the emulated
-## click). Boot runs as the real first scene, the start screen as the real next one.
-## Own prefs file (user://q_splash_test_prefs.cfg). Run it under a private HOME.
+## Launch card test (scenes/tools/QSplashTest.tscn, 28/11/2026): Boot.gd shows ONE card (the Skybreaker emblem where
+## the engine's boot image is, the Shimonster mascot + wordmark under it) for 1.0 s or the load, then fades into the
+## start screen. The animated title splash (SplashTitle.gd) is off and must never be built.
+## Taps are REAL events through Input.parse_input_event (a finger touch; the engine also makes the emulated click).
+## Boot runs as the real first scene, the start screen as the real next one.
+## Own prefs file (user://q_splash_test_prefs.cfg). Run it under a private HOME (fresh or reused: both must pass).
 ## Output: PASS / FAIL lines, then "N passed, M failed"; exit code = failures.
 ## Run: HOME=<private> godot --headless --path . res://scenes/tools/QSplashTest.tscn
 
 const BOOT := "res://scenes/main/Boot.tscn"
 const PREFS := "user://q_splash_test_prefs.cfg"
-const Splash := preload("res://scripts/SplashTitle.gd")
+const BootScript := preload("res://scripts/Boot.gd")
+## Canvas size, window pixels and safe insets of the three reference devices (same as QMenuTest / QMenuView).
+const DEVICES := {
+	"small 750x1334": [Vector2(816, 1451), Vector2(750, 1334), {"top": 43.0, "bottom": 0.0, "left": 0.0, "right": 0.0}],
+	"tall 1290x2796": [Vector2(816, 1769), Vector2(1290, 2796), {"top": 122.0, "bottom": 70.0, "left": 0.0, "right": 0.0}],
+	"tablet 2048x2732": [Vector2(1089, 1452), Vector2(2048, 2732), {"top": 25.0, "bottom": 21.0, "left": 0.0, "right": 0.0}],
+}
 
 var runner := false
 var passed := 0
 var failed := 0
 var _starts := 0
+var _titles := 0
 
 
 func _ready() -> void:
@@ -35,18 +44,23 @@ func _run() -> void:
 	SbKit.fake_insets = null
 	Online.name_asked = true
 	GameState.last_run = {}
-	get_tree().node_added.connect(func(n: Node) -> void:
-		if n.name == "StartScreen" and n.get("art_rect") != null:
-			_starts += 1)
-	for t in ["t_lands_on_chord_fake_clock", "t_lands_on_chord_real_clock_hitch", "t_mode_rules", "t_daily_policy_real_launch",
-			"t_taps_reach_menu_once", "t_reduce_motion_calm", "t_short_length"]:
+	get_tree().node_added.connect(_on_node_added)
+	for t in ["t_title_splash_off", "t_card_first_frame", "t_timing_and_handover", "t_music", "t_tap_skip",
+			"t_reduce_motion", "t_no_clipping"]:
 		var ok: Variant = await call(t)
 		if ok != true:
 			_check(false, "%s finished (runtime error?)" % t)
-	Splash.test_now_usec = -1
-	Splash.test_mode = ""
+	SbPrefs.set_reduce_motion(false)
 	print("%d passed, %d failed" % [passed, failed])
 	get_tree().quit(failed)
+
+
+func _on_node_added(n: Node) -> void:
+	if n.name == "StartScreen" and n.get("art_rect") != null:
+		_starts += 1
+	var sc: Script = n.get_script() as Script
+	if n.name == "SplashTitle" or (sc != null and sc.resource_path == BootScript.TITLE_SCRIPT_PATH):
+		_titles += 1
 
 
 func _check(ok: bool, what: String, detail: String = "") -> void:
@@ -85,242 +99,200 @@ func _tap(at: Vector2 = Vector2(400, 700)) -> void:
 	Input.parse_input_event(u)
 
 
-func _splash() -> Node:
-	return get_tree().root.get_node_or_null("SplashTitle")
-
-
-## Anything of the splash still around: the node, or a sting player that still plays.
-func _leftovers() -> String:
-	var out: Array = []
-	if _splash() != null:
-		out.append("SplashTitle node")
-	for n in get_tree().root.find_children("*", "AudioStreamPlayer", true, false):
-		var p := n as AudioStreamPlayer
-		if p.stream == Splash.STING and (p.playing or p.is_inside_tree()):
-			out.append("sting player " + str(p.get_path()))
-	return ", ".join(out)
-
-
-## Opens Boot like a launch; returns when the start screen is current and the splash is gone (or a timeout).
-func _launch(tap_at: Array = [], publisher_tap := -1.0, timeout := 14.0) -> Dictionary:
+## Opens Boot like a launch and waits for its first frame; returns Boot (or null).
+func _open_boot() -> Node:
 	_starts = 0
 	get_tree().change_scene_to_file(BOOT)
-	await _frames(2)
-	var t0 := Time.get_ticks_msec()
-	var res := {"mode": "", "tap_ms": -1, "menu_ms": -1, "taps": 0}
-	var pending: Array = tap_at.duplicate()
-	var pub_tapped := publisher_tap < 0.0
-	while Time.get_ticks_msec() - t0 < int(timeout * 1000.0):
+	for i in 30:
 		await get_tree().process_frame
-		var s := _splash()
-		if not pub_tapped and s == null and float(Time.get_ticks_msec() - t0) / 1000.0 >= publisher_tap:
-			pub_tapped = true
-			_tap()
-			res["tap_ms"] = Time.get_ticks_msec()
-		if s != null:
-			res["mode"] = str(s.get("mode"))
-			res["taps"] = int(s.get("taps"))
-			if not pending.is_empty() and float(s.get("_t")) >= float(pending[0]):
-				pending.pop_front()
-				_tap()
-				if int(res["tap_ms"]) < 0:
-					res["tap_ms"] = Time.get_ticks_msec()
-				await _frames(3)
-				_tap()		# a second tap right after: must not open anything twice
+		var b := get_tree().current_scene
+		if b != null and b.name == "Boot" and float(b.get("_time")) >= 0.0:
+			return b
+	return null
+
+
+## Waits until the start screen is current and the card is gone (or a timeout). Returns ms since `t0_ms`.
+func _until_menu(t0_ms: int, timeout := 8.0) -> int:
+	while Time.get_ticks_msec() - t0_ms < int(timeout * 1000.0):
+		await get_tree().process_frame
 		var cur := get_tree().current_scene
-		if cur != null and cur.name == "StartScreen":
-			if int(res["menu_ms"]) < 0 and (s == null or float(s.get("_menu_seen_at")) >= 0.0):
-				res["menu_ms"] = Time.get_ticks_msec()
-			if s == null:
-				break
-	await _secs(1.0)
-	res["starts"] = _starts
-	res["leftovers"] = _leftovers()
-	res["scene"] = str(get_tree().current_scene.name) if get_tree().current_scene != null else ""
-	return res
+		if cur != null and cur.name == "StartScreen" and get_tree().root.get_node_or_null("LaunchCard") == null:
+			return Time.get_ticks_msec() - t0_ms
+	return -1
 
 
-## Drives a lone splash on the test clock at `fps`; an optional hitch of `hitch` seconds at `hitch_at`.
-func _drive(mode: String, fps: float, hitch_at := -1.0, hitch := 0.0) -> Node:
-	Splash.test_mode = mode
-	Splash.test_now_usec = 0
-	var s: Node = Splash.new()
-	get_tree().root.add_child(s)
-	var now := 0.0
-	var hitched := false
-	while now < float(Splash.LENGTH[mode]) + 0.2:
-		await get_tree().process_frame
-		var step := 1.0 / fps
-		if hitch_at >= 0.0 and not hitched and now >= hitch_at:
-			hitched = true
-			step = hitch
-		now += step
-		Splash.test_now_usec = int(round(now * 1e6))
-	return s
+func _music_ok() -> bool:
+	var am: Node = get_node_or_null("/root/AudioManager")
+	var mp: AudioStreamPlayer = am.get("_music_player") as AudioStreamPlayer if am != null else null
+	return mp != null and mp.playing and mp.stream == am.get("BG_MUSIC")
 
 
-func _drop(s: Node) -> void:
-	if is_instance_valid(s):
-		s.queue_free()
-	await _frames(2)
-	Splash.test_now_usec = -1
-	Splash.test_mode = ""
+func _sting_playing() -> bool:
+	for n in get_tree().root.find_children("*", "AudioStreamPlayer", true, false):
+		var p := n as AudioStreamPlayer
+		if p.playing and p.stream != null and p.stream.resource_path.contains("splash_sting"):
+			return true
+	return false
 
 
 # ---------------------------------------------------------------- tests
 
-func t_lands_on_chord_fake_clock() -> bool:
-	for fps in [30.0, 60.0, 120.0]:
-		var s := await _drive("full", fps)
-		var land: float = s.get("landed_at")
-		var late := land - Splash.CHORD_SEC
-		_check(late >= 0.0 and late <= 1.0 / fps + 1e-6, "title lands within one frame of the chord at %d fps" % int(fps),
-			"landed at %.4f s, chord %.2f s, frame %.4f s" % [land, Splash.CHORD_SEC, 1.0 / fps])
-		var times: PackedFloat64Array = s.get("frame_times")
-		var first_after := -1.0
-		for x in times:
-			if x >= Splash.CHORD_SEC:
-				first_after = x
-				break
-		_check(is_equal_approx(first_after, land), "%d fps: the landing frame is the first frame at or after the chord" % int(fps))
-		await _drop(s)
-	# a 300 ms hitch just before the chord: the next frame already shows the title landed, at its true time
-	var h := await _drive("full", 60.0, 2.85, 0.3)
-	var hl: float = h.get("landed_at")
-	_check(hl >= Splash.CHORD_SEC and hl <= 2.85 + 0.3 + 1.0 / 60.0 + 1e-6, "300 ms hitch: title landed on the first frame after it",
-		"landed at %.3f s" % hl)
-	var ft: PackedFloat64Array = h.get("frame_times")
-	var jump := 0.0
-	for i in range(1, ft.size()):
-		jump = maxf(jump, ft[i] - ft[i - 1])
-	_check(absf(jump - 0.3) < 0.02, "300 ms hitch: the clock jumps with it (no slow catch-up, no drift)", "largest step %.3f s" % jump)
-	# every mode lands on its own chord time
-	for m in ["short", "calm"]:
-		var s2 := await _drive(m, 60.0)
-		var l2: float = s2.get("landed_at")
-		var want: float = Splash.CHORD_SEC - float(Splash.STING_FROM[m])
-		_check(l2 - want >= 0.0 and l2 - want <= 1.0 / 60.0 + 1e-6, "%s: title lands on the chord (%.2f s)" % [m, want], "at %.4f" % l2)
-		await _drop(s2)
-	await _drop(h)
+func t_title_splash_off() -> bool:
+	_check(BootScript.TITLE_SPLASH_ON == false, "the animated title splash is switched off (Boot.TITLE_SPLASH_ON)")
+	var sc := load(BootScript.TITLE_SCRIPT_PATH) as Script
+	_check(sc != null and sc.can_instantiate(), "SplashTitle.gd is kept and still compiles (it can come back)")
 	return true
 
 
-func t_lands_on_chord_real_clock_hitch() -> bool:
-	Splash.test_mode = "full"
-	Splash.test_now_usec = -1
-	var s: Node = Splash.new()
-	get_tree().root.add_child(s)
-	var start_usec := -1
-	var hitched := false
-	var pos_err := -1.0
-	while is_instance_valid(s) and not bool(s.get("is_done")):
-		await get_tree().process_frame
-		if start_usec < 0 and int(s.get("_start_usec")) >= 0:
-			start_usec = int(s.get("_start_usec"))
-		var t: float = s.get("_t")
-		# sound vs picture, read in the same instant as this frame's clock (before the stall below)
-		var pl := s.get_node_or_null("Sting") as AudioStreamPlayer
-		if pl != null and pl.playing and t > 1.0 and t < 4.0 and pl.get_playback_position() > 0.0:
-			var now_t := float(Time.get_ticks_usec() - start_usec) / 1e6
-			pos_err = maxf(pos_err, absf(pl.get_playback_position() + AudioServer.get_time_since_last_mix() - now_t))
-		if not hitched and t >= 2.8:
-			hitched = true
-			OS.delay_msec(300)		# a real 300 ms stall of the main thread
-	var land: float = s.get("landed_at")
-	_check(land >= Splash.CHORD_SEC and land - Splash.CHORD_SEC <= 0.3 + 0.05, "real clock + real 300 ms stall: title lands on the first frame after the chord",
-		"landed at %.3f s" % land)
-	var driver := AudioServer.get_driver_name()
-	if pos_err >= 0.0 and driver != "Dummy":
-		_check(pos_err < 0.035, "real clock + %s audio: sting playback position follows the picture clock" % driver, "worst %.3f s" % pos_err)
-	else:
-		print("INFO audio driver %s does not play in real time: the sound lock is checked in a windowed run" % driver)
-	_check(bool(s.get("is_done")), "real clock: the splash reaches its end frame")
-	await _drop(s)
+func t_card_first_frame() -> bool:
+	_titles = 0
+	var b := await _open_boot()
+	_check(b != null, "Boot mounts and draws its first frame")
+	if b == null:
+		return true
+	var em := b.get("emblem") as TextureRect
+	var ma := b.get("mascot") as TextureRect
+	var wm := b.get("wordmark") as Label
+	var cr := b.get("card_root") as Control
+	_check(em != null and em.is_visible_in_tree() and em.texture != null and em.texture.resource_path.ends_with("gamelogo.png"),
+		"first frame: the Skybreaker emblem is on the card")
+	_check(ma != null and ma.is_visible_in_tree(), "first frame: the Shimonster mascot is on the card")
+	_check(wm != null and wm.is_visible_in_tree() and wm.text == "SHIMONSTER", "first frame: the SHIMONSTER wordmark is on the card")
+	_check(cr != null and is_equal_approx(cr.modulate.a, 1.0) and is_equal_approx(em.modulate.a, 1.0) and is_equal_approx(wm.modulate.a, 1.0),
+		"first frame: both brands fully visible together (no fade-in, no second beat)")
+	var names: Array = []
+	for n in get_tree().root.find_children("*", "", true, false):
+		names.append(str(n.name))
+	_check(not names.has("Presents") and not names.has("Logo"), "no 'presents' beat and no second (loader) card")
+	var em_y := em.position.y
+	await _secs(0.6)
+	_check(get_tree().current_scene == b and is_equal_approx(em.position.y, em_y), "0.6 s: still the same card, emblem not moved")
+	var hint := b.get("_skip_hint") as Label
+	var bar := b.get("_progress_bg") as Control
+	_check(hint == null or not hint.visible, "before 1 s: no TAP TO SKIP hint")
+	_check(bar == null or not bar.visible, "before 1.2 s: no progress bar")
+	await _until_menu(Time.get_ticks_msec())
+	_check(_titles == 0, "the title splash is never built", "%d" % _titles)
 	return true
 
 
-func t_mode_rules() -> bool:
-	_wipe_prefs()
-	SbPrefs.reread()
-	_check(Splash.pick_mode("2026-11-27") == "full", "first launch ever: full")
-	SbPrefs.set_value(Splash.PREF_DAY, "2026-11-27")
-	_check(Splash.pick_mode("2026-11-27") == "short", "again the same day: short")
-	_check(Splash.pick_mode("2026-11-28") == "full", "next day: full again")
-	SbPrefs.set_reduce_motion(true)
-	_check(Splash.pick_mode("2026-11-28") == "calm", "reduce motion: calm, whatever the day")
-	SbPrefs.set_reduce_motion(false)
-	_wipe_prefs()
-	SbPrefs.reread()
+func t_timing_and_handover() -> bool:
+	for run in 2:
+		_titles = 0
+		var b := await _open_boot()
+		if b == null:
+			_check(false, "Boot mounts (run %d)" % (run + 1))
+			continue
+		var t0 := Time.get_ticks_msec()
+		var loaded_at := -1.0
+		while BootScript.last_switched_at < 0.0 and Time.get_ticks_msec() - t0 < 8000:
+			if loaded_at < 0.0 and ResourceLoader.load_threaded_get_status(BootScript.START_SCENE_PATH) == ResourceLoader.THREAD_LOAD_LOADED:
+				loaded_at = float(Time.get_ticks_msec() - t0) / 1000.0
+			await get_tree().process_frame
+		var sw: float = BootScript.last_switched_at
+		var want := maxf(BootScript.CARD_SECONDS, loaded_at)
+		_check(sw >= BootScript.CARD_SECONDS - 0.001 and sw <= want + 0.06, "run %d: the card holds 1.0 s or the load, then opens the menu" % (run + 1),
+			"switch at %.3f s, load done at %.3f s" % [sw, loaded_at])
+		var gone := await _until_menu(t0)
+		_check(gone > 0 and gone <= 1600, "run %d: first frame to start screen (card faded away) at most 1.6 s" % (run + 1), "%d ms" % gone)
+		await _secs(0.5)
+		_check(_starts == 1, "run %d: the start screen opens exactly once" % (run + 1), "%d" % _starts)
+		_check(get_tree().root.get_node_or_null("LaunchCard") == null, "run %d: nothing of the card left in the tree" % (run + 1))
+		_check(_titles == 0, "run %d: no title splash" % (run + 1))
 	return true
 
 
-func t_daily_policy_real_launch() -> bool:
-	_wipe_prefs()
-	SbPrefs.reread()
-	var a := await _launch([0.4])
-	_check(str(a["mode"]) == "full", "cold launch, first of the day: full splash", str(a["mode"]))
-	var b := await _launch([0.4])
-	_check(str(b["mode"]) == "short", "second launch the same day: short splash", str(b["mode"]))
-	SbPrefs.set_value(Splash.PREF_DAY, "2001-01-01")
-	var c := await _launch([0.4])
-	_check(str(c["mode"]) == "full", "first launch of a new day: full again", str(c["mode"]))
-	return true
-
-
-func t_taps_reach_menu_once() -> bool:
-	# a tap on the publisher splash, then taps at four different times of the full splash
-	var plans := [
-		{"name": "publisher beat (0.5 s into Boot)", "pub": 0.5, "at": []},
-		{"name": "splash 0.30 s (climb)", "pub": -1.0, "at": [0.3]},
-		{"name": "splash 1.60 s (hits)", "pub": -1.0, "at": [1.6]},
-		{"name": "splash 3.05 s (title landing)", "pub": -1.0, "at": [3.05]},
-		{"name": "splash 5.35 s (end of settle)", "pub": -1.0, "at": [5.35]},
-	]
-	for plan: Dictionary in plans:
-		SbPrefs.set_value(Splash.PREF_DAY, "")
-		var r := await _launch(plan["at"], float(plan["pub"]))
-		_check(int(r["starts"]) == 1, "tap at %s: the start screen opens exactly once" % plan["name"], "%d start screens" % int(r["starts"]))
-		_check(str(r["scene"]) == "StartScreen", "tap at %s: ends on the start screen" % plan["name"])
-		_check(str(r["leftovers"]) == "", "tap at %s: nothing of the splash left in the tree or playing" % plan["name"], str(r["leftovers"]))
-		if (plan["at"] as Array).size() > 0:
-			var wait_ms := int(r["menu_ms"]) - int(r["tap_ms"])
-			_check(int(r["menu_ms"]) > 0 and wait_ms <= 1200, "tap at %s: the menu takes taps soon after (quick settle)" % plan["name"],
-				"%d ms after the tap" % wait_ms)
-			_check(int(r["taps"]) <= 1, "tap at %s: a double tap counts once" % plan["name"], "%d" % int(r["taps"]))
-	# the menu music is back after the hand-over, the sting is not
+func t_music() -> bool:
+	var b := await _open_boot()
+	await _secs(0.3)
 	var am: Node = get_node_or_null("/root/AudioManager")
 	var mp: AudioStreamPlayer = am.get("_music_player") as AudioStreamPlayer if am != null else null
-	_check(mp != null and mp.playing and mp.stream == am.get("BG_MUSIC"), "after the hand-over the menu music plays")
+	_check(mp == null or not mp.playing or mp.volume_db < -40.0, "under the card the menu music is held back")
+	await _until_menu(Time.get_ticks_msec())
+	_check(_music_ok(), "after the hand-over the menu music plays")
+	_check(not _sting_playing(), "the splash sting never plays")
 	return true
 
 
-func t_reduce_motion_calm() -> bool:
-	SbPrefs.set_reduce_motion(true)
-	var r := await _launch([])
-	_check(str(r["mode"]) == "calm", "reduce motion: the calm version plays", str(r["mode"]))
-	_check(int(r["starts"]) == 1 and str(r["leftovers"]) == "", "reduce motion: start screen once, nothing left")
+func t_tap_skip() -> bool:
+	var b := await _open_boot()
+	if b == null:
+		_check(false, "Boot mounts for the tap test")
+		return true
+	# tap once the start screen is loaded and the card has been up 0.3 s (or as soon as both are true)
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 6000:
+		await get_tree().process_frame
+		if not is_instance_valid(b) or BootScript.last_switched_at >= 0.0:
+			break
+		if float(b.get("_time")) >= 0.3 and ResourceLoader.load_threaded_get_status(BootScript.START_SCENE_PATH) == ResourceLoader.THREAD_LOAD_LOADED:
+			break
+	var tap_at: float = float(b.get("_time")) if is_instance_valid(b) else -1.0
+	if tap_at >= BootScript.CARD_SECONDS:
+		print("INFO the start screen took longer than the card to load here; the tap check below is for a loaded scene")
+	_tap()
+	await _frames(2)
+	_tap()		# a second tap right after: must not open anything twice
+	var gone := await _until_menu(Time.get_ticks_msec())
+	var sw: float = BootScript.last_switched_at
+	_check(sw >= 0.0 and sw - tap_at <= 0.1, "a tap ends the hold at once when the load is done", "tap %.2f s, switch %.2f s" % [tap_at, sw])
+	_check(tap_at >= BootScript.CARD_SECONDS or sw < BootScript.CARD_SECONDS, "a tap at %.2f s opens the menu before the 1.0 s hold ends" % tap_at)
+	await _secs(0.4)
+	_check(_starts == 1 and gone > 0, "tap + double tap: the start screen opens exactly once", "%d" % _starts)
+	return true
+
+
+func t_reduce_motion() -> bool:
+	for rm in [false, true]:
+		SbPrefs.set_reduce_motion(rm)
+		var b := await _open_boot()
+		var ma := b.get("mascot") as TextureRect if b != null else null
+		var p0 := ma.position if ma != null else Vector2.ZERO
+		var r0 := ma.rotation if ma != null else 0.0
+		await _secs(0.4)
+		var moved: bool = ma != null and is_instance_valid(ma) and (ma.position.distance_to(p0) > 0.01 or absf(ma.rotation - r0) > 0.0001)
+		if rm:
+			_check(ma != null and not moved, "reduce motion: the card is still (no float)")
+		else:
+			_check(moved, "motion on: the mascot floats gently")
+		await _until_menu(Time.get_ticks_msec())
 	SbPrefs.set_reduce_motion(false)
-	Splash.test_mode = "calm"
-	Splash.test_now_usec = 0
-	var s: Node = Splash.new()
-	get_tree().root.add_child(s)
-	await _frames(2)
-	Splash.test_now_usec = 400000
-	await _frames(2)
-	var title_y: float = (s.get("_logo_rect") as Rect2).position.y
-	_check(float(s.call("length_sec")) <= 1.05 and float(s.call("length_sec")) >= 0.9, "calm version is about 1 s")
-	_check(absf(title_y - (s.call("_estimate_logo", (s.get("_view") as Control).size) as Rect2).position.y) < 0.5,
-		"calm version: the title does not move (no fall, no bounce)")
-	await _drop(s)
 	return true
 
 
-func t_short_length() -> bool:
-	SbPrefs.set_value(Splash.PREF_DAY, Time.get_date_string_from_system())
-	var r := await _launch([])
-	_check(str(r["mode"]) == "short", "same-day launch plays the short version")
-	var s := await _drive("short", 60.0)
-	var len: float = s.call("length_sec")
-	_check(len >= 1.3 and len <= 1.7, "short version is about 1.5 s", "%.2f s" % len)
-	await _drop(s)
+func t_no_clipping() -> bool:
+	var bn: Node = BootScript.new()
+	var font: Font = bn.call("_brand_font")
+	bn.free()
+	var stretch := int(ProjectSettings.get_setting("application/boot_splash/stretch_mode", 0))
+	for dev: String in DEVICES:
+		var d: Array = DEVICES[dev]
+		var vs: Vector2 = d[0]
+		var win: Vector2 = d[1]
+		var ins: Dictionary = d[2]
+		var word := int(clampf(vs.y * 0.032, 34.0, 60.0))
+		var lay: Dictionary = BootScript.layout(Rect2(Vector2.ZERO, vs), win, ins, stretch, font, word)
+		var safe := Rect2(float(ins.left) + SbTheme.SPACE_S, float(ins.top), vs.x - float(ins.left) - float(ins.right) - 2.0 * SbTheme.SPACE_S,
+			vs.y - float(ins.top) - float(ins.bottom))
+		for k in ["emblem_art", "mascot", "word", "bar", "hint"]:
+			var r: Rect2 = lay[k]
+			_check(safe.encloses(r) or (k == "hint" and r.position.y >= safe.position.y and r.end.y <= safe.end.y),
+				"%s: %s inside the safe area" % [dev, k], "%s in %s" % [r, safe])
+		var art: Rect2 = lay["emblem_art"]
+		_check(not art.intersects(lay["mascot"]) and not art.intersects(lay["word"]) and not (lay["mascot"] as Rect2).intersects(lay["word"]),
+			"%s: emblem, mascot and wordmark do not overlap" % dev)
+		var engine := BootScript.engine_image_rect(Rect2(Vector2.ZERO, vs), win, Vector2(1024, 1024), stretch)
+		if bool(lay["fitted"]):
+			print("INFO %s: the engine's boot image (1024 px, stretch_mode %d) is wider than this screen; the card fits the emblem inside the margins (engine %s, card %s)" % [dev, stretch, engine, lay["emblem"]])
+			_check((lay["emblem"] as Rect2).get_center().distance_to(engine.get_center()) < 1.0, "%s: fitted emblem keeps the engine image's centre" % dev)
+		else:
+			_check((lay["emblem"] as Rect2).is_equal_approx(engine), "%s: emblem exactly where the engine drew its boot image" % dev, str(engine))
+		# the kit texts the card can show, in four languages
+		for lang in ["en", "de", "he", "ja"]:
+			Lang.apply(lang)
+			var hint_w := SbTheme.body_font().get_string_size(tr("TAP TO SKIP"), HORIZONTAL_ALIGNMENT_LEFT, -1, SbTheme.SMALL).x
+			var load_w := SbTheme.body_font().get_string_size(tr("loading") + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, SbTheme.SMALL).x
+			_check(hint_w <= safe.size.x and load_w <= safe.size.x, "%s %s: TAP TO SKIP and loading fit on one line" % [dev, lang],
+				"%.0f / %.0f of %.0f" % [hint_w, load_w, safe.size.x])
+	Lang.apply("en")
 	return true
