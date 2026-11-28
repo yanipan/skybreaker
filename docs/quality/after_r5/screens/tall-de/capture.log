@@ -1,0 +1,40 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 Metal - 90.5 - Compatibility - Using Device: Apple - Apple M5 Max
+
+QSHOT user_data_dir=/private/tmp/claude-501/-Users-yanivshimoy/61f99658-ad46-4c67-8b5e-4915b4f050e6/scratchpad/qa_home_A/Library/Application Support/Godot/app_userdata/Skybreaker
+QSHOT window attempt 0: want (1290, 2796) got framebuffer (1290, 2796) window (1290, 2796) visible (816.0, 1768.0)
+QSHOT_SECTION l_start
+QSHOT_SNAP 01_start.jpg 1290x2796 OK
+QSHOT_SNAP 02_settings.jpg 1290x2796 OK
+QSHOT_SNAP 03_language_list.jpg 1290x2796 OK
+QSHOT_SNAP 14_start_full_menu.jpg 1290x2796 OK
+QSHOT_SNAP 04_leaderboard_offline.jpg 1290x2796 OK
+QSHOT_SNAP 05_coop_menu.jpg 1290x2796 OK
+QSHOT_SECTION l_shop
+=== Skybreaker booting ===
+Viewport size = (816.0, 1768.0)
+Player _ready: pos=(408.0, 1379.04) size=74.0
+Player spawned at (408.0, 1379.04)
+EnemySpawner _ready: level=2 name=Sector 2: Hornet's Nest pool=[0, 1]
+EnemySpawner active
+=== Boot complete ===
+QSHOT_SNAP 15_guide_in_play.jpg 1290x2796 OK
+QSHOT_SNAP 06_hud.jpg 1290x2796 OK
+STARBASE spawned at x=501.34228515625
+QSHOT_SNAP 07_starbase_arrival.jpg 1290x2796 OK
+QSHOT_SNAP 08_shop_top.jpg 1290x2796 OK
+QSHOT_SNAP 16_guide_shop_buy.jpg 1290x2796 OK
+QSHOT_SNAP 09_shop_scrolled.jpg 1290x2796 OK
+QSHOT_SNAP 17_shop_cannot_afford.jpg 1290x2796 OK
+QSHOT_SNAP 10_resume_countdown.jpg 1290x2796 OK
+QSHOT_SECTION l_pause_gameover
+QSHOT_SNAP 11_pause_menu.jpg 1290x2796 OK
+Player DIED — lives left=0
+Dda: level 0 -> -1
+GAME OVER — lost $17 (50%)
+GAME OVER — waiting for PLAY AGAIN or MAIN MENU
+QSHOT_SNAP 12_game_over.jpg 1290x2796 OK
+ERROR: Condition "!is_inside_tree()" is true. Returning: false
+   at: can_process (scene/main/node.cpp:902)
+QSHOT_SNAP 13_start_after_game_over.jpg 1290x2796 OK
+QSHOT DONE 17 frames

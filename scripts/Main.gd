@@ -1139,7 +1139,10 @@ func _update_hud_backing(boss_up: bool, delta: float) -> void:
 	for i in 2:
 		var pn := _hud_back[i]
 		var col: Control = _hud_left if i == 0 else _hud_right
-		var a: float = want if not SbKit.animating() else move_toward(pn.modulate.a, want, 4.0 * delta)
+		var want_i: float = want
+		if i == 0 and want > 0.0 and _boss_lock_under(Rect2(col.position, col.size).grow(SbTheme.SPACE_S)):
+			want_i = HUD_BACK_UNDER_LOCK / HUD_BACK_ALPHA   # 28/11 finale locks: a live gold lock shows through
+		var a: float = want_i if not SbKit.animating() else move_toward(pn.modulate.a, want_i, 4.0 * delta)
 		pn.modulate.a = a
 		pn.visible = a > 0.01
 		if pn.visible:
@@ -1154,6 +1157,20 @@ func _update_hud_backing(boss_up: bool, delta: float) -> void:
 ## The HUD's backing panels (tests).
 func hud_backing() -> Array[Panel]:
 	return _hud_back
+
+
+## Finale locks (28/11, display only): the lives column's backing fades to this alpha while a live gold lock of the
+## finale sits under it (at the left end of its drift), so the target reads through; the HUD text stays as it is.
+const HUD_BACK_UNDER_LOCK: float = 0.15
+
+
+func _boss_lock_under(r: Rect2) -> bool:
+	for b in _hud_bosses:
+		if is_instance_valid(b) and b.is_inside_tree() and b.has_method("live_lock_canvas_rects"):
+			for lr in b.live_lock_canvas_rects():
+				if (lr as Rect2).intersects(r):
+					return true
+	return false
 
 
 # ---------------------------------------------------------------- final round 28/11: text layers

@@ -568,7 +568,8 @@ func t_mini_entrance_defeat_only() -> bool:
 ## Missing clip = caption only for 2.5 s, no sound; language folder then English; mute and pause keep it
 ## silent; reduce motion = the window just appears.
 func t_clip_missing_mute_pause_motion() -> bool:
-	_check(BossComm.voice_path("ZUZU", 1, "he") == "res://assets/audio/boss_lines/en/zuzu_1.mp3", "no Hebrew clip yet: English clip")
+	_check(BossComm.voice_path("ZUZU", 1, "zz_test") == "res://assets/audio/boss_lines/en/zuzu_1.mp3", "missing language clip: English fallback")
+	_check(BossComm.voice_path("ZUZU", 1, "he") == "res://assets/audio/boss_lines/he/zuzu_1.mp3", "Hebrew clip resolves to Hebrew")
 	var m := await _start(8)
 	var bc: Array = await _fight(m, Boss.Type.BOSS5)
 	var c: BossComm = bc[1]

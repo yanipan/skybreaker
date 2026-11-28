@@ -153,11 +153,18 @@ func _detonate() -> void:
 
 	# Apply splash damage to every enemy within radius
 	var enemies := get_tree().get_nodes_in_group(&"enemies")
+	var whole: Dictionary = {}   # 28/11 finale locks: a boss that takes the blast as one (Boss.takes_torpedo_whole)
 	for e in enemies:
 		if not is_instance_valid(e):
 			continue
 		var dist: float = position.distance_to(e.global_position)
 		if dist <= splash_radius and e.has_method("take_damage"):
+			var owner_boss: Node = e.boss if e is BossPart else e
+			if owner_boss is Boss and is_instance_valid(owner_boss) and owner_boss.takes_torpedo_whole():
+				if not whole.has(owner_boss):
+					whole[owner_boss] = true
+					owner_boss.torpedo_blast(position, splash_radius, damage_against(e))
+				continue
 			e.take_damage(damage_against(e))
 
 	# Wipe enemy bullets caught in the blast — torpedoes are a rare, premium

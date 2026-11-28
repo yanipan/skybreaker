@@ -17,6 +17,7 @@ const INSETS := {"small": {"top": 43.0, "bottom": 0.0, "left": 0.0, "right": 0.0
 	"tablet": {"top": 25.0, "bottom": 21.0, "left": 0.0, "right": 0.0}}
 const FakeClient := preload("res://scripts/tools/quality/q_hud_fake_client.gd")
 
+var _test_state = preload("res://scripts/tools/BossTestState.gd").new()
 var runner := false
 var passed := 0
 var failed := 0
@@ -38,6 +39,10 @@ func _ready() -> void:
 var _only: PackedStringArray = []
 
 func _run() -> void:
+	_test_state.capture()
+	var old_net_mode = Net.mode
+	var old_net_peer = Net.my_peer
+	var old_net_client = Net.client
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
 			_only = a.trim_prefix("--only=").split(",")
@@ -72,6 +77,11 @@ func _run() -> void:
 		w.store_buffer(_backups[f])
 		w.close()
 	_wipe_prefs()
+	get_tree().unload_current_scene()
+	Net.mode = old_net_mode
+	Net.my_peer = old_net_peer
+	Net.client = old_net_client
+	_test_state.restore()
 	print("%d passed, %d failed" % [passed, failed])
 	get_tree().quit(failed)
 

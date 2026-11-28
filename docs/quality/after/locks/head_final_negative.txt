@@ -1,0 +1,12 @@
+type=5 lvl=24 mini=true hs=0.50 coop=1 deaths=0 max_hp=15840 armor=8 half=(159.12, 140.4) size=374.4 reward=750 cd=1.25 parts=[] shots=373 sig=1180932554
+type=5 lvl=24 mini=true hs=0.50 coop=1 deaths=2 max_hp=15840 armor=8 half=(159.12, 140.4) size=374.4 reward=750 cd=1.25 parts=[] shots=373 sig=1180932554
+type=5 lvl=24 mini=true hs=0.50 coop=2 deaths=0 max_hp=26928 armor=8 half=(159.12, 140.4) size=374.4 reward=750 cd=1.25 parts=[] shots=373 sig=1180932554
+type=5 lvl=24 mini=true hs=0.50 coop=2 deaths=2 max_hp=26928 armor=8 half=(159.12, 140.4) size=374.4 reward=750 cd=1.25 parts=[] shots=373 sig=1180932554
+type=5 lvl=23 mini=false hs=1.00 coop=1 deaths=0 max_hp=29432 armor=8 half=(204.0, 180.0) size=480.0 reward=3000 cd=1.00 parts=[] shots=468 sig=1089140422
+type=5 lvl=23 mini=false hs=1.00 coop=1 deaths=2 max_hp=20602 armor=8 half=(204.0, 180.0) size=480.0 reward=3000 cd=1.00 parts=[] shots=468 sig=1089140422
+type=5 lvl=23 mini=false hs=1.00 coop=2 deaths=0 max_hp=50035 armor=8 half=(204.0, 180.0) size=480.0 reward=3000 cd=1.00 parts=[] shots=468 sig=1089140422
+type=5 lvl=23 mini=false hs=1.00 coop=2 deaths=2 max_hp=35025 armor=8 half=(204.0, 180.0) size=480.0 reward=3000 cd=1.00 parts=[] shots=468 sig=1089140422
+type=5 lvl=12 mini=false hs=1.00 coop=1 deaths=0 max_hp=9910 armor=8 half=(204.0, 180.0) size=480.0 reward=3000 cd=1.00 parts=[] shots=468 sig=1089140422
+type=5 lvl=12 mini=false hs=1.00 coop=1 deaths=2 max_hp=6937 armor=8 half=(204.0, 180.0) size=480.0 reward=3000 cd=1.00 parts=[] shots=468 sig=1089140422
+type=5 lvl=12 mini=false hs=1.00 coop=2 deaths=0 max_hp=16846 armor=8 half=(204.0, 180.0) size=480.0 reward=3000 cd=1.00 parts=[] shots=468 sig=1089140422
+type=5 lvl=12 mini=false hs=1.00 coop=2 deaths=2 max_hp=11792 armor=8 half=(204.0, 180.0) size=480.0 reward=3000 cd=1.00 parts=[] shots=468 sig=1089140422

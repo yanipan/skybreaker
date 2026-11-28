@@ -362,6 +362,7 @@ func _spawn(id: int, kind: String, p: Dictionary) -> void:
 					part.net_id = pid
 					puppets[pid] = part
 					part.tree_exiting.connect(_forget.bind(pid), CONNECT_ONE_SHOT)
+			boss.drop_unsynced_parts()   # 28/11 finale locks: an older server sends none, play its fight
 			# 27/11 boss feel: the phone's HUD and music hear about the puppet boss
 			# like a solo boss (arrival sting, red flash, phase poll). Display only.
 			EventBus.boss_spawned.emit(boss)

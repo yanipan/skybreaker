@@ -29,6 +29,7 @@ const TESTS: Array[String] = ["t_guide_first_run", "t_guide_existing_player", "t
 
 var _prefs := "user://q_final_test_%d.cfg" % OS.get_process_id()
 var _old_prefs := ""
+var _test_state = preload("res://scripts/tools/BossTestState.gd").new()
 var runner := false
 var passed := 0
 var failed := 0
@@ -47,6 +48,7 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	_test_state.capture()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
 			_only = a.trim_prefix("--only=").split(",")
@@ -76,6 +78,8 @@ func _run() -> void:
 	_wipe_prefs()
 	SbPrefs.file_path = _old_prefs
 	SbPrefs.reread()
+	get_tree().unload_current_scene()
+	_test_state.restore()
 	print("QFinalTest: %d passed, %d failed" % [passed, failed])
 	get_tree().quit(failed)
 

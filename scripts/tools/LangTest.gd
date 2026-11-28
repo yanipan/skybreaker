@@ -9,6 +9,9 @@ func _check(ok: bool, label: String) -> void:
 		_fails += 1
 
 func _ready() -> void:
+	var state = preload("res://scripts/tools/BossTestState.gd").new()
+	state.capture()
+	var old_locale := TranslationServer.get_locale()
 	_check(Lang.detect("pt_PT") == "pt_BR", "pt_PT -> pt_BR")
 	_check(Lang.detect("zh_HK") == "zh_TW" and Lang.detect("zh_Hans_CN") == "zh_CN", "Chinese variants")
 	_check(Lang.detect("iw_IL") == "he" and Lang.detect("in_ID") == "id", "old Android codes iw / in")
@@ -41,6 +44,7 @@ func _ready() -> void:
 	_check(f.fallbacks.size() >= 5, "game font has Noto fallbacks (%d)" % f.fallbacks.size())
 	_check(f.fallbacks.size() > 0 and f.fallbacks[0].resource_path.ends_with("NotoSansJP.ttf"), "Japanese font first in Japanese")
 	_check(Lang.narration_path("res://assets/audio/narration/", "nope").ends_with("narration/nope.mp3"), "missing translation narration falls back to English")
-	Lang.apply("en")
+	Lang.apply(old_locale)
+	state.restore()
 	print("LangTest done, fails=%d" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)

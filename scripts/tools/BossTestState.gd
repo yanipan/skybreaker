@@ -4,6 +4,7 @@ extends RefCounted
 var files: Dictionary = {}
 var states: Dictionary = {}
 var static_state: Array = []
+var prefs_text: String = ""
 var rng_seed: int
 var rng_state: int
 
@@ -11,6 +12,7 @@ func capture() -> void:
 	files = _snapshot("user://")
 	rng_seed = GameRng._rng.seed
 	rng_state = GameRng._rng.state
+	prefs_text = SbPrefs._cfg.encode_to_text() if SbPrefs._cfg != null else ""
 	static_state = [SbPrefs.file_path, SbPrefs._cfg, SbPrefs._loaded_from, SbPrefs._was_corrupt, SbPrefs.writes,
 		SbKit.motion_override, SbKit.fake_insets, BossComm.enabled, BossComm.voice_dir, TranslationServer.get_locale(), Engine.time_scale]
 	for node in [GameState, SaveSystem, Online, Lang, AudioManager, Dda, Juice, Engine.get_main_loop().root.get_node("Telemetry")]:
@@ -54,7 +56,12 @@ func restore() -> void:
 	GameRng._rng.seed = rng_seed
 	GameRng._rng.state = rng_state
 	SbPrefs.file_path = static_state[0]
-	SbPrefs._cfg = static_state[1]
+	if static_state[1] != null:
+		var cfg := ConfigFile.new()
+		cfg.parse(prefs_text)
+		SbPrefs._cfg = cfg
+	else:
+		SbPrefs._cfg = null
 	SbPrefs._loaded_from = static_state[2]
 	SbPrefs._was_corrupt = static_state[3]
 	SbPrefs.writes = static_state[4]

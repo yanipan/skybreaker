@@ -470,3 +470,7 @@ Unchanged: boss2, boss6, finalboss, all part sprites and all portraits. Known mi
 ### 8c. Mimi and Dusty portraits redone (28/11/2026)
 
 ChatGPT, with the new ship sprite as reference 1 (`final/boss3.png`, `final/boss5.png`) so the portrait face is the ship face; prompts `mimi_driver_v2.txt`, `dusty_driver_v2.txt`. Mimi: stern, heavy brows, armoured hive collar, mint lamp, no blush. Dusty: silver helmet rim matching the crescent plates, cap, polishing cloth, no broom (he now reads as an old man in a helmet rather than a robot, as in the ship's porthole). Hit mood on both is a flinch with one spark, no star ring; defeated is sulking in the bubble. Old sets in `final/rejected/*_set1.png`.
+
+### 8d. Skybreaker lock parts (28/11/2026)
+
+`final/final_lock.png`, `final_lock_cracked.png`, `final_lock_broken.png` (256 x 256 RGBA, also copied to `assets/sprites/boss/`), Grok (`prompts/final_locks_grok.txt`, sheet `concepts/final_locks_grok_2.png`). Painted lock centres on `finalboss.png`, 1024 px sprite coordinates, measured: (370, 370), (654, 370), (360, 510), (664, 510); gold disc about 105 px across (about 130 px with its side bracket). The part reads best drawn at about 118 px in sprite coordinates so it covers the painted disc; preview `final/check/finalboss_locks_preview.png`.

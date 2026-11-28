@@ -1724,6 +1724,18 @@
   "context": ""
  },
  {
+  "key": "SHOOT THE GOLD LOCKS!",
+  "context": ""
+ },
+ {
+  "key": "THE GIANT IS FREE!",
+  "context": ""
+ },
+ {
+  "key": "%s  ·  LOCKS %d",
+  "context": ""
+ },
+ {
   "key": "BEST RUN: %s",
   "context": "Start screen, best score, number follows"
  },

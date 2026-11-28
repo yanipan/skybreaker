@@ -507,6 +507,12 @@ func s_last_run() -> bool:
 
 func s_new_game_intro() -> bool:
 	await tap_name("NewGameButton")
+	# 28/11: a new player gets the controls guide first; GOT IT goes on with NEW GAME.
+	await _until(func() -> bool: return _find_named(get_tree().root, "GotItButton") != null, 2.0)
+	if _find_named(get_tree().root, "GotItButton") != null:
+		await _wait(0.4)
+		await snap("controls_guide_first_run", "real", "first NEW GAME of a new player: the HOW TO PLAY controls guide (GOT IT tapped after)")
+		await tap_name("GotItButton")
 	await _wait(0.25)
 	await snap("start_menu_slide_out", "real", "0.25 s into the NEW GAME slide-out (no saved run: no confirm)")
 	await _until(func() -> bool: return _main() != null, 10.0)

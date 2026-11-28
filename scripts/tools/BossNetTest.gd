@@ -1,4 +1,6 @@
 extends Node
+
+var _test_state = preload("res://scripts/tools/BossTestState.gd").new()
 ## Headless, no network: feeds NetClient the server's boss messages directly.
 ## The phone's Iron Tortoise is a puppet — snapshots own its HP and its
 ## parts, hits are reported, and it dies only on KILL.
@@ -94,6 +96,9 @@ func _snap(nc: NetClient, t: float, rows: Array) -> void:
 
 
 func _run() -> void:
+	_test_state.capture()
+	var old_mode = Net.mode
+	var old_peer = Net.my_peer
 	GameState.current_level = 8
 	Net.mode = Net.Mode.CLIENT
 	Net.my_peer = 1
@@ -222,6 +227,8 @@ func _run() -> void:
 	_check(mini.mini == true and mini.boss_size < full.boss_size,
 			"mini boss is smaller (mini=%s size %.1f < %.1f)" % [mini.mini, mini.boss_size, full.boss_size])
 
-	Net.mode = Net.Mode.OFF
+	Net.mode = old_mode
+	Net.my_peer = old_peer
+	_test_state.restore()
 	print("BossNetTest: %d passed, %d failed" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)

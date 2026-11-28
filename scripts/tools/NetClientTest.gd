@@ -1,4 +1,6 @@
 extends Node
+
+var _test_state = preload("res://scripts/tools/BossTestState.gd").new()
 ## Headless, no network: feeds NetClient the server's messages directly.
 ## Covers the race that froze a bot on 11/11: an object frees itself locally
 ## and the server's DESPAWN / KILL / GRANT / SNAP for it arrives afterwards.
@@ -22,6 +24,9 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	_test_state.capture()
+	var old_mode = Net.mode
+	var old_peer = Net.my_peer
 	GameState.current_level = 13
 	Net.mode = Net.Mode.CLIENT
 	Net.my_peer = 1
@@ -131,6 +136,8 @@ func _run() -> void:
 	await get_tree().process_frame
 	_check(nc.puppets.is_empty() and nc.pickups.is_empty() and GameState.current_level == 14, "new sector clears the old world")
 
-	Net.mode = Net.Mode.OFF
+	Net.mode = old_mode
+	Net.my_peer = old_peer
+	_test_state.restore()
 	print("NetClientTest: %d passed, %d failed" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)

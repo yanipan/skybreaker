@@ -1,4 +1,6 @@
 extends Node
+
+var _test_state = preload("res://scripts/tools/BossTestState.gd").new()
 ## Headless check of the 9/11 playtest + 24-sector expansion: finale boss pair + end-on-kill,
 ## new SHADE / ARTILLERY enemies, Null Archon + Herald, stretched ladder and upgrade caps,
 ## missiles vs bosses, sidekick first-hit shield, late-sector enemies, the
@@ -28,6 +30,7 @@ func _kill_bosses() -> void:
 		b.queue_free()
 
 func _ready() -> void:
+	_test_state.capture()
 	var saved_lvl: int = GameState.current_level
 	# --- Sector 24: THE HERALD then THE SKYBREAKER, stage ends on the kill ---
 	_check(GameState.MAX_LEVEL == 24 and Levels.count() == 24, "24 sectors")
@@ -57,7 +60,17 @@ func _ready() -> void:
 	var final_boss: Node = _bosses()[0] if not _bosses().is_empty() else null
 	_check(final_boss != null and final_boss.type == 5, "THE SKYBREAKER enters after the beat")
 	_check(final_boss != null and final_boss.boss_name == "THE SKYBREAKER", "final boss keeps its own name")
-	_check(final_boss != null and final_boss.max_hp == int(round(2200.0 * 1.6 * Boss.sector_hp_mul(24))), "final boss HP = ladder x sector mul, no hp_scale (%d)" % (final_boss.max_hp if final_boss else -1))
+	# 28/11 finale locks: the whole hull (four gold locks + the giant's core) is the old ladder x sector mul, no
+	# hp_scale; the core keeps what the locks do not hold (5%).
+	var fin_total: int = -1
+	var fin_core_share: float = -1.0
+	if final_boss != null:
+		fin_total = final_boss.max_hp
+		for p in final_boss._parts:
+			fin_total += p.max_hp
+		fin_core_share = float(final_boss.max_hp) / float(maxi(1, fin_total))
+	_check(fin_total == int(round(2200.0 * 1.6 * Boss.sector_hp_mul(24))), "final boss whole hull (locks + core) = ladder x sector mul, no hp_scale (%d)" % fin_total)
+	_check(final_boss != null and final_boss._parts.size() == 4 and absf(fin_core_share - (1.0 - 4.0 * Boss.FINAL_LOCK_SHARE)) < 0.001, "final boss core share %.3f (locks %.4f each)" % [fin_core_share, Boss.FINAL_LOCK_SHARE])
 	_check(sp.bosses_spawned() == 2, "two bosses spawned in total")
 	_kill_bosses()
 	await get_tree().process_frame
@@ -471,4 +484,5 @@ func _ready() -> void:
 
 	GameState.current_level = saved_lvl
 	print("FinaleTest: %d failure(s)" % _fails)
+	_test_state.restore()
 	get_tree().quit(1 if _fails > 0 else 0)

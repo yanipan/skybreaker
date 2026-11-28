@@ -45,6 +45,10 @@ var sprite_tex: Texture2D = null
 var sprite_damaged_tex: Texture2D = null
 var sprite_broken_tex: Texture2D = null
 var sprite_flip: bool = false
+## Side of the painted look in units (0 = from the hit box). Set when the hit box is kept larger than the painted
+## part (the finale locks: generous boxes, painted discs close together); the painted texture, HP ring and target
+## brackets then follow the look, so neighbouring parts' marks do not cross. The hit box is unchanged.
+var look_side: float = 0.0
 ## The painted part fills its art canvas to this share (docs/art/story/tools/boss_final.py: 236 of 256 px).
 const SPRITE_FILL: float = 236.0 / 256.0
 
@@ -163,7 +167,7 @@ func _draw() -> void:
 		_draw_target_marks()
 	if alive and core_transfer <= 0.0 and (hp < max_hp or shields_core):
 		# Small HP ring so the player sees the part is about to pop
-		var r: float = maxf(hit_half.x, hit_half.y) + 6.0
+		var r: float = maxf(hit_half.x, hit_half.y) + 6.0 if look_side <= 0.0 else look_side * 0.5 + 1.0
 		var k: float = float(hp) / float(max_hp)
 		draw_arc(Vector2.ZERO, r, -PI * 0.5, -PI * 0.5 + TAU * k, 28, Color(1.0, 0.85, 0.3, 0.85), 3.0, true)
 
@@ -182,6 +186,8 @@ func painted_texture() -> Texture2D:
 ## Rect the painted texture fills, in the part's own space: the painted body spans the box width (plates) or
 ## the box height (turrets), centred on the part.
 func painted_rect() -> Rect2:
+	if look_side > 0.0:
+		return Rect2(Vector2(-look_side, -look_side) * 0.5, Vector2(look_side, look_side))
 	var side: float = (2.0 * hit_half.x if kind == Kind.PLATE else 2.0 * hit_half.y) / SPRITE_FILL
 	return Rect2(Vector2(-side, -side) * 0.5, Vector2(side, side))
 
@@ -223,7 +229,13 @@ func _draw_target_marks() -> void:
 	var w: float = hit_half.x + 9.0 + 4.0 * pulse
 	var h: float = hit_half.y + 9.0 + 4.0 * pulse
 	var arm: float = 14.0
+	if look_side > 0.0:
+		w = look_side * 0.5 + 2.0 + 2.0 * pulse
+		h = w
+		arm = 10.0
 	var col := Color(1.0, 0.9, 0.35, 0.65 + 0.35 * pulse)
+	if look_side > 0.0:
+		col = Color(1.0, 0.95, 0.45, 0.9 + 0.1 * pulse)   # finale locks: bright enough to read through a HUD backing
 	for sx in [-1.0, 1.0]:
 		for sy in [-1.0, 1.0]:
 			var c := Vector2(w * sx, h * sy)

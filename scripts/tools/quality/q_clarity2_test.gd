@@ -40,6 +40,8 @@ const LANGS: Array[String] = ["en", "de", "he", "ja"]
 const TESTS: Array[String] = ["t_seeded_sector_unchanged", "t_pickup_tags", "t_popups_score_vs_coin", "t_wheel_names_and_badge", "t_fire_guide",
 	"t_one_guide", "t_score_dodges_boss", "t_run_over_and_board", "t_skip_button", "t_layout_langs"]
 
+var _old_net_mode: int
+var _test_state = preload("res://scripts/tools/BossTestState.gd").new()
 var runner := false
 var passed := 0
 var failed := 0
@@ -62,6 +64,8 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	_test_state.capture()
+	_old_net_mode = Net.mode
 	_start_window = get_window().size
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
@@ -111,6 +115,9 @@ func _finish() -> void:
 	_wipe_prefs()
 	SbPrefs.file_path = _old_prefs
 	SbPrefs.reread()
+	get_tree().unload_current_scene()
+	Net.mode = _old_net_mode
+	_test_state.restore()
 	print("%d passed, %d failed" % [passed, failed])
 	get_tree().quit(failed)
 
@@ -384,6 +391,14 @@ func _record_sector(level: int = 1) -> Dictionary:
 
 ## Sectors 1 and 3, one after the other (sector 1 alone drops too few pickups to mean much).
 func _record_both() -> Dictionary:
+	# Match a fresh process, including saved settings and fields begin_run does not reset.
+	var defaults = load("res://scripts/autoloads/GameState.gd").new()
+	for p in defaults.get_property_list():
+		if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			GameState.set(p.name, defaults.get(p.name))
+	defaults.free()
+	Net.mode = Net.Mode.OFF
+	SbPrefs.reread()
 	var a: Dictionary = await _record_sector(1)
 	var b: Dictionary = await _record_sector(3)
 	# the sector ended into the starbase: close what it opened over the root, as the player leaving would
