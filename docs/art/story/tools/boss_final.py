@@ -16,13 +16,13 @@ F = ImageFont.truetype(fp, 26); FT = ImageFont.truetype(fp, 40)
 
 # out name, source concept, boss name, boss_size (Boss.gd), shots (styles), driver key, background tile
 PICK = [
-    ('boss1', 'hornet_sprite_v3_grok_2', 'HORNET QUEEN', 320, ['DART', 'SHELL'], 'zuzu', 'asteroid_cluster'),
+    ('boss1', 'hornet_sprite_v4_grok_3', 'HORNET QUEEN', 320, ['DART', 'SHELL'], 'zuzu', 'asteroid_cluster'),
     ('boss2', 'tortoise_sprite_v3_1', 'IRON TORTOISE', 360, ['SHELL', 'PLASMA', 'DART'], 'bolo', 'shattered_moon'),
-    ('boss3', 'hive_sprite_v1_grok_2', 'HIVE MOTHER', 380, ['ORB', 'DART', 'SHELL'], 'mimi', 'bioluminescent_jellyfish'),
-    ('boss4', 'prism_sprite_v1_grok_1', 'CRYSTAL PRISM', 360, ['ORB', 'SPARK', 'DART'], 'lumi', 'crystalline_shard_cluster'),
-    ('boss5', 'reaper_sprite_v1_grok_3', 'VOID REAPER', 400, ['SPARK', 'ORB', 'PLASMA'], 'dusty', 'dust_pillars'),
+    ('boss3', 'hive_sprite_v2_grok_1', 'HIVE MOTHER', 380, ['ORB', 'DART', 'SHELL'], 'mimi', 'bioluminescent_jellyfish'),
+    ('boss4', 'prism_sprite_v2_grok_3', 'CRYSTAL PRISM', 360, ['ORB', 'SPARK', 'DART'], 'lumi', 'crystalline_shard_cluster'),
+    ('boss5', 'reaper_sprite_v2_grok_3', 'VOID REAPER', 400, ['SPARK', 'ORB', 'PLASMA'], 'dusty', 'dust_pillars'),
     ('boss6', 'archon_sprite_v3_1', 'NULL ARCHON', 420, ['SPARK', 'ORB', 'DART'], 'archon', 'warp_gate_ruins'),
-    ('boss7', 'herald_sprite_v1_grok_3', 'THE HERALD', 400, ['PLASMA', 'ORB', 'DART'], 'tuba', 'nebula_cyan_magenta'),
+    ('boss7', 'herald_sprite_v2_grok_2', 'THE HERALD', 400, ['PLASMA', 'ORB', 'DART'], 'tuba', 'nebula_cyan_magenta'),
     ('finalboss', 'sky_sprite_v1_grok_3', 'THE SKYBREAKER', 480, ['ORB', 'SPARK', 'SHELL'], 'skybreaker', 'cracked_red_dwarf'),
 ]
 # driver key -> (mood sheet, mood names left to right)

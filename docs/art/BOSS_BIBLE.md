@@ -451,3 +451,18 @@ Delivered in `docs/art/bosses/final/` (nothing in `assets/` or `scripts/` was to
 Drivers (all ChatGPT): Mimi, Lumi, Dusty, Tuba and the Skybreaker are new; the Archon hit face was redone (zigzag eyes, gritted line, no longer reads happy); the Skybreaker sheet was redone once (keyholes on the locks, figures cut flat). Known flags: Lumi's defeated kiss mouth looks like a "3"; orange ear disks now repeat on Zuzu, Bolo, Dusty and Tuba, and Dusty is a second mustached grandpa next to Bolo.
 
 Open for the owner: the hitbox trade-off for the tall shapes (Prism, Herald): keep the code box and accept shots hitting air at the sides, or narrow `hit_half` for those two (a code change); and `BossShot.tscn` with the cel shader at 0 and 1 px before installing.
+
+### 8b. Fix round (28/11/2026, after `panel/PANEL_GROK_LINEUP.md`)
+
+Set 1 is committed as the base (a649266); the five replaced ships are kept as `final/rejected/<name>_set1.png`, with `rejected/lineup_sheet_set1.jpg`. All drafts were Grok (prompts `*_v2_grok.txt`, `hornet_sprite_v4_grok.txt`, chain `prompts/run_fix_grok.sh`).
+
+| Out | New source | Why |
+|---|---|---|
+| boss1 HORNET QUEEN | `hornet_sprite_v4_grok_3` | Thicker body, large X wings to the corners, mean eyes in a dark visor, two large outer cannon pods, cyan ring at the stinger base. |
+| boss3 HIVE MOTHER | `hive_sprite_v2_grok_1` | Set 1 read as a friend (6 of 6). Same lilac fuzz and round shape; stern face with heavy brows, no blush, an armoured hive collar with cannon pods aimed down, darker shade, mint belly lamp kept. |
+| boss4 CRYSTAL PRISM | `prism_sprite_v2_grok_3` | Fills the hitbox width: two floating crystal shard pods with twin cannons at the sides. |
+| boss5 VOID REAPER | `reaper_sprite_v2_grok_3` | Set 1 read as a cleaner (6 of 6). No broom: a fan of energy blades as the thruster, two heavy cannons on the crescent tips, moon-silver plating on a dark hull (now clearly apart from the Hive Mother's lilac), grumpy Dusty in the porthole. |
+| boss7 THE HERALD | `herald_sprite_v2_grok_2` | Fills the hitbox width: two side speaker horns ending in twin cannons; big red bell. |
+| finalboss | unchanged | The Grok redraws of the chest door either lost the face or put an emblem on the door; the snout read stays as a known flag. |
+
+Unchanged: boss2, boss6, finalboss, all part sprites and all portraits. Known mismatch: Mimi's portraits (soft, smiling) are friendlier than the new stern Hive Mother ship, and Dusty's portraits still hold a straw broom while his ship has none; both are ChatGPT redos if the owner wants the faces to match.
