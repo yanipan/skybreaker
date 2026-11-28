@@ -473,7 +473,7 @@
  "GOT IT": "BEGREPEN",
  "KEEP THESE FULL": "HOUD DEZE VOL",
  "COINS BUY UPGRADES": "KOOP UPGRADES MET MUNTEN",
- "Bzz! Hornet Queen ready! Lane closed!": "Zoem! Hoornaarkoningin klaar! Baan dicht!",
+ "Bzz! Hornet Queen ready! Lane closed!": "Zoem! Hoornaarkoningin staat klaar! De baan is dicht!",
  "Bzz! My stingers are super fast!": "Zoem! Mijn angels zijn supersnel!",
  "Bzz! Hey! My shiny wing!": "Zoem! Hé! Mijn glimmende vleugel!",
  "Bzz! All wings, full speed!": "Zoem! Alle vleugels, volle snelheid!",
@@ -484,7 +484,7 @@
  "Hmmm. Nobody passes the Tortoise.": "Hmmm. Niemand komt voorbij de Schildpad.",
  "Hmmm. My shell is very thick.": "Hmmm. Mijn schild is erg dik.",
  "Hmmm. That tickles a little.": "Hmmm. Dat kietelt een beetje.",
- "Hmmm! Shell gone! Now I hurry!": "Hmmm! Schild weg! Nu haast ik me!",
+ "Hmmm! Shell gone! Now I hurry!": "Hmmm! Mijn schild is weg! Nu haast ik me!",
  "Hmmm. Slow, but very strong.": "Hmmm. Langzaam, maar erg sterk.",
  "Hmmm. Strong shell wins again.": "Hmmm. Een sterk schild wint weer.",
  "Hmmm. No shell. I feel cold.": "Hmmm. Geen schild. Ik heb het koud.",
@@ -526,7 +526,7 @@
  "Honk?! My bell! Honk!": "Toet?! Mijn bel! Toet!",
  "Honk honk honk! Big alarm!": "Toet toet toet! Groot alarm!",
  "Honk! I am very, very loud!": "Toet! Ik ben heel, heel luid!",
- "Honk! Lock safe! Good job, Tuba!": "Toet! Slot is veilig! Goed gedaan, Tuba!",
+ "Honk! Lock safe! Good job, Tuba!": "Toet! Het slot is veilig! Goed gedaan, Tuba!",
  "Hooonk... Okay. Alarm off.": "Toooet... Oké. Alarm uit.",
  "Honk! Happy honk! Honk!": "Toet! Blije toet! Toet!",
  "Little stars... the locks... help me!": "Kleine sterren... de sloten... help me!",
@@ -540,5 +540,5 @@
  "SHOOT THE GOLD LOCKS!": "SCHIET OP DE GOUDEN SLOTEN!",
  "THE GIANT IS FREE!": "DE REUS IS VRIJ!",
  "%s  ·  LOCKS %d": "%s  ·  SLOTEN %d",
- "OR USE THE STICK": "OF GEBRUIK DE JOYSTICK"
+ "OR USE THE STICK": "OF DE JOYSTICK"
 }
