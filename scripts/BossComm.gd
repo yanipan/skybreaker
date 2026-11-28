@@ -205,6 +205,7 @@ func _notification(what: int) -> void:
 
 ## Start following a boss (a new one replaces the old one).
 func track(b: Boss) -> void:
+	_card_fade = false
 	_untrack()
 	_boss = b
 	_driver = driver_for(int(b.type))
@@ -289,6 +290,33 @@ func _process(delta: float) -> void:
 		if _reveal_next:
 			_reveal_next = false
 			_window.modulate.a = 1.0
+		_yield_to_end_card()
+
+
+## Display only (last round 28/11, kid panel): the end card (BOSS DEFEATED! / THE GIANT IS FREE!) never sits on
+## the window: the window fades out when the card would touch it (the voice line plays on).
+func _yield_to_end_card() -> void:
+	if _card_fade or _main == null or not is_instance_valid(_main):
+		return
+	var hud: Variant = _main.get("_hud_root")
+	if not (hud is Node) or not is_instance_valid(hud):
+		return
+	var card: Control = (hud as Node).find_child("BossDefeatedCard", true, false) as Control
+	if card == null or not card.is_visible_in_tree():
+		return
+	var xf: Transform2D = _window.get_global_transform_with_canvas()
+	var wr := Rect2(xf.origin, _window.size * xf.get_scale())
+	if not card.get_global_rect().grow(SbTheme.SPACE_S).intersects(wr):
+		return
+	_card_fade = true
+	var tw := SbKit.tween(_window)
+	if tw == null:
+		_window.modulate.a = 0.0
+	else:
+		tw.tween_property(_window, "modulate:a", 0.0, 0.2)
+
+
+var _card_fade: bool = false
 
 
 func _watch_boss() -> void:

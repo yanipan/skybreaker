@@ -60,17 +60,15 @@ func _ready() -> void:
 	var final_boss: Node = _bosses()[0] if not _bosses().is_empty() else null
 	_check(final_boss != null and final_boss.type == 5, "THE SKYBREAKER enters after the beat")
 	_check(final_boss != null and final_boss.boss_name == "THE SKYBREAKER", "final boss keeps its own name")
-	# 28/11 finale locks: the whole hull (four gold locks + the giant's core) is the old ladder x sector mul, no
-	# hp_scale; the core keeps what the locks do not hold (5%).
+	# 28/11 finale locks: the four gold locks carry the whole fight (their sum = the old ladder x sector mul, no
+	# hp_scale); the giant keeps a token 1 and is never shot: the last lock breaking is the victory.
 	var fin_total: int = -1
-	var fin_core_share: float = -1.0
 	if final_boss != null:
-		fin_total = final_boss.max_hp
+		fin_total = 0
 		for p in final_boss._parts:
 			fin_total += p.max_hp
-		fin_core_share = float(final_boss.max_hp) / float(maxi(1, fin_total))
-	_check(fin_total == int(round(2200.0 * 1.6 * Boss.sector_hp_mul(24))), "final boss whole hull (locks + core) = ladder x sector mul, no hp_scale (%d)" % fin_total)
-	_check(final_boss != null and final_boss._parts.size() == 4 and absf(fin_core_share - (1.0 - 4.0 * Boss.FINAL_LOCK_SHARE)) < 0.001, "final boss core share %.3f (locks %.4f each)" % [fin_core_share, Boss.FINAL_LOCK_SHARE])
+	_check(fin_total == int(round(2200.0 * 1.6 * Boss.sector_hp_mul(24))), "final boss: the four locks hold the old hull exactly (%d)" % fin_total)
+	_check(final_boss != null and final_boss._parts.size() == 4 and final_boss.max_hp == 1 and final_boss.core_shielded(), "final boss: the giant holds no hull of its own and is shielded")
 	_check(sp.bosses_spawned() == 2, "two bosses spawned in total")
 	_kill_bosses()
 	await get_tree().process_frame

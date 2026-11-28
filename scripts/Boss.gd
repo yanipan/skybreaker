@@ -676,8 +676,9 @@ func _skin_tortoise_parts() -> void:
 # old weapons and fires it from itself on the old cadence; a broken lock's weapon is gone. Four broken = THE
 # GIANT IS FREE!, then a short open-core finish. Phases follow the whole fight (locks + core), see phase_frac.
 
-## Share of the fight's hull in EACH lock; the core keeps the rest (5%): a short finish, the last hit still the player's.
-const FINAL_LOCK_SHARE: float = 0.2375
+## Share of the fight's hull in EACH lock: the locks carry the whole fight (last round 28/11: the fourth lock breaking
+## IS the victory; the giant is never shot). The rounding remainder goes on the last lock in spill order.
+const FINAL_LOCK_SHARE: float = 0.25
 ## Painted lock centres in finalboss.png (1024 px canvas, measured by the art pass 28/11), in spill order (a hit
 ## on the giant goes to the weakest lock, ties to the first): the lower pair first, left before right, the way a
 ## player's shots coming up meet them; the ring, the biggest weapon, last, so the last third still has teeth.
@@ -703,20 +704,22 @@ const FINAL_MUZZLE: float = 30.0
 ## the upper body, which at 200 ran under the HUD's lives and score panels (frames 28/11). Shots leave from the
 ## locks, about 190 units higher than the old hull ring, so the ship gets about as much warning as before.
 const FINAL_TARGET_Y: float = 360.0
+const FINAL_BAR_GOLD: Color = Color(1.0, 0.78, 0.22)
 
 
 func _build_final_locks() -> void:
 	var s: float = boss_size / FINAL_SPRITE_PX
 	var total: int = maxi(5, _final_total if _final_total > 0 else max_hp)
-	var lock_hp: int = maxi(1, int(round(float(total) * FINAL_LOCK_SHARE)))
+	var lock_hp: int = maxi(1, total / FINAL_LOCKS.size())
 	_target_y = FINAL_TARGET_Y
 	for spec in FINAL_LOCKS:
 		var at: Vector2 = (spec[1] - Vector2(FINAL_SPRITE_PX, FINAL_SPRITE_PX) * 0.5) * s
 		var lk: BossPart = add_part(BossPart.Kind.PLATE, spec[0], at, FINAL_LOCK_HALF * (boss_size / 480.0), 1, armor)
 		# add_part scales a base HP by the sector ladder; the lock's share of the fight is set directly instead
 		# (_final_total already carries the sector, co-op and retry scaling of the whole fight).
-		lk.max_hp = lock_hp
-		lk.hp = lock_hp
+		var share: int = lock_hp if spec != FINAL_LOCKS[FINAL_LOCKS.size() - 1] else total - lock_hp * (FINAL_LOCKS.size() - 1)
+		lk.max_hp = share
+		lk.hp = share
 		lk.shields_core = true
 		lk.reward_money = 0
 		lk.pattern = spec[2]   # display / tests only: the boss fires it (fire_cd stays 0, no part timer, no randf)
@@ -728,9 +731,10 @@ func _build_final_locks() -> void:
 			lk.sprite_damaged_tex = _optional_tex(FINAL_LOCK_TEX[&"cracked"], null)
 			lk.sprite_broken_tex = _optional_tex(FINAL_LOCK_TEX[&"broken"], null)
 	if not net_puppet:
-		# the core keeps what the locks do not hold: total hull = the old single body
-		max_hp = maxi(1, total - lock_hp * FINAL_LOCKS.size())
-		hp = max_hp
+		# the giant itself holds nothing: the locks are the whole fight (their sum = the old single body). It keeps a
+		# token 1 so it counts as alive until the last lock breaks; it is shielded until then and never shot.
+		max_hp = 1
+		hp = 1
 
 
 ## THE predicate for the locks feature: the full finale encounter (the giant of sector 24), never a FINAL used as a
@@ -798,9 +802,8 @@ static func phase_of_frac(pct: float) -> int:
 ## THE LOCKS FIGHT BACK (supervisor fix round 28/11): the live locks take turns, and the wait after each volley
 ## is its shot count over the phase's target rate, so the incoming fire per phase stays at about 92% of the old
 ## boss's (measured: 85 to 100% required) however many locks are left. The surviving locks fire faster as their
-## friends break; a broken lock's weapon is gone. Phase 2 aims higher because the silent open-core finish (5% of
-## the fight, about 15% of phase 2) counts in its average. Bullets per second at fire_cd_mul 1.
-const FINAL_FIRE_RATE: Array = [9.0, 13.6, 26.6]
+## friends break; a broken lock's weapon is gone. Bullets per second at fire_cd_mul 1.
+const FINAL_FIRE_RATE: Array = [9.0, 13.6, 22.4]
 ## Turn order of the lock weapons (homing only in the last third or once two locks or fewer stand, as before).
 const FINAL_TURNS: Array = [&"ring", &"spiral", &"shell", &"homing"]
 const FINAL_WEAPON_LOCK := {&"ring": &"lock_ur", &"spiral": &"lock_lr", &"shell": &"lock_ll", &"homing": &"lock_ul"}
@@ -869,21 +872,63 @@ func _final_homing(at: Vector2, count: int) -> void:
 ## server's last lock arrives broken, so both devices see it.
 func _free_giant() -> void:
 	giant_free = true
+	_lock_bursts()
 	if not net_puppet:
-		_fire_timer = maxf(_fire_timer, 1.2)   # the clear moment (nothing fires after this anyway)
-	EventBus.screen_shake_requested.emit(14.0, 0.6)
+		# the victory: the normal boss death, through the normal path (score, drops, sector end, ending, co-op KILL)
+		hp = 0
+		_die()
+	# a co-op phone waits for the server's KILL (net_kill), which plays the same show
+
+
+## Gold bursts where the four locks were (display only).
+func _lock_bursts() -> void:
 	var host: Node = get_parent()
-	if host != null:
+	if host == null:
+		return
+	var s: float = boss_size / FINAL_SPRITE_PX
+	for spec in FINAL_LOCKS:
 		var burst: EnemyExplosion = EnemyExplosionScript.new()
-		burst.position = global_position
-		burst.burst_radius = boss_size * 0.45
-		burst.sound = &"part"
-		burst.spark_count = 30
-		burst.debris_count = 10
-		burst.smoke_count = 4
+		burst.position = global_position + (spec[1] - Vector2(FINAL_SPRITE_PX, FINAL_SPRITE_PX) * 0.5) * s
+		burst.burst_radius = 70.0
+		burst.sound = &"none"
+		burst.spark_count = 22
+		burst.debris_count = 6
+		burst.smoke_count = 2
 		burst.base_color = Color(1.0, 0.82, 0.25)
 		host.add_child.call_deferred(burst)
-	_banner(tr("THE GIANT IS FREE!"), 2.2, Color(1.0, 0.86, 0.30), SbTheme.HEADING + 6)
+
+
+## Text Main's end card shows for this boss ("" = the usual BOSS DEFEATED!).
+func victory_card_text() -> String:
+	return "THE GIANT IS FREE!" if giant_free else ""
+
+
+## The finale's death show (display only; the death itself is the normal one): no blasts and no DESTROYED!, the
+## freed giant fades away gently, THE GIANT IS FREE! where DESTROYED! would be.
+func _finale_victory_show(host: Node) -> void:
+	Juice.flash(Color(1.0, 0.96, 0.85), 0.45, 0.45)
+	Juice.shake(10.0, 0.6)
+	Juice.hit_stop(Juice.HIT_STOP_BOSS_SECS)
+	AudioManager.haptic_heavy()
+	if host == null or not is_instance_valid(host):
+		return
+	Juice.callout(host, global_position + Vector2(0, -boss_size * 0.55), tr("THE GIANT IS FREE!"), Color(1.0, 0.86, 0.30), SbTheme.TITLE, 1.6)
+	if _sprite == null or OS.has_feature("dedicated_server"):
+		return
+	var ghost := Sprite2D.new()
+	ghost.texture = _sprite.texture
+	ghost.scale = _sprite.scale
+	ghost.material = _sprite.material
+	ghost.position = global_position
+	ghost.z_index = z_index
+	host.add_child(ghost)
+	var tw := SbKit.tween(ghost)
+	if tw == null:
+		ghost.queue_free()
+		return
+	tw.tween_property(ghost, "modulate:a", 0.0, 1.4).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(ghost, "position:y", ghost.position.y - 60.0, 1.4).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(ghost.queue_free)
 
 
 ## Display only (HUD): canvas rects of the live gold locks' painted discs with their brackets. Empty for every
@@ -948,6 +993,10 @@ func drop_unsynced_parts() -> void:
 		return
 	# the old server's giant stops at the old height: arrive there (a mid-fight join arrives at once, like _ready)
 	_target_y = BASE_TARGET_Y
+	while _hp_notches.size() > 2:   # its old three-part bar
+		var nn: Node = _hp_notches.pop_back()
+		if is_instance_valid(nn):
+			nn.queue_free()
 	if not shown_arrived and position.y >= _target_y - 4.0:
 		shown_arrived = true
 		arrive_t = 99.0
@@ -973,7 +1022,7 @@ func _build_hp_bar() -> void:
 	_hp_bar_bg.position = Vector2(_viewport_size.x * 0.15, 150)
 	_hp_bar_bg.top_level = true
 	add_child(_hp_bar_bg)
-	for i in 2:
+	for i in (FINAL_LOCKS.size() - 1 if _has_locks() else 2):   # finale: four segments, one per lock
 		var n := ColorRect.new()
 		n.color = Color(0.0, 0.0, 0.0, 0.55)
 		n.top_level = true
@@ -1483,6 +1532,9 @@ func _apply_core_damage(net: int) -> void:
 ## the kill gets the score and the popup.
 func net_kill(mine: bool) -> void:
 	_dying = true
+	if _has_locks() and not giant_free:
+		giant_free = true   # the server's last lock broke: the KILL can come before its snapshot
+		_lock_bursts()
 	for p in live_parts():
 		p.destroy(true)
 	if mine:
@@ -1491,8 +1543,11 @@ func net_kill(mine: bool) -> void:
 	var host: Node = get_parent()
 	if host != null:
 		AudioManager.play_explosion(&"boss")
-		Juice.boss_death(global_position, boss_size, primary_color, host)
-		for i in 5:
+		if giant_free:
+			_finale_victory_show(host)
+		else:
+			Juice.boss_death(global_position, boss_size, primary_color, host)
+		for i in (0 if giant_free else 5):
 			var burst: EnemyExplosion = EnemyExplosionScript.new()
 			burst.position = global_position + Vector2(randf_range(-60, 60), randf_range(-40, 40))
 			burst.burst_radius = boss_size * 0.55
@@ -1513,6 +1568,8 @@ func net_kill(mine: bool) -> void:
 
 
 func _die() -> void:
+	if _dying and giant_free:
+		return   # the finale's victory runs once
 	_dying = true
 	for p in live_parts():
 		p.destroy(true)
@@ -1521,8 +1578,11 @@ func _die() -> void:
 	# Big multi-stage explosion: five bursts now, a string of blasts after,
 	# a flash, a freeze and one long boom
 	AudioManager.play_explosion(&"boss")
-	Juice.boss_death(global_position, boss_size, primary_color, get_parent())
-	for i in 5:
+	if giant_free:
+		_finale_victory_show(get_parent())
+	else:
+		Juice.boss_death(global_position, boss_size, primary_color, get_parent())
+	for i in (0 if giant_free else 5):
 		var burst: EnemyExplosion = EnemyExplosionScript.new()
 		burst.position = global_position + Vector2(randf_range(-60, 60), randf_range(-40, 40))
 		burst.burst_radius = boss_size * 0.55
@@ -1650,7 +1710,8 @@ func _update_hp_bar() -> void:
 	_hp_trail.size = Vector2(w * bar_trail, HP_BAR_H)
 	for i in _hp_notches.size():
 		var n: ColorRect = _hp_notches[i]
-		n.position = Vector2(x + w * [0.66, 0.33][i] - 1.5, y)
+		var at: float = [0.66, 0.33][i] if _hp_notches.size() == 2 else float(i + 1) / float(_hp_notches.size() + 1)
+		n.position = Vector2(x + w * at - 1.5, y)
 		n.size = Vector2(3.0, HP_BAR_H)
 	# phase 2: the frame glows red with the boss's pulse
 	if display_phase() >= 2 and not giant_free:
@@ -1668,7 +1729,9 @@ func _update_hp_bar() -> void:
 	# 21/11: while the shell holds, the bar turns steel blue and the label
 	# counts the plates, so "my shots do nothing" has a visible reason.
 	var plates: int = shell_plates_left()
-	if plates > 0:
+	if _has_locks():
+		_hp_bar.color = FINAL_BAR_GOLD   # the finale's bar is the locks' gold, never the red of a hurt boss
+	elif plates > 0:
 		# The bar shows the SHELL while it holds, so every hit visibly counts.
 		_hp_bar.color = Color(0.45, 0.62, 0.80)
 	if _hp_label != null:

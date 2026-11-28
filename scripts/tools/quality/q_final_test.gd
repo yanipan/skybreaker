@@ -275,10 +275,33 @@ func t_guide_first_run() -> bool:
 		return true
 	var words: Array[String] = []
 	for k in g.chips:
-		words.append(((g.chips[k] as Control).get_node(^"Word") as Label).text)
-	_check(words.has(tr("DRAG TO MOVE")) and words.has(tr("HOLD HERE TO FIRE")) and words.has(tr("SLIDE TO SWITCH GUNS"))
-		and words.has(tr("TAP TO FIRE A TORPEDO")) and words.has(tr("KEEP THESE FULL")) and words.has(tr("COINS BUY UPGRADES")),
-		"it labels move, fire, switch, torpedo, the bars and the coins", str(words))
+		for l in g.chip_labels(g.chips[k]):
+			words.append(l.text)
+	var want: Array[String] = [tr("DRAG TO MOVE"), tr("HOLD HERE TO FIRE"), tr("SLIDE TO SWITCH GUNS"), tr("TAP TO FIRE A TORPEDO")]
+	var all_there := true
+	for w in want:
+		all_there = all_there and words.has(w)
+	_check(all_there and not words.has(tr("KEEP THESE FULL")) and not words.has(tr("COINS BUY UPGRADES")),
+		"controls only: move, fire, switch, torpedo (no HUD callouts)", str(words))
+	_check(g.chips.size() <= 4, "at most four callouts (%d)" % g.chips.size())
+	var wheel_box: Array = g.chip_labels(g.chips.get("wheel")) if g.chips.has("wheel") else []
+	var wtexts: Array[String] = []
+	for l in wheel_box:
+		wtexts.append((l as Label).text)
+	_check(wtexts == [tr("HOLD HERE TO FIRE"), tr("SLIDE TO SWITCH GUNS")] and g.chips["wheel"].find_child("Hint_hold", true, false) != null
+		and g.chips["wheel"].find_child("Hint_slide", true, false) != null, "the wheel has ONE box: hold, then slide, each with its drawn hint", str(wtexts))
+	var torp := g.find_child("FakeTorpedo", true, false)
+	_check(torp != null and torp.get_script() == preload("res://scripts/MobileControlsButton.gd") and int(torp.get_meta("ammo_max", 0)) > 0,
+		"the torpedo button is drawn by the fight's own button script, with its ammo pips")
+	var hud := g.find_child("FakeHud", true, false) as Control
+	var boxed := false
+	for r in g.ring_rects():
+		if hud != null and r.intersects(Rect2(hud.position, hud.size)):
+			boxed = true
+	_check(hud != null and hud.modulate.a < 0.6 and not boxed, "the HUD is drawn dimmed and has no box")
+	_check(g.find_child("Hand", true, false) != null, "a hand shows press-and-hold on the wheel")
+	var stick := g.find_child("FakeStick", true, false)
+	_check((stick != null) == GameState.joystick_enabled and (not GameState.joystick_enabled or words.has(tr("OR USE THE STICK"))), "the stick is shown and named when it is on")
 	var long: Array[String] = []
 	for w in words:
 		if w.split(" ", false).size() > 5:
@@ -379,16 +402,16 @@ func t_guide_layout() -> bool:
 						bad.append("text %d off screen %s" % [i, rects[i]])
 					for j in range(i + 1, rects.size()):
 						if rects[i].intersects(rects[j]):
-							bad.append("text %d over %d" % [i, j])
+							bad.append("text %d %s over %d %s" % [i, rects[i], j, rects[j]])
 					for r in g.ring_rects():
 						if rects[i].intersects(r):
 							bad.append("text %d over a control %s" % [i, r])
 				for k in g.chips:
-					var l := (g.chips[k] as Control).get_node(^"Word") as Label
-					if SbKit.overflow_reason(l) != "":
-						bad.append("%s: %s" % [k, SbKit.overflow_reason(l)])
-					if l.get_theme_font_size(&"font_size") < SbTheme.SMALL:
-						bad.append("%s under SMALL" % k)
+					for l in g.chip_labels(g.chips[k]):
+						if SbKit.overflow_reason(l) != "":
+							bad.append("%s: %s" % [k, SbKit.overflow_reason(l)])
+						if l.get_theme_font_size(&"font_size") < SbTheme.SMALL:
+							bad.append("%s under SMALL" % k)
 				if SbKit.overflow_reason(g.title) != "" or SbKit.overflow_reason(g.got_it) != "":
 					bad.append("title or GOT IT clipped")
 				if g.got_it.size.x < SbTheme.MIN_TOUCH.x or g.got_it.size.y < SbTheme.MIN_TOUCH.y:

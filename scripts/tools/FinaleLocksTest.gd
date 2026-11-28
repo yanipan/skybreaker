@@ -10,6 +10,7 @@ extends Node
 var _test_state = preload("res://scripts/tools/BossTestState.gd").new()
 const HEAD_FILE := "res://docs/quality/after/locks/head_bosses.txt"
 const DT: float = 1.0 / 60.0
+const Main_FINALE_HOLD: float = 2.8   ## Main.FINALE_HOLD_SECS
 
 var passed: int = 0
 var failed: int = 0
@@ -94,6 +95,12 @@ func _run() -> void:
 func _finish(code: int) -> void:
 	if _host != null and is_instance_valid(_host):
 		_host.free()
+	# a Main left running (save resume, ending, frames) saves on its way out: take it down BEFORE the restore
+	var cs: Node = get_tree().current_scene
+	if cs != null and cs != self and "_hud_root" in cs:
+		get_tree().paused = false
+		get_tree().current_scene = null
+		cs.free()
 	# Stop the resumed Main before restoring prefs; its guides can write on later frames.
 	get_tree().unload_current_scene()
 	_test_state.restore()
@@ -196,6 +203,8 @@ func _sim(coop: int, mode: String, deaths: int = 0, build: String = "phaser", ca
 	var b := _new_boss(Boss.Type.FINAL, 24)
 	await get_tree().process_frame
 	var total: int = b.max_hp
+	if not _parts_of(b).is_empty():
+		total = 0   # the finale: the locks are the whole fight (the giant's token 1 is never hit)
 	for p in _parts_of(b):
 		total += p.max_hp
 	var t: float = 0.0
@@ -230,6 +239,8 @@ func _sim(coop: int, mode: String, deaths: int = 0, build: String = "phaser", ca
 					tgt.take_damage(d)
 				else:
 					b.take_damage(d)
+				if free_at < 0.0 and is_instance_valid(b) and "giant_free" in b and b.giant_free:
+					free_at = t
 		t += DT
 	var killed: bool = not is_instance_valid(b) or b.hp <= 0
 	var counts := [0, 0, 0]
@@ -362,6 +373,7 @@ func _all_checks() -> void:
 	await _t_scope()
 	await _t_removed_lock()
 	await _t_real_paths()
+	await _t_comm_card()
 	await _t_net()
 	await _t_parked_save()
 
@@ -514,13 +526,6 @@ func _t_torpedo_numbers() -> void:
 		_torpedo_at(b.global_position + Vector2(0, 60), 3, 300)
 	var bay: int = tot0 - (b.hp + _lock_hp_sum(b))
 	_check(float(bay) / float(tot0) < 0.09, "a full bay of 10 max torpedoes takes %.1f%% of the fight (under 9%%; old %.1f%%)" % [float(bay) / float(tot0) * 100.0, float(old_one * 10) / float(tot0) * 100.0])
-	# once free: old rule, the core in the radius takes the full share
-	for p in b._parts:
-		if p.alive:
-			p.destroy(true)
-	var c0: int = b.hp
-	_torpedo_at(b.global_position + Vector2(0, 60), 3, 300)
-	_check(c0 - b.hp == old_one, "freed giant: a torpedo hits the core as before (%d)" % (c0 - b.hp))
 	# Iron Tortoise: the torpedo still hits core + every part in the radius in full (unchanged)
 	_fresh_host()
 	GameState.current_level = 8
@@ -599,31 +604,59 @@ func _to_last_third(b: Boss) -> void:
 	_bullets.clear()
 
 
+## The fourth lock breaking IS the victory: the normal death path runs once (score, drops, defeated), the giant is
+## never shot, and the show says THE GIANT IS FREE! instead of DESTROYED!. Compared with a HEAD-style FINAL death
+## (a FINAL outside the finale encounter, sector 23 rules, killed on its core).
+func _drops(host: Node) -> Array:
+	var out: Array = []
+	for c in host.get_children():
+		if c is Pickup and not c.is_queued_for_deletion():
+			out.append([c.type, c.money_value])
+	out.sort()
+	return out
+
+
 func _t_free() -> void:
+	# reference: the old single-body death (same _die code), drops and score
+	_fresh_host()
+	var ref := _new_boss(Boss.Type.FINAL, 23)
+	await get_tree().process_frame
+	var s_ref: int = GameState.total_score
+	var k_ref: int = GameState.mission_kills
+	ref.take_damage(ref.hp + 100)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var ref_score: int = GameState.total_score - s_ref
+	var ref_kills: int = GameState.mission_kills - k_ref
+	var ref_drops: Array = _drops(_host)
+	# the finale
 	var b := await _arrived_final()
-	var core0: int = b.hp
+	await get_tree().process_frame
+	var defeated_n := [0]
+	b.defeated.connect(func(_x) -> void: defeated_n[0] += 1)
 	var gs0: int = GameState.total_score
+	var k0: int = GameState.mission_kills
+	_check(b.max_hp == 1 and b.core_shielded(), "the giant holds no hull of its own (the locks are the fight)")
+	b.take_damage(500)
+	_check(b.hp == 1, "the giant is never hurt")
 	for p in b._parts.slice(0, 3):
 		p.destroy(true)
-	_check(not b.giant_free and b.core_shielded(), "three locks broken: still locked")
+	_check(is_instance_valid(b) and not b.giant_free and b.core_shielded() and b.hp == 1, "three locks broken: still locked, still fighting")
 	var last: BossPart = b.final_lock(&"lock_ur")
+	_check(b.victory_card_text() == "", "no free text before the end")
 	last.take_damage(last.hp + 100)
-	_check(b.giant_free and not b.core_shielded(), "fourth lock broken: the giant is free, core open")
-	_check(_labels(b).has(tr("THE GIANT IS FREE!")), "banner THE GIANT IS FREE!", str(_labels(b)))
-	_check(b.hp == core0, "breaking the locks never cost the core")
-	b._hit_flash = 0.0
-	b.take_damage(40)
-	_check(b.hp == core0 - 32 and b._hit_flash > 0.0, "open core takes hits (and flashes)")
-	b._fire_timer = 0.0
-	_bullets.clear()
-	for i in 300:
-		_step(b, DT)
-	_check(_bullets.is_empty(), "the freed giant fires nothing")
-	_check(b._hp_label != null and not b._hp_label.text.contains("LOCKS"), "bar label back to the name")
-	b.take_damage(b.hp + 100)
+	_check(b.giant_free and b.hp <= 0 and b.is_queued_for_deletion(), "the hit on the last lock ends the fight (nothing left to shoot)")
+	_check(b.victory_card_text() == "THE GIANT IS FREE!", "end card text THE GIANT IS FREE!")
 	await get_tree().process_frame
-	_check(not is_instance_valid(b) or b.hp <= 0, "the last hit kills the giant")
-	_check(GameState.total_score - gs0 == 3000, "locks + kill pay the old 3000 and no more (%d)" % (GameState.total_score - gs0))
+	await get_tree().process_frame
+	_check(defeated_n[0] == 1, "victory flow ran once (defeated %d)" % defeated_n[0])
+	_check(GameState.total_score - gs0 == ref_score and GameState.mission_kills - k0 == ref_kills, "score %d and kills %d equal a normal FINAL death (%d, %d)" % [GameState.total_score - gs0, GameState.mission_kills - k0, ref_score, ref_kills])
+	_check(_drops(_host) == ref_drops, "drops equal a normal FINAL death %s" % str(ref_drops))
+	var callouts: PackedStringArray = []
+	for c in _host.get_children():
+		if "text" in c and typeof(c.get("text")) == TYPE_STRING:
+			callouts.append(String(c.get("text")))
+	_check(not callouts.has(tr("DESTROYED!")), "no DESTROYED! on the freed giant", str(callouts))
 	_cur_boss = null
 
 
@@ -650,8 +683,7 @@ func _t_sims(base: Dictionary) -> void:
 					pct.append("%d%%" % int(round(k * 100.0)))
 				_check(band, "%s: shots per second per phase 85-100%% of HEAD (%.2f/%.2f/%.2f vs %.2f/%.2f/%.2f = %s)" % [key,
 					_rate(r, 0), _rate(r, 1), _rate(r, 2), bl.p[0], bl.p[1], bl.p[2], "/".join(pct)])
-				var lap: float = float(r.ttk) - float(r.free_at)
-				_check(lap > 0.0 and lap / float(r.ttk) <= 0.06, "%s: open-core finish %.1f s (%.1f%% of the fight)" % [key, lap, lap / float(r.ttk) * 100.0])
+				_check(float(r.free_at) >= 0.0 and float(r.ttk) - float(r.free_at) < 0.05 and float(r.phase_at[2]) < float(r.free_at), "%s: the fight ends at the free moment (%.2f s), after phase 2 (%.1f s)" % [key, r.free_at, r.phase_at[2]])
 				_check(float(r.phase_at[1]) > 0.0 and float(r.phase_at[2]) > float(r.phase_at[1]) and r.markers == 5, "%s: phases fire twice (escorts %d)" % [key, r.markers])
 	# retry discount
 	var rm: Dictionary = await _sim(1, "locks", 2, "phaser")
@@ -710,8 +742,10 @@ func _t_net() -> void:
 		_check(not b.giant_free and b.final_lock(&"lock_ul").hp < b.final_lock(&"lock_ul").max_hp and b.shell_plates_left() == 2, "co-op: two locks arrive broken, a third at half")
 		_check(b._parts[0].alive == false and b.display_phase() >= 0, "co-op: broken lock is a wreck on the phone")
 		_snap_rows(nc, 2.0, [[303, 0, 0, 2, 0], [304, 0, 0, 2, 0]])
-		_check(b.giant_free and _labels(b).has(tr("THE GIANT IS FREE!")), "co-op: last lock from the server frees the giant on the phone too")
-		b.queue_free()
+		_check(b.giant_free and not b.is_queued_for_deletion(), "co-op: last lock from the server frees the giant on the phone, which waits for the KILL")
+		var s0: int = GameState.total_score
+		nc._on_msg(0, [Net.M.KILL, 300, Net.my_peer, b.reward])
+		_check(b.is_queued_for_deletion() and GameState.total_score - s0 == b.reward and b.victory_card_text() == "THE GIANT IS FREE!", "co-op: the server's KILL plays the victory (score %d)" % (GameState.total_score - s0))
 	# an older server sends no lock ids: the phone plays the old single body
 	nc._on_msg(0, [Net.M.SPAWN, 310, "boss", {"p": Vector2(408, 200), "t": Boss.Type.FINAL, "mi": false, "hs": 1.0, "nm": "", "mh": 31680, "parts": {}}])
 	var ob: Boss = nc.puppets.get(310)
@@ -804,7 +838,7 @@ func _t_parked_save() -> void:
 			fin = n
 	_check(fin != null and fin._parts.size() == 4 and fin.core_shielded(), "the resumed finale is the locked giant")
 	if fin != null:
-		var tot: int = fin.max_hp
+		var tot: int = 0   # the locks are the whole fight
 		for p in fin._parts:
 			tot += p.max_hp
 		_check(tot == 31680, "resumed finale whole hull %d (HEAD 31680)" % tot)
@@ -901,17 +935,17 @@ func _view(size_name: String) -> void:
 	var lk3: BossPart = b.final_lock(&"lock_ul")
 	if lk3 != null:
 		lk3.take_damage(lk3.hp + 100)
-	await _vwait(3.0)   # the last third's banner has come and gone, as in a real fight (phase 2 starts on lock 3)
 	var lk4: BossPart = b.final_lock(&"lock_ur")
 	if lk4 != null:
+		lk4.hp = maxi(1, lk4.max_hp / 12)   # the last lock nearly gone
+	await _vwait(3.0)   # the last third's banner has come and gone
+	await _vsnap(out, "03_last_lock_about_to_break")
+	if lk4 != null and is_instance_valid(lk4):
 		lk4.take_damage(lk4.hp + 100)
 	await _vwait(0.45)
-	await _vsnap(out, "03_giant_free")
-	await _vwait(2.6)
-	if is_instance_valid(b):
-		b.take_damage(int(b.max_hp * 0.5))
-	await _vwait(0.5)
-	await _vsnap(out, "04_open_core_finish")
+	await _vsnap(out, "04_giant_free")
+	await _vwait(1.5)
+	await _vsnap(out, "05_victory_card")
 	get_tree().paused = false
 	AudioManager.boss_music_abort()
 	print("LOCKS VIEW done -> ", out)
@@ -977,7 +1011,7 @@ func _vmeasure(m: Node, b: Boss, size_name: String) -> void:
 	hl.append(m.score_rect(false))
 	var lk_ul: BossPart = b.final_lock(&"lock_ul")
 	print("LOCKS_HUD %s backs=%s lock_half=%.1f ul_off=%s top_at_bob-18=%.1f" % [size_name, str(hl), lk_ul.look_side * 0.5 + 4.0, str(lk_ul.position), b._target_y - 18.0 + lk_ul.position.y - (lk_ul.look_side * 0.5 + 4.0)])
-	for side in [["05_drift_left_end", margin], ["06_drift_right_end", vp.x - margin]]:
+	for side in [["07_drift_left_end", margin], ["08_drift_right_end", vp.x - margin]]:
 		b.position = Vector2(float(side[1]), b._target_y)
 		await get_tree().process_frame
 		await _vsnap(ProjectSettings.globalize_path("res://docs/quality/after/locks/" + size_name), String(side[0]))
@@ -1041,13 +1075,24 @@ func _t_hud_backing(m: Node, fin: Boss) -> void:
 			free_k = k
 			break
 	_check(free_k != "" and absf(float(seen[free_k][0]) - back_full) < 0.01, "no lock under the panel (%s): backing back to %.2f (%.2f)" % [free_k, back_full, float(seen[free_k][0]) if free_k != "" else -1.0])
-	# every lock broken: the backing comes back even at the left end
+	# the last lock breaks: the victory runs once and the ending cutscene is called once after the finale hold
+	var defeated_n := [0]
+	fin.defeated.connect(func(_x) -> void: defeated_n[0] += 1)
 	for p in fin._parts:
 		if p.alive:
-			p.destroy(true)
-	for i in 90:
+			p.take_damage(p.hp + 100)
+	for i in 30:
+		get_tree().paused = false
 		await get_tree().process_frame
-	_check(absf(back_a.call() - back_full) < 0.01, "locks broken: backing back at the left end (%.2f)" % back_a.call())
+	_check(defeated_n[0] == 1 and bool(m._finale_hold), "finale: one victory, the ending hold started")
+	await get_tree().create_timer(Main_FINALE_HOLD + 0.6, true, false, true).timeout
+	var cuts: int = 0
+	for c in get_tree().root.find_children("*", "", true, false):
+		if c.get_script() != null and String(c.get_script().resource_path).ends_with("Cutscene.gd"):
+			cuts += 1
+	_check(cuts == 1, "the ending cutscene starts once (%d)" % cuts)
+	var card: Node = m._hud_root.find_child("BossDefeatedCard", true, false)
+	print("  end card seen: %s" % str(card != null))
 
 
 
@@ -1083,8 +1128,7 @@ func _t_removed_lock() -> void:
 	var last: BossPart = b.final_lock(&"lock_ur")
 	last.free()
 	_step(b, DT)
-	_check(b.giant_free and _labels(b).has(tr("THE GIANT IS FREE!")) and not b.core_shielded(), "the last lock removed (not broken): the giant is free, banner shown")
-	_check(b.phase_frac() <= 1.0 - 4.0 * Boss.FINAL_LOCK_SHARE + 0.001, "share = the core's alone (%.3f)" % b.phase_frac())
+	_check(b.giant_free and b.hp <= 0, "the last lock removed (not broken): the giant is free, the fight ends")
 	# the boss's own death show breaks no lock into a free moment
 	var b2 := await _arrived_final()
 	b2.take_damage(1)
@@ -1152,3 +1196,41 @@ func _t_real_paths() -> void:
 	_check(_lock_hp_sum(b) < l0 and b.hp == core0, "real torpedo flies into the giant: locks %d lost, giant untouched" % (l0 - _lock_hp_sum(b)))
 	_host.process_mode = Node.PROCESS_MODE_DISABLED
 	_cur_boss = null
+
+
+
+## Every boss (display only): the talk window fades out when the end card (BOSS DEFEATED! / THE GIANT IS FREE!)
+## would touch it; a card elsewhere leaves it alone. A stand-in Main with a HUD root.
+func _t_comm_card() -> void:
+	var gs := GDScript.new()
+	gs.source_code = "extends Node2D\nvar _hud_root: Control = null\n"
+	gs.reload()
+	var fm: Node2D = gs.new()
+	add_child(fm)
+	var layer := CanvasLayer.new()
+	fm.add_child(layer)
+	var hud := Control.new()
+	layer.add_child(hud)
+	fm.set("_hud_root", hud)
+	var c := BossComm.new()
+	fm.add_child(c)
+	c._main = fm
+	c._ensure_window()
+	var w: Control = c.window()
+	w.visible = true
+	w.position = Vector2(48, 600)
+	w.size = Vector2(720, 118)
+	var card := Label.new()
+	card.name = "BossDefeatedCard"
+	card.position = Vector2(48, 100)
+	card.size = Vector2(720, 120)
+	hud.add_child(card)
+	c._yield_to_end_card()
+	await get_tree().create_timer(0.35, true, false, true).timeout
+	var far_ok: bool = w.modulate.a > 0.99
+	card.position = Vector2(48, 610)
+	c._yield_to_end_card()
+	await get_tree().create_timer(0.35, true, false, true).timeout
+	_check(far_ok and w.modulate.a < 0.05, "talk window: a far end card leaves it, an overlapping one fades it out (%.2f)" % w.modulate.a)
+	fm.queue_free()
+	await get_tree().process_frame

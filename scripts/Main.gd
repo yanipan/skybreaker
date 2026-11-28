@@ -1645,6 +1645,7 @@ func _feel_boss_card_shrink(card: Control, b: Variant) -> void:
 ## explosion rings alone, then the loot sparkle, the jingle and BOSS DEFEATED!.
 func _feel_boss_defeated(b: Boss) -> void:
 	boss_feel_log.append("defeated")
+	_boss_card_text = b.victory_card_text() if is_instance_valid(b) and b.has_method("victory_card_text") else ""
 	var head: bool = _boss_is_headliner(b) and AudioManager.boss_music_state != &"main"
 	if head:
 		AudioManager.boss_music_defeated()
@@ -1652,6 +1653,10 @@ func _feel_boss_defeated(b: Boss) -> void:
 		get_tree().create_timer(BOSS_CARD_AT, false).timeout.connect(_feel_boss_defeated_card)
 	else:
 		get_tree().create_timer(0.5, false).timeout.connect(_feel_boss_loot)
+
+
+## The end card's text for the boss that just died ("" = BOSS DEFEATED!). Display only.
+var _boss_card_text: String = ""
 
 
 func _feel_boss_loot() -> void:
@@ -1662,7 +1667,8 @@ func _feel_boss_defeated_card() -> void:
 	if not is_inside_tree() or _death_active:
 		return
 	boss_feel_log.append("defeated_card")
-	var card := _make_banner("BossDefeatedCard", [[tr("BOSS DEFEATED!"), SbTheme.TITLE, SbTheme.PRIMARY, true]], 0.30)
+	var card_text: String = tr(_boss_card_text) if _boss_card_text != "" else tr("BOSS DEFEATED!")   # finale: THE GIANT IS FREE!
+	var card := _make_banner("BossDefeatedCard", [[card_text, SbTheme.TITLE, SbTheme.PRIMARY, true]], 0.30)
 	# dark backing so pickups and shots behind never mix with the letters
 	var back := ColorRect.new()
 	back.name = "BossDefeatedBack"

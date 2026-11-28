@@ -3,6 +3,39 @@
 THE SKYBREAKER (Boss.Type.FINAL, sector 24) now fights the way the story tells it (STORY_RACE2 section 5,
 BOSS_BIBLE 2.8): the four gold locks painted on `finalboss.png` are the enemy, the giant is the victim.
 
+## Current state (last round 28/11, after the kid panel): the fourth lock IS the victory
+
+Later sections keep the history of each round; where they disagree, this section wins.
+- **No open-core finish.** The four locks carry the whole fight: each holds a quarter of the old hull (31,680 solo =
+  4 x 7,920; any rounding remainder goes on the last lock in spill order, upper right). The giant keeps a token 1,
+  stays shielded and is never hit. The hit that breaks the last lock ends the fight.
+- **Victory = the normal boss death** (`Boss._die`, once): score 3000, the same drops, `defeated`, the sector end and
+  the ending cutscene (Main's finale hold, then the ENDING) exactly as before. Display only: no blasts and no
+  DESTROYED!; gold bursts at the four locks, the giant fades away and rises gently, THE GIANT IS FREE! where
+  DESTROYED! stood, and Main's end card says THE GIANT IS FREE! instead of BOSS DEFEATED! (`Boss.victory_card_text`).
+- **Talk window:** the defeat line already replaces any line; for the Skybreaker it is line 7 "Free! Thank you,
+  little stars!" with the freed-smile portrait. For every boss the window now fades out if the end card would touch
+  it (`BossComm._yield_to_end_card`, display only).
+- **Bar:** gold, four segments (one per lock), "THE SKYBREAKER · LOCKS n", locks' health only. Other bars unchanged.
+- **Fire budget** `FINAL_FIRE_RATE` = 9.0 / 13.6 / 22.4 shots per second (no silent finish to make up for any more).
+- **Co-op:** a phone sees the last lock arrive broken (lock bursts, `giant_free`), then the server's KILL plays the
+  victory (`net_kill`). An OLD phone on a NEW server: the server's boss dies when its last lock breaks and sends the
+  normal KILL, so the old phone plays its normal boss death and victory (its bar showed full until then). A NEW phone
+  on an OLD server drops the locks and plays the old fight to its old end.
+
+| Build, ships (simulated) | Total HP (exact) | Time to kill HEAD -> now | Shots/s per phase HEAD -> now (share) |
+|---|---|---|---|
+| phaser, solo | 31,680 | 242.6 -> 243.8 s | 9.70 / 14.68 / 24.40 -> 8.72 / 13.53 / 22.19 (90 / 92 / 91%) |
+| phaser, co-op | 53,856 | 412.3 -> 413.6 s | 9.69 / 14.70 / 24.54 -> 8.85 / 13.49 / 22.23 (91 / 92 / 91%) |
+| beam, solo | 31,680 | 371.4 -> 372.9 s | 9.70 / 14.68 / 24.47 -> 8.86 / 13.41 / 22.25 (91 / 91 / 91%) |
+| beam, co-op | 53,856 | 631.4 -> 632.9 s | 9.71 / 14.74 / 24.50 -> 8.89 / 13.47 / 22.25 (92 / 91 / 91%) |
+| phaser, solo, 2 deaths | 22,176 | 169.8 -> 171.0 s | |
+
+Time to kill +0.5% = the 1.2 s longer slide to y 360. Phase 2 starts at about 67% of the fight, during lock 3,
+well before the end. Torpedo: 232 per max torpedo (x1.63 of 142), a full bay 7.3% of the fight.
+Frames (small, tall): 01 start, 02 two locks broken, 03 last lock about to break, 04 giant free, 05 end card,
+07/08 drift ends.
+
 ## The design as built
 
 - **Four locks** = `BossPart` (kind PLATE, `shields_core`), the Iron Tortoise rule unchanged: while any lock stands the
