@@ -44,6 +44,7 @@ Online="*res://scripts/autoloads/Online.gd"
 Net="*res://scripts/net/Net.gd"
 Juice="*res://scripts/autoloads/Juice.gd"
 Dda="*res://scripts/autoloads/Dda.gd"
+DeepLink="*res://scripts/net/DeepLink.gd"
 
 [display]
 
@@ -52,6 +53,10 @@ window/size/viewport_height=1452
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/deeplink/plugin.cfg")
 
 [gui]
 

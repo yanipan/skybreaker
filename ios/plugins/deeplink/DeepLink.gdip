@@ -1,0 +1,17 @@
+; Skybreaker deep links (1.1.1). Source + build: plugins/deeplink/ios/.
+; Enabled in the iOS export preset as plugins/DeepLink=true.
+[config]
+name="DeepLink"
+binary="DeepLink.xcframework"
+initialization="deeplink_plugin_init"
+deinitialization="deeplink_plugin_deinit"
+
+[dependencies]
+linked=[]
+embedded=[]
+system=[]
+capabilities=[]
+files=[]
+linker_flags=[]
+
+[plist]

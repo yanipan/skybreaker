@@ -159,6 +159,34 @@ func _ready() -> void:
 	_spawn_starfield()
 	_build_ui()
 	set_process(true)
+	_deeplink_hook()
+
+
+# --- Co-op invite opened from outside the game (DeepLink autoload, 1.1.1) ---
+
+## A code that arrived before this screen (cold start, or during a run) is joined
+## now; one that arrives while this screen is up is joined at once.
+func _deeplink_hook() -> void:
+	if not DeepLink.room_code.is_connected(_on_deeplink_code):
+		DeepLink.room_code.connect(_on_deeplink_code)
+	_deeplink_take.call_deferred()   # after the first-launch name prompt / last-run card
+
+
+func _on_deeplink_code(_code: String) -> void:
+	_deeplink_take.call_deferred()
+
+
+## Opens the co-op join flow for the waiting code (the JOIN WITH CODE screen, then
+## the same `_join` the JOIN button runs). Returns the code it joined, or "".
+func _deeplink_take() -> String:
+	if not is_inside_tree() or _transitioning or _coop_ui == null or not is_instance_valid(_coop_ui):
+		return ""   # stays pending for the next start screen
+	var code: String = DeepLink.take_pending()
+	if code == "":
+		return ""
+	_coop_ui._join_screen()
+	_coop_ui._join(code)
+	return code
 
 
 # --- Drifting starfield ---
