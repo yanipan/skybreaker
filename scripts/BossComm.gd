@@ -4,6 +4,7 @@ class_name BossComm
 ## (round portrait in a frame tinted with the boss colour, a name tag) and WHAT it says (the caption,
 ## with the voice clip when one exists). Lines and slots: docs/art/BOSS_BIBLE.md section 3; clips in
 ## assets/audio/boss_lines/<lang>/<driver>_<n>.mp3 (player's language first, then en, else caption only).
+## 30/11: only en/ exists (Inworld tts-2 emotion voices); native voices per language come later.
 ##
 ## Reads the boss (hp, display phase, arrival, defeat) and EventBus.player_died; never writes game
 ## state, never touches GameRng or the global random numbers, never sends anything over the network.
