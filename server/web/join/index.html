@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Join a Skybreaker co-op run</title>
+<meta property="og:title" content="Join my Skybreaker co-op run">
+<meta property="og:description" content="Tap to open Skybreaker and fly this run together.">
+<link rel="icon" href="icon.png">
+<!-- Served by Caddy on the co-op VM (server/web). One static file: no external requests, no tracking. -->
+<style>
+  :root { --bg:#0a0e17; --panel:#121826; --ink:#e6ecf5; --muted:#8a94a6; --accent:#5cc8ff; --gold:#ffd24a; --rule:#1f2840; --green:#5fe08a; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); }
+  body { font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased;
+         min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px;
+         background:radial-gradient(ellipse at 50% -10%, #1b2748 0%, var(--bg) 60%); }
+  main { width:100%; max-width:420px; background:var(--panel); border:1px solid var(--rule); border-radius:18px; padding:28px 22px 24px; text-align:center; }
+  img { width:84px; height:84px; border-radius:20px; display:block; margin:0 auto 12px; }
+  h1 { font-size:22px; margin:0 0 4px; letter-spacing:.02em; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 20px; }
+  .label { color:var(--muted); font-size:12px; letter-spacing:.14em; text-transform:uppercase; }
+  .code { font:700 44px/1.1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--gold); letter-spacing:.12em; margin:6px 0 14px; word-break:break-all; direction:ltr; }
+  button, .store, .open { display:block; width:100%; border-radius:12px; padding:13px 14px; font-family:inherit; font-size:16px; font-weight:600; line-height:1.2; cursor:pointer; text-decoration:none; }
+  button { background:transparent; color:var(--gold); border:1.5px solid var(--gold); }
+  button.done { color:var(--green); border-color:var(--green); }
+  .open { background:var(--gold); color:#141005; border:0; font-size:19px; font-weight:800; letter-spacing:.06em; padding:17px 14px; margin-top:12px; }
+  .hint { background:#0f1a2e; border:1px solid var(--accent); border-radius:12px; padding:12px 14px; margin:14px 0 0; font-size:15px; }
+  .hint b, .steps b { color:var(--accent); font-weight:600; white-space:nowrap; }
+  .steps { color:var(--muted); font-size:14px; margin:14px 0 0; }
+  hr { border:0; border-top:1px solid var(--rule); margin:20px 0 16px; }
+  .store { background:#1a2540; color:var(--ink); border:1px solid var(--rule); margin-top:10px; }
+  .note { color:var(--muted); font-size:13px; margin:14px 0 0; }
+  #qr { margin:14px auto 4px; width:200px; height:200px; background:#fff; border-radius:10px; padding:10px; }
+  #qr svg { display:block; width:100%; height:100%; }
+  .hide { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <img src="icon.png" alt="Skybreaker">
+  <h1>SKYBREAKER CO-OP</h1>
+  <p class="sub" data-t="lead">A friend invited you to fly a run together.</p>
+
+  <div id="has">
+    <div class="label" data-t="code">Room code</div>
+    <div class="code" id="code"></div>
+    <button id="copy" type="button" data-t="copy">Copy the code</button>
+    <a class="open" id="open" href="#" data-t="open">OPEN SKYBREAKER</a>
+    <p class="hint hide" id="missing"><span data-t="missing">Skybreaker is not on this phone yet. Opening the store...</span><br><span data-t="after">After installing, open <b>Skybreaker</b> &gt; <b>CO-OP</b> &gt; <b>JOIN WITH CODE</b> and type the code above.</span></p>
+    <p class="steps" id="steps" data-t="steps">Nothing happened? Open <b>Skybreaker</b>, tap <b>CO-OP</b> &gt; <b>JOIN WITH CODE</b> and type the code.</p>
+    <div id="desk" class="hide">
+      <div id="qr" aria-label="QR code"></div>
+      <p class="note" data-t="scan">Scan with your phone camera.</p>
+    </div>
+    <p class="note" data-t="expiry">A code works for about 10 minutes, until the run starts.</p>
+  </div>
+
+  <div id="none" class="hide">
+    <p data-t="nocode">This invite has no room code. Ask your friend to send it again, or open Skybreaker, tap <b>CO-OP</b> and <b>PLAY NOW</b> to find a partner.</p>
+  </div>
+
+  <hr>
+  <div class="label" data-t="get">Don't have the game yet?</div>
+  <a class="store" id="ios" href="https://apps.apple.com/app/id6827568754" data-t="ios">Get it on the App Store</a>
+  <a class="store" id="android" href="https://play.google.com/store/apps/details?id=com.origami.skybreaker" data-t="android">Get it on Google Play</a>
+</main>
+<script>
+(function () {
+  var APP_STORE = 'https://apps.apple.com/app/id6827568754';
+  var PLAY = 'https://play.google.com/store/apps/details?id=com.origami.skybreaker';
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---- Language: navigator.language, English fallback. Strings may hold <b> only (fixed text, no user input).
+  var T = {
+    he: { lead:'חבר הזמין אותך לטוס איתו במשחק משותף.', code:'קוד חדר', copy:'העתקת הקוד', copied:'הקוד הועתק', open:'פתיחת SKYBREAKER',
+          missing:'Skybreaker עוד לא מותקן בטלפון הזה. עוברים לחנות...', after:'אחרי ההתקנה: פותחים את <b>Skybreaker</b> &gt; <b>CO-OP</b> &gt; <b>JOIN WITH CODE</b> ומקלידים את הקוד שלמעלה.',
+          steps:'לא קרה כלום? פותחים את <b>Skybreaker</b>, לוחצים <b>CO-OP</b> &gt; <b>JOIN WITH CODE</b> ומקלידים את הקוד.', scan:'סורקים עם המצלמה של הטלפון.',
+          expiry:'קוד עובד בערך 10 דקות, עד שהמשחק מתחיל.', nocode:'בהזמנה הזאת אין קוד חדר. בקשו מהחבר לשלוח שוב, או פתחו את Skybreaker ולחצו <b>CO-OP</b> ואז <b>PLAY NOW</b> כדי למצוא שותף.',
+          get:'עוד אין לך את המשחק?', ios:'להורדה ב-App Store', android:'להורדה ב-Google Play' },
+    es: { lead:'Un amigo te invitó a volar una partida juntos.', code:'Código de sala', copy:'Copiar el código', copied:'Copiado', open:'ABRIR SKYBREAKER',
+          missing:'Skybreaker aún no está en este teléfono. Abriendo la tienda...', after:'Después de instalarlo, abre <b>Skybreaker</b> &gt; <b>CO-OP</b> &gt; <b>JOIN WITH CODE</b> y escribe el código de arriba.',
+          steps:'¿No pasó nada? Abre <b>Skybreaker</b>, toca <b>CO-OP</b> &gt; <b>JOIN WITH CODE</b> y escribe el código.', scan:'Escanéalo con la cámara del teléfono.',
+          expiry:'Un código dura unos 10 minutos, hasta que empieza la partida.', nocode:'Esta invitación no tiene código de sala. Pide a tu amigo que la envíe de nuevo, o abre Skybreaker y toca <b>CO-OP</b> y <b>PLAY NOW</b> para encontrar compañero.',
+          get:'¿Aún no tienes el juego?', ios:'Descárgalo en el App Store', android:'Disponible en Google Play' }
+  };
+  var lang = (navigator.language || 'en').toLowerCase().split('-')[0];
+  if (lang === 'iw') lang = 'he';
+  var L = T[lang];
+  if (L) {
+    document.documentElement.lang = lang;
+    if (lang === 'he') document.documentElement.dir = 'rtl';
+    var els = document.querySelectorAll('[data-t]');
+    for (var i = 0; i < els.length; i++) { var k = els[i].getAttribute('data-t'); if (L[k]) els[i].innerHTML = L[k]; }
+  }
+  var tr = function (k, en) { return (L && L[k]) || en; };
+
+  // ---- Platform. iPadOS 13+ says "Macintosh" but has touch.
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var android = !ios && /Android/i.test(ua);
+  if (ios) $('android').classList.add('hide');
+  else if (android) $('ios').classList.add('hide');
+
+  // ---- Code: ?c=ABC123 (or #ABC123). Only the room alphabet is kept.
+  var raw = (new URLSearchParams(location.search).get('c') || location.hash.replace('#', '') || '').toUpperCase();
+  var code = raw.replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (code.length !== 6) {
+    $('has').classList.add('hide'); $('none').classList.remove('hide');
+    window.SB = { platform: ios ? 'ios' : android ? 'android' : 'desktop', code: '' };
+    return;
+  }
+  $('code').textContent = code.slice(0, 3) + ' ' + code.slice(3);
+
+  var b = $('copy');
+  b.addEventListener('click', function () {
+    var ok = function () { b.textContent = tr('copied', 'Copied'); b.className = 'done'; };
+    var old = function () { var t = document.createElement('textarea'); t.value = code; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (e) {} document.body.removeChild(t); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(ok, old); else old();
+  });
+
+  // ---- OPEN SKYBREAKER. iOS: custom scheme. Android: intent:// with the Play fallback built in.
+  // Once universal links / app links are live, the OS opens the app before this page loads; this is the fallback.
+  var scheme = 'skybreaker://join?c=' + code;
+  var store = ios ? APP_STORE : PLAY;
+  var open = $('open');
+  if (android) {
+    open.href = 'intent://join?c=' + code + '#Intent;scheme=skybreaker;package=com.origami.skybreaker;S.browser_fallback_url=' + encodeURIComponent(PLAY) + ';end';
+  } else if (ios) {
+    open.href = scheme;
+  } else {
+    open.classList.add('hide'); $('steps').classList.add('hide'); $('desk').classList.remove('hide');
+    $('qr').innerHTML = qrSvg(location.origin + location.pathname + '?c=' + code);
+  }
+
+  // If the page is still in front ~1.5 s after the attempt, the app is not installed: say so, keep the code, go to the store.
+  var timer = 0, left = false;
+  var gone = function () { left = true; if (timer) { clearTimeout(timer); timer = 0; } };
+  document.addEventListener('visibilitychange', function () { if (document.hidden) gone(); });
+  window.addEventListener('pagehide', gone);
+  window.addEventListener('blur', gone);   // iOS "Open in Skybreaker?" sheet takes focus: do not jump to the store under it
+  open.addEventListener('click', function () {
+    if (!ios && !android) return;
+    left = false;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () {
+      timer = 0;
+      if (left || document.hidden) return;
+      $('missing').classList.remove('hide'); $('steps').classList.add('hide');
+      setTimeout(function () { if (!document.hidden) location.href = store; }, 900);
+    }, 1500);
+  });
+  window.SB = { platform: ios ? 'ios' : android ? 'android' : 'desktop', code: code, open: open.getAttribute('href') };
+
+  // ---- Minimal QR encoder: byte mode, version 4, ECC level L (one block: 80 data + 20 ECC codewords), mask 0.
+  // Holds up to 78 bytes; the invite URL is ~52. Desktop only.
+  function qrSvg(text) {
+    var bytes = unescape(encodeURIComponent(text)).split('').map(function (c) { return c.charCodeAt(0); });
+    if (bytes.length > 78) return '';
+    var N = 33, DATA = 80, ECC = 20;
+    var bits = [];
+    var put = function (v, n) { for (var i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+    put(4, 4); put(bytes.length, 8); bytes.forEach(function (x) { put(x, 8); });
+    put(0, Math.min(4, DATA * 8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    var cw = [];
+    for (var i = 0; i < bits.length; i += 8) { var v = 0; for (var j = 0; j < 8; j++) v = (v << 1) | bits[i + j]; cw.push(v); }
+    for (var p = 0; cw.length < DATA; p++) cw.push(p % 2 ? 0x11 : 0xEC);
+    var mul = function (x, y) { var z = 0; for (var i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 0xFF; };
+    var div = []; for (i = 0; i < ECC; i++) div.push(0); div[ECC - 1] = 1;
+    var root = 1;
+    for (i = 0; i < ECC; i++) { for (j = 0; j < ECC; j++) { div[j] = mul(div[j], root); if (j + 1 < ECC) div[j] ^= div[j + 1]; } root = mul(root, 2); }
+    var rem = []; for (i = 0; i < ECC; i++) rem.push(0);
+    cw.forEach(function (x) { var f = x ^ rem.shift(); rem.push(0); for (var k = 0; k < ECC; k++) rem[k] ^= mul(div[k], f); });
+    var all = cw.concat(rem);
+
+    var m = [], fn = [];
+    for (i = 0; i < N; i++) { m.push(new Array(N).fill(false)); fn.push(new Array(N).fill(false)); }
+    var set = function (x, y, d) { m[y][x] = d; fn[y][x] = true; };
+    for (i = 0; i < N; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    var finder = function (cx, cy) {
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy));
+        if (x >= 0 && x < N && y >= 0 && y < N) set(x, y, d !== 2 && d !== 4);
+      }
+    };
+    finder(3, 3); finder(N - 4, 3); finder(3, N - 4);
+    for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) set(26 + dx, 26 + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    var MASK = 0, fdata = (1 << 3) | MASK, r = fdata;   // ECC L = 01
+    for (i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    var fb = ((fdata << 10) | r) ^ 0x5412, bit = function (k) { return ((fb >>> k) & 1) === 1; };
+    for (i = 0; i <= 5; i++) set(8, i, bit(i));
+    set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+    for (i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+    for (i = 0; i < 8; i++) set(N - 1 - i, 8, bit(i));
+    for (i = 8; i < 15; i++) set(8, N - 15 + i, bit(i));
+    set(8, N - 8, true);
+
+    var n = 0;
+    for (var right = N - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var vert = 0; vert < N; vert++) for (j = 0; j < 2; j++) {
+        var x = right - j, up = ((right + 1) & 2) === 0, y = up ? N - 1 - vert : vert;
+        if (!fn[y][x]) {
+          var d = n < all.length * 8 ? ((all[n >>> 3] >>> (7 - (n & 7))) & 1) === 1 : false;
+          n++;
+          m[y][x] = d !== ((x + y) % 2 === 0);   // mask 0
+        }
+      }
+    }
+    var path = '';
+    for (y = 0; y < N; y++) for (x = 0; x < N; x++) if (m[y][x]) path += 'M' + (x + 4) + ' ' + (y + 4) + 'h1v1h-1z';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (N + 8) + ' ' + (N + 8) + '" shape-rendering="crispEdges"><path fill="#000" d="' + path + '"/></svg>';
+  }
+})();
+</script>
+</body>
+</html>

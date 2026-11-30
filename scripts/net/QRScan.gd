@@ -22,6 +22,12 @@ static func decode_image(src: Image) -> String:
 	var img: Image = src.duplicate()
 	if img.is_compressed():
 		img.decompress()
+	img.clear_mipmaps()
+	if img.get_format() == Image.FORMAT_R8:
+		# A camera Y plane (Android YUV, macOS, the GLES read-back of it). R8 ->
+		# L8 through convert() would weigh it as pure red (x0.21), which leaves
+		# too little contrast to scan: the bytes already ARE the brightness.
+		img = Image.create_from_data(img.get_width(), img.get_height(), false, Image.FORMAT_L8, img.get_data())
 	img.convert(Image.FORMAT_L8)
 	var big: int = maxi(img.get_width(), img.get_height())
 	if big > MAX_SIDE:
@@ -284,9 +290,18 @@ static func _bit_count(v: int) -> int:
 	return n
 
 
-## The room code inside an invite link (…/join/?c=AB3K9X or …/join/AB3K9X), or "".
+## The room code inside an invite link, or "". Accepted (any case, extra
+## query parameters allowed):
+##   https://playskybreaker.shimonster.com/join/?c=AB3K9X   (since 1.1.1)
+##   https://yanipan.github.io/skybreaker/join/?c=AB3K9X    (1.1.0 and older QR codes)
+##   skybreaker://join?c=AB3K9X                             (the game's own scheme)
+## and the short path forms …/join/AB3K9X. Other links (another app's QR) give "".
+const _LINK_RE: String = "(?i)^\\s*(?:https?://(?:www\\.)?(?:playskybreaker\\.shimonster\\.com|yanipan\\.github\\.io/skybreaker)/join|skybreaker://join)(?:/?\\?(?:[^#]*&)?c=|/)([a-z0-9]{6})(?![a-z0-9])"
+static var _link_re: RegEx = null
+
+
 static func room_code(text: String) -> String:
-	var re := RegEx.new()
-	re.compile("join/?(?:\\?c=)?([A-Za-z0-9]{6})(?:[^A-Za-z0-9]|$)")
-	var m: RegExMatch = re.search(text)
+	if _link_re == null:
+		_link_re = RegEx.create_from_string(_LINK_RE)
+	var m: RegExMatch = _link_re.search(text)
 	return m.get_string(1).to_upper() if m != null else ""

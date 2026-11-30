@@ -14,9 +14,11 @@ extends "res://scripts/OnlineUI.gd"
 ## bot fill, partner names, every LobbyApi / Net call and the _gen guards are
 ## unchanged.
 
-## The invite page (docs/join/index.html, served by GitHub Pages with the
-## privacy policy). The code travels as ?c=ABC123.
-const INVITE_URL: String = "https://yanipan.github.io/skybreaker/join/?c="
+## The invite page (1.1.1: on the lobby host, opens the game through a universal
+## / app link, else the store). The code travels as ?c=ABC123. QR codes of
+## 1.1.0 and older carry https://yanipan.github.io/skybreaker/join/?c=, which
+## QRScan.room_code still reads.
+const INVITE_URL: String = "https://playskybreaker.shimonster.com/join/?c="
 const MAIN_SCENE: String = "res://scenes/main/Main.tscn"
 const CONNECT_SECS: float = 8.0
 const PARTNER_WAIT_SECS: float = 15.0   ## A matched room whose partner never shows up
@@ -308,6 +310,12 @@ func _join_screen() -> void:
 	box.add_child(_kbutton("JOIN", "primary", go_join))
 	if camera_available():
 		box.add_child(_kbutton("SCAN QR CODE", "secondary", _scan_screen))
+	elif OS.has_feature("mobile"):
+		# No in-game camera on this phone (iOS, see CamIO.backend): the phone's
+		# own Camera app reads the invite QR and the link opens the game.
+		var hint := SbKit.label(tr("Or point your phone's Camera app at your friend's QR code."), SbTheme.SMALL, SbTheme.MUTED, "center", "para")
+		hint.name = "CameraAppHint"
+		box.add_child(_kb_may_hide(hint))
 	box.add_child(_kbutton("BACK", "quiet", open_menu))
 	_text_screen(edit)		# buttons stay above the on-screen keyboard (OnlineUI)
 	if not camera_available():
@@ -315,24 +323,59 @@ func _join_screen() -> void:
 
 
 # --- Scan a friend's QR with this phone's camera ---
-# NOT YET TRIED ON A REAL PHONE (11/11). The decoder (QRScan) is tested with
-# synthetic camera frames; the camera plumbing below (permission, feed
-# format, CameraTexture.get_image, preview orientation) needs a device.
+# 1.1.1 (30/11): rebuilt after the first phone test (iPhone, build 46: "the
+# camera did not start"). What Godot 4.6.3 itself does, read in its source:
+#  - iOS: modules/camera builds only for macOS, Windows, Linux and Android
+#    (config.py can_build). On iOS CameraServer is the empty base class: no
+#    feeds ever, no permission prompt, nothing GDScript can switch on. The
+#    shipped libgodot.a has no AVCapture code at all. So on iOS the join
+#    screen points to the phone's Camera app (the invite link opens the game).
+#  - Android: feeds are listed at once when monitoring_feeds turns on;
+#    activation needs CAMERA granted (it only asks, and fails, otherwise) and
+#    a format chosen first. Frames are YUV: datatype stays FEED_NOIMAGE until
+#    the first frame, then FEED_YCBCR_SEP with the Y plane as an R8 texture
+#    (FEED_RGBA_IMAGE stays a placeholder). CameraTexture.get_image() on the
+#    Y texture works on GL compatibility (read back, converted to R8). The
+#    picture is the sensor's way up: feed.get_transform() holds the rotation.
+#  - macOS (desktop dev): the OS asks on first use, feeds appear after that.
+# Every OS / camera call goes through `cam` (CamIO) so the steps below run
+# headless against a fake (scenes/tools/CoopScanTest.tscn).
 
 const SCAN_EVERY: float = 0.25
 ## DEV: --scan on the command line offers the scanner on desktop too.
 static var scan_on_desktop: bool = false
-var _cam_feed: CameraFeed = null
+## Waits (instance vars so the test can shorten them).
+var scan_poll: float = 0.5           ## status re-check while waiting
+var scan_perm_secs: float = 30.0     ## for the player to answer the permission prompt
+var scan_wait_secs: float = 15.0     ## for a feed to appear / to start / to send a frame
+var scan_tries: int = 3              ## activation attempts
+## The camera seam. Tests set an object with the same methods.
+var cam: Object = CamIO.new()
+## Where the scan screen is (read by the test): starting, asking, denied,
+## no_camera, failed, looking, found, no_backend.
+var scan_state: String = ""
+var _cam_feed: Object = null
 
 
 static func camera_available() -> bool:
-	return OS.has_feature("mobile") or scan_on_desktop
+	return scan_on_desktop or (OS.has_feature("mobile") and CamIO.backend())
 
 
 func _stop_camera() -> void:
-	if _cam_feed != null:
-		_cam_feed.feed_is_active = false
+	if _cam_feed != null and cam != null:
+		cam.call("stop", _cam_feed)
 	_cam_feed = null
+
+
+func _scan_set(state: String, text: String, col: Color) -> void:
+	scan_state = state
+	_say(_status, text, col)
+
+
+## Waits one poll; false when the player has left the scan screen meanwhile.
+func _scan_tick(gen: int) -> bool:
+	await get_tree().create_timer(scan_poll).timeout
+	return gen == _gen
 
 
 func _scan_screen() -> void:
@@ -341,20 +384,27 @@ func _scan_screen() -> void:
 	var gen: int = _gen
 	box.add_child(SbKit.label(tr("Point the camera at the QR code\non your friend's screen.").replace("\n", " "), SbTheme.BODY, SbTheme.TEXT, "center", "para"))
 	var side: float = minf(_vw * 0.78, _vh * 0.42)
-	var view := TextureRect.new()
+	# A plain holder in the VBox (containers reset a child's rotation) with the
+	# picture inside it, turned the sensor's way.
+	var view := Control.new()
 	view.name = "ScanView"
-	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	view.custom_minimum_size = Vector2(side, side)
 	view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	view.clip_contents = true
+	var pic := TextureRect.new()
+	pic.name = "ScanPicture"
+	pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# The viewfinder is drawn from brightness only, tinted like the HUD: it
 	# works for every camera format and is all the decoder needs anyway.
 	var sh := Shader.new()
 	sh.code = "shader_type canvas_item;\nuniform bool y_only = false;\nvoid fragment() {\n\tvec4 c = texture(TEXTURE, UV);\n\tfloat l = y_only ? c.r : dot(c.rgb, vec3(0.299, 0.587, 0.114));\n\tCOLOR = vec4(l * 0.55, l * 0.95, l, 1.0);\n}\n"
 	var mat := ShaderMaterial.new()
 	mat.shader = sh
-	view.material = mat
+	pic.material = mat
+	view.add_child(pic)
 	var frame := ScanFrame.new()
 	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
 	view.add_child(frame)
@@ -362,62 +412,192 @@ func _scan_screen() -> void:
 	_set_flex(view, 240.0, side, true)
 	_status = _status_label(tr("STARTING THE CAMERA..."), SbTheme.TEXT)
 	box.add_child(_status)
+	var again := _kbutton("TRY AGAIN", "secondary", _scan_screen)
+	again.visible = false
+	box.add_child(again)
 	box.add_child(_kbutton("TYPE THE CODE INSTEAD", "secondary", _join_screen))
 	box.add_child(_kbutton("BACK", "quiet", open_menu))
-	if OS.get_name() == "Android" and not ("android.permission.CAMERA" in OS.get_granted_permissions()):
-		OS.request_permission("android.permission.CAMERA")
-		var waited: float = 0.0
-		while not ("android.permission.CAMERA" in OS.get_granted_permissions()) and waited < 30.0:
-			await get_tree().create_timer(0.5).timeout
-			waited += 0.5
-			if gen != _gen:
+	scan_state = "starting"
+	var fail := func(state: String, text: String) -> void:
+		_scan_set(state, text, SbTheme.WARNING)
+		again.visible = state != "no_backend" and state != "no_camera"
+		_stop_camera()
+	if not bool(cam.call("has_backend")):
+		fail.call("no_backend", tr("Or point your phone's Camera app at your friend's QR code."))
+		return
+	# 1. Permission (Android asks here; desktop / macOS asks when the feed opens).
+	var waited: float = 0.0
+	cam.call("request", get_tree())
+	while true:
+		var p: String = str(cam.call("permission"))
+		if p == "granted":
+			break
+		if p == "denied" or waited >= scan_perm_secs:
+			fail.call("denied", tr("The camera is off for Skybreaker. Turn it on in your phone's Settings, or type the code."))
+			return
+		if scan_state != "asking":
+			_scan_set("asking", tr("ALLOW THE CAMERA TO SCAN THE CODE..."), SbTheme.TEXT)
+		if not await _scan_tick(gen):
+			return
+		waited += scan_poll
+	_scan_set("starting", tr("STARTING THE CAMERA..."), SbTheme.TEXT)
+	# 2. A feed (the back camera when there is one).
+	cam.call("start_monitoring")
+	var feed: Object = cam.call("pick_feed")
+	waited = 0.0
+	while feed == null:
+		if waited >= scan_wait_secs:
+			fail.call("no_camera", tr("NO CAMERA. TYPE THE CODE INSTEAD."))
+			return
+		if not await _scan_tick(gen):
+			return
+		waited += scan_poll
+		feed = cam.call("pick_feed")
+	# 3. Switch it on (retried: right after the prompt the OS can still refuse).
+	var on: bool = false
+	for i in scan_tries:
+		on = bool(cam.call("activate", feed))
+		if on:
+			break
+		if not await _scan_tick(gen):
+			return
+	if not on:
+		fail.call("failed", tr("THE CAMERA DID NOT START. TYPE THE CODE INSTEAD."))
+		return
+	_cam_feed = feed
+	pic.texture = cam.call("texture", feed)
+	_scan_set("looking", tr("LOOKING FOR A CODE..."), SbTheme.GOOD)
+	# 4. Frames -> decoder. No frame at all for scan_wait_secs = it never started.
+	var since_frame: float = 0.0
+	var had_frame: bool = false
+	while gen == _gen:
+		await get_tree().create_timer(SCAN_EVERY).timeout
+		if gen != _gen:
+			return
+		var img: Image = cam.call("frame", feed, pic.texture)
+		if img == null or img.is_empty():
+			since_frame += SCAN_EVERY
+			if not had_frame and since_frame >= scan_wait_secs:
+				fail.call("failed", tr("THE CAMERA DID NOT START. TYPE THE CODE INSTEAD."))
 				return
-	if "monitoring_feeds" in CameraServer:
-		CameraServer.set("monitoring_feeds", true)   # Godot 4.5+: feeds are listed only while monitoring
-	await get_tree().create_timer(0.6).timeout
-	if gen != _gen:
-		return
-	var feed: CameraFeed = null
-	for f in CameraServer.feeds():
-		if feed == null or (f as CameraFeed).get_position() == CameraFeed.FEED_BACK:
-			feed = f
-	if feed == null:
-		_say(_status, tr("NO CAMERA. TYPE THE CODE INSTEAD."), SbTheme.WARNING)
-		return
-	# Android lists formats and needs one chosen; take the one nearest 640x480.
-	if feed.has_method("get_formats") and feed.has_method("set_format"):
-		var formats: Array = feed.get_formats()
+			continue
+		had_frame = true
+		since_frame = 0.0
+		mat.set_shader_parameter("y_only", bool(cam.call("y_in_red", feed)))
+		pic.pivot_offset = view.size * 0.5
+		pic.rotation = float(cam.call("rotation", feed))
+		var code: String = QRScan.room_code(QRScan.decode_image(img))
+		if code != "":
+			scan_state = "found"
+			AudioManager.haptic_medium()
+			_join(code)   # opens a new screen, which stops the camera
+			return
+
+
+## The real camera: OS permission + CameraServer. A fake for tests only needs
+## the same method names (duck typed).
+class CamIO extends RefCounted:
+	const ANDROID_CAMERA: String = "android.permission.CAMERA"
+	var _denied: bool = false
+
+	## Does this engine build have a camera backend on this OS? Godot 4.6.3:
+	## modules/camera has none for iOS (see the notes above _scan_screen).
+	static func backend() -> bool:
+		return OS.get_name() != "iOS"
+
+	func has_backend() -> bool:
+		return backend()
+
+	## "granted", "asking" or "denied".
+	func permission() -> String:
+		if OS.get_name() != "Android":
+			return "granted"
+		if ANDROID_CAMERA in OS.get_granted_permissions():
+			return "granted"
+		return "denied" if _denied else "asking"
+
+	func request(tree: SceneTree) -> void:
+		if OS.get_name() != "Android" or permission() == "granted":
+			return
+		_denied = false
+		if not tree.on_request_permissions_result.is_connected(_on_result):
+			tree.on_request_permissions_result.connect(_on_result)
+		OS.request_permission(ANDROID_CAMERA)
+
+	func _on_result(perm: String, granted: bool) -> void:
+		if perm.ends_with("CAMERA") and not granted:
+			_denied = true
+
+	func start_monitoring() -> void:
+		if not CameraServer.monitoring_feeds:
+			CameraServer.monitoring_feeds = true
+
+	func pick_feed() -> Object:
+		if not CameraServer.monitoring_feeds:
+			return null
+		var feed: CameraFeed = null
+		for f in CameraServer.feeds():
+			if feed == null or (f as CameraFeed).get_position() == CameraFeed.FEED_BACK:
+				feed = f
+		return feed
+
+	func activate(feed: Object) -> bool:
+		var f := feed as CameraFeed
+		if f.feed_is_active:
+			return true
+		# Android lists formats and needs one chosen; nearest 640x480, YUV first.
+		var formats: Array = f.get_formats()
 		var pick: int = -1
 		var best: float = INF
 		for i in formats.size():
 			var fm: Dictionary = formats[i]
 			var d: float = absf(float(fm.get("width", 0)) - 640.0) + absf(float(fm.get("height", 0)) - 480.0)
+			if not str(fm.get("format", "")).begins_with("YUV"):
+				d += 1.0   # tie-break only
 			if d < best:
 				best = d
 				pick = i
 		if pick >= 0:
-			feed.set_format(pick, {})
-	feed.feed_is_active = true
-	_cam_feed = feed
-	var tex := CameraTexture.new()
-	tex.camera_feed_id = feed.get_id()
-	var y_only: bool = feed.get_datatype() == CameraFeed.FEED_YCBCR_SEP
-	tex.which_feed = CameraServer.FEED_Y_IMAGE if y_only else CameraServer.FEED_RGBA_IMAGE
-	mat.set_shader_parameter("y_only", y_only)
-	view.texture = tex
-	_say(_status, tr("LOOKING FOR A CODE..."), SbTheme.GOOD)
-	while gen == _gen:
-		await get_tree().create_timer(SCAN_EVERY).timeout
-		if gen != _gen:
-			return
-		var img: Image = tex.get_image()
-		if img == null or img.is_empty():
-			continue
-		var code: String = QRScan.room_code(QRScan.decode_image(img))
-		if code != "":
-			AudioManager.haptic_medium()
-			_join(code)   # opens a new screen, which stops the camera
-			return
+			f.set_format(pick, {})
+		f.feed_is_active = true
+		return f.feed_is_active
+
+	func stop(feed: Object) -> void:
+		var f := feed as CameraFeed
+		if f != null and f.feed_is_active:
+			f.feed_is_active = false
+
+	func texture(feed: Object) -> Texture2D:
+		var tex := CameraTexture.new()
+		tex.camera_feed_id = (feed as CameraFeed).get_id()
+		return tex
+
+	## Brightness sits in the red channel (Y plane, or interleaved YCbCr).
+	func y_in_red(feed: Object) -> bool:
+		var dt: int = (feed as CameraFeed).get_datatype()
+		return dt == CameraFeed.FEED_YCBCR_SEP or dt == CameraFeed.FEED_YCBCR
+
+	## The newest frame, or null before the first one. The datatype is only
+	## known once a frame has arrived, so the texture is pointed at the right
+	## plane here, every time.
+	func frame(feed: Object, tex: Texture2D) -> Image:
+		var ct := tex as CameraTexture
+		var dt: int = (feed as CameraFeed).get_datatype()
+		if dt == CameraFeed.FEED_YCBCR_SEP:
+			ct.which_feed = CameraServer.FEED_Y_IMAGE
+		elif dt == CameraFeed.FEED_RGB or dt == CameraFeed.FEED_YCBCR:
+			ct.which_feed = CameraServer.FEED_RGBA_IMAGE
+		else:
+			return null   # FEED_NOIMAGE (no frame yet) or FEED_EXTERNAL
+		var img: Image = ct.get_image()
+		if img == null or img.is_empty() or img.get_width() < 64:
+			return null   # still the 4x4 placeholder
+		if dt == CameraFeed.FEED_YCBCR and img.get_format() != Image.FORMAT_R8:
+			img.convert(Image.FORMAT_R8)   # keep Y, drop Cb Cr
+		return img
+
+	func rotation(feed: Object) -> float:
+		return (feed as CameraFeed).get_transform().get_rotation()
 
 
 ## Corner brackets and the game's name over the viewfinder.

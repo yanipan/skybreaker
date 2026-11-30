@@ -4,6 +4,8 @@ extends Node
 ## come back as "" (never as wrong text).
 ## Run: godot --headless --path . res://scenes/tools/QRScanTest.tscn
 
+const CoopLobbyUIScript = preload("res://scripts/net/CoopLobbyUI.gd")
+
 var _fails: int = 0
 var _passes: int = 0
 var _n: int = 0
@@ -98,9 +100,26 @@ func _run() -> void:
 		if got != "" and got != url:
 			wrong += 1
 	_check(wrong == 0, "40 damaged grids: none read as wrong text")
-	# 4. Room code from the link.
-	_check(QRScan.room_code(url) == "AB3K9X", "room code out of the invite link")
-	_check(QRScan.room_code("https://x.y/skybreaker/join/zz9pq4") == "ZZ9PQ4", "room code out of the short link form, upper-cased")
-	_check(QRScan.room_code("https://example.com/menu") == "" and QRScan.room_code("https://x.y/join/?c=AB3K9XYZ") == "", "other links give no room code")
+	# 4. Room code from the link: the 1.1.1 URL, the old 1.1.0 URL, the game's scheme.
+	var new_url: String = "https://playskybreaker.shimonster.com/join/?c=AB3K9X"
+	_check(QRScan.room_code(url) == "AB3K9X", "room code out of the old (1.1.0) invite link")
+	_check(QRScan.room_code(new_url) == "AB3K9X", "room code out of the 1.1.1 invite link")
+	_check(QRScan.room_code("https://playskybreaker.shimonster.com/join?c=k7q2zx&from=VIPER") == "K7Q2ZX", "1.1.1 link without the slash, extra parameter, upper-cased")
+	_check(QRScan.room_code("HTTPS://PLAYSKYBREAKER.SHIMONSTER.COM/join/?x=1&c=AB3K9X") == "AB3K9X", "1.1.1 link in capitals, code not the first parameter")
+	_check(QRScan.room_code("skybreaker://join?c=ZZ9PQ4") == "ZZ9PQ4", "room code out of skybreaker://join?c=")
+	_check(QRScan.room_code("skybreaker://join/?c=zz9pq4") == "ZZ9PQ4", "skybreaker://join/?c= too")
+	_check(QRScan.room_code("https://yanipan.github.io/skybreaker/join/zz9pq4") == "ZZ9PQ4", "short path form of the old link")
+	_check(QRScan.room_code(CoopLobbyUIScript.INVITE_URL + "Q1W2E3") == "Q1W2E3", "the link the game itself puts in its QR reads back")
+	_check(CoopLobbyUIScript.INVITE_URL.begins_with("https://playskybreaker.shimonster.com/join/"), "the game's QR carries the 1.1.1 URL")
+	_check(QRScan.room_code("https://example.com/menu") == "" and QRScan.room_code("https://playskybreaker.shimonster.com/join/?c=AB3K9XYZ") == "", "other links and 8-character codes give no room code")
+	_check(QRScan.room_code("https://zoom.us/join?c=AB3K9X") == "" and QRScan.room_code("otherapp://join?c=AB3K9X") == "", "another app's join link gives no room code")
+	# 5. A camera Y plane (Android / macOS YUV): R8, brightness in the red channel.
+	var lum: Image = _frame(new_url, 6.0, 12.0, 6)
+	var y_plane := Image.create_from_data(lum.get_width(), lum.get_height(), false, Image.FORMAT_R8, lum.get_data())
+	_check(QRScan.decode_image(y_plane) == new_url, "an R8 Y plane reads (not weighed as red)")
+	var rgba: Image = y_plane.duplicate()
+	rgba.convert(Image.FORMAT_RGBA8)   # what the GLES read-back hands over before the R8 convert
+	rgba.convert(Image.FORMAT_R8)
+	_check(QRScan.decode_image(rgba) == new_url, "Y plane after a GPU read-back round trip reads")
 	print("QRScanTest: %d passed, %d failed" % [_passes, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)

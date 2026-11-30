@@ -476,5 +476,9 @@
  "SHOOT THE GOLD LOCKS!": "SCHIET OP DE GOUDEN SLOTEN!",
  "THE GIANT IS FREE!": "DE REUS IS VRIJ!",
  "%s  ·  LOCKS %d": "%s  ·  SLOTEN %d",
- "OR USE THE STICK": "OF DE JOYSTICK"
+ "OR USE THE STICK": "OF DE JOYSTICK",
+ "Or point your phone's Camera app at your friend's QR code.": "Of richt de Camera-app van je telefoon op de QR-code van je vriend.",
+ "ALLOW THE CAMERA TO SCAN THE CODE...": "STA DE CAMERA TOE OM DE CODE TE SCANNEN...",
+ "The camera is off for Skybreaker. Turn it on in your phone's Settings, or type the code.": "De camera staat uit voor Skybreaker. Zet hem aan in de Instellingen van je telefoon, of typ de code.",
+ "THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.": "DE CAMERA STARTTE NIET. TYP DE CODE."
 }

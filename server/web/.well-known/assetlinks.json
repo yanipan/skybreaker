@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.origami.skybreaker",
+      "sha256_cert_fingerprints": [
+        "9E:2E:E2:25:91:DD:F5:46:CC:8B:6B:8C:9C:AC:DC:1D:A4:BC:45:62:86:42:7C:C6:5D:1F:D8:F8:31:8A:64:EE",
+        "18:A8:3E:ED:02:BD:FC:0D:27:04:69:0B:69:4B:FD:E5:15:05:E8:5E:06:0E:37:61:B5:BD:21:E6:04:ED:D9:43"
+      ]
+    }
+  }
+]

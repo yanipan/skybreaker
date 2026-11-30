@@ -476,5 +476,9 @@
  "SHOOT THE GOLD LOCKS!": "ยิงล็อกทอง!",
  "THE GIANT IS FREE!": "ยักษ์เป็นอิสระแล้ว!",
  "%s  ·  LOCKS %d": "%s  ·  ล็อก %d",
- "OR USE THE STICK": "หรือใช้จอย"
+ "OR USE THE STICK": "หรือใช้จอย",
+ "Or point your phone's Camera app at your friend's QR code.": "หรือใช้แอปกล้องของโทรศัพท์ส่องคิวอาร์โค้ดของเพื่อน",
+ "ALLOW THE CAMERA TO SCAN THE CODE...": "อนุญาตให้ใช้กล้องเพื่อสแกนรหัส...",
+ "The camera is off for Skybreaker. Turn it on in your phone's Settings, or type the code.": "กล้องถูกปิดสำหรับ Skybreaker เปิดได้ในการตั้งค่าของโทรศัพท์ หรือพิมพ์รหัสแทน",
+ "THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.": "กล้องไม่ทำงาน พิมพ์รหัสแทน"
 }

@@ -476,5 +476,9 @@
  "SHOOT THE GOLD LOCKS!": "STRZELAJCIE DO ZŁOTYCH ZAMKÓW!",
  "THE GIANT IS FREE!": "OLBRZYM JEST WOLNY!",
  "%s  ·  LOCKS %d": "%s  ·  ZAMKI %d",
- "OR USE THE STICK": "LUB UŻYJ DRĄŻKA"
+ "OR USE THE STICK": "LUB UŻYJ DRĄŻKA",
+ "Or point your phone's Camera app at your friend's QR code.": "Albo skieruj aplikację Aparat w telefonie na kod QR znajomego.",
+ "ALLOW THE CAMERA TO SCAN THE CODE...": "ZEZWÓL NA APARAT, ABY ZESKANOWAĆ KOD...",
+ "The camera is off for Skybreaker. Turn it on in your phone's Settings, or type the code.": "Aparat jest wyłączony dla Skybreaker. Włącz go w Ustawieniach telefonu albo wpisz kod.",
+ "THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.": "APARAT SIĘ NIE URUCHOMIŁ. WPISZ KOD."
 }

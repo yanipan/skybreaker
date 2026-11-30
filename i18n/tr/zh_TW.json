@@ -476,5 +476,9 @@
  "SHOOT THE GOLD LOCKS!": "射擊金鎖！",
  "THE GIANT IS FREE!": "巨人自由了！",
  "%s  ·  LOCKS %d": "%s  ·  鎖 %d",
- "OR USE THE STICK": "或用搖桿"
+ "OR USE THE STICK": "或用搖桿",
+ "Or point your phone's Camera app at your friend's QR code.": "或者用手機內建的相機 App 掃描朋友的 QR 碼。",
+ "ALLOW THE CAMERA TO SCAN THE CODE...": "請允許使用相機來掃描代碼……",
+ "The camera is off for Skybreaker. Turn it on in your phone's Settings, or type the code.": "Skybreaker 的相機權限已關閉。請在手機設定中開啟，或輸入代碼。",
+ "THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.": "相機未能啟動。請輸入代碼。"
 }

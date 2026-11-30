@@ -58,8 +58,12 @@ WantedBy=multi-user.target
 UNIT
 
 # HTTPS in front of the lobby (phones refuse plain http). The lobby port itself is not opened in the firewall.
+# The invite page + app-link files (server/web, server/deploy/web.caddy) are imported; see docs/coop_links/DEPLOY_B.md.
+mkdir -p /opt/skybreaker/web
+[ -f /etc/caddy/skybreaker-web.caddy ] || touch /etc/caddy/skybreaker-web.caddy
 cat > /etc/caddy/Caddyfile <<CADDY
 $HOST {
+	import /etc/caddy/skybreaker-web.caddy
 	reverse_proxy 127.0.0.1:24600
 }
 CADDY

@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["B6Z86P8XXQ.com.origami.skybreaker"],
+        "components": [
+          { "/": "/join", "comment": "Co-op invite without the trailing slash" },
+          { "/": "/join/*", "comment": "Co-op invite: /join/?c=CODE" }
+        ]
+      }
+    ]
+  }
+}

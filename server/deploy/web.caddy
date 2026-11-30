@@ -1,0 +1,15 @@
+# Skybreaker static web: co-op invite page + app-link files.
+# Imported INSIDE the playskybreaker.shimonster.com site block, next to the lobby's reverse_proxy:
+#     import /etc/caddy/skybreaker-web.caddy
+# Only these paths are matched; everything else still goes to the lobby (reverse_proxy 127.0.0.1:24600).
+# Files live in /opt/skybreaker/web (copy of server/web in the repo).
+@sb_web path /join /join/* /.well-known/apple-app-site-association /.well-known/assetlinks.json
+handle @sb_web {
+	root * /opt/skybreaker/web
+	redir /join /join/?{query} 308
+	header /.well-known/apple-app-site-association Content-Type application/json
+	header /.well-known/* Cache-Control "public, max-age=3600"
+	header /join/* Cache-Control "public, max-age=300"
+	header /join/* X-Robots-Tag noindex
+	file_server
+}

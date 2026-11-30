@@ -476,5 +476,9 @@
  "SHOOT THE GOLD LOCKS!": "सोने के तालों पर गोली मारो!",
  "THE GIANT IS FREE!": "विशालकाय आज़ाद है!",
  "%s  ·  LOCKS %d": "%s  ·  ताले %d",
- "OR USE THE STICK": "या स्टिक"
+ "OR USE THE STICK": "या स्टिक",
+ "Or point your phone's Camera app at your friend's QR code.": "या अपने फ़ोन के कैमरा ऐप से दोस्त का QR कोड स्कैन करें।",
+ "ALLOW THE CAMERA TO SCAN THE CODE...": "कोड स्कैन करने के लिए कैमरा की अनुमति दें...",
+ "The camera is off for Skybreaker. Turn it on in your phone's Settings, or type the code.": "Skybreaker के लिए कैमरा बंद है। फ़ोन की सेटिंग्स में इसे चालू करें, या कोड टाइप करें।",
+ "THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.": "कैमरा शुरू नहीं हुआ। कोड टाइप करें।"
 }

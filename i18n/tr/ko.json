@@ -476,5 +476,9 @@
  "SHOOT THE GOLD LOCKS!": "금 자물쇠를 쏴!",
  "THE GIANT IS FREE!": "거인이 자유다!",
  "%s  ·  LOCKS %d": "%s  ·  자물쇠 %d",
- "OR USE THE STICK": "또는 스틱을 써"
+ "OR USE THE STICK": "또는 스틱을 써",
+ "Or point your phone's Camera app at your friend's QR code.": "또는 휴대폰의 카메라 앱으로 친구의 QR 코드를 비추세요.",
+ "ALLOW THE CAMERA TO SCAN THE CODE...": "코드를 스캔하려면 카메라를 허용하세요...",
+ "The camera is off for Skybreaker. Turn it on in your phone's Settings, or type the code.": "Skybreaker의 카메라가 꺼져 있습니다. 휴대폰 설정에서 켜거나 코드를 입력하세요.",
+ "THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.": "카메라가 켜지지 않았습니다. 코드를 입력하세요."
 }

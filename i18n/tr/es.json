@@ -476,5 +476,9 @@
  "SHOOT THE GOLD LOCKS!": "¡DISPAREN A LOS CANDADOS DE ORO!",
  "THE GIANT IS FREE!": "¡EL GIGANTE ESTÁ LIBRE!",
  "%s  ·  LOCKS %d": "%s  ·  CANDADOS %d",
- "OR USE THE STICK": "O EL JOYSTICK"
+ "OR USE THE STICK": "O EL JOYSTICK",
+ "Or point your phone's Camera app at your friend's QR code.": "O apunta la app Cámara de tu teléfono al código QR de tu amigo.",
+ "ALLOW THE CAMERA TO SCAN THE CODE...": "PERMITE LA CÁMARA PARA ESCANEAR EL CÓDIGO...",
+ "The camera is off for Skybreaker. Turn it on in your phone's Settings, or type the code.": "La cámara está desactivada para Skybreaker. Actívala en los Ajustes del teléfono o escribe el código.",
+ "THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.": "LA CÁMARA NO SE INICIÓ. ESCRIBE EL CÓDIGO."
 }
