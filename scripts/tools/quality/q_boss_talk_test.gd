@@ -393,7 +393,7 @@ func t_each_driver_entrance() -> bool:
 		_check(card_seen[0] and not card_when_shown[0] and m.boss_feel_log.has("name"), "%s: line 1 comes after the name card cleared" % key)
 		_check(w.visible and String(w.get_meta(&"driver")) == drv and int(w.get_meta(&"slot")) == 1 and String(w.get_meta(&"mood")) == "taunt",
 			"%s: window shows driver %s, line 1, taunt face" % [key, drv])
-		_check(_win_text(c) == [tr(String(BossComm.DRIVER_NAME[drv])), tr(BossComm.LINES[drv][0])], "%s: name tag and caption" % key, str(_win_text(c)))
+		_check(_win_text(c) == [tr(String(BossComm.DRIVER_NAME[drv])), BossComm.LINES[drv][0]], "%s: name tag and caption" % key, str(_win_text(c)))
 		var pic: TextureRect = w.find_child("Picture", true, false) as TextureRect
 		_check(pic != null and pic.texture != null and pic.texture.resource_path.ends_with("boss_%s_taunt.png" % drv.to_lower()), "%s: driver portrait" % key)
 		b.queue_free()
@@ -520,7 +520,7 @@ func t_defeat_line_and_gag() -> bool:
 	var pic: TextureRect = w.find_child("Picture", true, false) as TextureRect
 	_check(c.current_slot() == 7 and String(w.get_meta(&"mood")) == "defeated" and pic.texture.resource_path.ends_with("boss_lumi_defeated.png"),
 		"defeat: line 7 with the defeated portrait")
-	_check(c._line_label.text == tr(BossComm.LINES["LUMI"][6]), "defeat caption")
+	_check(c._line_label.text == BossComm.LINES["LUMI"][6], "defeat caption")
 	var bubble: Control = c.holder().find_child("BossDefeatBubble", true, false) as Control
 	_check(bubble != null, "bubble gag node appears")
 	_check(GameState.run_score == score0 + reward, "score paid exactly the boss reward (%d)" % reward)
@@ -586,7 +586,7 @@ func t_clip_missing_mute_pause_motion() -> bool:
 	# missing clip
 	BossComm.voice_dir = "res://assets/audio/boss_lines_missing/"
 	var ok := c.say(5)
-	_check(ok and c.window().visible and c._line_label.text == tr(BossComm.LINES["DUSTY"][4]) and c._cur_stream == null and not bool(c.window().get_meta(&"clip"))
+	_check(ok and c.window().visible and c._line_label.text == BossComm.LINES["DUSTY"][4] and c._cur_stream == null and not bool(c.window().get_meta(&"clip"))
 		and absf(c._cur_until - c._clock - 2.5) < 0.01, "missing clip: caption only for 2.5 s, no error")
 	BossComm.voice_dir = "res://assets/audio/boss_lines/"
 	c._end_line()

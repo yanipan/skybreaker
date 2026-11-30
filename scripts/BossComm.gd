@@ -574,7 +574,7 @@ func _show_window(driver: String, slot: int) -> void:
 	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if rtl else HORIZONTAL_ALIGNMENT_LEFT
 	_line_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if rtl else HORIZONTAL_ALIGNMENT_LEFT
 	SbKit.set_text(_name_label, tr(String(DRIVER_NAME.get(driver, driver))))
-	SbKit.set_text(_line_label, tr(line_text(driver, slot)))
+	SbKit.set_text(_line_label, line_text(driver, slot))		## English on purpose (30/11): captions match the English boss voices
 	_window.set_meta(&"driver", driver)
 	_window.set_meta(&"slot", slot)
 	_window.set_meta(&"mood", mood)
