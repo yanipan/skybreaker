@@ -1,0 +1,274 @@
+{
+ "ZUZU": [
+  [
+   "¡Bzz! ¡ALTO ahí! ¡La Reina Avispa manda en esta ruta!",
+   "bossy, thrilled"
+  ],
+  [
+   "¡Bzz! ¡Miren mis aguijones! ¡Zas, zas, zas!",
+   "showing off, proud"
+  ],
+  [
+   "[gasp] ¡Bzz! ¡Mi ala brillante! ¡Acabo de pulirla!",
+   "shocked, outraged"
+  ],
+  [
+   "¡Bzz! ¡Se ACABÓ! ¡Todas las alas, a toda velocidad, YA!",
+   "furious, shrill"
+  ],
+  [
+   "¡Bzz! ¡El Capitán Vex me va a ADORAR!",
+   "giddy, starstruck"
+  ],
+  [
+   "[giggle] ¡Bzz! ¿El Capitán Vex vio eso? ¿Lo vio?",
+   "delighted, giggly"
+  ],
+  [
+   "Bzz... ¿Una nave de PRÁCTICA?! ¡No es nada justo!",
+   "whiny, about to cry"
+  ],
+  [
+   "¡Bzz! ¡Hurra, hurra! ¡Un cielo nuevecito!",
+   "overjoyed"
+  ]
+ ],
+ "BOLO": [
+  [
+   "Mmm... hola, navecita. Nadie supera a la Tortuga de Hierro.",
+   "slow, proud, rumbling"
+  ],
+  [
+   "[chuckle] Mmm. Mi caparazón es muy, muy grueso.",
+   "content, cosy"
+  ],
+  [
+   "¿Mmm? Ji, ji... ¡me hace cosquillas!",
+   "amused, ticklish"
+  ],
+  [
+   "¡¿Mmm?! ¡Mi caparazón! ¡Mi caparazón DESAPARECIÓ! ¡Rápido, rápido, rápido!",
+   "sudden panic"
+  ],
+  [
+   "Mmm. Lento... pero muy, muy fuerte.",
+   "calm, wise"
+  ],
+  [
+   "Mmm. El caparazón fuerte gana esta vez. Inténtalo de nuevo, navecita.",
+   "gentle, kind"
+  ],
+  [
+   "Mmm... sin caparazón. [sigh] Brrr. Tengo tanto frío.",
+   "shivering, sad"
+  ],
+  [
+   "Mmm... despacito... despacito... ¡HURRA!",
+   "slow, then bursting with joy"
+  ]
+ ],
+ "MIMI": [
+  [
+   "¡Ay, hola, huevito! ¡Ven a sentarte con Mamá!",
+   "delighted, gushing"
+  ],
+  [
+   "¡Todo lo redondo es mi huevo! ¡Todito!",
+   "loving, singsong"
+  ],
+  [
+   "¡Uf! ¡Con cuidado, huevito, con cuidado!",
+   "startled, gently scolding"
+  ],
+  [
+   "¡Ahora Mamá abraza MÁS FUERTE, huevito! ¡Abrazo gigante!",
+   "overflowing love, loud"
+  ],
+  [
+   "Shhh... huevito, hora de la siesta.",
+   "soft lullaby whisper"
+  ],
+  [
+   "¡Listo! A salvo en mi nido, huevito.",
+   "cooing, happy"
+  ],
+  [
+   "¡Ay, no! Mi huevito... ¡se fue volando!",
+   "heartbroken, tearful"
+  ],
+  [
+   "¡Vuela bien, mi huevito! ¡Mamá está tan orgullosa!",
+   "proud, happy tears"
+  ]
+ ],
+ "LUMI": [
+  [
+   "¡Miren, miren! ¡Soy yo, yo! ¡Brillante, brillante YO!",
+   "dazzled by herself, squealing"
+  ],
+  [
+   "[giggle] ¿Cuál es la real? ¡Yo, yo!",
+   "teasing, giggly"
+  ],
+  [
+   "[gasp] ¡Mi brillo! ¡Mi brillo! ¡Está RAYADO!",
+   "horrified"
+  ],
+  [
+   "¡Más espejos! ¡Más, más! ¡Todos mírenme!",
+   "diva tantrum"
+  ],
+  [
+   "Tan bonita. Tan bonita, bonita yo.",
+   "dreamy, admiring herself"
+  ],
+  [
+   "¡Gana el espejo! ¡Gana, gana! ¡Gracias, gracias!",
+   "triumphant pop star"
+  ],
+  [
+   "Rajada... rajada. Pero sigo bonita, bonita.",
+   "shaky, trying to stay proud"
+  ],
+  [
+   "¡Brilla, brilla! ¡Todo un cielo nuevo para brillar!",
+   "ecstatic, singing"
+  ]
+ ],
+ "DUSTY": [
+  [
+   "[sigh] ¡Fuera! ¡Fuera! ¡Esta entrada está LIMPIA, y así se queda!",
+   "grumpy, annoyed"
+  ],
+  [
+   "¡Fuera, fuera! ¡Nada de naves en mi entrada!",
+   "fussy, irritated"
+  ],
+  [
+   "¡Ay! ¡Fuera! ¡ACABO de barrer ahí!",
+   "outraged"
+  ],
+  [
+   "¡Se acabó! ¡Hora de la escoba grande! ¡FUERA!",
+   "fed up, fired up"
+  ],
+  [
+   "¡Fuera! ¡Límpiate las alas primero! ¡Caramba!",
+   "nagging, exasperated"
+  ],
+  [
+   "¡Fuera! Listo. Entrada limpia otra vez. Bien.",
+   "satisfied grumble"
+  ],
+  [
+   "[sigh] Fuera... está bien. Barro en otro lado.",
+   "defeated, sulky"
+  ],
+  [
+   "¡Fuera! Hmpf... [chuckle] linda fiesta, eso sí.",
+   "grudging smile"
+  ]
+ ],
+ "ARCHON": [
+  [
+   "¡ALTO! Regla uno: ¡SOLO un piloto!",
+   "booming, stern"
+  ],
+  [
+   "Regla uno: a solas. Siempre, siempre a solas.",
+   "stern, smug"
+  ],
+  [
+   "[gasp] Regla uno: ¡PROHIBIDO golpear la puerta!",
+   "scandalized"
+  ],
+  [
+   "Regla uno... ¡APRIETO MÁS FUERTE!",
+   "furious, roaring"
+  ],
+  [
+   "Regla uno: uno está bien. ¡Dos son DEMASIADOS!",
+   "disapproving, counting"
+  ],
+  [
+   "Regla uno: por favor... espere afuera.",
+   "stiff, overly polite"
+  ],
+  [
+   "Regla uno... ¿estaba MAL?",
+   "confused, shaken"
+  ],
+  [
+   "NUEVA regla: ¡TODOS pueden entrar!",
+   "joyful, booming"
+  ]
+ ],
+ "TUBA": [
+  [
+   "¡Tut! ¡Tut! ¡Las cerraduras! ¡Las cerraduras! ¡PELIGRO!",
+   "panicking, breathless"
+  ],
+  [
+   "¡Tut! ¡Nadie toca las cerraduras! ¡Nadie!",
+   "frantic, bossy"
+  ],
+  [
+   "¡¿Tut?! ¡Mi campana! ¡Mi pobre campana! ¡Tut!",
+   "shocked squawk"
+  ],
+  [
+   "¡Tut tut tut tut! ¡GRAN ALARMA!",
+   "full panic"
+  ],
+  [
+   "¡Tut! ¡Hago mucho, MUCHO ruido!",
+   "proud, loud"
+  ],
+  [
+   "¡Tut! ¡Cerradura a salvo! ¡Bien hecho, Tuba!",
+   "relieved, cheering himself"
+  ],
+  [
+   "Tuuut... [sigh] Bueno. Alarma apagada.",
+   "deflating, tired"
+  ],
+  [
+   "¡Tut! ¡Tut feliz! ¡TUT TUT!",
+   "overjoyed"
+  ]
+ ],
+ "SKYBREAKER": [
+  [
+   "Estrellitas... las cerraduras... ¡por favor, ayúdenme!",
+   "strained, desperate plea"
+  ],
+  [
+   "¡Mis cerraduras disparan solas! ¡Perdón!",
+   "apologetic, worried"
+  ],
+  [
+   "¡Sí! ¡Esa se aflojó! ¡Otra vez!",
+   "hopeful, excited"
+  ],
+  [
+   "¡Las cerraduras se defienden! ¡Aguanten, estrellitas!",
+   "straining, struggling"
+  ],
+  [
+   "[yawn] Qué sueño... apúrense, estrellitas...",
+   "sleepy, weak"
+  ],
+  [
+   "¡Arriba otra vez, estrellita! ¡Creo en ti!",
+   "encouraging, warm"
+  ],
+  [
+   "¡LIBRE! ¡Soy libre! ¡Gracias, estrellitas!",
+   "overwhelmed with joy"
+  ],
+  [
+   "Ahora, estrellitas... ¡ROMPAN EL CIELO!",
+   "triumphant, huge"
+  ]
+ ]
+}

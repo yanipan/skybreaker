@@ -1,82 +1,82 @@
 {
-  "ZUZU": [
-    "Bzz! Królowa szerszeni jest gotowa! Droga zamknięta!",
-    "Bzz! Moje żądła są superszybkie!",
-    "Bzz! Hej! Moje błyszczące skrzydło!",
-    "Bzz! Wszystkie skrzydła na pełną szybkość!",
-    "Bzz! Kapitan Vex pokocha to!",
-    "Bzz! Kapitan Vex to widział?",
-    "Bzz... Statek treningowy? To niesprawiedliwe!",
-    "Bzz! Hura dla nowego nieba!"
-  ],
-  "BOLO": [
-    "Hmmm. Nikt nie minie Żółwia.",
-    "Hmmm. Moja skorupa jest bardzo gruba.",
-    "Hmmm. To trochę łaskocze.",
-    "Hmmm! Skorupa zniknęła! Już pędzę!",
-    "Hmmm. Jestem powolny, ale bardzo silny.",
-    "Hmmm. Mocna skorupa znowu wygrywa.",
-    "Hmmm. Nie mam skorupy. Zimno mi.",
-    "Hmmm. Powoli... hura!"
-  ],
-  "MIMI": [
-    "Cześć, jajeczko! Chodź, siadaj!",
-    "Wszystko, co okrągłe, to moje jajko!",
-    "Uff! Delikatnie, jajeczko!",
-    "Teraz przytulam mocniej, jajeczko!",
-    "Jajeczko, czas na drzemkę.",
-    "W moim gnieździe jest bezpiecznie, jajeczko.",
-    "Och! Moje jajeczko odleciało!",
-    "Leć dobrze, moje jajeczko!"
-  ],
-  "LUMI": [
-    "Patrz, patrz! Ja błyszczę, błyszczę!",
-    "Która jest prawdziwa? Ja, ja!",
-    "Mój blask! Mój blask! Porysowany!",
-    "Więcej luster! Więcej, więcej!",
-    "Jestem taka ładna. Ładna, ładna.",
-    "Lustro wygrywa! Wygrywa, wygrywa!",
-    "Jestem pęknięta, pęknięta. Nadal ładna, ładna.",
-    "Błyszcz, błyszcz! Nowe niebo!"
-  ],
-  "DUSTY": [
-    "Sio! Ten próg jest czysty!",
-    "Sio, sio! Tu nie ma statków!",
-    "Ała! Sio! Tam właśnie zamiotłem!",
-    "Czas na wielką miotłę! Sio!",
-    "Sio! Najpierw wytrzyj skrzydła!",
-    "Sio! Próg jest znowu czysty. Dobrze.",
-    "Sio... Dobrze. Zamiatam gdzie indziej.",
-    "Sio! Phi. Miła impreza jednak."
-  ],
-  "ARCHON": [
-    "Zasada pierwsza: tylko jeden pilot.",
-    "Zasada pierwsza: w pojedynkę. Zawsze w pojedynkę.",
-    "Zasada pierwsza: nie bij w drzwi!",
-    "Zasada pierwsza: naciskam mocniej!",
-    "Zasada pierwsza: dwoje to za dużo.",
-    "Zasada pierwsza: proszę czekać na zewnątrz.",
-    "Zasada pierwsza... to był błąd?",
-    "Nowa zasada: wszyscy wchodzą!"
-  ],
-  "TUBA": [
-    "Gę! Gę! Zamki! To niebezpieczne!",
-    "Gę! Nikt nie dotyka zamków!",
-    "Gę?! Mój dzwonek! Gę!",
-    "Gę gę gę! Wielki alarm!",
-    "Gę! Jestem bardzo, bardzo głośna!",
-    "Gę! Zamek jest bezpieczny! Dobra robota, Tuba!",
-    "Gęęę... Dobrze. Alarm wyłączony.",
-    "Gę! Wesołe gę! Gę!"
-  ],
-  "SKYBREAKER": [
-    "Gwiazdeczki... zamki... pomóżcie mi!",
-    "Moje zamki strzelają same. Przepraszam!",
-    "Tak! Ten zamek jest luźniejszy!",
-    "Zamki bronią się! Trzymajcie się!",
-    "Jestem taki senny... spieszcie się, gwiazdeczki.",
-    "Znowu do góry, gwiazdeczko!",
-    "Jestem wolny! Dziękuję, gwiazdeczki!",
-    "Teraz, gwiazdeczki, złamcie niebo!"
-  ]
+ "ZUZU": [
+  "Bzz! STÓJ! Ani kroku! Tym pasem rządzi Królowa Szerszeni!",
+  "Bzz! Patrz, jak lecą moje żądła! Zip, zip, zip!",
+  "Bzz! Moje błyszczące skrzydło! Dopiero je wypolerowałam!",
+  "Bzz! DOŚĆ tego! Wszystkie skrzydła, pełna moc, JUŻ!",
+  "Bzz! Kapitan Vex mnie POKOCHA!",
+  "Bzz! Kapitan Vex to widział? Widział?",
+  "Bzz... statek TRENINGOWY?! To totalnie niesprawiedliwe!",
+  "Bzz! Hura, hura! Zupełnie nowe niebo!"
+ ],
+ "BOLO": [
+  "Hmmm... witaj, stateczku. Nikt nie minie Żelaznego Żółwia.",
+  "Hmmm. Moja skorupa jest bardzo, bardzo gruba.",
+  "Hmmm? Hi hi... to łaskocze!",
+  "Hmmm?! Moja skorupa! Moja skorupa ZNIKNĘŁA! Szybko, szybko, szybko!",
+  "Hmmm. Powolny... ale bardzo, bardzo silny.",
+  "Hmmm. Tym razem wygrała mocna skorupa. Spróbuj jeszcze raz, stateczku.",
+  "Hmmm... bez skorupy. Brrr. Tak mi zimno.",
+  "Hmmm... powoli... powoli... HURA!"
+ ],
+ "MIMI": [
+  "Och, cześć, jajeczko! Chodź, usiądź przy Mamie!",
+  "Wszystko, co okrągłe, to moje jajko! Co do jednego!",
+  "Uff! Delikatnie, jajeczko, delikatnie!",
+  "Teraz Mama tuli MOCNIEJ, jajeczko! Wielki uścisk!",
+  "Ciii... jajeczko, czas na drzemkę.",
+  "No! Bezpieczne w moim gnieździe, jajeczko.",
+  "O nie! Moje jajeczko... odleciało!",
+  "Leć dobrze, moje jajeczko! Mama jest taka dumna!"
+ ],
+ "LUMI": [
+  "Patrz, patrz! To ja, ja! Błyszcząca, błyszcząca JA!",
+  "Która jest prawdziwa? Ja, ja!",
+  "Mój blask! Mój blask! PORYSOWANY!",
+  "Więcej luster! Więcej, więcej! Wszyscy patrzcie na mnie!",
+  "Taka ładna. Taka ładna, ładna ja.",
+  "Lustro wygrywa! Wygrywa, wygrywa! Dziękuję, dziękuję!",
+  "Pęknięta... pęknięta. Ale wciąż ładna, ładna.",
+  "Błyszcz, błyszcz! Całe nowe niebo do błyszczenia!"
+ ],
+ "DUSTY": [
+  "Sio! Sio! Ten próg jest CZYSTY i taki zostanie!",
+  "Sio, sio! Żadnych statków na moim progu!",
+  "Ała! Sio! WŁAŚNIE tam zamiotłem!",
+  "Dość! Czas na wielką miotłę! SIO!",
+  "Sio! Najpierw wytrzyj skrzydła! No naprawdę!",
+  "Sio! No. Próg znowu czysty. Dobrze.",
+  "Sio... niech będzie. Pozamiatam gdzie indziej.",
+  "Sio! Phi... ale impreza fajna."
+ ],
+ "ARCHON": [
+  "STAĆ! Zasada pierwsza: TYLKO jeden pilot!",
+  "Zasada pierwsza: sam. Zawsze, zawsze sam.",
+  "Zasada pierwsza: NIE bić w drzwi!",
+  "Zasada pierwsza... NACISKAM MOCNIEJ!",
+  "Zasada pierwsza: jeden może być. Dwoje to ZA DUŻO!",
+  "Zasada pierwsza: proszę... czekać na zewnątrz.",
+  "Zasada pierwsza... była BŁĘDNA?",
+  "NOWA zasada: WSZYSCY wchodzą!"
+ ],
+ "TUBA": [
+  "Gę! Gę! Zamki! Zamki! UWAGA!",
+  "Gę! Nikt nie dotyka zamków! Nikt!",
+  "Gę?! Mój dzwonek! Mój biedny dzwonek! Gę!",
+  "Gę gę gę gę! WIELKI ALARM!",
+  "Gę! Jestem bardzo, BARDZO głośny!",
+  "Gę! Zamek bezpieczny! Dobra robota, Tuba!",
+  "Gęęę... No dobrze. Alarm wyłączony.",
+  "Gę! Wesołe gę! GĘ GĘ!"
+ ],
+ "SKYBREAKER": [
+  "Gwiazdeczki... zamki... proszę, pomóżcie mi!",
+  "Moje zamki strzelają same! Przepraszam!",
+  "Tak! Ten zamek jest luźniejszy! Jeszcze raz!",
+  "Zamki się bronią! Trzymajcie się, gwiazdeczki!",
+  "Tak mi się chce spać... szybciej, gwiazdeczki...",
+  "Wzlatuj znowu, gwiazdeczko! Wierzę w ciebie!",
+  "WOLNY! Jestem wolny! Dziękuję, gwiazdeczki!",
+  "A teraz, gwiazdeczki... ROZBIJCIE NIEBO!"
+ ]
 }

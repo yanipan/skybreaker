@@ -1,0 +1,274 @@
+{
+ "ZUZU": [
+  [
+   "붕! 거기 멈춰! 이 길은 말벌 여왕이 대장이야!",
+   "bossy, thrilled"
+  ],
+  [
+   "붕! 내 벌침 좀 봐! 슝, 슝, 슝!",
+   "showing off, proud"
+  ],
+  [
+   "[gasp] 붕! 내 반짝 날개! 방금 닦았단 말이야!",
+   "shocked, outraged"
+  ],
+  [
+   "붕! 이제 진짜 화났어! 모든 날개, 전속력, 당장!",
+   "furious, shrill"
+  ],
+  [
+   "붕! 캡틴 벡스가 날 엄청 좋아할 거야!",
+   "giddy, starstruck"
+  ],
+  [
+   "[giggle] 붕! 캡틴 벡스가 봤을까? 봤겠지?",
+   "delighted, giggly"
+  ],
+  [
+   "붕... 연습 우주선이었어?! 이건 진짜 불공평해!",
+   "whiny, about to cry"
+  ],
+  [
+   "붕! 야호, 야호! 완전 새 하늘이야!",
+   "overjoyed"
+  ]
+ ],
+ "BOLO": [
+  [
+   "으음... 안녕, 작은 우주선. 강철 거북이 앞은 아무도 못 지나가.",
+   "slow, proud, rumbling"
+  ],
+  [
+   "[chuckle] 으음. 내 등딱지는 아주, 아주 두껍단다.",
+   "content, cosy"
+  ],
+  [
+   "으음? 히히... 간지럽구나!",
+   "amused, ticklish"
+  ],
+  [
+   "으음?! 내 등딱지! 등딱지가 없어! 빨리, 빨리, 빨리!",
+   "sudden panic"
+  ],
+  [
+   "으음. 느려... 하지만 아주, 아주 세단다.",
+   "calm, wise"
+  ],
+  [
+   "으음. 이번엔 튼튼한 등딱지가 이겼구나. 다시 해 보렴, 작은 우주선.",
+   "gentle, kind"
+  ],
+  [
+   "으음... 등딱지가 없어. [sigh] 부르르. 너무 춥구나.",
+   "shivering, sad"
+  ],
+  [
+   "으음... 천천히... 천천히... 야호!",
+   "slow, then bursting with joy"
+  ]
+ ],
+ "MIMI": [
+  [
+   "어머, 안녕, 작은 알! 이리 와서 엄마랑 앉자!",
+   "delighted, gushing"
+  ],
+  [
+   "동그란 건 전부 내 알이야! 하나도 빠짐없이!",
+   "loving, singsong"
+  ],
+  [
+   "어이쿠! 살살, 작은 알, 살살!",
+   "startled, gently scolding"
+  ],
+  [
+   "이제 엄마가 더 꽉 안아 줄게, 작은 알! 꼬옥!",
+   "overflowing love, loud"
+  ],
+  [
+   "쉬잇... 작은 알, 낮잠 잘 시간이야.",
+   "soft lullaby whisper"
+  ],
+  [
+   "자! 내 둥지 안이라 안전해, 작은 알.",
+   "cooing, happy"
+  ],
+  [
+   "어떡해! 내 작은 알이... 날아가 버렸어!",
+   "heartbroken, tearful"
+  ],
+  [
+   "잘 날아라, 내 작은 알! 엄마는 너무 자랑스러워!",
+   "proud, happy tears"
+  ]
+ ],
+ "LUMI": [
+  [
+   "봐, 봐! 나야, 나! 반짝, 반짝 나!",
+   "dazzled by herself, squealing"
+  ],
+  [
+   "[giggle] 누가 진짜게? 나, 나!",
+   "teasing, giggly"
+  ],
+  [
+   "[gasp] 내 빛! 내 빛! 긁혔어!",
+   "horrified"
+  ],
+  [
+   "거울 더! 더, 더! 다들 나만 봐!",
+   "diva tantrum"
+  ],
+  [
+   "너무 예뻐. 예뻐, 예쁜 나.",
+   "dreamy, admiring herself"
+  ],
+  [
+   "거울이 이겼어! 이겼어, 이겼어! 고마워, 고마워!",
+   "triumphant pop star"
+  ],
+  [
+   "금 갔어... 금 갔어. 그래도 예뻐, 예뻐.",
+   "shaky, trying to stay proud"
+  ],
+  [
+   "반짝, 반짝! 반짝일 새 하늘이 생겼어!",
+   "ecstatic, singing"
+  ]
+ ],
+ "DUSTY": [
+  [
+   "[sigh] 훠이! 훠이! 이 문앞은 깨끗해! 계속 깨끗해야 해!",
+   "grumpy, annoyed"
+  ],
+  [
+   "훠이, 훠이! 내 문앞에 우주선은 안 돼!",
+   "fussy, irritated"
+  ],
+  [
+   "아야! 훠이! 거기 방금 쓸었다고!",
+   "outraged"
+  ],
+  [
+   "됐어! 큰 빗자루 출동이다! 훠이!",
+   "fed up, fired up"
+  ],
+  [
+   "훠이! 날개부터 닦고 와! 정말이지!",
+   "nagging, exasperated"
+  ],
+  [
+   "훠이! 됐다. 문앞이 다시 깨끗해. 좋아.",
+   "satisfied grumble"
+  ],
+  [
+   "[sigh] 훠이... 알았어. 딴 데 가서 쓸지 뭐.",
+   "defeated, sulky"
+  ],
+  [
+   "훠이! 흥... [chuckle] 그래도 파티는 근사하네.",
+   "grudging smile"
+  ]
+ ],
+ "ARCHON": [
+  [
+   "멈춰라! 규칙 하나: 조종사는 한 명만!",
+   "booming, stern"
+  ],
+  [
+   "규칙 하나: 혼자. 언제나, 언제나 혼자.",
+   "stern, smug"
+  ],
+  [
+   "[gasp] 규칙 하나: 문을 치면 안 된다!",
+   "scandalized"
+  ],
+  [
+   "규칙 하나... 더 세게 누른다!",
+   "furious, roaring"
+  ],
+  [
+   "규칙 하나: 하나는 괜찮다. 둘은 너무 많다!",
+   "disapproving, counting"
+  ],
+  [
+   "규칙 하나: 부디... 밖에서 기다려 주십시오.",
+   "stiff, overly polite"
+  ],
+  [
+   "규칙 하나... 틀렸다고?",
+   "confused, shaken"
+  ],
+  [
+   "새 규칙: 모두 들어와라!",
+   "joyful, booming"
+  ]
+ ],
+ "TUBA": [
+  [
+   "빵! 빵! 자물쇠! 자물쇠! 위험해!",
+   "panicking, breathless"
+  ],
+  [
+   "빵! 아무도 자물쇠 만지지 마! 아무도!",
+   "frantic, bossy"
+  ],
+  [
+   "빵?! 내 종! 불쌍한 내 종! 빵!",
+   "shocked squawk"
+  ],
+  [
+   "빵 빵 빵 빵! 비상 알람이야!",
+   "full panic"
+  ],
+  [
+   "빵! 나는 아주, 아주 시끄러워!",
+   "proud, loud"
+  ],
+  [
+   "빵! 자물쇠 무사해! 잘했어, 투바!",
+   "relieved, cheering himself"
+  ],
+  [
+   "빠아앙... [sigh] 알았어. 알람 끌게.",
+   "deflating, tired"
+  ],
+  [
+   "빵! 행복한 빵! 빵 빵!",
+   "overjoyed"
+  ]
+ ],
+ "SKYBREAKER": [
+  [
+   "작은 별들아... 자물쇠가... 제발, 도와줘!",
+   "strained, desperate plea"
+  ],
+  [
+   "내 자물쇠가 저절로 쏘고 있어! 미안해!",
+   "apologetic, worried"
+  ],
+  [
+   "그래! 그 자물쇠가 헐거워졌어! 한 번 더!",
+   "hopeful, excited"
+  ],
+  [
+   "자물쇠가 반격해! 버텨, 작은 별들아!",
+   "straining, struggling"
+  ],
+  [
+   "[yawn] 너무 졸려... 서둘러, 작은 별들아...",
+   "sleepy, weak"
+  ],
+  [
+   "다시 일어나, 작은 별아! 난 너를 믿어!",
+   "encouraging, warm"
+  ],
+  [
+   "풀려났어! 나는 자유야! 고마워, 작은 별들아!",
+   "overwhelmed with joy"
+  ],
+  [
+   "자, 작은 별들아... 하늘을 깨뜨려라!",
+   "triumphant, huge"
+  ]
+ ]
+}

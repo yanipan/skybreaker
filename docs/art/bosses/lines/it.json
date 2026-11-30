@@ -1,82 +1,82 @@
 {
-  "ZUZU": [
-    "Bzz! La Regina Calabrone è pronta! Corsia chiusa!",
-    "Bzz! I miei pungiglioni sono velocissimi!",
-    "Bzz! Ehi! La mia ala brillante!",
-    "Bzz! Tutte le ali, a tutta velocità!",
-    "Bzz! Al capitano Vex piacerà questo!",
-    "Bzz! L'ha visto il capitano Vex?",
-    "Bzz... Nave da allenamento? Non è giusto!",
-    "Bzz! Evviva il cielo nuovo!"
-  ],
-  "BOLO": [
-    "Mmm. Nessuno supera la Tartaruga.",
-    "Mmm. Il mio guscio è molto spesso.",
-    "Mmm. Mi fa un po' di solletico.",
-    "Mmm! Via il guscio! Ora mi sbrigo!",
-    "Mmm. Sono lento, ma molto forte.",
-    "Mmm. Vince ancora il guscio forte.",
-    "Mmm. Non ho il guscio. Ho freddo.",
-    "Mmm. Piano... evviva!"
-  ],
-  "MIMI": [
-    "Ciao, ovetto! Vieni, siediti!",
-    "Ogni cosa tonda è un mio uovo!",
-    "Uff! Fa' piano, ovetto mio!",
-    "Ora ti abbraccio più forte, ovetto!",
-    "Ovetto, è ora del pisolino.",
-    "Sei al sicuro nel mio nido, ovetto.",
-    "Oh! Il mio ovetto è volato via!",
-    "Vola bene, ovetto mio!"
-  ],
-  "LUMI": [
-    "Guarda, guarda! Sono brillante, brillante!",
-    "Qual è quella vera? Io, io!",
-    "La mia luce! La mia luce! Graffiata!",
-    "Più specchi! Più, più!",
-    "Così bella. Bella, bella sono io.",
-    "Lo specchio vince! Vince, vince!",
-    "Crepata, crepata. Ancora bella, bella.",
-    "Brilla, brilla! Un cielo nuovo!"
-  ],
-  "DUSTY": [
-    "Sciò! Questa soglia è pulita!",
-    "Sciò, sciò! Nessuna nave qui!",
-    "Ahi! Sciò! Ho appena spazzato lì!",
-    "Ora uso la scopa grande! Sciò!",
-    "Sciò! Prima pulisciti le ali!",
-    "Sciò! La soglia è di nuovo pulita. Bene.",
-    "Sciò... Va bene. Spazzo da un'altra parte.",
-    "Sciò! Mpf. Bella festa, però."
-  ],
-  "ARCHON": [
-    "Regola uno: un solo pilota.",
-    "Regola uno: da solo. Sempre solo.",
-    "Regola uno: non colpire la porta!",
-    "Regola uno: premo più forte!",
-    "Regola uno: due sono troppi.",
-    "Regola uno: aspetta fuori, per favore.",
-    "Regola uno... era sbagliata?",
-    "Nuova regola: tutti possono entrare!"
-  ],
-  "TUBA": [
-    "Tut! Tut! I lucchetti! Pericolo!",
-    "Tut! Nessuno tocca i lucchetti!",
-    "Tut?! La mia campana! Tut!",
-    "Tut tut tut! Grande allarme!",
-    "Tut! Faccio tanto, tanto rumore!",
-    "Tut! Lucchetto al sicuro! Bene fatto, Tuba!",
-    "Tuuut... Va bene. L'allarme è spento.",
-    "Tut! Tut felice! Tut!"
-  ],
-  "SKYBREAKER": [
-    "Stelline... i lucchetti... aiutatemi!",
-    "I miei lucchetti sparano da soli. Scusate!",
-    "Sì! Quel lucchetto è meno stretto!",
-    "I lucchetti combattono! Tenetevi forte!",
-    "Ho tanto sonno... sbrigatevi, stelline.",
-    "Rialzati di nuovo, stellina!",
-    "Sono libero! Grazie, stelline!",
-    "Ora, stelline, spaccate il cielo!"
-  ]
+ "ZUZU": [
+  "Bzz! ALT, proprio lì! Questa corsia la comanda la Regina Calabrone!",
+  "Bzz! Guarda i miei pungiglioni! Zip, zip, zip!",
+  "Bzz! La mia ala lucente! L'avevo appena lucidata!",
+  "Bzz! BASTA! Tutte le ali, a tutta velocità, SUBITO!",
+  "Bzz! Il capitano Vex mi ADORERÀ!",
+  "Bzz! L'ha visto il capitano Vex? L'ha visto?",
+  "Bzz... una nave da ALLENAMENTO?! Non è per niente giusto!",
+  "Bzz! Evviva, evviva! Un cielo tutto nuovo!"
+ ],
+ "BOLO": [
+  "Mmm... ciao, piccola nave. Nessuno supera la Tartaruga di Ferro.",
+  "Mmm. Il mio guscio è molto, molto spesso.",
+  "Mmm? Ih ih... mi fa il solletico!",
+  "Mmm?! Il mio guscio! Il mio guscio è SPARITO! Presto, presto, presto!",
+  "Mmm. Lento... ma molto, molto forte.",
+  "Mmm. Stavolta vince il guscio forte. Riprova, piccola nave.",
+  "Mmm... niente guscio. Brrr. Ho tanto freddo.",
+  "Mmm... piano... piano... EVVIVA!"
+ ],
+ "MIMI": [
+  "Ooh, ciao, ovetto! Vieni a sederti con Mamma!",
+  "Ogni cosa tonda è un mio uovo! Tutte quante!",
+  "Uff! Piano, ovetto, piano!",
+  "Ora Mamma abbraccia PIÙ FORTE, ovetto! Stretta stretta!",
+  "Shhh... ovetto, è ora della nanna.",
+  "Ecco! Al sicuro nel mio nido, ovetto.",
+  "Oh no! Il mio ovetto... è volato via!",
+  "Vola bene, ovetto mio! Mamma è tanto fiera!"
+ ],
+ "LUMI": [
+  "Guarda, guarda! Sono io, io! Brillante, brillante IO!",
+  "Qual è quella vera? Io, io!",
+  "La mia luce! La mia luce! È GRAFFIATA!",
+  "Più specchi! Più, più! Guardatemi tutti!",
+  "Così bella. Così bella, bella io.",
+  "Lo specchio vince! Vince, vince! Grazie, grazie!",
+  "Crepata... crepata. Ma ancora bella, bella.",
+  "Brilla, brilla! Un cielo nuovo tutto da brillare!"
+ ],
+ "DUSTY": [
+  "Sciò! Sciò! Questa soglia è PULITA, e resta pulita!",
+  "Sciò, sciò! Niente navi sulla mia soglia!",
+  "Ahi! Sciò! Ho APPENA spazzato lì!",
+  "Basta! È l'ora della scopa grande! SCIÒ!",
+  "Sciò! Prima pulisciti le ali! Ma insomma!",
+  "Sciò! Ecco. Soglia di nuovo pulita. Bene.",
+  "Sciò... va bene. Spazzerò da un'altra parte.",
+  "Sciò! Mpf... però, bella festa."
+ ],
+ "ARCHON": [
+  "ALT! Regola uno: un pilota SOLTANTO!",
+  "Regola uno: da solo. Sempre, sempre da solo.",
+  "Regola uno: VIETATO colpire la porta!",
+  "Regola uno... PREMO PIÙ FORTE!",
+  "Regola uno: uno va bene. Due sono TROPPI!",
+  "Regola uno: per favore... aspetti fuori.",
+  "Regola uno... era SBAGLIATA?",
+  "NUOVA regola: entrano TUTTI!"
+ ],
+ "TUBA": [
+  "Tut! Tut! I lucchetti! I lucchetti! PERICOLO!",
+  "Tut! Nessuno tocca i lucchetti! Nessuno!",
+  "Tut?! La mia campana! La mia povera campana! Tut!",
+  "Tut tut tut tut! GRANDE ALLARME!",
+  "Tut! Faccio tanto, TANTO rumore!",
+  "Tut! Lucchetto salvo! Bravo, Tuba!",
+  "Tuuut... Va bene. Allarme spento.",
+  "Tut! Tut felice! TUT TUT!"
+ ],
+ "SKYBREAKER": [
+  "Stelline... i lucchetti... vi prego, aiutatemi!",
+  "I miei lucchetti sparano da soli! Mi dispiace!",
+  "Sì! Quel lucchetto si allenta! Ancora!",
+  "I lucchetti reagiscono! Tenete duro, stelline!",
+  "Che sonno... sbrigatevi, stelline...",
+  "Su, di nuovo, stellina! Io credo in te!",
+  "LIBERO! Sono libero! Grazie, stelline!",
+  "E ora, stelline... SPACCATE IL CIELO!"
+ ]
 }

@@ -1,0 +1,274 @@
+{
+ "ZUZU": [
+  [
+   "Vızz! DUR orada! Bu yolun patronu Eşek Arısı Kraliçesi!",
+   "bossy, thrilled"
+  ],
+  [
+   "Vızz! İğnelerimi izle! Vın, vın, vın!",
+   "showing off, proud"
+  ],
+  [
+   "[gasp] Vızz! Parlak kanadım! Daha yeni parlatmıştım!",
+   "shocked, outraged"
+  ],
+  [
+   "Vızz! YETER! Bütün kanatlar, tam hız, HEMEN!",
+   "furious, shrill"
+  ],
+  [
+   "Vızz! Kaptan Vex bana BAYILACAK!",
+   "giddy, starstruck"
+  ],
+  [
+   "[giggle] Vızz! Kaptan Vex bunu gördü mü? Gördü mü?",
+   "delighted, giggly"
+  ],
+  [
+   "Vızz... ALIŞTIRMA gemisi mi?! Hiç adil değil ama!",
+   "whiny, about to cry"
+  ],
+  [
+   "Vızz! Yaşasın, yaşasın! Yepyeni bir gökyüzü!",
+   "overjoyed"
+  ]
+ ],
+ "BOLO": [
+  [
+   "Hımmm... merhaba, küçük gemi. Demir Kaplumbağa'yı kimse geçemez.",
+   "slow, proud, rumbling"
+  ],
+  [
+   "[chuckle] Hımmm. Kabuğum çok, çok kalın.",
+   "content, cosy"
+  ],
+  [
+   "Hımmm? Hi hi... gıdıklanıyorum!",
+   "amused, ticklish"
+  ],
+  [
+   "Hımmm?! Kabuğum! Kabuğum GİTTİ! Çabuk, çabuk, çabuk!",
+   "sudden panic"
+  ],
+  [
+   "Hımmm. Yavaşım... ama çok, çok güçlüyüm.",
+   "calm, wise"
+  ],
+  [
+   "Hımmm. Bu sefer güçlü kabuk kazandı. Bir daha dene, küçük gemi.",
+   "gentle, kind"
+  ],
+  [
+   "Hımmm... kabuk yok. [sigh] Brrr. Çok üşüyorum.",
+   "shivering, sad"
+  ],
+  [
+   "Hımmm... yavaşça... yavaşça... YAŞASIN!",
+   "slow, then bursting with joy"
+  ]
+ ],
+ "MIMI": [
+  [
+   "Ooo, merhaba, küçük yumurta! Gel, annenin yanına otur!",
+   "delighted, gushing"
+  ],
+  [
+   "Her yuvarlak şey benim yumurtam! Her biri!",
+   "loving, singsong"
+  ],
+  [
+   "Uf! Yavaş, küçük yumurta, yavaş!",
+   "startled, gently scolding"
+  ],
+  [
+   "Annen şimdi daha SIKI sarılıyor, küçük yumurta! Sımsıkı!",
+   "overflowing love, loud"
+  ],
+  [
+   "Şşş... küçük yumurta, uyku vakti.",
+   "soft lullaby whisper"
+  ],
+  [
+   "İşte! Yuvamda güvendesin, küçük yumurta.",
+   "cooing, happy"
+  ],
+  [
+   "Eyvah! Küçük yumurtam... uçup gitti!",
+   "heartbroken, tearful"
+  ],
+  [
+   "İyi uçuşlar, küçük yumurtam! Annen seninle gurur duyuyor!",
+   "proud, happy tears"
+  ]
+ ],
+ "LUMI": [
+  [
+   "Bak, bak! Benim, benim! Parlak, parlak BEN!",
+   "dazzled by herself, squealing"
+  ],
+  [
+   "[giggle] Hangisi gerçek? Ben, ben!",
+   "teasing, giggly"
+  ],
+  [
+   "[gasp] Parıltım! Parıltım! ÇİZİLDİ!",
+   "horrified"
+  ],
+  [
+   "Daha çok ayna! Daha, daha! Herkes bana baksın!",
+   "diva tantrum"
+  ],
+  [
+   "Çok güzel. Çok güzel, güzel ben.",
+   "dreamy, admiring herself"
+  ],
+  [
+   "Ayna kazandı! Kazandı, kazandı! Teşekkürler, teşekkürler!",
+   "triumphant pop star"
+  ],
+  [
+   "Çatladım... çatladım. Ama hâlâ güzelim, güzelim.",
+   "shaky, trying to stay proud"
+  ],
+  [
+   "Parla, parla! Parlayacak yepyeni bir gökyüzü!",
+   "ecstatic, singing"
+  ]
+ ],
+ "DUSTY": [
+  [
+   "[sigh] Kış! Kış! Bu kapı önü TEMİZ ve temiz kalacak!",
+   "grumpy, annoyed"
+  ],
+  [
+   "Kış, kış! Kapımın önünde gemi istemem!",
+   "fussy, irritated"
+  ],
+  [
+   "Ay! Kış! Orayı daha YENİ süpürdüm!",
+   "outraged"
+  ],
+  [
+   "Bu kadar! Büyük süpürge vakti! KIŞ!",
+   "fed up, fired up"
+  ],
+  [
+   "Kış! Önce kanatlarını sil! Pes doğrusu!",
+   "nagging, exasperated"
+  ],
+  [
+   "Kış! İşte. Kapı önü yine temiz. Güzel.",
+   "satisfied grumble"
+  ],
+  [
+   "[sigh] Kış... peki. Başka yeri süpürürüm.",
+   "defeated, sulky"
+  ],
+  [
+   "Kış! Hıh... [chuckle] ama güzel parti.",
+   "grudging smile"
+  ]
+ ],
+ "ARCHON": [
+  [
+   "DUR! Birinci kural: SADECE bir pilot!",
+   "booming, stern"
+  ],
+  [
+   "Birinci kural: yalnız. Hep, hep yalnız.",
+   "stern, smug"
+  ],
+  [
+   "[gasp] Birinci kural: kapıya vurmak YASAK!",
+   "scandalized"
+  ],
+  [
+   "Birinci kural... DAHA SERT BASTIRIRIM!",
+   "furious, roaring"
+  ],
+  [
+   "Birinci kural: bir tamam. İki ÇOK FAZLA!",
+   "disapproving, counting"
+  ],
+  [
+   "Birinci kural: lütfen... dışarıda bekleyin.",
+   "stiff, overly polite"
+  ],
+  [
+   "Birinci kural... YANLIŞ mıydı?",
+   "confused, shaken"
+  ],
+  [
+   "YENİ kural: HERKES içeri gelsin!",
+   "joyful, booming"
+  ]
+ ],
+ "TUBA": [
+  [
+   "Düt! Düt! Kilitler! Kilitler! TEHLİKE!",
+   "panicking, breathless"
+  ],
+  [
+   "Düt! Kilitlere kimse dokunmasın! Kimse!",
+   "frantic, bossy"
+  ],
+  [
+   "Düt?! Zilim! Zavallı zilim! Düt!",
+   "shocked squawk"
+  ],
+  [
+   "Düt düt düt düt! BÜYÜK ALARM!",
+   "full panic"
+  ],
+  [
+   "Düt! Ben çok, ÇOK gürültülüyüm!",
+   "proud, loud"
+  ],
+  [
+   "Düt! Kilit güvende! Aferin, Tuba!",
+   "relieved, cheering himself"
+  ],
+  [
+   "Düüüt... [sigh] Tamam. Alarm kapandı.",
+   "deflating, tired"
+  ],
+  [
+   "Düt! Mutlu düt! DÜT DÜT!",
+   "overjoyed"
+  ]
+ ],
+ "SKYBREAKER": [
+  [
+   "Küçük yıldızlar... kilitler... lütfen, yardım edin!",
+   "strained, desperate plea"
+  ],
+  [
+   "Kilitlerim kendi kendine ateş ediyor! Özür dilerim!",
+   "apologetic, worried"
+  ],
+  [
+   "Evet! O kilit gevşedi! Bir daha!",
+   "hopeful, excited"
+  ],
+  [
+   "Kilitler karşı koyuyor! Dayanın, küçük yıldızlar!",
+   "straining, struggling"
+  ],
+  [
+   "[yawn] Uykum geldi... acele edin, küçük yıldızlar...",
+   "sleepy, weak"
+  ],
+  [
+   "Kalk yine, küçük yıldız! Sana inanıyorum!",
+   "encouraging, warm"
+  ],
+  [
+   "ÖZGÜRÜM! Özgürüm! Teşekkürler, küçük yıldızlar!",
+   "overwhelmed with joy"
+  ],
+  [
+   "Şimdi, küçük yıldızlar... GÖKYÜZÜNÜ KIRIN!",
+   "triumphant, huge"
+  ]
+ ]
+}

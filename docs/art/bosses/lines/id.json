@@ -1,82 +1,82 @@
 {
-  "ZUZU": [
-    "Bzzz! Ratu Tawon siap! Jalur tertutup!",
-    "Bzzz! Sengatku sangat cepat!",
-    "Bzzz! Hei! Sayapku yang berkilau!",
-    "Bzzz! Semua sayap, kecepatan penuh!",
-    "Bzzz! Kapten Vex pasti suka ini!",
-    "Bzzz! Kapten Vex melihat itu?",
-    "Bzzz... Kapal latihan? Tidak adil!",
-    "Bzzz! Hore untuk langit baru!"
-  ],
-  "BOLO": [
-    "Hmm. Tidak ada yang melewati Kura-kura.",
-    "Hmm. Cangkangku sangat tebal.",
-    "Hmm. Itu menggelitik sedikit.",
-    "Hmm! Cangkangku hilang! Aku bergegas!",
-    "Hmm. Pelan, tapi sangat kuat.",
-    "Hmm. Cangkang yang kuat menang lagi.",
-    "Hmm. Tanpa cangkang. Aku kedinginan.",
-    "Hmm. Pelan-pelan... hore!"
-  ],
-  "MIMI": [
-    "Halo, telur kecil! Ayo duduk!",
-    "Setiap benda bulat adalah telurku!",
-    "Aduh! Pelan-pelan, telur kecil!",
-    "Sekarang kupeluk lebih erat, telur kecil!",
-    "Telur kecil, waktunya tidur siang.",
-    "Aman di sarangku, telur kecil.",
-    "Oh! Telur kecilku terbang pergi!",
-    "Terbanglah baik-baik, telur kecilku!"
-  ],
-  "LUMI": [
-    "Lihat, lihat! Aku berkilau, berkilau!",
-    "Yang mana yang asli? Aku, aku!",
-    "Kilauku! Kilauku! Tergores!",
-    "Tambah cermin! Tambah, tambah!",
-    "Sangat cantik. Aku cantik, cantik.",
-    "Cermin menang! Menang, menang!",
-    "Retak, retak. Tetap cantik, cantik.",
-    "Berkilau, berkilau! Langit baru!"
-  ],
-  "DUSTY": [
-    "Hus! Teras ini sudah bersih!",
-    "Hus, hus! Tidak ada kapal di sini!",
-    "Aduh! Hus! Baru kusapu di situ!",
-    "Waktunya sapu besar! Hus!",
-    "Hus! Lap sayapmu dulu!",
-    "Hus! Terasnya bersih lagi. Bagus.",
-    "Hus... Baiklah. Kusapu di tempat lain.",
-    "Hus! Hmph. Tapi pestanya bagus."
-  ],
-  "ARCHON": [
-    "Aturan pertama: satu pilot saja.",
-    "Aturan pertama: sendiri. Selalu sendiri.",
-    "Aturan pertama: jangan memukul pintunya!",
-    "Aturan pertama: kutekan lebih kuat!",
-    "Aturan pertama: dua itu terlalu banyak.",
-    "Aturan pertama: tolong tunggu di luar.",
-    "Aturan pertama... itu salah?",
-    "Aturan baru: semua boleh masuk!"
-  ],
-  "TUBA": [
-    "Tut! Tut! Kunci-kuncinya! Bahaya!",
-    "Tut! Jangan menyentuh kuncinya!",
-    "Tut?! Loncengku! Tut!",
-    "Tut tut tut! Alarm besar!",
-    "Tut! Suaraku sangat, sangat keras!",
-    "Tut! Kunci aman! Kerja bagus, Tuba!",
-    "Tuuut... Oke. Alarm mati.",
-    "Tut! Tut senang! Tut!"
-  ],
-  "SKYBREAKER": [
-    "Bintang-bintang kecil... kuncinya... tolong aku!",
-    "Kunciku menembak sendiri. Maaf!",
-    "Ya! Kunci itu lebih longgar!",
-    "Kuncinya melawan balik! Bertahanlah!",
-    "Mengantuk sekali... cepat, bintang-bintang kecil.",
-    "Aku bangun lagi, bintang kecil!",
-    "Bebas! Terima kasih, bintang-bintang kecil!",
-    "Sekarang, bintang-bintang kecil, pecahkan langit!"
-  ]
+ "ZUZU": [
+  "Bzzz! BERHENTI di situ! Ratu Tawon yang berkuasa di jalur ini!",
+  "Bzzz! Lihat sengatku! Wus, wus, wus!",
+  "Bzzz! Aaah! Sayapku yang berkilau! Baru saja kugosok!",
+  "Bzzz! CUKUP! Semua sayap, kecepatan penuh, SEKARANG!",
+  "Bzzz! Kapten Vex pasti SUKA sekali padaku!",
+  "Bzzz! Hihi! Kapten Vex lihat tadi? Lihat, kan?",
+  "Bzzz... kapal LATIHAN?! Nggak adil banget! Huhu...",
+  "Bzzz! Hore, hore! Langit yang baru!"
+ ],
+ "BOLO": [
+  "Hmmm... halo, kapal kecil. Tak ada yang bisa melewati Kura-kura Besi.",
+  "Hmmm... hehe. Cangkangku tebal sekali, tebal sekali.",
+  "Hmmm? Hihi... geli!",
+  "Hmmm?! Cangkangku! Cangkangku HILANG! Cepat, cepat, cepat!",
+  "Hmmm... pelan... tapi sangat, sangat kuat.",
+  "Hmmm... kali ini cangkang kuat menang. Coba lagi, kapal kecil.",
+  "Hmmm... tanpa cangkang. Haah... Brrr. Dingin sekali.",
+  "Hmmm... pelan... pelan... HORE!"
+ ],
+ "MIMI": [
+  "Ooh, halo, telur kecil! Sini, duduk sama Mama!",
+  "Semua yang bulat itu telurku! Semuanya!",
+  "Aduh! Pelan-pelan, telur kecil, pelan-pelan!",
+  "Sekarang Mama peluk lebih ERAT, telur kecil! Peluk kuat-kuat!",
+  "Ssst... telur kecil, waktunya bobok...",
+  "Nah! Aman di sarangku, telur kecil.",
+  "Oh tidak! Telur kecilku... terbang pergi! Huhu...",
+  "Terbang yang tinggi, telur kecilku! Mama bangga sekali!"
+ ],
+ "LUMI": [
+  "Lihat, lihat! Ini aku, aku! Berkilau, berkilau, AKU!",
+  "Hihi! Yang mana yang asli? Aku, aku!",
+  "Aaah! Kilauku! Kilauku! TERGORES!",
+  "Tambah cermin! Tambah, tambah! Semua lihat aku!",
+  "Cantik sekali... cantik, cantiknya aku...",
+  "Cermin menang! Menang, menang! Makasih, makasih!",
+  "Retak... retak. Tapi tetap cantik, cantik...",
+  "Berkilau, berkilau! Langit baru untuk berkilau!"
+ ],
+ "DUSTY": [
+  "Haah... Hus! Hus! Teras ini BERSIH, dan harus tetap bersih!",
+  "Hus, hus! Jangan ada kapal di terasku!",
+  "Aduh! Hus! Aku BARU saja menyapu di situ!",
+  "Sudah cukup! Waktunya sapu besar! HUS!",
+  "Hus! Lap sayapmu dulu! Ya ampun!",
+  "Hus! Nah. Terasnya bersih lagi. Bagus.",
+  "Haah... Hus... ya sudah. Aku menyapu di tempat lain saja.",
+  "Hus! Hmph... hehe, tapi pestanya seru juga."
+ ],
+ "ARCHON": [
+  "BERHENTI! Aturan pertama: HANYA satu pilot!",
+  "Aturan pertama: sendiri. Selalu, selalu sendiri.",
+  "Hah?! Aturan pertama: DILARANG memukul pintu!",
+  "Aturan pertama... AKU TEKAN LEBIH KUAT!",
+  "Aturan pertama: satu boleh. Dua TERLALU BANYAK!",
+  "Aturan pertama: silakan... tunggu di luar.",
+  "Aturan pertama... SALAH?",
+  "Aturan BARU: SEMUA boleh masuk!"
+ ],
+ "TUBA": [
+  "Tut! Tut! Kuncinya! Kuncinya! BAHAYA!",
+  "Tut! Jangan ada yang sentuh kuncinya! Siapa pun!",
+  "Tut?! Loncengku! Kasihan loncengku! Tut!",
+  "Tut tut tut tut! ALARM BESAR!",
+  "Tut! Suaraku keras, SANGAT keras!",
+  "Tut! Kunci aman! Kerja bagus, Tuba!",
+  "Tuuut... Haah. Oke. Alarm mati.",
+  "Tut! Tut senang! TUT TUT!"
+ ],
+ "SKYBREAKER": [
+  "Bintang-bintang kecil... kuncinya... tolong, bantu aku!",
+  "Kunciku menembak sendiri! Maaf, ya!",
+  "Ya! Kunci itu makin longgar! Lagi!",
+  "Kuncinya melawan! Bertahanlah, bintang-bintang kecil!",
+  "Hoahm... ngantuk sekali... cepat, bintang kecil...",
+  "Ayo bangkit lagi, bintang kecil! Aku percaya padamu!",
+  "BEBAS! Aku bebas! Terima kasih, bintang-bintang kecil!",
+  "Sekarang, bintang-bintang kecil... PECAHKAN LANGIT!"
+ ]
 }

@@ -1,0 +1,274 @@
+{
+ "ZUZU": [
+  [
+   "Zum! PARE aí mesmo! Quem manda nesta pista é a Rainha Vespa!",
+   "bossy, thrilled"
+  ],
+  [
+   "Zum! Olha meus ferrões! Zip, zip, zip!",
+   "showing off, proud"
+  ],
+  [
+   "[gasp] Zum! Minha asa brilhante! Acabei de polir!",
+   "shocked, outraged"
+  ],
+  [
+   "Zum! CHEGA! Todas as asas, velocidade máxima, JÁ!",
+   "furious, shrill"
+  ],
+  [
+   "Zum! O Capitão Vex vai me AMAR!",
+   "giddy, starstruck"
+  ],
+  [
+   "[giggle] Zum! O Capitão Vex viu essa? Viu?",
+   "delighted, giggly"
+  ],
+  [
+   "Zum... uma nave de TREINO?! Assim não vale!",
+   "whiny, about to cry"
+  ],
+  [
+   "Zum! Viva, viva! Um céu novinho!",
+   "overjoyed"
+  ]
+ ],
+ "BOLO": [
+  [
+   "Hummm... olá, navezinha. Ninguém passa do Jabuti de Ferro.",
+   "slow, proud, rumbling"
+  ],
+  [
+   "[chuckle] Hummm. Meu casco é muito, muito grosso.",
+   "content, cosy"
+  ],
+  [
+   "Hummm? Hi hi... isso faz cócegas!",
+   "amused, ticklish"
+  ],
+  [
+   "Hummm?! Meu casco! Meu casco SUMIU! Rápido, rápido, rápido!",
+   "sudden panic"
+  ],
+  [
+   "Hummm. Devagar... mas muito, muito forte.",
+   "calm, wise"
+  ],
+  [
+   "Hummm. Desta vez o casco forte venceu. Tenta de novo, navezinha.",
+   "gentle, kind"
+  ],
+  [
+   "Hummm... sem casco. [sigh] Brrr. Que frio.",
+   "shivering, sad"
+  ],
+  [
+   "Hummm... devagar... devagar... VIVA!",
+   "slow, then bursting with joy"
+  ]
+ ],
+ "MIMI": [
+  [
+   "Ooh, oi, ovinho! Vem cá sentar com a Mamãe!",
+   "delighted, gushing"
+  ],
+  [
+   "Toda coisa redonda é meu ovo! Todinhas!",
+   "loving, singsong"
+  ],
+  [
+   "Uff! De leve, ovinho, de leve!",
+   "startled, gently scolding"
+  ],
+  [
+   "Agora a Mamãe abraça MAIS FORTE, ovinho! Apertão!",
+   "overflowing love, loud"
+  ],
+  [
+   "Shhh... ovinho, hora da soneca.",
+   "soft lullaby whisper"
+  ],
+  [
+   "Pronto! Seguro no meu ninho, ovinho.",
+   "cooing, happy"
+  ],
+  [
+   "Ah, não! Meu ovinho... voou embora!",
+   "heartbroken, tearful"
+  ],
+  [
+   "Voe bem, meu ovinho! A Mamãe está tão orgulhosa!",
+   "proud, happy tears"
+  ]
+ ],
+ "LUMI": [
+  [
+   "Olha, olha! Sou eu, eu! EU, brilhante, brilhante!",
+   "dazzled by herself, squealing"
+  ],
+  [
+   "[giggle] Qual é a de verdade? Eu, eu!",
+   "teasing, giggly"
+  ],
+  [
+   "[gasp] Meu brilho! Meu brilho! ARRANHOU!",
+   "horrified"
+  ],
+  [
+   "Mais espelhos! Mais, mais! Todo mundo olhando pra mim!",
+   "diva tantrum"
+  ],
+  [
+   "Tão bonita. Tão bonita, bonita eu.",
+   "dreamy, admiring herself"
+  ],
+  [
+   "O espelho vence! Vence, vence! Obrigada, obrigada!",
+   "triumphant pop star"
+  ],
+  [
+   "Rachada... rachada. Mas ainda bonita, bonita.",
+   "shaky, trying to stay proud"
+  ],
+  [
+   "Brilha, brilha! Um céu novinho pra brilhar!",
+   "ecstatic, singing"
+  ]
+ ],
+ "DUSTY": [
+  [
+   "[sigh] Xô! Xô! Esta entrada está LIMPA, e vai continuar limpa!",
+   "grumpy, annoyed"
+  ],
+  [
+   "Xô, xô! Nada de naves na minha entrada!",
+   "fussy, irritated"
+  ],
+  [
+   "Ai! Xô! Eu ACABEI de varrer aí!",
+   "outraged"
+  ],
+  [
+   "Chega! Hora do vassourão! XÔ!",
+   "fed up, fired up"
+  ],
+  [
+   "Xô! Limpe as asas primeiro! Francamente!",
+   "nagging, exasperated"
+  ],
+  [
+   "Xô! Pronto. Entrada limpa de novo. Bom.",
+   "satisfied grumble"
+  ],
+  [
+   "[sigh] Xô... tá bom. Vou varrer em outro lugar.",
+   "defeated, sulky"
+  ],
+  [
+   "Xô! Hunf... [chuckle] mas a festa está boa.",
+   "grudging smile"
+  ]
+ ],
+ "ARCHON": [
+  [
+   "ALTO! Regra um: SÓ um piloto!",
+   "booming, stern"
+  ],
+  [
+   "Regra um: sozinho. Sempre, sempre sozinho.",
+   "stern, smug"
+  ],
+  [
+   "[gasp] Regra um: PROIBIDO bater na porta!",
+   "scandalized"
+  ],
+  [
+   "Regra um... EU APERTO MAIS FORTE!",
+   "furious, roaring"
+  ],
+  [
+   "Regra um: um, tudo bem. Dois é DEMAIS!",
+   "disapproving, counting"
+  ],
+  [
+   "Regra um: por gentileza... aguarde lá fora.",
+   "stiff, overly polite"
+  ],
+  [
+   "Regra um... estava ERRADA?",
+   "confused, shaken"
+  ],
+  [
+   "NOVA regra: TODO MUNDO entra!",
+   "joyful, booming"
+  ]
+ ],
+ "TUBA": [
+  [
+   "Quá! Quá! Os cadeados! Os cadeados! PERIGO!",
+   "panicking, breathless"
+  ],
+  [
+   "Quá! Ninguém mexe nos cadeados! Ninguém!",
+   "frantic, bossy"
+  ],
+  [
+   "Quá?! Meu sino! Meu pobre sino! Quá!",
+   "shocked squawk"
+  ],
+  [
+   "Quá quá quá quá! ALARME GERAL!",
+   "full panic"
+  ],
+  [
+   "Quá! Eu sou muito, MUITO barulhento!",
+   "proud, loud"
+  ],
+  [
+   "Quá! Cadeado seguro! Muito bem, Tuba!",
+   "relieved, cheering himself"
+  ],
+  [
+   "Quááá... [sigh] Tá bom. Alarme desligado.",
+   "deflating, tired"
+  ],
+  [
+   "Quá! Quá feliz! QUÁ QUÁ!",
+   "overjoyed"
+  ]
+ ],
+ "SKYBREAKER": [
+  [
+   "Estrelinhas... os cadeados... por favor, me ajudem!",
+   "strained, desperate plea"
+  ],
+  [
+   "Meus cadeados atiram sozinhos! Desculpa!",
+   "apologetic, worried"
+  ],
+  [
+   "Isso! Esse cadeado afrouxou! De novo!",
+   "hopeful, excited"
+  ],
+  [
+   "Os cadeados revidam! Aguentem firme, estrelinhas!",
+   "straining, struggling"
+  ],
+  [
+   "[yawn] Que sono... depressa, estrelinhas...",
+   "sleepy, weak"
+  ],
+  [
+   "Levanta de novo, estrelinha! Eu acredito em você!",
+   "encouraging, warm"
+  ],
+  [
+   "LIVRE! Estou livre! Obrigado, estrelinhas!",
+   "overwhelmed with joy"
+  ],
+  [
+   "Agora, estrelinhas... QUEBREM O CÉU!",
+   "triumphant, huge"
+  ]
+ ]
+}

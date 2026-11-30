@@ -1,0 +1,274 @@
+{
+ "ZUZU": [
+  [
+   "嗡！站住！這條路歸虎頭蜂女王管！",
+   "bossy, thrilled"
+  ],
+  [
+   "嗡！看我的刺！咻，咻，咻！",
+   "showing off, proud"
+  ],
+  [
+   "[gasp] 嗡！我亮晶晶的翅膀！我才剛擦亮耶！",
+   "shocked, outraged"
+  ],
+  [
+   "嗡！夠了！所有翅膀，全速前進，馬上！",
+   "furious, shrill"
+  ],
+  [
+   "嗡！維克斯隊長一定會超愛我的！",
+   "giddy, starstruck"
+  ],
+  [
+   "[giggle] 嗡！維克斯隊長有看到嗎？有嗎？",
+   "delighted, giggly"
+  ],
+  [
+   "嗡……是練習船？！這樣超不公平的！",
+   "whiny, about to cry"
+  ],
+  [
+   "嗡！萬歲，萬歲！全新的天空！",
+   "overjoyed"
+  ]
+ ],
+ "BOLO": [
+  [
+   "嗯……你好啊，小船。沒有人過得了鐵甲龜。",
+   "slow, proud, rumbling"
+  ],
+  [
+   "[chuckle] 嗯。我的殼非常、非常厚。",
+   "content, cosy"
+  ],
+  [
+   "嗯？嘻嘻……好癢喔！",
+   "amused, ticklish"
+  ],
+  [
+   "嗯？！我的殼！我的殼不見了！快，快，快！",
+   "sudden panic"
+  ],
+  [
+   "嗯。很慢……但是非常、非常強。",
+   "calm, wise"
+  ],
+  [
+   "嗯。這次硬殼贏了。再試一次吧，小船。",
+   "gentle, kind"
+  ],
+  [
+   "嗯……沒有殼了。[sigh] 抖抖抖，好冷喔。",
+   "shivering, sad"
+  ],
+  [
+   "嗯……慢慢……慢慢……萬歲！",
+   "slow, then bursting with joy"
+  ]
+ ],
+ "MIMI": [
+  [
+   "哎呀，你好，小蛋！快來媽媽旁邊坐！",
+   "delighted, gushing"
+  ],
+  [
+   "圓圓的都是我的蛋！每一顆都是！",
+   "loving, singsong"
+  ],
+  [
+   "哎喲！輕一點，小蛋，輕一點！",
+   "startled, gently scolding"
+  ],
+  [
+   "媽媽要抱得更緊囉，小蛋！緊緊抱！",
+   "overflowing love, loud"
+  ],
+  [
+   "噓……小蛋，該睡午覺了。",
+   "soft lullaby whisper"
+  ],
+  [
+   "好囉！在我的窩裡很安全，小蛋。",
+   "cooing, happy"
+  ],
+  [
+   "噢不！我的小蛋……飛走了！",
+   "heartbroken, tearful"
+  ],
+  [
+   "好好飛喔，我的小蛋！媽媽好驕傲！",
+   "proud, happy tears"
+  ]
+ ],
+ "LUMI": [
+  [
+   "看，看！是我，是我！閃亮，閃亮的我！",
+   "dazzled by herself, squealing"
+  ],
+  [
+   "[giggle] 哪一個是真的？我，我！",
+   "teasing, giggly"
+  ],
+  [
+   "[gasp] 我的光！我的光！刮花了！",
+   "horrified"
+  ],
+  [
+   "更多鏡子！更多，更多！大家都看我！",
+   "diva tantrum"
+  ],
+  [
+   "好漂亮。漂亮，漂亮的我。",
+   "dreamy, admiring herself"
+  ],
+  [
+   "鏡子贏了！贏了，贏了！謝謝，謝謝！",
+   "triumphant pop star"
+  ],
+  [
+   "裂了……裂了。還是漂亮，漂亮。",
+   "shaky, trying to stay proud"
+  ],
+  [
+   "發光，發光！一整片新天空讓我發光！",
+   "ecstatic, singing"
+  ]
+ ],
+ "DUSTY": [
+  [
+   "[sigh] 去！去！這個門口很乾淨，就要一直乾淨！",
+   "grumpy, annoyed"
+  ],
+  [
+   "去，去！我的門口不准有船！",
+   "fussy, irritated"
+  ],
+  [
+   "哎呀！去！我剛掃過那裡！",
+   "outraged"
+  ],
+  [
+   "受夠了！大掃把上場！去！",
+   "fed up, fired up"
+  ],
+  [
+   "去！先把翅膀擦乾淨！真是的！",
+   "nagging, exasperated"
+  ],
+  [
+   "去！好了。門口又乾淨了。很好。",
+   "satisfied grumble"
+  ],
+  [
+   "[sigh] 去……好啦。我去別的地方掃。",
+   "defeated, sulky"
+  ],
+  [
+   "去！哼……[chuckle] 不過派對還不錯啦。",
+   "grudging smile"
+  ]
+ ],
+ "ARCHON": [
+  [
+   "站住！規則一：只准一個飛行員！",
+   "booming, stern"
+  ],
+  [
+   "規則一：一個人。永遠，永遠一個人。",
+   "stern, smug"
+  ],
+  [
+   "[gasp] 規則一：不准打門！",
+   "scandalized"
+  ],
+  [
+   "規則一……我要更用力壓！",
+   "furious, roaring"
+  ],
+  [
+   "規則一：一個可以。兩個太多了！",
+   "disapproving, counting"
+  ],
+  [
+   "規則一：請……在外面等候。",
+   "stiff, overly polite"
+  ],
+  [
+   "規則一……錯了？",
+   "confused, shaken"
+  ],
+  [
+   "新規則：大家都進來！",
+   "joyful, booming"
+  ]
+ ],
+ "TUBA": [
+  [
+   "叭！叭！鎖！鎖！危險！",
+   "panicking, breathless"
+  ],
+  [
+   "叭！誰都不准碰鎖！誰都不准！",
+   "frantic, bossy"
+  ],
+  [
+   "叭？！我的鈴鐺！可憐的鈴鐺！叭！",
+   "shocked squawk"
+  ],
+  [
+   "叭叭叭叭！大警報！",
+   "full panic"
+  ],
+  [
+   "叭！我非常、非常大聲！",
+   "proud, loud"
+  ],
+  [
+   "叭！鎖安全了！做得好，圖巴！",
+   "relieved, cheering himself"
+  ],
+  [
+   "叭啊啊……[sigh] 好吧。警報關掉。",
+   "deflating, tired"
+  ],
+  [
+   "叭！開心的叭！叭叭！",
+   "overjoyed"
+  ]
+ ],
+ "SKYBREAKER": [
+  [
+   "小星星……那些鎖……拜託，幫幫我！",
+   "strained, desperate plea"
+  ],
+  [
+   "我的鎖會自己發射！對不起！",
+   "apologetic, worried"
+  ],
+  [
+   "對！那把鎖鬆了！再一次！",
+   "hopeful, excited"
+  ],
+  [
+   "鎖在反擊！撐住，小星星！",
+   "straining, struggling"
+  ],
+  [
+   "[yawn] 好想睡……快點，小星星……",
+   "sleepy, weak"
+  ],
+  [
+   "再起來，小星星！我相信你！",
+   "encouraging, warm"
+  ],
+  [
+   "自由了！我自由了！謝謝你們，小星星！",
+   "overwhelmed with joy"
+  ],
+  [
+   "現在，小星星……打破天空吧！",
+   "triumphant, huge"
+  ]
+ ]
+}

@@ -1,0 +1,274 @@
+{
+ "ZUZU": [
+  [
+   "Bzz! ALT, proprio lì! Questa corsia la comanda la Regina Calabrone!",
+   "bossy, thrilled"
+  ],
+  [
+   "Bzz! Guarda i miei pungiglioni! Zip, zip, zip!",
+   "showing off, proud"
+  ],
+  [
+   "[gasp] Bzz! La mia ala lucente! L'avevo appena lucidata!",
+   "shocked, outraged"
+  ],
+  [
+   "Bzz! BASTA! Tutte le ali, a tutta velocità, SUBITO!",
+   "furious, shrill"
+  ],
+  [
+   "Bzz! Il capitano Vex mi ADORERÀ!",
+   "giddy, starstruck"
+  ],
+  [
+   "[giggle] Bzz! L'ha visto il capitano Vex? L'ha visto?",
+   "delighted, giggly"
+  ],
+  [
+   "Bzz... una nave da ALLENAMENTO?! Non è per niente giusto!",
+   "whiny, about to cry"
+  ],
+  [
+   "Bzz! Evviva, evviva! Un cielo tutto nuovo!",
+   "overjoyed"
+  ]
+ ],
+ "BOLO": [
+  [
+   "Mmm... ciao, piccola nave. Nessuno supera la Tartaruga di Ferro.",
+   "slow, proud, rumbling"
+  ],
+  [
+   "[chuckle] Mmm. Il mio guscio è molto, molto spesso.",
+   "content, cosy"
+  ],
+  [
+   "Mmm? Ih ih... mi fa il solletico!",
+   "amused, ticklish"
+  ],
+  [
+   "Mmm?! Il mio guscio! Il mio guscio è SPARITO! Presto, presto, presto!",
+   "sudden panic"
+  ],
+  [
+   "Mmm. Lento... ma molto, molto forte.",
+   "calm, wise"
+  ],
+  [
+   "Mmm. Stavolta vince il guscio forte. Riprova, piccola nave.",
+   "gentle, kind"
+  ],
+  [
+   "Mmm... niente guscio. [sigh] Brrr. Ho tanto freddo.",
+   "shivering, sad"
+  ],
+  [
+   "Mmm... piano... piano... EVVIVA!",
+   "slow, then bursting with joy"
+  ]
+ ],
+ "MIMI": [
+  [
+   "Ooh, ciao, ovetto! Vieni a sederti con Mamma!",
+   "delighted, gushing"
+  ],
+  [
+   "Ogni cosa tonda è un mio uovo! Tutte quante!",
+   "loving, singsong"
+  ],
+  [
+   "Uff! Piano, ovetto, piano!",
+   "startled, gently scolding"
+  ],
+  [
+   "Ora Mamma abbraccia PIÙ FORTE, ovetto! Stretta stretta!",
+   "overflowing love, loud"
+  ],
+  [
+   "Shhh... ovetto, è ora della nanna.",
+   "soft lullaby whisper"
+  ],
+  [
+   "Ecco! Al sicuro nel mio nido, ovetto.",
+   "cooing, happy"
+  ],
+  [
+   "Oh no! Il mio ovetto... è volato via!",
+   "heartbroken, tearful"
+  ],
+  [
+   "Vola bene, ovetto mio! Mamma è tanto fiera!",
+   "proud, happy tears"
+  ]
+ ],
+ "LUMI": [
+  [
+   "Guarda, guarda! Sono io, io! Brillante, brillante IO!",
+   "dazzled by herself, squealing"
+  ],
+  [
+   "[giggle] Qual è quella vera? Io, io!",
+   "teasing, giggly"
+  ],
+  [
+   "[gasp] La mia luce! La mia luce! È GRAFFIATA!",
+   "horrified"
+  ],
+  [
+   "Più specchi! Più, più! Guardatemi tutti!",
+   "diva tantrum"
+  ],
+  [
+   "Così bella. Così bella, bella io.",
+   "dreamy, admiring herself"
+  ],
+  [
+   "Lo specchio vince! Vince, vince! Grazie, grazie!",
+   "triumphant pop star"
+  ],
+  [
+   "Crepata... crepata. Ma ancora bella, bella.",
+   "shaky, trying to stay proud"
+  ],
+  [
+   "Brilla, brilla! Un cielo nuovo tutto da brillare!",
+   "ecstatic, singing"
+  ]
+ ],
+ "DUSTY": [
+  [
+   "[sigh] Sciò! Sciò! Questa soglia è PULITA, e resta pulita!",
+   "grumpy, annoyed"
+  ],
+  [
+   "Sciò, sciò! Niente navi sulla mia soglia!",
+   "fussy, irritated"
+  ],
+  [
+   "Ahi! Sciò! Ho APPENA spazzato lì!",
+   "outraged"
+  ],
+  [
+   "Basta! È l'ora della scopa grande! SCIÒ!",
+   "fed up, fired up"
+  ],
+  [
+   "Sciò! Prima pulisciti le ali! Ma insomma!",
+   "nagging, exasperated"
+  ],
+  [
+   "Sciò! Ecco. Soglia di nuovo pulita. Bene.",
+   "satisfied grumble"
+  ],
+  [
+   "[sigh] Sciò... va bene. Spazzerò da un'altra parte.",
+   "defeated, sulky"
+  ],
+  [
+   "Sciò! Mpf... [chuckle] però, bella festa.",
+   "grudging smile"
+  ]
+ ],
+ "ARCHON": [
+  [
+   "ALT! Regola uno: un pilota SOLTANTO!",
+   "booming, stern"
+  ],
+  [
+   "Regola uno: da solo. Sempre, sempre da solo.",
+   "stern, smug"
+  ],
+  [
+   "[gasp] Regola uno: VIETATO colpire la porta!",
+   "scandalized"
+  ],
+  [
+   "Regola uno... PREMO PIÙ FORTE!",
+   "furious, roaring"
+  ],
+  [
+   "Regola uno: uno va bene. Due sono TROPPI!",
+   "disapproving, counting"
+  ],
+  [
+   "Regola uno: per favore... aspetti fuori.",
+   "stiff, overly polite"
+  ],
+  [
+   "Regola uno... era SBAGLIATA?",
+   "confused, shaken"
+  ],
+  [
+   "NUOVA regola: entrano TUTTI!",
+   "joyful, booming"
+  ]
+ ],
+ "TUBA": [
+  [
+   "Tut! Tut! I lucchetti! I lucchetti! PERICOLO!",
+   "panicking, breathless"
+  ],
+  [
+   "Tut! Nessuno tocca i lucchetti! Nessuno!",
+   "frantic, bossy"
+  ],
+  [
+   "Tut?! La mia campana! La mia povera campana! Tut!",
+   "shocked squawk"
+  ],
+  [
+   "Tut tut tut tut! GRANDE ALLARME!",
+   "full panic"
+  ],
+  [
+   "Tut! Faccio tanto, TANTO rumore!",
+   "proud, loud"
+  ],
+  [
+   "Tut! Lucchetto salvo! Bravo, Tuba!",
+   "relieved, cheering himself"
+  ],
+  [
+   "Tuuut... [sigh] Va bene. Allarme spento.",
+   "deflating, tired"
+  ],
+  [
+   "Tut! Tut felice! TUT TUT!",
+   "overjoyed"
+  ]
+ ],
+ "SKYBREAKER": [
+  [
+   "Stelline... i lucchetti... vi prego, aiutatemi!",
+   "strained, desperate plea"
+  ],
+  [
+   "I miei lucchetti sparano da soli! Mi dispiace!",
+   "apologetic, worried"
+  ],
+  [
+   "Sì! Quel lucchetto si allenta! Ancora!",
+   "hopeful, excited"
+  ],
+  [
+   "I lucchetti reagiscono! Tenete duro, stelline!",
+   "straining, struggling"
+  ],
+  [
+   "[yawn] Che sonno... sbrigatevi, stelline...",
+   "sleepy, weak"
+  ],
+  [
+   "Su, di nuovo, stellina! Io credo in te!",
+   "encouraging, warm"
+  ],
+  [
+   "LIBERO! Sono libero! Grazie, stelline!",
+   "overwhelmed with joy"
+  ],
+  [
+   "E ora, stelline... SPACCATE IL CIELO!",
+   "triumphant, huge"
+  ]
+ ]
+}

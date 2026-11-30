@@ -1,0 +1,274 @@
+{
+ "ZUZU": [
+  [
+   "Vo ve! ĐỨNG LẠI! Đường này do Ong chúa cai quản!",
+   "bossy, thrilled"
+  ],
+  [
+   "Vo ve! Xem kim chích của ta này! Vút, vút, vút!",
+   "showing off, proud"
+  ],
+  [
+   "[gasp] Vo ve! Á! Cánh óng ánh của ta! Ta vừa đánh bóng xong!",
+   "shocked, outraged"
+  ],
+  [
+   "Vo ve! ĐỦ RỒI! Mọi cánh, hết tốc lực, NGAY!",
+   "furious, shrill"
+  ],
+  [
+   "Vo ve! Đội trưởng Vex sẽ MÊ ta lắm cho xem!",
+   "giddy, starstruck"
+  ],
+  [
+   "[giggle] Vo ve! Hí hí! Đội trưởng Vex thấy chưa? Thấy chưa?",
+   "delighted, giggly"
+  ],
+  [
+   "Vo ve... tàu TẬP à?! Không công bằng gì hết! Hu hu...",
+   "whiny, about to cry"
+  ],
+  [
+   "Vo ve! Hoan hô, hoan hô! Bầu trời mới tinh!",
+   "overjoyed"
+  ]
+ ],
+ "BOLO": [
+  [
+   "Ừm... chào tàu nhỏ. Không ai qua được Rùa Sắt đâu.",
+   "slow, proud, rumbling"
+  ],
+  [
+   "[chuckle] Ừm... hà hà. Mai của ta dày lắm, dày lắm.",
+   "content, cosy"
+  ],
+  [
+   "Ừm? Hì hì... nhột quá!",
+   "amused, ticklish"
+  ],
+  [
+   "Ừm?! Mai của ta! Mai của ta MẤT rồi! Nhanh, nhanh, nhanh lên!",
+   "sudden panic"
+  ],
+  [
+   "Ừm... chậm... nhưng khỏe lắm, khỏe lắm.",
+   "calm, wise"
+  ],
+  [
+   "Ừm... lần này mai cứng thắng rồi. Thử lại nhé, tàu nhỏ.",
+   "gentle, kind"
+  ],
+  [
+   "Ừm... mất mai rồi. [sigh] Haizz... Brrr. Lạnh quá.",
+   "shivering, sad"
+  ],
+  [
+   "Ừm... từ từ... từ từ... HOAN HÔ!",
+   "slow, then bursting with joy"
+  ]
+ ],
+ "MIMI": [
+  [
+   "Ôi, chào bé trứng! Lại đây ngồi với mẹ nào!",
+   "delighted, gushing"
+  ],
+  [
+   "Cái gì tròn cũng là trứng của mẹ! Tất cả luôn!",
+   "loving, singsong"
+  ],
+  [
+   "Hự! Nhẹ thôi, bé trứng, nhẹ thôi!",
+   "startled, gently scolding"
+  ],
+  [
+   "Giờ mẹ ôm CHẶT hơn nè, bé trứng! Ôm thật chặt!",
+   "overflowing love, loud"
+  ],
+  [
+   "Suỵt... bé trứng ơi, tới giờ ngủ rồi...",
+   "soft lullaby whisper"
+  ],
+  [
+   "Đó! An toàn trong tổ mẹ rồi, bé trứng.",
+   "cooing, happy"
+  ],
+  [
+   "Ôi không! Bé trứng của mẹ... bay mất rồi! Hu hu...",
+   "heartbroken, tearful"
+  ],
+  [
+   "Bay tốt nhé, bé trứng của mẹ! Mẹ tự hào lắm!",
+   "proud, happy tears"
+  ]
+ ],
+ "LUMI": [
+  [
+   "Nhìn, nhìn! Là tớ, tớ đây! Lấp lánh, lấp lánh là TỚ!",
+   "dazzled by herself, squealing"
+  ],
+  [
+   "[giggle] Hi hi! Ai mới là thật? Tớ, tớ!",
+   "teasing, giggly"
+  ],
+  [
+   "[gasp] Á! Ánh sáng của tớ! Ánh sáng của tớ! Bị XƯỚC rồi!",
+   "horrified"
+  ],
+  [
+   "Thêm gương! Thêm, thêm nữa! Mọi người nhìn tớ đi!",
+   "diva tantrum"
+  ],
+  [
+   "Đẹp quá... đẹp quá, tớ đẹp, đẹp ghê...",
+   "dreamy, admiring herself"
+  ],
+  [
+   "Gương thắng! Thắng, thắng! Cảm ơn, cảm ơn nha!",
+   "triumphant pop star"
+  ],
+  [
+   "Nứt... nứt rồi. Nhưng vẫn đẹp, đẹp mà...",
+   "shaky, trying to stay proud"
+  ],
+  [
+   "Sáng, sáng! Cả bầu trời mới cho tớ tỏa sáng!",
+   "ecstatic, singing"
+  ]
+ ],
+ "DUSTY": [
+  [
+   "[sigh] Haizz... Xù! Xù! Bậc cửa này SẠCH, và phải sạch mãi!",
+   "grumpy, annoyed"
+  ],
+  [
+   "Xù, xù! Không có tàu nào trước cửa ta!",
+   "fussy, irritated"
+  ],
+  [
+   "Ái! Xù! Ta VỪA mới quét chỗ đó!",
+   "outraged"
+  ],
+  [
+   "Đủ rồi! Tới giờ chổi to! XÙ!",
+   "fed up, fired up"
+  ],
+  [
+   "Xù! Lau cánh trước đã! Thật tình!",
+   "nagging, exasperated"
+  ],
+  [
+   "Xù! Đó. Bậc cửa sạch lại rồi. Tốt.",
+   "satisfied grumble"
+  ],
+  [
+   "[sigh] Haizz... Xù... thôi được. Ta đi quét chỗ khác.",
+   "defeated, sulky"
+  ],
+  [
+   "Xù! Hứ... [chuckle] hề hề, tiệc cũng vui đấy.",
+   "grudging smile"
+  ]
+ ],
+ "ARCHON": [
+  [
+   "DỪNG LẠI! Luật một: CHỈ một phi công!",
+   "booming, stern"
+  ],
+  [
+   "Luật một: một mình. Luôn luôn một mình.",
+   "stern, smug"
+  ],
+  [
+   "[gasp] Hả?! Luật một: CẤM đánh vào cửa!",
+   "scandalized"
+  ],
+  [
+   "Luật một... ta ÉP MẠNH HƠN!",
+   "furious, roaring"
+  ],
+  [
+   "Luật một: một thì được. Hai là QUÁ NHIỀU!",
+   "disapproving, counting"
+  ],
+  [
+   "Luật một: xin mời... chờ bên ngoài.",
+   "stiff, overly polite"
+  ],
+  [
+   "Luật một... đã SAI sao?",
+   "confused, shaken"
+  ],
+  [
+   "Luật MỚI: AI CŨNG được vào!",
+   "joyful, booming"
+  ]
+ ],
+ "TUBA": [
+  [
+   "Tu! Tu! Các khóa! Các khóa! NGUY HIỂM!",
+   "panicking, breathless"
+  ],
+  [
+   "Tu! Không ai được chạm vào khóa! Không ai hết!",
+   "frantic, bossy"
+  ],
+  [
+   "Tu?! Cái chuông của tớ! Tội nghiệp cái chuông! Tu!",
+   "shocked squawk"
+  ],
+  [
+   "Tu tu tu tu! BÁO ĐỘNG LỚN!",
+   "full panic"
+  ],
+  [
+   "Tu! Tớ kêu to lắm, RẤT to!",
+   "proud, loud"
+  ],
+  [
+   "Tu! Khóa an toàn! Giỏi lắm, Tuba!",
+   "relieved, cheering himself"
+  ],
+  [
+   "Tuuu... [sigh] Haizz. Thôi được. Tắt báo động.",
+   "deflating, tired"
+  ],
+  [
+   "Tu! Tu vui quá! TU TU!",
+   "overjoyed"
+  ]
+ ],
+ "SKYBREAKER": [
+  [
+   "Các sao nhỏ... mấy cái khóa... làm ơn, cứu ta với!",
+   "strained, desperate plea"
+  ],
+  [
+   "Khóa của ta tự bắn đấy! Ta xin lỗi!",
+   "apologetic, worried"
+  ],
+  [
+   "Đúng rồi! Khóa đó lỏng ra rồi! Nữa đi!",
+   "hopeful, excited"
+  ],
+  [
+   "Các khóa đánh trả! Cố lên, các sao nhỏ!",
+   "straining, struggling"
+  ],
+  [
+   "[yawn] Oáp... buồn ngủ quá... nhanh lên, các sao nhỏ...",
+   "sleepy, weak"
+  ],
+  [
+   "Bay lên lại nào, sao nhỏ! Ta tin con mà!",
+   "encouraging, warm"
+  ],
+  [
+   "TỰ DO! Ta tự do rồi! Cảm ơn các sao nhỏ!",
+   "overwhelmed with joy"
+  ],
+  [
+   "Nào, các sao nhỏ... PHÁ TAN BẦU TRỜI!",
+   "triumphant, huge"
+  ]
+ ]
+}

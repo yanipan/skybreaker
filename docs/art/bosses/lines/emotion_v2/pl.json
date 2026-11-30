@@ -1,0 +1,274 @@
+{
+ "ZUZU": [
+  [
+   "Bzz! STÓJ! Ani kroku! Tym pasem rządzi Królowa Szerszeni!",
+   "bossy, thrilled"
+  ],
+  [
+   "Bzz! Patrz, jak lecą moje żądła! Zip, zip, zip!",
+   "showing off, proud"
+  ],
+  [
+   "[gasp] Bzz! Moje błyszczące skrzydło! Dopiero je wypolerowałam!",
+   "shocked, outraged"
+  ],
+  [
+   "Bzz! DOŚĆ tego! Wszystkie skrzydła, pełna moc, JUŻ!",
+   "furious, shrill"
+  ],
+  [
+   "Bzz! Kapitan Vex mnie POKOCHA!",
+   "giddy, starstruck"
+  ],
+  [
+   "[giggle] Bzz! Kapitan Vex to widział? Widział?",
+   "delighted, giggly"
+  ],
+  [
+   "Bzz... statek TRENINGOWY?! To totalnie niesprawiedliwe!",
+   "whiny, about to cry"
+  ],
+  [
+   "Bzz! Hura, hura! Zupełnie nowe niebo!",
+   "overjoyed"
+  ]
+ ],
+ "BOLO": [
+  [
+   "Hmmm... witaj, stateczku. Nikt nie minie Żelaznego Żółwia.",
+   "slow, proud, rumbling"
+  ],
+  [
+   "[chuckle] Hmmm. Moja skorupa jest bardzo, bardzo gruba.",
+   "content, cosy"
+  ],
+  [
+   "Hmmm? Hi hi... to łaskocze!",
+   "amused, ticklish"
+  ],
+  [
+   "Hmmm?! Moja skorupa! Moja skorupa ZNIKNĘŁA! Szybko, szybko, szybko!",
+   "sudden panic"
+  ],
+  [
+   "Hmmm. Powolny... ale bardzo, bardzo silny.",
+   "calm, wise"
+  ],
+  [
+   "Hmmm. Tym razem wygrała mocna skorupa. Spróbuj jeszcze raz, stateczku.",
+   "gentle, kind"
+  ],
+  [
+   "Hmmm... bez skorupy. [sigh] Brrr. Tak mi zimno.",
+   "shivering, sad"
+  ],
+  [
+   "Hmmm... powoli... powoli... HURA!",
+   "slow, then bursting with joy"
+  ]
+ ],
+ "MIMI": [
+  [
+   "Och, cześć, jajeczko! Chodź, usiądź przy Mamie!",
+   "delighted, gushing"
+  ],
+  [
+   "Wszystko, co okrągłe, to moje jajko! Co do jednego!",
+   "loving, singsong"
+  ],
+  [
+   "Uff! Delikatnie, jajeczko, delikatnie!",
+   "startled, gently scolding"
+  ],
+  [
+   "Teraz Mama tuli MOCNIEJ, jajeczko! Wielki uścisk!",
+   "overflowing love, loud"
+  ],
+  [
+   "Ciii... jajeczko, czas na drzemkę.",
+   "soft lullaby whisper"
+  ],
+  [
+   "No! Bezpieczne w moim gnieździe, jajeczko.",
+   "cooing, happy"
+  ],
+  [
+   "O nie! Moje jajeczko... odleciało!",
+   "heartbroken, tearful"
+  ],
+  [
+   "Leć dobrze, moje jajeczko! Mama jest taka dumna!",
+   "proud, happy tears"
+  ]
+ ],
+ "LUMI": [
+  [
+   "Patrz, patrz! To ja, ja! Błyszcząca, błyszcząca JA!",
+   "dazzled by herself, squealing"
+  ],
+  [
+   "[giggle] Która jest prawdziwa? Ja, ja!",
+   "teasing, giggly"
+  ],
+  [
+   "[gasp] Mój blask! Mój blask! PORYSOWANY!",
+   "horrified"
+  ],
+  [
+   "Więcej luster! Więcej, więcej! Wszyscy patrzcie na mnie!",
+   "diva tantrum"
+  ],
+  [
+   "Taka ładna. Taka ładna, ładna ja.",
+   "dreamy, admiring herself"
+  ],
+  [
+   "Lustro wygrywa! Wygrywa, wygrywa! Dziękuję, dziękuję!",
+   "triumphant pop star"
+  ],
+  [
+   "Pęknięta... pęknięta. Ale wciąż ładna, ładna.",
+   "shaky, trying to stay proud"
+  ],
+  [
+   "Błyszcz, błyszcz! Całe nowe niebo do błyszczenia!",
+   "ecstatic, singing"
+  ]
+ ],
+ "DUSTY": [
+  [
+   "[sigh] Sio! Sio! Ten próg jest CZYSTY i taki zostanie!",
+   "grumpy, annoyed"
+  ],
+  [
+   "Sio, sio! Żadnych statków na moim progu!",
+   "fussy, irritated"
+  ],
+  [
+   "Ała! Sio! WŁAŚNIE tam zamiotłem!",
+   "outraged"
+  ],
+  [
+   "Dość! Czas na wielką miotłę! SIO!",
+   "fed up, fired up"
+  ],
+  [
+   "Sio! Najpierw wytrzyj skrzydła! No naprawdę!",
+   "nagging, exasperated"
+  ],
+  [
+   "Sio! No. Próg znowu czysty. Dobrze.",
+   "satisfied grumble"
+  ],
+  [
+   "[sigh] Sio... niech będzie. Pozamiatam gdzie indziej.",
+   "defeated, sulky"
+  ],
+  [
+   "Sio! Phi... [chuckle] ale impreza fajna.",
+   "grudging smile"
+  ]
+ ],
+ "ARCHON": [
+  [
+   "STAĆ! Zasada pierwsza: TYLKO jeden pilot!",
+   "booming, stern"
+  ],
+  [
+   "Zasada pierwsza: sam. Zawsze, zawsze sam.",
+   "stern, smug"
+  ],
+  [
+   "[gasp] Zasada pierwsza: NIE bić w drzwi!",
+   "scandalized"
+  ],
+  [
+   "Zasada pierwsza... NACISKAM MOCNIEJ!",
+   "furious, roaring"
+  ],
+  [
+   "Zasada pierwsza: jeden może być. Dwoje to ZA DUŻO!",
+   "disapproving, counting"
+  ],
+  [
+   "Zasada pierwsza: proszę... czekać na zewnątrz.",
+   "stiff, overly polite"
+  ],
+  [
+   "Zasada pierwsza... była BŁĘDNA?",
+   "confused, shaken"
+  ],
+  [
+   "NOWA zasada: WSZYSCY wchodzą!",
+   "joyful, booming"
+  ]
+ ],
+ "TUBA": [
+  [
+   "Gę! Gę! Zamki! Zamki! UWAGA!",
+   "panicking, breathless"
+  ],
+  [
+   "Gę! Nikt nie dotyka zamków! Nikt!",
+   "frantic, bossy"
+  ],
+  [
+   "Gę?! Mój dzwonek! Mój biedny dzwonek! Gę!",
+   "shocked squawk"
+  ],
+  [
+   "Gę gę gę gę! WIELKI ALARM!",
+   "full panic"
+  ],
+  [
+   "Gę! Jestem bardzo, BARDZO głośny!",
+   "proud, loud"
+  ],
+  [
+   "Gę! Zamek bezpieczny! Dobra robota, Tuba!",
+   "relieved, cheering himself"
+  ],
+  [
+   "Gęęę... [sigh] No dobrze. Alarm wyłączony.",
+   "deflating, tired"
+  ],
+  [
+   "Gę! Wesołe gę! GĘ GĘ!",
+   "overjoyed"
+  ]
+ ],
+ "SKYBREAKER": [
+  [
+   "Gwiazdeczki... zamki... proszę, pomóżcie mi!",
+   "strained, desperate plea"
+  ],
+  [
+   "Moje zamki strzelają same! Przepraszam!",
+   "apologetic, worried"
+  ],
+  [
+   "Tak! Ten zamek jest luźniejszy! Jeszcze raz!",
+   "hopeful, excited"
+  ],
+  [
+   "Zamki się bronią! Trzymajcie się, gwiazdeczki!",
+   "straining, struggling"
+  ],
+  [
+   "[yawn] Tak mi się chce spać... szybciej, gwiazdeczki...",
+   "sleepy, weak"
+  ],
+  [
+   "Wzlatuj znowu, gwiazdeczko! Wierzę w ciebie!",
+   "encouraging, warm"
+  ],
+  [
+   "WOLNY! Jestem wolny! Dziękuję, gwiazdeczki!",
+   "overwhelmed with joy"
+  ],
+  [
+   "A teraz, gwiazdeczki... ROZBIJCIE NIEBO!",
+   "triumphant, huge"
+  ]
+ ]
+}

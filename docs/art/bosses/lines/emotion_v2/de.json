@@ -1,0 +1,274 @@
+{
+ "ZUZU": [
+  [
+   "Summ! STOPP! Auf dieser Bahn bestimmt die Hornissenkönigin!",
+   "bossy, thrilled"
+  ],
+  [
+   "Summ! Schau, meine Stacheln! Zisch, zisch, zisch!",
+   "showing off, proud"
+  ],
+  [
+   "[gasp] Summ! Mein glänzender Flügel! Den hab ich grad poliert!",
+   "shocked, outraged"
+  ],
+  [
+   "Summ! Das REICHT! Alle Flügel, Vollgas, JETZT!",
+   "furious, shrill"
+  ],
+  [
+   "Summ! Captain Vex wird mich LIEBEN!",
+   "giddy, starstruck"
+  ],
+  [
+   "[giggle] Summ! Hat Captain Vex das gesehen? Hat er?",
+   "delighted, giggly"
+  ],
+  [
+   "Summ... ein ÜBUNGSSCHIFF?! Das ist sooo unfair!",
+   "whiny, about to cry"
+  ],
+  [
+   "Summ! Hurra, hurra! Ein ganz neuer Himmel!",
+   "overjoyed"
+  ]
+ ],
+ "BOLO": [
+  [
+   "Hmmm... hallo, kleines Schiff. Niemand kommt an der Eisernen Schildkröte vorbei.",
+   "slow, proud, rumbling"
+  ],
+  [
+   "[chuckle] Hmmm. Mein Panzer ist sehr, sehr dick.",
+   "content, cosy"
+  ],
+  [
+   "Hmmm? Hihi... das kitzelt!",
+   "amused, ticklish"
+  ],
+  [
+   "Hmmm?! Mein Panzer! Mein Panzer ist WEG! Schnell, schnell, schnell!",
+   "sudden panic"
+  ],
+  [
+   "Hmmm. Langsam... aber sehr, sehr stark.",
+   "calm, wise"
+  ],
+  [
+   "Hmmm. Der starke Panzer gewinnt diesmal. Versuch's nochmal, kleines Schiff.",
+   "gentle, kind"
+  ],
+  [
+   "Hmmm... kein Panzer. [sigh] Brrr. Mir ist so kalt.",
+   "shivering, sad"
+  ],
+  [
+   "Hmmm... langsam... langsam... HURRA!",
+   "slow, then bursting with joy"
+  ]
+ ],
+ "MIMI": [
+  [
+   "Oh, hallo, kleines Ei! Komm her, setz dich zu Mama!",
+   "delighted, gushing"
+  ],
+  [
+   "Jedes runde Ding ist mein Ei! Jedes einzelne!",
+   "loving, singsong"
+  ],
+  [
+   "Uff! Sanft, kleines Ei, ganz sanft!",
+   "startled, gently scolding"
+  ],
+  [
+   "Jetzt drückt Mama FESTER, kleines Ei! Ganz doll!",
+   "overflowing love, loud"
+  ],
+  [
+   "Pssst... kleines Ei, Zeit für ein Nickerchen.",
+   "soft lullaby whisper"
+  ],
+  [
+   "So! Sicher in meinem Nest, kleines Ei.",
+   "cooing, happy"
+  ],
+  [
+   "Oh nein! Mein kleines Ei... ist weggeflogen!",
+   "heartbroken, tearful"
+  ],
+  [
+   "Flieg schön, mein kleines Ei! Mama ist so stolz!",
+   "proud, happy tears"
+  ]
+ ],
+ "LUMI": [
+  [
+   "Schau, schau! Ich bin's, ich! Glänzend, glänzend ICH!",
+   "dazzled by herself, squealing"
+  ],
+  [
+   "[giggle] Welche ist echt? Ich, ich!",
+   "teasing, giggly"
+  ],
+  [
+   "[gasp] Mein Glanz! Mein Glanz! Er ist VERKRATZT!",
+   "horrified"
+  ],
+  [
+   "Mehr Spiegel! Mehr, mehr! Alle schauen auf mich!",
+   "diva tantrum"
+  ],
+  [
+   "So hübsch. So hübsch, hübsch bin ich.",
+   "dreamy, admiring herself"
+  ],
+  [
+   "Der Spiegel gewinnt! Gewinnt, gewinnt! Danke, danke!",
+   "triumphant pop star"
+  ],
+  [
+   "Gesprungen... gesprungen. Aber immer noch hübsch, hübsch.",
+   "shaky, trying to stay proud"
+  ],
+  [
+   "Glänzen, glänzen! Ein ganz neuer Himmel zum Glänzen!",
+   "ecstatic, singing"
+  ]
+ ],
+ "DUSTY": [
+  [
+   "[sigh] Husch! Husch! Vor dieser Tür ist es SAUBER, und das bleibt so!",
+   "grumpy, annoyed"
+  ],
+  [
+   "Husch, husch! Keine Schiffe vor meiner Tür!",
+   "fussy, irritated"
+  ],
+  [
+   "Aua! Husch! Da hab ich GERADE gefegt!",
+   "outraged"
+  ],
+  [
+   "Jetzt reicht's! Großer Besen! HUSCH!",
+   "fed up, fired up"
+  ],
+  [
+   "Husch! Erst die Flügel abwischen! Also wirklich!",
+   "nagging, exasperated"
+  ],
+  [
+   "Husch! So. Wieder sauber vor der Tür. Gut.",
+   "satisfied grumble"
+  ],
+  [
+   "[sigh] Husch... na gut. Dann feg ich eben woanders.",
+   "defeated, sulky"
+  ],
+  [
+   "Husch! Hmpf... [chuckle] schöne Party, trotzdem.",
+   "grudging smile"
+  ]
+ ],
+ "ARCHON": [
+  [
+   "HALT! Regel eins: NUR ein Pilot!",
+   "booming, stern"
+  ],
+  [
+   "Regel eins: allein. Immer, immer allein.",
+   "stern, smug"
+  ],
+  [
+   "[gasp] Regel eins: NICHT an die Tür schlagen!",
+   "scandalized"
+  ],
+  [
+   "Regel eins... ich DRÜCKE FESTER!",
+   "furious, roaring"
+  ],
+  [
+   "Regel eins: einer ist gut. Zwei sind ZU VIELE!",
+   "disapproving, counting"
+  ],
+  [
+   "Regel eins: bitte... draußen warten.",
+   "stiff, overly polite"
+  ],
+  [
+   "Regel eins... war FALSCH?",
+   "confused, shaken"
+  ],
+  [
+   "NEUE Regel: ALLE kommen rein!",
+   "joyful, booming"
+  ]
+ ],
+ "TUBA": [
+  [
+   "Tröt! Tröt! Die Schlösser! Die Schlösser! GEFAHR!",
+   "panicking, breathless"
+  ],
+  [
+   "Tröt! Niemand fasst die Schlösser an! Niemand!",
+   "frantic, bossy"
+  ],
+  [
+   "Tröt?! Meine Glocke! Meine arme Glocke! Tröt!",
+   "shocked squawk"
+  ],
+  [
+   "Tröt tröt tröt tröt! GROSSER ALARM!",
+   "full panic"
+  ],
+  [
+   "Tröt! Ich bin sehr, SEHR laut!",
+   "proud, loud"
+  ],
+  [
+   "Tröt! Schloss sicher! Gut gemacht, Tuba!",
+   "relieved, cheering himself"
+  ],
+  [
+   "Tröööt... [sigh] Okay. Alarm aus.",
+   "deflating, tired"
+  ],
+  [
+   "Tröt! Fröhliches Tröt! TRÖT TRÖT!",
+   "overjoyed"
+  ]
+ ],
+ "SKYBREAKER": [
+  [
+   "Kleine Sterne... die Schlösser... bitte, helft mir!",
+   "strained, desperate plea"
+  ],
+  [
+   "Meine Schlösser schießen von allein! Tut mir leid!",
+   "apologetic, worried"
+  ],
+  [
+   "Ja! Das Schloss ist lockerer! Nochmal!",
+   "hopeful, excited"
+  ],
+  [
+   "Die Schlösser wehren sich! Haltet durch, kleine Sterne!",
+   "straining, struggling"
+  ],
+  [
+   "[yawn] So müde... beeilt euch, kleine Sterne...",
+   "sleepy, weak"
+  ],
+  [
+   "Wieder hoch, kleiner Stern! Ich glaub an dich!",
+   "encouraging, warm"
+  ],
+  [
+   "FREI! Ich bin frei! Danke, kleine Sterne!",
+   "overwhelmed with joy"
+  ],
+  [
+   "Jetzt, kleine Sterne... BRECHT DEN HIMMEL!",
+   "triumphant, huge"
+  ]
+ ]
+}

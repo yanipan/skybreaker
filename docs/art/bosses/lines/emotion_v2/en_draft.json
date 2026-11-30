@@ -1,0 +1,92 @@
+{
+ "_cast": {
+  "ZUZU": {"voice": "Abby", "rate": 1.12, "style": "bossy little robot bee girl, buzzy, fast"},
+  "BOLO": {"voice": "Ronald", "rate": 0.92, "style": "sleepy old grandpa tortoise, low and warm"},
+  "MIMI": {"voice": "Darlene", "rate": 1.0, "style": "doting loud warm auntie"},
+  "LUMI": {"voice": "Zadie", "rate": 1.08, "style": "vain teen pop star, sing-song"},
+  "DUSTY": {"voice": "Desmond", "rate": 1.0, "style": "grumpy old janitor, gravelly"},
+  "ARCHON": {"voice": "Dominus", "rate": 1.0, "style": "pompous strict doorman, deep"},
+  "TUBA": {"voice": "Archie", "rate": 1.18, "style": "tiny panicky bird boy, breathless"},
+  "SKYBREAKER": {"voice": "Russell", "rate": 0.95, "style": "huge gentle giant, warm"}
+ },
+ "ZUZU": [
+  ["Bzz! STOP right there! The Hornet Queen is in charge of this lane!", "bossy, thrilled"],
+  ["Bzz! Watch my stingers go! Zip, zip, zip!", "showing off, proud"],
+  ["[gasp] Bzz! My shiny wing! I just polished it!", "shocked, outraged"],
+  ["Bzz! That's IT! All wings, full speed, NOW!", "furious, shrill"],
+  ["Bzz! Captain Vex is going to LOVE me!", "giddy, starstruck"],
+  ["[giggle] Bzz! Did Captain Vex see that? Did he?", "delighted, giggly"],
+  ["Bzz... a PRACTICE ship?! That is so not fair!", "whiny, about to cry"],
+  ["Bzz! Hooray, hooray! A brand new sky!", "overjoyed"]
+ ],
+ "BOLO": [
+  ["Hmmm... hello, little ship. Nobody passes the Iron Tortoise.", "slow, proud, rumbling"],
+  ["[chuckle] Hmmm. My shell is very, very thick.", "content, cosy"],
+  ["Hmmm? Hee hee... that tickles!", "amused, ticklish"],
+  ["Hmmm?! My shell! My shell is GONE! Hurry, hurry, hurry!", "sudden panic"],
+  ["Hmmm. Slow... but very, very strong.", "calm, wise"],
+  ["Hmmm. Strong shell wins this time. Try again, little ship.", "gentle, kind"],
+  ["Hmmm... no shell. [sigh] Brrr. I feel so cold.", "shivering, sad"],
+  ["Hmmm... slowly... slowly... HOORAY!", "slow, then bursting with joy"]
+ ],
+ "MIMI": [
+  ["Ooh, hello, little egg! Come here and sit with Mama!", "delighted, gushing"],
+  ["Every round thing is my egg! Every single one!", "loving, singsong"],
+  ["Oof! Gently, little egg, gently!", "startled, gently scolding"],
+  ["Now Mama hugs HARDER, little egg! Big squeeze!", "overflowing love, loud"],
+  ["Shhh... little egg, time for a nap.", "soft lullaby whisper"],
+  ["There! Safe in my nest, little egg.", "cooing, happy"],
+  ["Oh no! My little egg... flew away!", "heartbroken, tearful"],
+  ["Fly well, my little egg! Mama is so proud!", "proud, happy tears"]
+ ],
+ "LUMI": [
+  ["Look, look! It's me, me! Shiny, shiny ME!", "dazzled by herself, squealing"],
+  ["[giggle] Which one is real? Me, me!", "teasing, giggly"],
+  ["[gasp] My shine! My shine! It's SCRATCHED!", "horrified"],
+  ["More mirrors! More, more! Everybody look at me!", "diva tantrum"],
+  ["So pretty. So pretty, pretty me.", "dreamy, admiring herself"],
+  ["The mirror wins! Wins, wins! Thank you, thank you!", "triumphant pop star"],
+  ["Cracked... cracked. But still pretty, pretty.", "shaky, trying to stay proud"],
+  ["Shine, shine! A whole new sky to shine in!", "ecstatic, singing"]
+ ],
+ "DUSTY": [
+  ["[sigh] Shoo! Shoo! This doorstep is CLEAN, and it stays clean!", "grumpy, annoyed"],
+  ["Shoo, shoo! No ships on my doorstep!", "fussy, irritated"],
+  ["Ow! Shoo! I JUST swept there!", "outraged"],
+  ["That's it! Big broom time! SHOO!", "fed up, fired up"],
+  ["Shoo! Wipe your wings first! Honestly!", "nagging, exasperated"],
+  ["Shoo! There. Clean doorstep again. Good.", "satisfied grumble"],
+  ["[sigh] Shoo... fine. I will sweep somewhere else.", "defeated, sulky"],
+  ["Shoo! Hmph... [chuckle] nice party, though.", "grudging smile"]
+ ],
+ "ARCHON": [
+  ["HALT! Rule one: one pilot ONLY!", "booming, stern"],
+  ["Rule one: alone. Always, always alone.", "stern, smug"],
+  ["[gasp] Rule one: NO hitting the door!", "scandalized"],
+  ["Rule one... I PRESS HARDER!", "furious, roaring"],
+  ["Rule one: one is fine. Two is TOO MANY!", "disapproving, counting"],
+  ["Rule one: please... wait outside.", "stiff, overly polite"],
+  ["Rule one... was WRONG?", "confused, shaken"],
+  ["NEW rule: EVERYBODY comes in!", "joyful, booming"]
+ ],
+ "TUBA": [
+  ["Honk! Honk! The locks! The locks! DANGER!", "panicking, breathless"],
+  ["Honk! Nobody touches the locks! Nobody!", "frantic, bossy"],
+  ["Honk?! My bell! My poor bell! Honk!", "shocked squawk"],
+  ["Honk honk honk honk! BIG ALARM!", "full panic"],
+  ["Honk! I am very, VERY loud!", "proud, loud"],
+  ["Honk! Lock safe! Good job, Tuba!", "relieved, cheering himself"],
+  ["Hooonk... [sigh] Okay. Alarm off.", "deflating, tired"],
+  ["Honk! Happy honk! HONK HONK!", "overjoyed"]
+ ],
+ "SKYBREAKER": [
+  ["Little stars... the locks... please, help me!", "strained, desperate plea"],
+  ["My locks shoot by themselves! I am sorry!", "apologetic, worried"],
+  ["Yes! That lock is looser! Again!", "hopeful, excited"],
+  ["The locks fight back! Hold on, little stars!", "straining, struggling"],
+  ["[yawn] So sleepy... hurry, little stars...", "sleepy, weak"],
+  ["Up again, little star! I believe in you!", "encouraging, warm"],
+  ["FREE! I am free! Thank you, little stars!", "overwhelmed with joy"],
+  ["Now, little stars... BREAK THE SKY!", "triumphant, huge"]
+ ]
+}

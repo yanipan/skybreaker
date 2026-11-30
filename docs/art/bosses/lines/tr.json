@@ -1,82 +1,82 @@
 {
-  "ZUZU": [
-    "Vızz! Eşek Arısı Kraliçesi hazır! Yol kapalı!",
-    "Vızz! İğnelerim çok hızlı!",
-    "Vızz! Hey! Parlak kanadım!",
-    "Vızz! Bütün kanatlar, tam hızda!",
-    "Vızz! Kaptan Vex bunu çok sevecek!",
-    "Vızz! Kaptan Vex bunu gördü mü?",
-    "Vızz... Alıştırma gemisi mi? Adil değil!",
-    "Vızz! Yaşasın yeni gökyüzü!"
-  ],
-  "BOLO": [
-    "Hımmm. Kimse Kaplumbağa'yı geçemez.",
-    "Hımmm. Kabuğum çok kalın.",
-    "Hımmm. Bu biraz gıdıklıyor.",
-    "Hımmm! Kabuk gitti! Şimdi acele ederim!",
-    "Hımmm. Yavaşım, ama çok güçlüyüm.",
-    "Hımmm. Güçlü kabuğum yine kazandı.",
-    "Hımmm. Kabuk yok. Üşüyorum.",
-    "Hımmm. Yavaşça... yaşasın!"
-  ],
-  "MIMI": [
-    "Merhaba, küçük yumurta! Gel otur!",
-    "Her yuvarlak şey benim yumurtam!",
-    "Uf! Nazik ol, küçük yumurta!",
-    "Şimdi daha sıkı sarılıyorum, küçük yumurta!",
-    "Küçük yumurta, uyku vakti.",
-    "Yuvamda güvendesin, küçük yumurta.",
-    "Aa! Küçük yumurtam uçup gitti!",
-    "İyi uçuşlar, küçük yumurtam!"
-  ],
-  "LUMI": [
-    "Bak, bak! Parlakım, parlakım ben!",
-    "Hangisi gerçek? Ben, ben!",
-    "Parıltım! Parıltım! Çizildi!",
-    "Daha çok ayna! Daha, daha!",
-    "Çok güzelim. Güzel, güzel ben.",
-    "Ayna kazandı! Kazandı, kazandı!",
-    "Çatladım, çatladım. Hâlâ güzelim, güzelim.",
-    "Parla, parla! Yeni gökyüzü!"
-  ],
-  "DUSTY": [
-    "Kış! Bu kapı önü temiz!",
-    "Kış, kış! Burada gemi yok!",
-    "Ay! Kış! Orayı yeni süpürdüm!",
-    "Büyük süpürge vakti! Kış!",
-    "Kış! Önce kanatlarını sil!",
-    "Kış! Kapı önü yine temiz. İyi.",
-    "Kış... Peki. Başka yerde süpürürüm.",
-    "Kış! Hıh. Güzel parti ama."
-  ],
-  "ARCHON": [
-    "Birinci kural: sadece bir pilot.",
-    "Birinci kural: yalnız. Hep yalnız.",
-    "Birinci kural: kapıya vurmak yok!",
-    "Birinci kural: daha sert bastırırım!",
-    "Birinci kural: iki kişi çok fazla.",
-    "Birinci kural: lütfen dışarıda bekle.",
-    "Birinci kural... yanlış mıydı?",
-    "Yeni kural: herkes içeri gelsin!"
-  ],
-  "TUBA": [
-    "Düt! Düt! Kilitler! Tehlike!",
-    "Düt! Kilitlere kimse dokunmasın!",
-    "Düt?! Zilim! Düt!",
-    "Düt düt düt! Büyük alarm!",
-    "Düt! Ben çok, çok gürültülüyüm!",
-    "Düt! Kilit güvende! Aferin, Tuba!",
-    "Düüüt... Tamam. Alarm kapalı.",
-    "Düt! Mutlu düt! Düt!"
-  ],
-  "SKYBREAKER": [
-    "Küçük yıldızlar... kilitler... bana yardım edin!",
-    "Kilitlerim tek başlarına ateş ediyor. Özür!",
-    "Evet! O kilit daha gevşek!",
-    "Kilitler geri vuruyor! Sıkı tutunun!",
-    "Uykum geldi... acele edin, küçük yıldızlar.",
-    "Yine kalk, küçük yıldız!",
-    "Özgürüm! Teşekkürler, küçük yıldızlar!",
-    "Şimdi, küçük yıldızlar, gökyüzünü kırın!"
-  ]
+ "ZUZU": [
+  "Vızz! DUR orada! Bu yolun patronu Eşek Arısı Kraliçesi!",
+  "Vızz! İğnelerimi izle! Vın, vın, vın!",
+  "Vızz! Parlak kanadım! Daha yeni parlatmıştım!",
+  "Vızz! YETER! Bütün kanatlar, tam hız, HEMEN!",
+  "Vızz! Kaptan Vex bana BAYILACAK!",
+  "Vızz! Kaptan Vex bunu gördü mü? Gördü mü?",
+  "Vızz... ALIŞTIRMA gemisi mi?! Hiç adil değil ama!",
+  "Vızz! Yaşasın, yaşasın! Yepyeni bir gökyüzü!"
+ ],
+ "BOLO": [
+  "Hımmm... merhaba, küçük gemi. Demir Kaplumbağa'yı kimse geçemez.",
+  "Hımmm. Kabuğum çok, çok kalın.",
+  "Hımmm? Hi hi... gıdıklanıyorum!",
+  "Hımmm?! Kabuğum! Kabuğum GİTTİ! Çabuk, çabuk, çabuk!",
+  "Hımmm. Yavaşım... ama çok, çok güçlüyüm.",
+  "Hımmm. Bu sefer güçlü kabuk kazandı. Bir daha dene, küçük gemi.",
+  "Hımmm... kabuk yok. Brrr. Çok üşüyorum.",
+  "Hımmm... yavaşça... yavaşça... YAŞASIN!"
+ ],
+ "MIMI": [
+  "Ooo, merhaba, küçük yumurta! Gel, annenin yanına otur!",
+  "Her yuvarlak şey benim yumurtam! Her biri!",
+  "Uf! Yavaş, küçük yumurta, yavaş!",
+  "Annen şimdi daha SIKI sarılıyor, küçük yumurta! Sımsıkı!",
+  "Şşş... küçük yumurta, uyku vakti.",
+  "İşte! Yuvamda güvendesin, küçük yumurta.",
+  "Eyvah! Küçük yumurtam... uçup gitti!",
+  "İyi uçuşlar, küçük yumurtam! Annen seninle gurur duyuyor!"
+ ],
+ "LUMI": [
+  "Bak, bak! Benim, benim! Parlak, parlak BEN!",
+  "Hangisi gerçek? Ben, ben!",
+  "Parıltım! Parıltım! ÇİZİLDİ!",
+  "Daha çok ayna! Daha, daha! Herkes bana baksın!",
+  "Çok güzel. Çok güzel, güzel ben.",
+  "Ayna kazandı! Kazandı, kazandı! Teşekkürler, teşekkürler!",
+  "Çatladım... çatladım. Ama hâlâ güzelim, güzelim.",
+  "Parla, parla! Parlayacak yepyeni bir gökyüzü!"
+ ],
+ "DUSTY": [
+  "Kış! Kış! Bu kapı önü TEMİZ ve temiz kalacak!",
+  "Kış, kış! Kapımın önünde gemi istemem!",
+  "Ay! Kış! Orayı daha YENİ süpürdüm!",
+  "Bu kadar! Büyük süpürge vakti! KIŞ!",
+  "Kış! Önce kanatlarını sil! Pes doğrusu!",
+  "Kış! İşte. Kapı önü yine temiz. Güzel.",
+  "Kış... peki. Başka yeri süpürürüm.",
+  "Kış! Hıh... ama güzel parti."
+ ],
+ "ARCHON": [
+  "DUR! Birinci kural: SADECE bir pilot!",
+  "Birinci kural: yalnız. Hep, hep yalnız.",
+  "Birinci kural: kapıya vurmak YASAK!",
+  "Birinci kural... DAHA SERT BASTIRIRIM!",
+  "Birinci kural: bir tamam. İki ÇOK FAZLA!",
+  "Birinci kural: lütfen... dışarıda bekleyin.",
+  "Birinci kural... YANLIŞ mıydı?",
+  "YENİ kural: HERKES içeri gelsin!"
+ ],
+ "TUBA": [
+  "Düt! Düt! Kilitler! Kilitler! TEHLİKE!",
+  "Düt! Kilitlere kimse dokunmasın! Kimse!",
+  "Düt?! Zilim! Zavallı zilim! Düt!",
+  "Düt düt düt düt! BÜYÜK ALARM!",
+  "Düt! Ben çok, ÇOK gürültülüyüm!",
+  "Düt! Kilit güvende! Aferin, Tuba!",
+  "Düüüt... Tamam. Alarm kapandı.",
+  "Düt! Mutlu düt! DÜT DÜT!"
+ ],
+ "SKYBREAKER": [
+  "Küçük yıldızlar... kilitler... lütfen, yardım edin!",
+  "Kilitlerim kendi kendine ateş ediyor! Özür dilerim!",
+  "Evet! O kilit gevşedi! Bir daha!",
+  "Kilitler karşı koyuyor! Dayanın, küçük yıldızlar!",
+  "Uykum geldi... acele edin, küçük yıldızlar...",
+  "Kalk yine, küçük yıldız! Sana inanıyorum!",
+  "ÖZGÜRÜM! Özgürüm! Teşekkürler, küçük yıldızlar!",
+  "Şimdi, küçük yıldızlar... GÖKYÜZÜNÜ KIRIN!"
+ ]
 }

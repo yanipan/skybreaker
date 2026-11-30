@@ -1,0 +1,274 @@
+{
+ "ZUZU": [
+  [
+   "ブン！そこでストップ！この道のボスは女王バチよ！",
+   "bossy, thrilled"
+  ],
+  [
+   "ブン！わたしの針を見て！ビュン、ビュン、ビュン！",
+   "showing off, proud"
+  ],
+  [
+   "[gasp] ブン！わたしのぴかぴかの羽！みがいたばっかりなのに！",
+   "shocked, outraged"
+  ],
+  [
+   "ブン！もう怒った！羽ぜんぶ、全速力、いますぐ！",
+   "furious, shrill"
+  ],
+  [
+   "ブン！キャプテン・ベックス、ぜったい喜ぶよ！",
+   "giddy, starstruck"
+  ],
+  [
+   "[giggle] ブン！キャプテン・ベックス、見てた？見てたよね？",
+   "delighted, giggly"
+  ],
+  [
+   "ブン……練習船だったの？！そんなのずるい！",
+   "whiny, about to cry"
+  ],
+  [
+   "ブン！やったー、やったー！新しい空だよ！",
+   "overjoyed"
+  ]
+ ],
+ "BOLO": [
+  [
+   "うーん……やあ、ちいさな船。鉄のカメは、だれも通さんよ。",
+   "slow, proud, rumbling"
+  ],
+  [
+   "[chuckle] うーん。わしのこうらは、とってもとっても厚いんじゃ。",
+   "content, cosy"
+  ],
+  [
+   "うーん？ほっほっ……くすぐったいのう！",
+   "amused, ticklish"
+  ],
+  [
+   "うーん？！こうらが！こうらがないぞ！急げ、急げ、急げ！",
+   "sudden panic"
+  ],
+  [
+   "うーん。ゆっくり……でも、とってもとっても強いんじゃ。",
+   "calm, wise"
+  ],
+  [
+   "うーん。今回は強いこうらの勝ちじゃ。もう一回おいで、ちいさな船。",
+   "gentle, kind"
+  ],
+  [
+   "うーん……こうらがない。[sigh] ぶるる。さむいのう。",
+   "shivering, sad"
+  ],
+  [
+   "うーん……ゆっくり……ゆっくり……バンザーイ！",
+   "slow, then bursting with joy"
+  ]
+ ],
+ "MIMI": [
+  [
+   "まあ、こんにちは、たまごちゃん！ママのそばにおすわり！",
+   "delighted, gushing"
+  ],
+  [
+   "まるいものは、ぜーんぶママのたまご！ひとつ残らずね！",
+   "loving, singsong"
+  ],
+  [
+   "おっと！やさしくね、たまごちゃん、やさしく！",
+   "startled, gently scolding"
+  ],
+  [
+   "ママ、もっと強くぎゅーっとしちゃう、たまごちゃん！ぎゅーっ！",
+   "overflowing love, loud"
+  ],
+  [
+   "しーっ……たまごちゃん、おひるねの時間よ。",
+   "soft lullaby whisper"
+  ],
+  [
+   "ほら！巣の中なら安心よ、たまごちゃん。",
+   "cooing, happy"
+  ],
+  [
+   "ああっ！わたしのたまごちゃんが……飛んでいっちゃった！",
+   "heartbroken, tearful"
+  ],
+  [
+   "上手に飛んでね、たまごちゃん！ママの自慢よ！",
+   "proud, happy tears"
+  ]
+ ],
+ "LUMI": [
+  [
+   "見て、見て！わたし、わたし！ぴかぴか、ぴかぴかのわたし！",
+   "dazzled by herself, squealing"
+  ],
+  [
+   "[giggle] どれが本物？わたし、わたし！",
+   "teasing, giggly"
+  ],
+  [
+   "[gasp] わたしの光！わたしの光！キズがついたー！",
+   "horrified"
+  ],
+  [
+   "もっと鏡！もっと、もっと！みんな、わたしを見て！",
+   "diva tantrum"
+  ],
+  [
+   "きれい。きれい、きれいなわたし。",
+   "dreamy, admiring herself"
+  ],
+  [
+   "鏡の勝ち！勝ち、勝ち！ありがとう、ありがとう！",
+   "triumphant pop star"
+  ],
+  [
+   "割れた……割れた。でも、まだきれい、きれい。",
+   "shaky, trying to stay proud"
+  ],
+  [
+   "光って、光って！新しい空いっぱいに光るの！",
+   "ecstatic, singing"
+  ]
+ ],
+ "DUSTY": [
+  [
+   "[sigh] しっ！しっ！この玄関はきれいなんだ！そのままにしとけ！",
+   "grumpy, annoyed"
+  ],
+  [
+   "しっ、しっ！おれの玄関に船はおことわりだ！",
+   "fussy, irritated"
+  ],
+  [
+   "いてっ！しっ！そこ、いま掃いたばっかりだぞ！",
+   "outraged"
+  ],
+  [
+   "もうたくさんだ！大ぼうきの出番だ！しっ！",
+   "fed up, fired up"
+  ],
+  [
+   "しっ！先に羽をふけ！まったく！",
+   "nagging, exasperated"
+  ],
+  [
+   "しっ！ほらな。玄関がまたきれいだ。よし。",
+   "satisfied grumble"
+  ],
+  [
+   "[sigh] しっ……わかったよ。よそを掃くさ。",
+   "defeated, sulky"
+  ],
+  [
+   "しっ！ふん……[chuckle] でも、いいパーティーだな。",
+   "grudging smile"
+  ]
+ ],
+ "ARCHON": [
+  [
+   "止まれ！ルールいち：パイロットは、ひとりだけ！",
+   "booming, stern"
+  ],
+  [
+   "ルールいち：ひとり。いつも、いつも、ひとり。",
+   "stern, smug"
+  ],
+  [
+   "[gasp] ルールいち：ドアを叩くのは禁止！",
+   "scandalized"
+  ],
+  [
+   "ルールいち……もっと！強く！押す！",
+   "furious, roaring"
+  ],
+  [
+   "ルールいち：ひとりはよし。ふたりは、多すぎる！",
+   "disapproving, counting"
+  ],
+  [
+   "ルールいち：どうぞ……外でお待ちください。",
+   "stiff, overly polite"
+  ],
+  [
+   "ルールいち……まちがい、だった？",
+   "confused, shaken"
+  ],
+  [
+   "新しいルール：みんな、入っていいぞ！",
+   "joyful, booming"
+  ]
+ ],
+ "TUBA": [
+  [
+   "プー！プー！ロックが！ロックが！あぶない！",
+   "panicking, breathless"
+  ],
+  [
+   "プー！ロックにさわっちゃダメ！だれも！",
+   "frantic, bossy"
+  ],
+  [
+   "プー？！ぼくのベル！かわいそうなベル！プー！",
+   "shocked squawk"
+  ],
+  [
+   "プープープープー！大アラーム！",
+   "full panic"
+  ],
+  [
+   "プー！ぼく、とっても、とーってもうるさいんだ！",
+   "proud, loud"
+  ],
+  [
+   "プー！ロック無事！よくやった、チューバ！",
+   "relieved, cheering himself"
+  ],
+  [
+   "プーーー……[sigh] はい。アラーム、おしまい。",
+   "deflating, tired"
+  ],
+  [
+   "プー！しあわせのプー！プー！プー！",
+   "overjoyed"
+  ]
+ ],
+ "SKYBREAKER": [
+  [
+   "ちいさな星たち……ロックが……おねがい、助けて！",
+   "strained, desperate plea"
+  ],
+  [
+   "わたしのロックが、かってに撃つんだ！ごめんね！",
+   "apologetic, worried"
+  ],
+  [
+   "そうだ！そのロック、ゆるんできた！もう一回！",
+   "hopeful, excited"
+  ],
+  [
+   "ロックがやり返してくる！がんばれ、ちいさな星たち！",
+   "straining, struggling"
+  ],
+  [
+   "[yawn] すごくねむい……急いで、ちいさな星たち……",
+   "sleepy, weak"
+  ],
+  [
+   "もう一回、ちいさな星！きみならできる！",
+   "encouraging, warm"
+  ],
+  [
+   "自由だ！わたしは自由だ！ありがとう、ちいさな星たち！",
+   "overwhelmed with joy"
+  ],
+  [
+   "さあ、ちいさな星たち……空を、やぶれーっ！",
+   "triumphant, huge"
+  ]
+ ]
+}

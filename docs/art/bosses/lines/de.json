@@ -1,82 +1,82 @@
 {
-  "ZUZU": [
-    "Summ! Die Hornissenkönigin ist bereit! Die Bahn ist zu!",
-    "Summ! Meine Stacheln sind superschnell!",
-    "Summ! Hey! Mein glänzender Flügel!",
-    "Summ! Alle Flügel, Vollgas!",
-    "Summ! Captain Vex wird das lieben!",
-    "Summ! Hat Captain Vex das gesehen?",
-    "Summ... Übungsschiff? Das ist nicht fair!",
-    "Summ! Hurra für den neuen Himmel!"
-  ],
-  "BOLO": [
-    "Hmmm. Niemand kommt an der Schildkröte vorbei.",
-    "Hmmm. Mein Panzer ist sehr dick.",
-    "Hmmm. Das kitzelt ein bisschen.",
-    "Hmmm! Der Panzer ist weg! Jetzt beeile ich mich!",
-    "Hmmm. Ich bin langsam, doch sehr stark.",
-    "Hmmm. Der starke Panzer gewinnt wieder.",
-    "Hmmm. Kein Panzer. Mir ist kalt.",
-    "Hmmm. Langsam... hurra!"
-  ],
-  "MIMI": [
-    "Hallo, kleines Ei! Komm, setz dich!",
-    "Jedes runde Ding ist mein Ei!",
-    "Uff! Ganz sanft, kleines Ei!",
-    "Jetzt umarme ich dich fester, kleines Ei!",
-    "Kleines Ei, Zeit für ein Nickerchen.",
-    "Sicher in meinem Nest, kleines Ei.",
-    "Oh! Mein kleines Ei ist weggeflogen!",
-    "Flieg gut, mein kleines Ei!"
-  ],
-  "LUMI": [
-    "Schau, schau! Glänzend, glänzend bin ich!",
-    "Welches ist echt? Ich, ich!",
-    "Mein Glanz! Mein Glanz! Verkratzt!",
-    "Mehr Spiegel! Mehr, mehr!",
-    "So schön. Schön, schön bin ich.",
-    "Der Spiegel gewinnt! Gewinnt, gewinnt!",
-    "Gesprungen, gesprungen. Immer noch schön, schön.",
-    "Leuchte, leuchte! Ein neuer Himmel!"
-  ],
-  "DUSTY": [
-    "Husch! Hier vor der Tür ist sauber!",
-    "Husch, husch! Hier sind keine Schiffe!",
-    "Aua! Husch! Da habe ich gerade gefegt!",
-    "Zeit für den großen Besen! Husch!",
-    "Husch! Wisch erst deine Flügel ab!",
-    "Husch! Wieder sauber vor der Tür. Gut.",
-    "Husch... Na gut. Ich fege woanders.",
-    "Husch! Hmpf. Die Party ist trotzdem schön."
-  ],
-  "ARCHON": [
-    "Regel eins: Hier fliegt nur ein Pilot.",
-    "Regel eins: Allein, und immer allein.",
-    "Regel eins: Niemand schlägt an die Tür!",
-    "Regel eins: Ich drücke jetzt fester!",
-    "Regel eins: Zwei sind zu viele.",
-    "Regel eins: Bitte warte draußen.",
-    "Regel eins... war falsch?",
-    "Neue Regel: Alle kommen jetzt rein!"
-  ],
-  "TUBA": [
-    "Tröt! Tröt! Die Schlösser! Gefahr!",
-    "Tröt! Niemand fasst die Schlösser an!",
-    "Tröt?! Meine Glocke! Tröt!",
-    "Tröt tröt tröt! Großer Alarm!",
-    "Tröt! Ich bin sehr, sehr laut!",
-    "Tröt! Das Schloss ist sicher! Toll, Tuba!",
-    "Tröööt... Okay. Der Alarm ist aus.",
-    "Tröt! Fröhliches Tröt! Tröt!"
-  ],
-  "SKYBREAKER": [
-    "Kleine Sterne... die Schlösser... helft mir!",
-    "Meine Schlösser schießen von allein. Tut mir leid!",
-    "Ja! Das Schloss ist lockerer!",
-    "Die Schlösser kämpfen zurück! Haltet durch!",
-    "So müde... beeilt euch, kleine Sterne.",
-    "Steh wieder auf, kleiner Stern!",
-    "Frei! Danke, kleine Sterne!",
-    "Jetzt, kleine Sterne, brecht den Himmel!"
-  ]
+ "ZUZU": [
+  "Summ! STOPP! Auf dieser Bahn bestimmt die Hornissenkönigin!",
+  "Summ! Schau, meine Stacheln! Zisch, zisch, zisch!",
+  "Summ! Mein glänzender Flügel! Den hab ich grad poliert!",
+  "Summ! Das REICHT! Alle Flügel, Vollgas, JETZT!",
+  "Summ! Captain Vex wird mich LIEBEN!",
+  "Summ! Hat Captain Vex das gesehen? Hat er?",
+  "Summ... ein ÜBUNGSSCHIFF?! Das ist sooo unfair!",
+  "Summ! Hurra, hurra! Ein ganz neuer Himmel!"
+ ],
+ "BOLO": [
+  "Hmmm... hallo, kleines Schiff. Niemand kommt an der Eisernen Schildkröte vorbei.",
+  "Hmmm. Mein Panzer ist sehr, sehr dick.",
+  "Hmmm? Hihi... das kitzelt!",
+  "Hmmm?! Mein Panzer! Mein Panzer ist WEG! Schnell, schnell, schnell!",
+  "Hmmm. Langsam... aber sehr, sehr stark.",
+  "Hmmm. Der starke Panzer gewinnt diesmal. Versuch's nochmal, kleines Schiff.",
+  "Hmmm... kein Panzer. Brrr. Mir ist so kalt.",
+  "Hmmm... langsam... langsam... HURRA!"
+ ],
+ "MIMI": [
+  "Oh, hallo, kleines Ei! Komm her, setz dich zu Mama!",
+  "Jedes runde Ding ist mein Ei! Jedes einzelne!",
+  "Uff! Sanft, kleines Ei, ganz sanft!",
+  "Jetzt drückt Mama FESTER, kleines Ei! Ganz doll!",
+  "Pssst... kleines Ei, Zeit für ein Nickerchen.",
+  "So! Sicher in meinem Nest, kleines Ei.",
+  "Oh nein! Mein kleines Ei... ist weggeflogen!",
+  "Flieg schön, mein kleines Ei! Mama ist so stolz!"
+ ],
+ "LUMI": [
+  "Schau, schau! Ich bin's, ich! Glänzend, glänzend ICH!",
+  "Welche ist echt? Ich, ich!",
+  "Mein Glanz! Mein Glanz! Er ist VERKRATZT!",
+  "Mehr Spiegel! Mehr, mehr! Alle schauen auf mich!",
+  "So hübsch. So hübsch, hübsch bin ich.",
+  "Der Spiegel gewinnt! Gewinnt, gewinnt! Danke, danke!",
+  "Gesprungen... gesprungen. Aber immer noch hübsch, hübsch.",
+  "Glänzen, glänzen! Ein ganz neuer Himmel zum Glänzen!"
+ ],
+ "DUSTY": [
+  "Husch! Husch! Vor dieser Tür ist es SAUBER, und das bleibt so!",
+  "Husch, husch! Keine Schiffe vor meiner Tür!",
+  "Aua! Husch! Da hab ich GERADE gefegt!",
+  "Jetzt reicht's! Großer Besen! HUSCH!",
+  "Husch! Erst die Flügel abwischen! Also wirklich!",
+  "Husch! So. Wieder sauber vor der Tür. Gut.",
+  "Husch... na gut. Dann feg ich eben woanders.",
+  "Husch! Hmpf... schöne Party, trotzdem."
+ ],
+ "ARCHON": [
+  "HALT! Regel eins: NUR ein Pilot!",
+  "Regel eins: allein. Immer, immer allein.",
+  "Regel eins: NICHT an die Tür schlagen!",
+  "Regel eins... ich DRÜCKE FESTER!",
+  "Regel eins: einer ist gut. Zwei sind ZU VIELE!",
+  "Regel eins: bitte... draußen warten.",
+  "Regel eins... war FALSCH?",
+  "NEUE Regel: ALLE kommen rein!"
+ ],
+ "TUBA": [
+  "Tröt! Tröt! Die Schlösser! Die Schlösser! GEFAHR!",
+  "Tröt! Niemand fasst die Schlösser an! Niemand!",
+  "Tröt?! Meine Glocke! Meine arme Glocke! Tröt!",
+  "Tröt tröt tröt tröt! GROSSER ALARM!",
+  "Tröt! Ich bin sehr, SEHR laut!",
+  "Tröt! Schloss sicher! Gut gemacht, Tuba!",
+  "Tröööt... Okay. Alarm aus.",
+  "Tröt! Fröhliches Tröt! TRÖT TRÖT!"
+ ],
+ "SKYBREAKER": [
+  "Kleine Sterne... die Schlösser... bitte, helft mir!",
+  "Meine Schlösser schießen von allein! Tut mir leid!",
+  "Ja! Das Schloss ist lockerer! Nochmal!",
+  "Die Schlösser wehren sich! Haltet durch, kleine Sterne!",
+  "So müde... beeilt euch, kleine Sterne...",
+  "Wieder hoch, kleiner Stern! Ich glaub an dich!",
+  "FREI! Ich bin frei! Danke, kleine Sterne!",
+  "Jetzt, kleine Sterne... BRECHT DEN HIMMEL!"
+ ]
 }

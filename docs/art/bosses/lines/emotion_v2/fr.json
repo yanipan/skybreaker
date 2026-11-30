@@ -1,0 +1,274 @@
+{
+ "ZUZU": [
+  [
+   "Bzz ! STOP ! Dans ce couloir, c'est la Reine des Frelons qui commande !",
+   "bossy, thrilled"
+  ],
+  [
+   "Bzz ! Regarde mes dards filer ! Ziou, ziou, ziou !",
+   "showing off, proud"
+  ],
+  [
+   "[gasp] Bzz ! Mon aile brillante ! Je venais de la polir !",
+   "shocked, outraged"
+  ],
+  [
+   "Bzz ! Ça SUFFIT ! Toutes les ailes, à fond, TOUT DE SUITE !",
+   "furious, shrill"
+  ],
+  [
+   "Bzz ! Capitaine Vex va m'ADORER !",
+   "giddy, starstruck"
+  ],
+  [
+   "[giggle] Bzz ! Capitaine Vex a vu ça ? Il a vu ?",
+   "delighted, giggly"
+  ],
+  [
+   "Bzz... un vaisseau d'ENTRAÎNEMENT ?! C'est pas juste du tout !",
+   "whiny, about to cry"
+  ],
+  [
+   "Bzz ! Hourra, hourra ! Un tout nouveau ciel !",
+   "overjoyed"
+  ]
+ ],
+ "BOLO": [
+  [
+   "Hmmm... bonjour, petit vaisseau. Personne ne passe la Tortue de Fer.",
+   "slow, proud, rumbling"
+  ],
+  [
+   "[chuckle] Hmmm. Ma carapace est très, très épaisse.",
+   "content, cosy"
+  ],
+  [
+   "Hmmm ? Hi hi... ça chatouille !",
+   "amused, ticklish"
+  ],
+  [
+   "Hmmm ?! Ma carapace ! Ma carapace a DISPARU ! Vite, vite, vite !",
+   "sudden panic"
+  ],
+  [
+   "Hmmm. Lent... mais très, très fort.",
+   "calm, wise"
+  ],
+  [
+   "Hmmm. La carapace gagne cette fois. Réessaie, petit vaisseau.",
+   "gentle, kind"
+  ],
+  [
+   "Hmmm... plus de carapace. [sigh] Brrr. J'ai si froid.",
+   "shivering, sad"
+  ],
+  [
+   "Hmmm... doucement... doucement... HOURRA !",
+   "slow, then bursting with joy"
+  ]
+ ],
+ "MIMI": [
+  [
+   "Oh, coucou, petit œuf ! Viens t'asseoir avec Maman !",
+   "delighted, gushing"
+  ],
+  [
+   "Tout ce qui est rond est mon œuf ! Absolument tout !",
+   "loving, singsong"
+  ],
+  [
+   "Oh là ! Doucement, petit œuf, doucement !",
+   "startled, gently scolding"
+  ],
+  [
+   "Maintenant Maman serre PLUS FORT, petit œuf ! Gros câlin !",
+   "overflowing love, loud"
+  ],
+  [
+   "Chut... petit œuf, c'est l'heure de la sieste.",
+   "soft lullaby whisper"
+  ],
+  [
+   "Voilà ! Bien à l'abri dans mon nid, petit œuf.",
+   "cooing, happy"
+  ],
+  [
+   "Oh non ! Mon petit œuf... s'est envolé !",
+   "heartbroken, tearful"
+  ],
+  [
+   "Vole bien, mon petit œuf ! Maman est si fière !",
+   "proud, happy tears"
+  ]
+ ],
+ "LUMI": [
+  [
+   "Regardez, regardez ! Moi, moi ! Brillante, brillante MOI !",
+   "dazzled by herself, squealing"
+  ],
+  [
+   "[giggle] Laquelle est la vraie ? Moi, moi !",
+   "teasing, giggly"
+  ],
+  [
+   "[gasp] Mon éclat ! Mon éclat ! Il est RAYÉ !",
+   "horrified"
+  ],
+  [
+   "Encore des miroirs ! Encore, encore ! Regardez-moi tous !",
+   "diva tantrum"
+  ],
+  [
+   "Si jolie. Si jolie, jolie moi.",
+   "dreamy, admiring herself"
+  ],
+  [
+   "Le miroir gagne ! Gagne, gagne ! Merci, merci !",
+   "triumphant pop star"
+  ],
+  [
+   "Fêlée... fêlée. Mais toujours jolie, jolie.",
+   "shaky, trying to stay proud"
+  ],
+  [
+   "Brille, brille ! Tout un ciel neuf où briller !",
+   "ecstatic, singing"
+  ]
+ ],
+ "DUSTY": [
+  [
+   "[sigh] Ouste ! Ouste ! Ce seuil est PROPRE, et il le reste !",
+   "grumpy, annoyed"
+  ],
+  [
+   "Ouste, ouste ! Pas de vaisseaux sur mon seuil !",
+   "fussy, irritated"
+  ],
+  [
+   "Aïe ! Ouste ! Je VIENS de balayer là !",
+   "outraged"
+  ],
+  [
+   "Ça suffit ! L'heure du grand balai ! OUSTE !",
+   "fed up, fired up"
+  ],
+  [
+   "Ouste ! Essuie tes ailes d'abord ! Franchement !",
+   "nagging, exasperated"
+  ],
+  [
+   "Ouste ! Voilà. Seuil propre à nouveau. Bien.",
+   "satisfied grumble"
+  ],
+  [
+   "[sigh] Ouste... bon. Je balaierai ailleurs.",
+   "defeated, sulky"
+  ],
+  [
+   "Ouste ! Hmpf... [chuckle] belle fête, quand même.",
+   "grudging smile"
+  ]
+ ],
+ "ARCHON": [
+  [
+   "HALTE ! Règle une : UN SEUL pilote !",
+   "booming, stern"
+  ],
+  [
+   "Règle une : seul. Toujours, toujours seul.",
+   "stern, smug"
+  ],
+  [
+   "[gasp] Règle une : INTERDIT de frapper la porte !",
+   "scandalized"
+  ],
+  [
+   "Règle une... j'APPUIE PLUS FORT !",
+   "furious, roaring"
+  ],
+  [
+   "Règle une : un, ça va. Deux, c'est TROP !",
+   "disapproving, counting"
+  ],
+  [
+   "Règle une : veuillez... attendre dehors.",
+   "stiff, overly polite"
+  ],
+  [
+   "Règle une... était FAUSSE ?",
+   "confused, shaken"
+  ],
+  [
+   "NOUVELLE règle : TOUT LE MONDE entre !",
+   "joyful, booming"
+  ]
+ ],
+ "TUBA": [
+  [
+   "Pouët ! Pouët ! Les verrous ! Les verrous ! DANGER !",
+   "panicking, breathless"
+  ],
+  [
+   "Pouët ! Personne ne touche aux verrous ! Personne !",
+   "frantic, bossy"
+  ],
+  [
+   "Pouët ?! Ma cloche ! Ma pauvre cloche ! Pouët !",
+   "shocked squawk"
+  ],
+  [
+   "Pouët pouët pouët pouët ! GROSSE ALARME !",
+   "full panic"
+  ],
+  [
+   "Pouët ! Je suis très, TRÈS bruyant !",
+   "proud, loud"
+  ],
+  [
+   "Pouët ! Verrou sauvé ! Bravo, Tuba !",
+   "relieved, cheering himself"
+  ],
+  [
+   "Pooouët... [sigh] D'accord. Alarme coupée.",
+   "deflating, tired"
+  ],
+  [
+   "Pouët ! Pouët de joie ! POUËT POUËT !",
+   "overjoyed"
+  ]
+ ],
+ "SKYBREAKER": [
+  [
+   "Petites étoiles... les verrous... s'il vous plaît, aidez-moi !",
+   "strained, desperate plea"
+  ],
+  [
+   "Mes verrous tirent tout seuls ! Je suis désolé !",
+   "apologetic, worried"
+  ],
+  [
+   "Oui ! Ce verrou se desserre ! Encore !",
+   "hopeful, excited"
+  ],
+  [
+   "Les verrous résistent ! Tenez bon, petites étoiles !",
+   "straining, struggling"
+  ],
+  [
+   "[yawn] J'ai si sommeil... vite, petites étoiles...",
+   "sleepy, weak"
+  ],
+  [
+   "Debout, petite étoile ! Je crois en toi !",
+   "encouraging, warm"
+  ],
+  [
+   "LIBRE ! Je suis libre ! Merci, petites étoiles !",
+   "overwhelmed with joy"
+  ],
+  [
+   "Maintenant, petites étoiles... BRISEZ LE CIEL !",
+   "triumphant, huge"
+  ]
+ ]
+}

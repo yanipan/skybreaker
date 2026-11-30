@@ -1,0 +1,274 @@
+{
+ "ZUZU": [
+  [
+   "嗡！站住！这条路归蜂后管！",
+   "bossy, thrilled"
+  ],
+  [
+   "嗡！看我的蜂刺！嗖，嗖，嗖！",
+   "showing off, proud"
+  ],
+  [
+   "[gasp] 嗡！我闪亮的翅膀！我刚擦亮的！",
+   "shocked, outraged"
+  ],
+  [
+   "嗡！够了！所有翅膀，全速前进，马上！",
+   "furious, shrill"
+  ],
+  [
+   "嗡！维克斯舰长一定会超爱我的！",
+   "giddy, starstruck"
+  ],
+  [
+   "[giggle] 嗡！维克斯舰长看到了吗？看到了吗？",
+   "delighted, giggly"
+  ],
+  [
+   "嗡……是练习飞船？！这太不公平了！",
+   "whiny, about to cry"
+  ],
+  [
+   "嗡！好耶，好耶！全新的天空！",
+   "overjoyed"
+  ]
+ ],
+ "BOLO": [
+  [
+   "嗯……你好呀，小飞船。谁也过不了铁甲乌龟。",
+   "slow, proud, rumbling"
+  ],
+  [
+   "[chuckle] 嗯……我的壳非常、非常厚。",
+   "content, cosy"
+  ],
+  [
+   "嗯？嘿嘿……好痒痒！",
+   "amused, ticklish"
+  ],
+  [
+   "嗯？！我的壳！我的壳没了！快，快，快！",
+   "sudden panic"
+  ],
+  [
+   "嗯……慢是慢……可是非常、非常强。",
+   "calm, wise"
+  ],
+  [
+   "嗯……这次结实的壳赢了。再试一次吧，小飞船。",
+   "gentle, kind"
+  ],
+  [
+   "嗯……没有壳了。[sigh] 哆哆嗦嗦，好冷啊。",
+   "shivering, sad"
+  ],
+  [
+   "嗯……慢慢地……慢慢地……好耶！",
+   "slow, then bursting with joy"
+  ]
+ ],
+ "MIMI": [
+  [
+   "哎呀，你好呀，小蛋蛋！快来妈妈身边坐！",
+   "delighted, gushing"
+  ],
+  [
+   "圆圆的都是我的蛋！每一个都是！",
+   "loving, singsong"
+  ],
+  [
+   "哎哟！轻点儿，小蛋蛋，轻点儿！",
+   "startled, gently scolding"
+  ],
+  [
+   "妈妈要抱得更紧啦，小蛋蛋！紧紧抱！",
+   "overflowing love, loud"
+  ],
+  [
+   "嘘……小蛋蛋，该睡午觉啦。",
+   "soft lullaby whisper"
+  ],
+  [
+   "好啦！在我窝里很安全，小蛋蛋。",
+   "cooing, happy"
+  ],
+  [
+   "哦不！我的小蛋蛋……飞走了！",
+   "heartbroken, tearful"
+  ],
+  [
+   "好好飞，我的小蛋蛋！妈妈真为你骄傲！",
+   "proud, happy tears"
+  ]
+ ],
+ "LUMI": [
+  [
+   "看，看！是我，是我！闪亮，闪亮的我！",
+   "dazzled by herself, squealing"
+  ],
+  [
+   "[giggle] 哪个是真的？我，我！",
+   "teasing, giggly"
+  ],
+  [
+   "[gasp] 我的光！我的光！刮花了！",
+   "horrified"
+  ],
+  [
+   "再多点镜子！多点，多点！大家都看我！",
+   "diva tantrum"
+  ],
+  [
+   "好美呀。好美，好美的我。",
+   "dreamy, admiring herself"
+  ],
+  [
+   "镜子赢了！赢了，赢了！谢谢，谢谢！",
+   "triumphant pop star"
+  ],
+  [
+   "裂了……裂了。可还是漂亮，漂亮。",
+   "shaky, trying to stay proud"
+  ],
+  [
+   "闪亮，闪亮！一整片新天空任我闪！",
+   "ecstatic, singing"
+  ]
+ ],
+ "DUSTY": [
+  [
+   "[sigh] 去！去！这门口干干净净，就得一直干净！",
+   "grumpy, annoyed"
+  ],
+  [
+   "去，去！我门口不许停飞船！",
+   "fussy, irritated"
+  ],
+  [
+   "哎哟！去！我刚扫过那儿！",
+   "outraged"
+  ],
+  [
+   "受够了！大扫帚上场！去！",
+   "fed up, fired up"
+  ],
+  [
+   "去！先把翅膀擦干净！真是的！",
+   "nagging, exasperated"
+  ],
+  [
+   "去！好了。门口又干净了。不错。",
+   "satisfied grumble"
+  ],
+  [
+   "[sigh] 去……行吧。我去别处扫。",
+   "defeated, sulky"
+  ],
+  [
+   "去！哼……[chuckle] 不过，派对挺好。",
+   "grudging smile"
+  ]
+ ],
+ "ARCHON": [
+  [
+   "站住！第一条：只准一个飞行员！",
+   "booming, stern"
+  ],
+  [
+   "第一条：一个人。永远，永远一个人。",
+   "stern, smug"
+  ],
+  [
+   "[gasp] 第一条：不许打门！",
+   "scandalized"
+  ],
+  [
+   "第一条……我要更用力压！",
+   "furious, roaring"
+  ],
+  [
+   "第一条：一个可以。两个太多了！",
+   "disapproving, counting"
+  ],
+  [
+   "第一条：请……在门外等候。",
+   "stiff, overly polite"
+  ],
+  [
+   "第一条……错了？",
+   "confused, shaken"
+  ],
+  [
+   "新规则：大家都进来！",
+   "joyful, booming"
+  ]
+ ],
+ "TUBA": [
+  [
+   "嘎！嘎！锁！锁！危险！",
+   "panicking, breathless"
+  ],
+  [
+   "嘎！谁也不许碰锁！谁也不许！",
+   "frantic, bossy"
+  ],
+  [
+   "嘎？！我的铃铛！可怜的铃铛！嘎！",
+   "shocked squawk"
+  ],
+  [
+   "嘎嘎嘎嘎！大警报！",
+   "full panic"
+  ],
+  [
+   "嘎！我的声音非常、非常大！",
+   "proud, loud"
+  ],
+  [
+   "嘎！锁安全了！干得好，图巴！",
+   "relieved, cheering himself"
+  ],
+  [
+   "嘎啊啊……[sigh] 好吧。警报关掉。",
+   "deflating, tired"
+  ],
+  [
+   "嘎！开心的嘎！嘎嘎！",
+   "overjoyed"
+  ]
+ ],
+ "SKYBREAKER": [
+  [
+   "小星星们……那些锁……求求你们，帮帮我！",
+   "strained, desperate plea"
+  ],
+  [
+   "我的锁自己会发射！对不起！",
+   "apologetic, worried"
+  ],
+  [
+   "对！那把锁松了！再来！",
+   "hopeful, excited"
+  ],
+  [
+   "锁在反击！撑住，小星星们！",
+   "straining, struggling"
+  ],
+  [
+   "[yawn] 好困啊……快点，小星星们……",
+   "sleepy, weak"
+  ],
+  [
+   "再飞起来，小星星！我相信你！",
+   "encouraging, warm"
+  ],
+  [
+   "自由了！我自由了！谢谢你们，小星星们！",
+   "overwhelmed with joy"
+  ],
+  [
+   "现在，小星星们……打破天空吧！",
+   "triumphant, huge"
+  ]
+ ]
+}

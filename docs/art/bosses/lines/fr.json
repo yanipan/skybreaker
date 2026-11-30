@@ -1,82 +1,82 @@
 {
-  "ZUZU": [
-    "Bzz ! La Reine des Frelons est prête ! Le couloir est fermé !",
-    "Bzz ! Mes dards vont super vite !",
-    "Bzz ! Hé ! Mon aile brillante !",
-    "Bzz ! Toutes mes ailes vont à fond !",
-    "Bzz ! Capitaine Vex adorera ça !",
-    "Bzz ! Capitaine Vex a vu ça ?",
-    "Bzz... Vaisseau d'entraînement ? Ce n'est pas juste !",
-    "Bzz ! Hourra pour le nouveau ciel !"
-  ],
-  "BOLO": [
-    "Hmmm. Personne ne passe la Tortue.",
-    "Hmmm. Ma carapace est très épaisse.",
-    "Hmmm. Ça chatouille un petit peu.",
-    "Hmmm ! Plus de carapace ! Je me dépêche !",
-    "Hmmm. Je suis lent, mais très fort.",
-    "Hmmm. Ma carapace solide gagne encore.",
-    "Hmmm. Plus de carapace. J'ai froid.",
-    "Hmmm. Lentement... hourra !"
-  ],
-  "MIMI": [
-    "Bonjour, petit œuf ! Viens t'asseoir !",
-    "Chaque chose ronde est mon œuf !",
-    "Ouf ! Doucement, petit œuf !",
-    "Je serre plus fort, petit œuf !",
-    "Petit œuf, viens faire la sieste.",
-    "Tu es bien au nid, petit œuf.",
-    "Oh ! Mon petit œuf s'est envolé !",
-    "Vole bien, mon petit œuf !"
-  ],
-  "LUMI": [
-    "Regarde, regarde ! Je brille, brille !",
-    "Laquelle est vraie ? Moi, moi !",
-    "Ma lumière ! Ma lumière ! Elle est rayée !",
-    "Encore des miroirs ! Encore, encore !",
-    "Si jolie. Jolie, jolie, c'est moi.",
-    "Le miroir gagne ! Gagne, gagne !",
-    "Fêlée, fêlée. Encore jolie, jolie.",
-    "Brille, brille ! Un nouveau ciel !"
-  ],
-  "DUSTY": [
-    "Ouste ! Devant la porte, c'est propre !",
-    "Ouste, ouste ! Pas de vaisseaux ici !",
-    "Aïe ! Ouste ! Je viens de balayer là !",
-    "C'est l'heure du grand balai ! Ouste !",
-    "Ouste ! Essuie tes ailes d'abord !",
-    "Ouste ! C'est de nouveau propre. Bien.",
-    "Ouste... Bon. Je balaie ailleurs.",
-    "Ouste ! Hmpf. Belle fête, quand même."
-  ],
-  "ARCHON": [
-    "Règle une : un seul pilote.",
-    "Règle une : seul. Toujours seul.",
-    "Règle une : ne frappe pas la porte !",
-    "Règle une : j'appuie plus fort !",
-    "Règle une : deux, c'est trop.",
-    "Règle une : attends dehors, s'il te plaît.",
-    "Règle une... était fausse ?",
-    "Nouvelle règle : tout le monde entre !"
-  ],
-  "TUBA": [
-    "Pouët ! Pouët ! Les verrous ! Danger !",
-    "Pouët ! Personne ne touche aux verrous !",
-    "Pouët ?! Ma cloche ! Pouët !",
-    "Pouët pouët pouët ! Grosse alarme !",
-    "Pouët ! Je suis très, très bruyant !",
-    "Pouët ! Le verrou est en sécurité ! Bravo, Tuba !",
-    "Pooouët... D'accord. Plus d'alarme.",
-    "Pouët ! Pouët de joie ! Pouët !"
-  ],
-  "SKYBREAKER": [
-    "Petites étoiles... les verrous... aidez-moi !",
-    "Mes verrous tirent tout seuls. Pardon !",
-    "Oui ! Ce verrou est moins serré !",
-    "Les verrous se défendent ! Tenez bon !",
-    "J'ai très sommeil... vite, petites étoiles.",
-    "Relève-toi, petite étoile !",
-    "Libre ! Merci, petites étoiles !",
-    "Maintenant, petites étoiles, brisez le ciel !"
-  ]
+ "ZUZU": [
+  "Bzz! STOP! Dans ce couloir, c'est la Reine des Frelons qui commande!",
+  "Bzz! Regarde mes dards filer! Ziou, ziou, ziou!",
+  "Bzz! Mon aile brillante! Je venais de la polir!",
+  "Bzz! Ça SUFFIT! Toutes les ailes, à fond, TOUT DE SUITE!",
+  "Bzz! Capitaine Vex va m'ADORER!",
+  "Bzz! Capitaine Vex a vu ça? Il a vu?",
+  "Bzz... un vaisseau d'ENTRAÎNEMENT?! C'est pas juste du tout!",
+  "Bzz! Hourra, hourra! Un tout nouveau ciel!"
+ ],
+ "BOLO": [
+  "Hmmm... bonjour, petit vaisseau. Personne ne passe la Tortue de Fer.",
+  "Hmmm. Ma carapace est très, très épaisse.",
+  "Hmmm? Hi hi... ça chatouille!",
+  "Hmmm?! Ma carapace! Ma carapace a DISPARU! Vite, vite, vite!",
+  "Hmmm. Lent... mais très, très fort.",
+  "Hmmm. La carapace gagne cette fois. Réessaie, petit vaisseau.",
+  "Hmmm... plus de carapace. Brrr. J'ai si froid.",
+  "Hmmm... doucement... doucement... HOURRA!"
+ ],
+ "MIMI": [
+  "Oh, coucou, petit œuf! Viens t'asseoir avec Maman!",
+  "Tout ce qui est rond est mon œuf! Absolument tout!",
+  "Oh là! Doucement, petit œuf, doucement!",
+  "Maintenant Maman serre PLUS FORT, petit œuf! Gros câlin!",
+  "Chut... petit œuf, c'est l'heure de la sieste.",
+  "Voilà! Bien à l'abri dans mon nid, petit œuf.",
+  "Oh non! Mon petit œuf... s'est envolé!",
+  "Vole bien, mon petit œuf! Maman est si fière!"
+ ],
+ "LUMI": [
+  "Regardez, regardez! Moi, moi! Brillante, brillante MOI!",
+  "Laquelle est la vraie? Moi, moi!",
+  "Mon éclat! Mon éclat! Il est RAYÉ!",
+  "Encore des miroirs! Encore, encore! Regardez-moi tous!",
+  "Si jolie. Si jolie, jolie moi.",
+  "Le miroir gagne! Gagne, gagne! Merci, merci!",
+  "Fêlée... fêlée. Mais toujours jolie, jolie.",
+  "Brille, brille! Tout un ciel neuf où briller!"
+ ],
+ "DUSTY": [
+  "Ouste! Ouste! Ce seuil est PROPRE, et il le reste!",
+  "Ouste, ouste! Pas de vaisseaux sur mon seuil!",
+  "Aïe! Ouste! Je VIENS de balayer là!",
+  "Ça suffit! L'heure du grand balai! OUSTE!",
+  "Ouste! Essuie tes ailes d'abord! Franchement!",
+  "Ouste! Voilà. Seuil propre à nouveau. Bien.",
+  "Ouste... bon. Je balaierai ailleurs.",
+  "Ouste! Hmpf... belle fête, quand même."
+ ],
+ "ARCHON": [
+  "HALTE! Règle une : UN SEUL pilote!",
+  "Règle une : seul. Toujours, toujours seul.",
+  "Règle une : INTERDIT de frapper la porte!",
+  "Règle une... j'APPUIE PLUS FORT!",
+  "Règle une : un, ça va. Deux, c'est TROP!",
+  "Règle une : veuillez... attendre dehors.",
+  "Règle une... était FAUSSE?",
+  "NOUVELLE règle : TOUT LE MONDE entre!"
+ ],
+ "TUBA": [
+  "Pouët! Pouët! Les verrous! Les verrous! DANGER!",
+  "Pouët! Personne ne touche aux verrous! Personne!",
+  "Pouët?! Ma cloche! Ma pauvre cloche! Pouët!",
+  "Pouët pouët pouët pouët! GROSSE ALARME!",
+  "Pouët! Je suis très, TRÈS bruyant!",
+  "Pouët! Verrou sauvé! Bravo, Tuba!",
+  "Pooouët... D'accord. Alarme coupée.",
+  "Pouët! Pouët de joie! POUËT POUËT!"
+ ],
+ "SKYBREAKER": [
+  "Petites étoiles... les verrous... s'il vous plaît, aidez-moi!",
+  "Mes verrous tirent tout seuls! Je suis désolé!",
+  "Oui! Ce verrou se desserre! Encore!",
+  "Les verrous résistent! Tenez bon, petites étoiles!",
+  "J'ai si sommeil... vite, petites étoiles...",
+  "Debout, petite étoile! Je crois en toi!",
+  "LIBRE! Je suis libre! Merci, petites étoiles!",
+  "Maintenant, petites étoiles... BRISEZ LE CIEL!"
+ ]
 }

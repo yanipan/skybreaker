@@ -1,82 +1,82 @@
 {
-  "ZUZU": [
-    "Vo ve! Ong chúa sẵn sàng! Đóng đường!",
-    "Vo ve! Kim chích của ta cực nhanh!",
-    "Vo ve! Ê! Cánh sáng của ta!",
-    "Vo ve! Mọi cánh bay hết tốc độ!",
-    "Vo ve! Đội trưởng Vex sẽ thích lắm!",
-    "Vo ve! Đội trưởng Vex có thấy không?",
-    "Vo ve... Tàu tập à? Không công bằng!",
-    "Vo ve! Hoan hô bầu trời mới!"
-  ],
-  "BOLO": [
-    "Ừm. Không ai qua được Rùa đâu.",
-    "Ừm. Mai của ta dày lắm.",
-    "Ừm. Hơi nhột một chút thôi.",
-    "Ừm! Mất mai rồi! Giờ ta chạy!",
-    "Ừm. Chậm, nhưng khỏe lắm.",
-    "Ừm. Mai cứng thắng nữa rồi.",
-    "Ừm. Không có mai. Ta thấy lạnh.",
-    "Ừm. Từ từ... hoan hô!"
-  ],
-  "MIMI": [
-    "Chào bé trứng! Lại ngồi nào!",
-    "Mọi thứ tròn là trứng của mẹ!",
-    "Hự! Nhẹ thôi, bé trứng!",
-    "Giờ mẹ ôm chặt hơn, bé trứng!",
-    "Bé trứng ơi, tới giờ ngủ rồi.",
-    "Bé trứng an toàn trong tổ mẹ.",
-    "Ôi! Bé trứng của mẹ bay mất!",
-    "Bay tốt nhé, bé trứng của mẹ!"
-  ],
-  "LUMI": [
-    "Nhìn, nhìn! Tớ sáng, sáng quá!",
-    "Cái nào là thật? Tớ, tớ!",
-    "Ánh sáng của tớ! Ánh sáng của tớ! Xước!",
-    "Thêm gương nữa! Thêm, thêm!",
-    "Đẹp quá. Tớ đẹp, đẹp lắm.",
-    "Gương thắng rồi! Thắng, thắng!",
-    "Nứt, nứt rồi. Vẫn đẹp, đẹp.",
-    "Sáng, sáng! Bầu trời mới!"
-  ],
-  "DUSTY": [
-    "Xù! Bậc cửa này sạch rồi!",
-    "Xù, xù! Không có tàu ở đây!",
-    "Ái! Xù! Tớ vừa quét chỗ đó!",
-    "Đến giờ chổi to! Xù!",
-    "Xù! Lau cánh trước đã!",
-    "Xù! Bậc cửa sạch lại. Tốt.",
-    "Xù... Được rồi. Tớ quét nơi khác.",
-    "Xù! Hứ. Tiệc cũng vui đấy."
-  ],
-  "ARCHON": [
-    "Luật một: chỉ một phi công.",
-    "Luật một: một mình. Luôn một mình.",
-    "Luật một: cấm đánh vào cửa!",
-    "Luật một: ta ép mạnh hơn!",
-    "Luật một: hai là quá nhiều.",
-    "Luật một: làm ơn chờ ở ngoài.",
-    "Luật một... sai rồi sao?",
-    "Luật mới: ai cũng được vào!"
-  ],
-  "TUBA": [
-    "Tu! Tu! Các khóa! Nguy hiểm!",
-    "Tu! Không ai được chạm khóa!",
-    "Tu?! Chuông của tớ! Tu!",
-    "Tu tu tu! Báo động lớn!",
-    "Tu! Tớ kêu rất, rất to!",
-    "Tu! Khóa an toàn! Giỏi lắm, Tuba!",
-    "Tuuu... Thôi. Tắt báo động.",
-    "Tu! Tu vui quá! Tu!"
-  ],
-  "SKYBREAKER": [
-    "Các sao nhỏ... các khóa... cứu ta với!",
-    "Các khóa tự bắn. Ta xin lỗi!",
-    "Đúng rồi! Khóa đó lỏng hơn!",
-    "Các khóa đánh trả! Cố lên!",
-    "Buồn ngủ quá... mau lên, các sao nhỏ.",
-    "Bay lên lại, sao nhỏ!",
-    "Tự do rồi! Cảm ơn các sao nhỏ!",
-    "Nào, các sao nhỏ, phá bầu trời!"
-  ]
+ "ZUZU": [
+  "Vo ve! ĐỨNG LẠI! Đường này do Ong chúa cai quản!",
+  "Vo ve! Xem kim chích của ta này! Vút, vút, vút!",
+  "Vo ve! Á! Cánh óng ánh của ta! Ta vừa đánh bóng xong!",
+  "Vo ve! ĐỦ RỒI! Mọi cánh, hết tốc lực, NGAY!",
+  "Vo ve! Đội trưởng Vex sẽ MÊ ta lắm cho xem!",
+  "Vo ve! Hí hí! Đội trưởng Vex thấy chưa? Thấy chưa?",
+  "Vo ve... tàu TẬP à?! Không công bằng gì hết! Hu hu...",
+  "Vo ve! Hoan hô, hoan hô! Bầu trời mới tinh!"
+ ],
+ "BOLO": [
+  "Ừm... chào tàu nhỏ. Không ai qua được Rùa Sắt đâu.",
+  "Ừm... hà hà. Mai của ta dày lắm, dày lắm.",
+  "Ừm? Hì hì... nhột quá!",
+  "Ừm?! Mai của ta! Mai của ta MẤT rồi! Nhanh, nhanh, nhanh lên!",
+  "Ừm... chậm... nhưng khỏe lắm, khỏe lắm.",
+  "Ừm... lần này mai cứng thắng rồi. Thử lại nhé, tàu nhỏ.",
+  "Ừm... mất mai rồi. Haizz... Brrr. Lạnh quá.",
+  "Ừm... từ từ... từ từ... HOAN HÔ!"
+ ],
+ "MIMI": [
+  "Ôi, chào bé trứng! Lại đây ngồi với mẹ nào!",
+  "Cái gì tròn cũng là trứng của mẹ! Tất cả luôn!",
+  "Hự! Nhẹ thôi, bé trứng, nhẹ thôi!",
+  "Giờ mẹ ôm CHẶT hơn nè, bé trứng! Ôm thật chặt!",
+  "Suỵt... bé trứng ơi, tới giờ ngủ rồi...",
+  "Đó! An toàn trong tổ mẹ rồi, bé trứng.",
+  "Ôi không! Bé trứng của mẹ... bay mất rồi! Hu hu...",
+  "Bay tốt nhé, bé trứng của mẹ! Mẹ tự hào lắm!"
+ ],
+ "LUMI": [
+  "Nhìn, nhìn! Là tớ, tớ đây! Lấp lánh, lấp lánh là TỚ!",
+  "Hi hi! Ai mới là thật? Tớ, tớ!",
+  "Á! Ánh sáng của tớ! Ánh sáng của tớ! Bị XƯỚC rồi!",
+  "Thêm gương! Thêm, thêm nữa! Mọi người nhìn tớ đi!",
+  "Đẹp quá... đẹp quá, tớ đẹp, đẹp ghê...",
+  "Gương thắng! Thắng, thắng! Cảm ơn, cảm ơn nha!",
+  "Nứt... nứt rồi. Nhưng vẫn đẹp, đẹp mà...",
+  "Sáng, sáng! Cả bầu trời mới cho tớ tỏa sáng!"
+ ],
+ "DUSTY": [
+  "Haizz... Xù! Xù! Bậc cửa này SẠCH, và phải sạch mãi!",
+  "Xù, xù! Không có tàu nào trước cửa ta!",
+  "Ái! Xù! Ta VỪA mới quét chỗ đó!",
+  "Đủ rồi! Tới giờ chổi to! XÙ!",
+  "Xù! Lau cánh trước đã! Thật tình!",
+  "Xù! Đó. Bậc cửa sạch lại rồi. Tốt.",
+  "Haizz... Xù... thôi được. Ta đi quét chỗ khác.",
+  "Xù! Hứ... hề hề, tiệc cũng vui đấy."
+ ],
+ "ARCHON": [
+  "DỪNG LẠI! Luật một: CHỈ một phi công!",
+  "Luật một: một mình. Luôn luôn một mình.",
+  "Hả?! Luật một: CẤM đánh vào cửa!",
+  "Luật một... ta ÉP MẠNH HƠN!",
+  "Luật một: một thì được. Hai là QUÁ NHIỀU!",
+  "Luật một: xin mời... chờ bên ngoài.",
+  "Luật một... đã SAI sao?",
+  "Luật MỚI: AI CŨNG được vào!"
+ ],
+ "TUBA": [
+  "Tu! Tu! Các khóa! Các khóa! NGUY HIỂM!",
+  "Tu! Không ai được chạm vào khóa! Không ai hết!",
+  "Tu?! Cái chuông của tớ! Tội nghiệp cái chuông! Tu!",
+  "Tu tu tu tu! BÁO ĐỘNG LỚN!",
+  "Tu! Tớ kêu to lắm, RẤT to!",
+  "Tu! Khóa an toàn! Giỏi lắm, Tuba!",
+  "Tuuu... Haizz. Thôi được. Tắt báo động.",
+  "Tu! Tu vui quá! TU TU!"
+ ],
+ "SKYBREAKER": [
+  "Các sao nhỏ... mấy cái khóa... làm ơn, cứu ta với!",
+  "Khóa của ta tự bắn đấy! Ta xin lỗi!",
+  "Đúng rồi! Khóa đó lỏng ra rồi! Nữa đi!",
+  "Các khóa đánh trả! Cố lên, các sao nhỏ!",
+  "Oáp... buồn ngủ quá... nhanh lên, các sao nhỏ...",
+  "Bay lên lại nào, sao nhỏ! Ta tin con mà!",
+  "TỰ DO! Ta tự do rồi! Cảm ơn các sao nhỏ!",
+  "Nào, các sao nhỏ... PHÁ TAN BẦU TRỜI!"
+ ]
 }

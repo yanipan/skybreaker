@@ -1,0 +1,274 @@
+{
+ "ZUZU": [
+  [
+   "Bzzz! BERHENTI di situ! Ratu Tawon yang berkuasa di jalur ini!",
+   "bossy, thrilled"
+  ],
+  [
+   "Bzzz! Lihat sengatku! Wus, wus, wus!",
+   "showing off, proud"
+  ],
+  [
+   "[gasp] Bzzz! Aaah! Sayapku yang berkilau! Baru saja kugosok!",
+   "shocked, outraged"
+  ],
+  [
+   "Bzzz! CUKUP! Semua sayap, kecepatan penuh, SEKARANG!",
+   "furious, shrill"
+  ],
+  [
+   "Bzzz! Kapten Vex pasti SUKA sekali padaku!",
+   "giddy, starstruck"
+  ],
+  [
+   "[giggle] Bzzz! Hihi! Kapten Vex lihat tadi? Lihat, kan?",
+   "delighted, giggly"
+  ],
+  [
+   "Bzzz... kapal LATIHAN?! Nggak adil banget! Huhu...",
+   "whiny, about to cry"
+  ],
+  [
+   "Bzzz! Hore, hore! Langit yang baru!",
+   "overjoyed"
+  ]
+ ],
+ "BOLO": [
+  [
+   "Hmmm... halo, kapal kecil. Tak ada yang bisa melewati Kura-kura Besi.",
+   "slow, proud, rumbling"
+  ],
+  [
+   "[chuckle] Hmmm... hehe. Cangkangku tebal sekali, tebal sekali.",
+   "content, cosy"
+  ],
+  [
+   "Hmmm? Hihi... geli!",
+   "amused, ticklish"
+  ],
+  [
+   "Hmmm?! Cangkangku! Cangkangku HILANG! Cepat, cepat, cepat!",
+   "sudden panic"
+  ],
+  [
+   "Hmmm... pelan... tapi sangat, sangat kuat.",
+   "calm, wise"
+  ],
+  [
+   "Hmmm... kali ini cangkang kuat menang. Coba lagi, kapal kecil.",
+   "gentle, kind"
+  ],
+  [
+   "Hmmm... tanpa cangkang. [sigh] Haah... Brrr. Dingin sekali.",
+   "shivering, sad"
+  ],
+  [
+   "Hmmm... pelan... pelan... HORE!",
+   "slow, then bursting with joy"
+  ]
+ ],
+ "MIMI": [
+  [
+   "Ooh, halo, telur kecil! Sini, duduk sama Mama!",
+   "delighted, gushing"
+  ],
+  [
+   "Semua yang bulat itu telurku! Semuanya!",
+   "loving, singsong"
+  ],
+  [
+   "Aduh! Pelan-pelan, telur kecil, pelan-pelan!",
+   "startled, gently scolding"
+  ],
+  [
+   "Sekarang Mama peluk lebih ERAT, telur kecil! Peluk kuat-kuat!",
+   "overflowing love, loud"
+  ],
+  [
+   "Ssst... telur kecil, waktunya bobok...",
+   "soft lullaby whisper"
+  ],
+  [
+   "Nah! Aman di sarangku, telur kecil.",
+   "cooing, happy"
+  ],
+  [
+   "Oh tidak! Telur kecilku... terbang pergi! Huhu...",
+   "heartbroken, tearful"
+  ],
+  [
+   "Terbang yang tinggi, telur kecilku! Mama bangga sekali!",
+   "proud, happy tears"
+  ]
+ ],
+ "LUMI": [
+  [
+   "Lihat, lihat! Ini aku, aku! Berkilau, berkilau, AKU!",
+   "dazzled by herself, squealing"
+  ],
+  [
+   "[giggle] Hihi! Yang mana yang asli? Aku, aku!",
+   "teasing, giggly"
+  ],
+  [
+   "[gasp] Aaah! Kilauku! Kilauku! TERGORES!",
+   "horrified"
+  ],
+  [
+   "Tambah cermin! Tambah, tambah! Semua lihat aku!",
+   "diva tantrum"
+  ],
+  [
+   "Cantik sekali... cantik, cantiknya aku...",
+   "dreamy, admiring herself"
+  ],
+  [
+   "Cermin menang! Menang, menang! Makasih, makasih!",
+   "triumphant pop star"
+  ],
+  [
+   "Retak... retak. Tapi tetap cantik, cantik...",
+   "shaky, trying to stay proud"
+  ],
+  [
+   "Berkilau, berkilau! Langit baru untuk berkilau!",
+   "ecstatic, singing"
+  ]
+ ],
+ "DUSTY": [
+  [
+   "[sigh] Haah... Hus! Hus! Teras ini BERSIH, dan harus tetap bersih!",
+   "grumpy, annoyed"
+  ],
+  [
+   "Hus, hus! Jangan ada kapal di terasku!",
+   "fussy, irritated"
+  ],
+  [
+   "Aduh! Hus! Aku BARU saja menyapu di situ!",
+   "outraged"
+  ],
+  [
+   "Sudah cukup! Waktunya sapu besar! HUS!",
+   "fed up, fired up"
+  ],
+  [
+   "Hus! Lap sayapmu dulu! Ya ampun!",
+   "nagging, exasperated"
+  ],
+  [
+   "Hus! Nah. Terasnya bersih lagi. Bagus.",
+   "satisfied grumble"
+  ],
+  [
+   "[sigh] Haah... Hus... ya sudah. Aku menyapu di tempat lain saja.",
+   "defeated, sulky"
+  ],
+  [
+   "Hus! Hmph... [chuckle] hehe, tapi pestanya seru juga.",
+   "grudging smile"
+  ]
+ ],
+ "ARCHON": [
+  [
+   "BERHENTI! Aturan pertama: HANYA satu pilot!",
+   "booming, stern"
+  ],
+  [
+   "Aturan pertama: sendiri. Selalu, selalu sendiri.",
+   "stern, smug"
+  ],
+  [
+   "[gasp] Hah?! Aturan pertama: DILARANG memukul pintu!",
+   "scandalized"
+  ],
+  [
+   "Aturan pertama... AKU TEKAN LEBIH KUAT!",
+   "furious, roaring"
+  ],
+  [
+   "Aturan pertama: satu boleh. Dua TERLALU BANYAK!",
+   "disapproving, counting"
+  ],
+  [
+   "Aturan pertama: silakan... tunggu di luar.",
+   "stiff, overly polite"
+  ],
+  [
+   "Aturan pertama... SALAH?",
+   "confused, shaken"
+  ],
+  [
+   "Aturan BARU: SEMUA boleh masuk!",
+   "joyful, booming"
+  ]
+ ],
+ "TUBA": [
+  [
+   "Tut! Tut! Kuncinya! Kuncinya! BAHAYA!",
+   "panicking, breathless"
+  ],
+  [
+   "Tut! Jangan ada yang sentuh kuncinya! Siapa pun!",
+   "frantic, bossy"
+  ],
+  [
+   "Tut?! Loncengku! Kasihan loncengku! Tut!",
+   "shocked squawk"
+  ],
+  [
+   "Tut tut tut tut! ALARM BESAR!",
+   "full panic"
+  ],
+  [
+   "Tut! Suaraku keras, SANGAT keras!",
+   "proud, loud"
+  ],
+  [
+   "Tut! Kunci aman! Kerja bagus, Tuba!",
+   "relieved, cheering himself"
+  ],
+  [
+   "Tuuut... [sigh] Haah. Oke. Alarm mati.",
+   "deflating, tired"
+  ],
+  [
+   "Tut! Tut senang! TUT TUT!",
+   "overjoyed"
+  ]
+ ],
+ "SKYBREAKER": [
+  [
+   "Bintang-bintang kecil... kuncinya... tolong, bantu aku!",
+   "strained, desperate plea"
+  ],
+  [
+   "Kunciku menembak sendiri! Maaf, ya!",
+   "apologetic, worried"
+  ],
+  [
+   "Ya! Kunci itu makin longgar! Lagi!",
+   "hopeful, excited"
+  ],
+  [
+   "Kuncinya melawan! Bertahanlah, bintang-bintang kecil!",
+   "straining, struggling"
+  ],
+  [
+   "[yawn] Hoahm... ngantuk sekali... cepat, bintang kecil...",
+   "sleepy, weak"
+  ],
+  [
+   "Ayo bangkit lagi, bintang kecil! Aku percaya padamu!",
+   "encouraging, warm"
+  ],
+  [
+   "BEBAS! Aku bebas! Terima kasih, bintang-bintang kecil!",
+   "overwhelmed with joy"
+  ],
+  [
+   "Sekarang, bintang-bintang kecil... PECAHKAN LANGIT!",
+   "triumphant, huge"
+  ]
+ ]
+}
