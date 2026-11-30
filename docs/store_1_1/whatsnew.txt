@@ -1,10 +1,10 @@
 The big 1.1 update:
 • A brand new story: The Sky Race. Kai races Captain Vex to the waking Skybreaker, with new pictures, animated clips and narration.
-• Every boss now has its own pilot, voice, talk window and entrance.
+• Every boss now has its own pilot, a lively voice, a talk window and an entrance.
 • The finale is new: break the gold locks to open the sky.
+• Join a friend faster: scan their co-op QR code in the game, or just with your phone's Camera app.
 • New look for the menus, shop and fight screen, plus a short controls guide on the first run.
 • During boss fights the top bars move aside so you can see the boss.
 • New sounds and music, cracking asteroids and a livelier shop.
-• All new text in 20 languages.
-• Fixes, including a save bug.
+• Fixes, including a save bug and a start screen that showed no buttons on some iPhones.
 Free. No ads and no purchases.
