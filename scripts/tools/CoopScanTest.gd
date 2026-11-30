@@ -4,6 +4,9 @@ extends Node
 ## never answered, no feed, a feed that is slow to appear, activation that
 ## fails and is retried, frames that never come, a frame with the 1.1.1 or the
 ## old invite QR, leaving the screen mid-wait, and iOS (no camera backend).
+## Since 30/11 (lane D) also the JOIN WITH CODE camera states read without a
+## prompt (granted: scanner at once; undetermined: camera button that asks;
+## denied: Settings button) and the iOS native scanner window seam.
 ## No network: the lobby client is a fake. The real camera path needs a phone
 ## (on-device script in docs/coop_links, lane A report).
 ## Run: HOME=<private> godot --headless --path . res://scenes/tools/CoopScanTest.tscn
@@ -35,6 +38,28 @@ class FakeCam extends RefCounted:
 	var stops: int = 0
 	var active: bool = false
 	var feed := RefCounted.new()
+	var cam_status: String = "granted"   ## status() answer (never prompts)
+	var native: bool = false             ## iOS plugin window instead of the in-game screen
+	var native_scans: Array = []         ## locales native_scan() was called with
+	var events: Array = []               ## take_event() answers, then ""
+	var settings_opened: int = 0
+	var settings_ok: bool = true
+
+	func status() -> String:
+		return cam_status
+
+	func has_native() -> bool:
+		return native
+
+	func native_scan(locale: String) -> void:
+		native_scans.append(locale)
+
+	func take_event() -> String:
+		return str(events.pop_front()) if not events.is_empty() else ""
+
+	func open_settings() -> bool:
+		settings_opened += 1
+		return settings_ok
 
 	func has_backend() -> bool:
 		return backend
@@ -278,6 +303,106 @@ func _run() -> void:
 	ui.call("_join_screen")
 	await _frames(2)
 	_check(_find(ui, "ScanQrCodeButton") != null, "--scan: SCAN QR CODE button offered")
+	lobby.set("scan_on_desktop", false)
+	await _done(ui)
+
+	# 12-18: JOIN WITH CODE reads the camera permission first, without a prompt.
+	lobby.set("scan_on_desktop", true)
+	# 12. Android, already allowed: the in-game scanner opens at once.
+	cam = FakeCam.new()
+	ui = _ui(cam)
+	ui.call("_join_entry")
+	await _frames(1)
+	_check(ui.get("scan_state") in ["starting", "looking"] and _find(ui, "ScanView") != null and _find(ui, "TypeTheCodeInsteadButton") != null, "granted (Android): JOIN WITH CODE opens the scanner at once, TYPE THE CODE INSTEAD kept", str(ui.get("scan_state")))
+	await _done(ui)
+
+	# 13. iOS, already allowed: the native window opens over the code entry; its
+	# TYPE THE CODE focuses the entry, closing leaves the screen as it was.
+	cam = FakeCam.new()
+	cam.native = true
+	ui = _ui(cam)
+	ui.set("cam_watch_secs", 0.05)
+	ui.call("_join_entry")
+	await _frames(1)
+	_check(cam.native_scans.size() == 1 and ui.get("scan_state") == "native" and _find(ui, "CodeEdit") != null and cam.requests == 0, "granted (iOS): native scanner asked for once, code entry under it", str(cam.native_scans))
+	cam.events = ["type"]
+	await _secs(0.2)
+	var edit := _find(ui, "CodeEdit")
+	_check(edit != null and edit.has_focus() and ui.get("scan_state") == "native_type", "native TYPE THE CODE: back on the code entry, focused", str(ui.get("scan_state")))
+	var btn := _find(ui, "ScanQrCodeButton")
+	_check(btn != null and cam.native_scans.size() == 1, "after the native window: SCAN QR CODE still offered, nothing reopened")
+	(btn as BaseButton).pressed.emit()
+	await _frames(1)
+	_check(cam.native_scans.size() == 2 and _find(ui, "CodeEdit") != null, "SCAN QR CODE again: the native window again, join screen kept")
+	await _done(ui)
+
+	# 14. Not asked yet (Android): no camera opens; the camera button asks, then scans.
+	cam = FakeCam.new()
+	cam.cam_status = "undetermined"
+	ui = _ui(cam)
+	ui.call("_join_entry")
+	await _frames(2)
+	btn = _find(ui, "ScanQrCodeButton")
+	_check(btn != null and _find(ui, "ScanView") == null and cam.requests == 0 and cam.monitoring == 0, "undetermined: code entry + camera button, no prompt, no camera")
+	(btn as BaseButton).pressed.emit()
+	await _secs(0.3)
+	_check(cam.requests == 1 and ui.get("scan_state") == "looking", "undetermined: the button asks and the scanner starts when allowed", "%d %s" % [cam.requests, ui.get("scan_state")])
+	await _done(ui)
+
+	# 15. Not asked yet (iOS): the button hands over to the plugin (it asks, then shows the window).
+	cam = FakeCam.new()
+	cam.cam_status = "undetermined"
+	cam.native = true
+	ui = _ui(cam)
+	ui.call("_join_entry")
+	await _frames(2)
+	_check(cam.native_scans.is_empty(), "undetermined (iOS): nothing opens by itself")
+	(_find(ui, "ScanQrCodeButton") as BaseButton).pressed.emit()
+	await _frames(1)
+	_check(cam.native_scans.size() == 1 and cam.requests == 0, "undetermined (iOS): the button asks the plugin (its own prompt)")
+	await _done(ui)
+
+	# 16. Refused before: a Settings button, the camera is never asked for.
+	cam = FakeCam.new()
+	cam.cam_status = "denied"
+	ui = _ui(cam)
+	ui.call("_join_entry")
+	await _frames(2)
+	var set_btn := _find(ui, "AllowCameraInSettingsButton")
+	var off_hint := _find(ui, "CameraOffHint") as Label
+	_check(set_btn != null and _find(ui, "ScanQrCodeButton") == null and off_hint != null and off_hint.text == tr("The camera is off for Skybreaker. Turn it on in your phone's Settings, or type the code."), "denied: ALLOW CAMERA IN SETTINGS + hint, no scan button")
+	(set_btn as BaseButton).pressed.emit()
+	await _frames(1)
+	_check(cam.settings_opened == 1 and cam.requests == 0 and cam.monitoring == 0 and cam.native_scans.is_empty(), "denied: the button opens Settings, no prompt, no camera")
+	await _done(ui)
+
+	# 17. Back from Settings with the camera on: the screen rebuilds with SCAN, typed text kept, nothing opens by itself.
+	cam = FakeCam.new()
+	cam.cam_status = "denied"
+	ui = _ui(cam)
+	ui.set("cam_watch_secs", 0.05)
+	ui.call("_join_entry")
+	await _frames(2)
+	(_find(ui, "CodeEdit") as LineEdit).text = "AB1"
+	cam.cam_status = "granted"
+	await _secs(0.2)
+	edit = _find(ui, "CodeEdit")
+	_check(_find(ui, "ScanQrCodeButton") != null and _find(ui, "AllowCameraInSettingsButton") == null and edit != null and (edit as LineEdit).text == "AB1" and _find(ui, "ScanView") == null, "status re-read: denied -> granted shows SCAN QR CODE, text kept, no auto-open")
+	await _done(ui)
+
+	# 18. Prompt refused (iOS): the plugin reports denied; the screen swaps to the Settings button.
+	cam = FakeCam.new()
+	cam.cam_status = "undetermined"
+	cam.native = true
+	ui = _ui(cam)
+	ui.set("cam_watch_secs", 0.05)
+	ui.call("_join_entry")
+	await _frames(2)
+	(_find(ui, "ScanQrCodeButton") as BaseButton).pressed.emit()
+	cam.cam_status = "denied"
+	cam.events = ["denied"]
+	await _secs(0.2)
+	_check(_find(ui, "AllowCameraInSettingsButton") != null and _find(ui, "CodeEdit") != null, "prompt refused: Settings button, still on the code entry")
 	lobby.set("scan_on_desktop", false)
 	await _done(ui)
 

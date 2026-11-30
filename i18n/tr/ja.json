@@ -480,5 +480,6 @@
  "Or point your phone's Camera app at your friend's QR code.": "またはスマホのカメラアプリで友達のQRコードを読み取ってください。",
  "ALLOW THE CAMERA TO SCAN THE CODE...": "コードを読み取るためにカメラを許可してください...",
  "The camera is off for Skybreaker. Turn it on in your phone's Settings, or type the code.": "Skybreakerのカメラがオフになっています。スマホの設定でオンにするか、コードを入力してください。",
- "THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.": "カメラを起動できませんでした。コードを入力してください。"
+ "THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.": "カメラを起動できませんでした。コードを入力してください。",
+ "ALLOW CAMERA IN SETTINGS": "設定でカメラを許可"
 }

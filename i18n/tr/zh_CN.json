@@ -480,5 +480,6 @@
  "Or point your phone's Camera app at your friend's QR code.": "或者用手机自带的相机应用扫描朋友的二维码。",
  "ALLOW THE CAMERA TO SCAN THE CODE...": "请允许使用相机来扫描代码……",
  "The camera is off for Skybreaker. Turn it on in your phone's Settings, or type the code.": "Skybreaker 的相机权限已关闭。请在手机设置中开启，或输入代码。",
- "THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.": "相机未能启动。请输入代码。"
+ "THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.": "相机未能启动。请输入代码。",
+ "ALLOW CAMERA IN SETTINGS": "在设置中允许使用相机"
 }

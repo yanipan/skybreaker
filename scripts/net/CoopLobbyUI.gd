@@ -57,6 +57,11 @@ func _ready() -> void:
 	layer = 31
 	api = LobbyApi.new()
 	add_child(api)
+	if OS.is_debug_build():
+		CamIO.dev_fake_scans.clear()
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--scan_fake="):
+				CamIO.dev_fake_scans.append(a.trim_prefix("--scan_fake="))
 
 
 func _exit_tree() -> void:
@@ -125,7 +130,7 @@ func open_menu() -> void:
 	for item in [
 		["PLAY NOW", "primary", _play_now, tr("Team up with another pilot right now.")],
 		["PLAY WITH A FRIEND", "secondary", _play_friend, tr("Get a code and send it to your friend.")],
-		["JOIN WITH CODE", "secondary", _join_screen, tr("Your friend has a code? Type it in here.")],
+		["JOIN WITH CODE", "secondary", _join_entry, tr("Your friend has a code? Type it in here.")],
 	]:
 		var card := SbKit.card("", "card")
 		var cb := SbKit.card_body(card)
@@ -290,12 +295,31 @@ func _code_tiles(code: String) -> HBoxContainer:
 
 # --- Join with a code ---
 
-func _join_screen() -> void:
+## Menu JOIN WITH CODE (owner, 30/11): when the camera is already allowed the
+## scanner opens straight away (Android: the in-game scanner; iOS: the native
+## window over this screen, its TYPE THE CODE / close land on the code entry).
+## Asked-for-nothing-yet and refused: the code entry with a camera button.
+func _join_entry() -> void:
+	_join_screen()
+	if camera_available() and cam_state == "granted":
+		_camera_go()
+
+
+## Camera permission as the join screen last read it (CamIO.status, never prompts):
+## granted, undetermined, denied, none (no camera found), unknown.
+var cam_state: String = ""
+## How often the join screen re-reads it (back from Settings / the prompt).
+var cam_watch_secs: float = 0.5
+
+
+func _join_screen(keep_text: String = "") -> void:
 	_leave_room()
 	var box := _screen(tr("JOIN WITH CODE"))
+	var gen: int = _gen
 	box.add_child(_kb_may_hide(SbKit.label(tr("Type the 6-character code\nyour friend sees on their screen.").replace("\n", " "), SbTheme.BODY, SbTheme.TEXT, "center", "para")))
 	var edit := _line_edit(tr("ROOM CODE"), 7)
 	edit.name = "CodeEdit"
+	edit.text = keep_text
 	box.add_child(edit)
 	var msg := _msg_label()
 	box.add_child(msg)
@@ -309,7 +333,22 @@ func _join_screen() -> void:
 	edit.text_submitted.connect(func(_t: String) -> void: go_join.call())
 	box.add_child(_kbutton("JOIN", "primary", go_join))
 	if camera_available():
-		box.add_child(_kbutton("SCAN QR CODE", "secondary", _scan_screen))
+		cam_state = str(cam.call("status"))
+		if cam_state == "denied":
+			# Refused before (iOS denied / restricted, Android "don't ask again"):
+			# the button opens this app's page in the phone's Settings.
+			var off := SbKit.label(tr("The camera is off for Skybreaker. Turn it on in your phone's Settings, or type the code."), SbTheme.SMALL, SbTheme.MUTED, "center", "para")
+			off.name = "CameraOffHint"
+			box.add_child(_kb_may_hide(off))
+			var settings_btn := _kbutton("ALLOW CAMERA IN SETTINGS", "primary", func() -> void: pass)
+			settings_btn.pressed.connect(func() -> void:
+				if not bool(cam.call("open_settings")):
+					SbKit.wiggle(off))
+			box.add_child(settings_btn)
+		else:
+			# Not asked yet: a clear camera button that asks, then scans.
+			box.add_child(_kbutton("SCAN QR CODE", "primary" if cam_state == "undetermined" else "secondary", _camera_go))
+		_watch_camera(gen, edit)
 	elif OS.has_feature("mobile"):
 		# No in-game camera on this phone (iOS, see CamIO.backend): the phone's
 		# own Camera app reads the invite QR and the link opens the game.
@@ -320,6 +359,35 @@ func _join_screen() -> void:
 	_text_screen(edit)		# buttons stay above the on-screen keyboard (OnlineUI)
 	if not camera_available():
 		edit.grab_focus.call_deferred()   # on a phone the keyboard would cover SCAN
+
+
+## Opens the scanner: iOS = the plugin's native window (plugins/deeplink/ios, it
+## asks for the camera first when needed); elsewhere the in-game scan screen.
+func _camera_go() -> void:
+	if bool(cam.call("has_native")):
+		scan_state = "native"
+		cam.call("native_scan", TranslationServer.get_locale())
+	else:
+		_scan_screen()
+
+
+## While the join screen is up: the native window's TYPE THE CODE focuses the code
+## entry; a changed camera permission (prompt answered, back from Settings)
+## rebuilds the screen with the right button, typed text kept.
+func _watch_camera(gen: int, edit: LineEdit) -> void:
+	while true:
+		await get_tree().create_timer(cam_watch_secs).timeout
+		if gen != _gen or not is_instance_valid(edit):
+			return
+		var ev: String = str(cam.call("take_event"))
+		if ev == "type":
+			edit.grab_focus()
+		if ev != "" and scan_state == "native":
+			scan_state = "native_" + ev
+		var st: String = str(cam.call("status"))
+		if st != cam_state:
+			_join_screen(edit.text)
+			return
 
 
 # --- Scan a friend's QR with this phone's camera ---
@@ -358,7 +426,7 @@ var _cam_feed: Object = null
 
 
 static func camera_available() -> bool:
-	return scan_on_desktop or (OS.has_feature("mobile") and CamIO.backend())
+	return scan_on_desktop or (OS.has_feature("mobile") and (CamIO.backend() or CamIO.native_scanner()))
 
 
 func _stop_camera() -> void:
@@ -423,6 +491,10 @@ func _scan_screen() -> void:
 		again.visible = state != "no_backend" and state != "no_camera"
 		_stop_camera()
 	if not bool(cam.call("has_backend")):
+		if bool(cam.call("has_native")):   # iOS with the plugin: its window, over the code entry
+			_join_screen()
+			_camera_go()
+			return
 		fail.call("no_backend", tr("Or point your phone's Camera app at your friend's QR code."))
 		return
 	# 1. Permission (Android asks here; desktop / macOS asks when the feed opens).
@@ -498,7 +570,89 @@ func _scan_screen() -> void:
 ## the same method names (duck typed).
 class CamIO extends RefCounted:
 	const ANDROID_CAMERA: String = "android.permission.CAMERA"
+	## Android: written on the first permission request, so "never asked" and
+	## "don't ask again" (both: no rationale) can be told apart without a prompt.
+	const ASKED_FILE: String = "user://camera_asked.txt"
+	## iOS plugin channel (plugins/deeplink/ios/DeepLink.mm, header comment).
+	const IOS_SCANNER_ENV: String = "SKYBREAKER_SCANNER"
+	const IOS_STATUS_ENV: String = "SKYBREAKER_CAMSTATUS"
+	const IOS_EVENT_ENV: String = "SKYBREAKER_SCAN_EVENT"
 	var _denied: bool = false
+
+	## iOS: the native scanner window (DeepLink plugin) is in this build.
+	static func native_scanner() -> bool:
+		return OS.get_name() == "iOS" and OS.get_environment(IOS_SCANNER_ENV) == "1"
+
+	func has_native() -> bool:
+		return native_scanner()
+
+	## The camera permission WITHOUT asking: granted, undetermined (may ask),
+	## denied (only Settings can change it), none (no camera), unknown.
+	func status() -> String:
+		match OS.get_name():
+			"iOS":
+				if not native_scanner():
+					return "unknown"
+				OS.shell_open("skybreaker://camstatus")   # the plugin refreshes the variable at once
+				var s: String = OS.get_environment(IOS_STATUS_ENV)
+				if s == "restricted":
+					return "denied"
+				return s if s != "" else "unknown"
+			"Android":
+				if ANDROID_CAMERA in OS.get_granted_permissions():
+					return "granted"
+				if not FileAccess.file_exists(ASKED_FILE):
+					return "undetermined"
+				return "undetermined" if _android_can_ask() else "denied"
+		return "granted"
+
+	## Android: false after "don't ask again" (or a second refusal on Android 11+).
+	static func _android_can_ask() -> bool:
+		if not Engine.has_singleton("AndroidRuntime"):
+			return true
+		var activity = Engine.get_singleton("AndroidRuntime").getActivity()
+		if activity == null:
+			return true
+		return bool(activity.shouldShowRequestPermissionRationale(ANDROID_CAMERA))
+
+	## DEV (debug builds, iOS Simulator slice of the plugin only): strings the
+	## native window plays as scans (`-- --scan_fake=<url>`, repeatable).
+	static var dev_fake_scans: PackedStringArray = []
+
+	## iOS: shows the native scanner (asks for the camera first if needed).
+	func native_scan(locale: String) -> void:
+		var url := "skybreaker://scan?lang=" + locale.uri_encode()
+		if OS.is_debug_build():
+			for f in dev_fake_scans:
+				url += "&fake=" + f.uri_encode()
+		OS.shell_open(url)
+
+	## iOS: what the native window last did (closed, type, found, denied), once.
+	func take_event() -> String:
+		if OS.get_name() != "iOS":
+			return ""
+		var e: String = OS.get_environment(IOS_EVENT_ENV)
+		if e != "":
+			OS.unset_environment(IOS_EVENT_ENV)
+		return e
+
+	## Opens this app's page in the phone's Settings. False when it could not.
+	func open_settings() -> bool:
+		if OS.get_name() == "iOS":
+			return native_scanner() and OS.shell_open("skybreaker://settings") == OK
+		if OS.get_name() != "Android" or not Engine.has_singleton("AndroidRuntime"):
+			return false
+		var activity = Engine.get_singleton("AndroidRuntime").getActivity()
+		if activity == null:
+			return false
+		var intent_class = JavaClassWrapper.wrap("android.content.Intent")
+		var uri_class = JavaClassWrapper.wrap("android.net.Uri")
+		var uri = uri_class.parse("package:" + str(activity.getPackageName()))
+		var intent = intent_class.Intent("android.settings.APPLICATION_DETAILS_SETTINGS", uri)
+		if intent == null or JavaClassWrapper.get_exception() != null:
+			return false
+		activity.startActivity(intent)
+		return JavaClassWrapper.get_exception() == null
 
 	## Does this engine build have a camera backend on this OS? Godot 4.6.3:
 	## modules/camera has none for iOS (see the notes above _scan_screen).
@@ -520,6 +674,10 @@ class CamIO extends RefCounted:
 		if OS.get_name() != "Android" or permission() == "granted":
 			return
 		_denied = false
+		if not FileAccess.file_exists(ASKED_FILE):
+			var f := FileAccess.open(ASKED_FILE, FileAccess.WRITE)
+			if f != null:
+				f.store_string("1")
 		if not tree.on_request_permissions_result.is_connected(_on_result):
 			tree.on_request_permissions_result.connect(_on_result)
 		OS.request_permission(ANDROID_CAMERA)
@@ -793,6 +951,20 @@ func dev_auto(action: String) -> void:
 			_scan_screen()
 		"joinscreen":
 			_join_screen()
+		"joinentry":   # the menu's JOIN WITH CODE (scanner at once when the camera is allowed)
+			_join_entry()
+		"nativescan":   # iOS: ask the plugin for its window whatever the permission (alert check)
+			_join_screen()
+			await get_tree().create_timer(1.5).timeout
+			cam.call("native_scan", TranslationServer.get_locale())
+		"camerabutton":   # JOIN WITH CODE, then its camera button pressed (iOS simulator check)
+			_join_screen()
+			await get_tree().create_timer(1.5).timeout
+			var b: Node = _root.find_child("ScanQrCodeButton", true, false) if _root != null else null
+			if b == null and _root != null:
+				b = _root.find_child("AllowCameraInSettingsButton", true, false)
+			if b != null:
+				(b as BaseButton).pressed.emit()
 		"join":
 			_screen(tr("JOIN WITH CODE"))
 			var gen: int = _gen

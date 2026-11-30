@@ -480,5 +480,6 @@
  "Or point your phone's Camera app at your friend's QR code.": "או כוונו את אפליקציית המצלמה של הטלפון לקוד ה-QR של החבר.",
  "ALLOW THE CAMERA TO SCAN THE CODE...": "אשרו גישה למצלמה כדי לסרוק את הקוד...",
  "The camera is off for Skybreaker. Turn it on in your phone's Settings, or type the code.": "המצלמה כבויה עבור Skybreaker. הפעילו אותה בהגדרות הטלפון, או הקלידו את הקוד.",
- "THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.": "המצלמה לא נפתחה. הקלידו את הקוד במקום."
+ "THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.": "המצלמה לא נפתחה. הקלידו את הקוד במקום.",
+ "ALLOW CAMERA IN SETTINGS": "אישור המצלמה בהגדרות"
 }

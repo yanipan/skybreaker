@@ -480,5 +480,6 @@
  "Or point your phone's Camera app at your friend's QR code.": "Ya da telefonunun Kamera uygulamasını arkadaşının QR koduna tut.",
  "ALLOW THE CAMERA TO SCAN THE CODE...": "KODU TARAMAK İÇİN KAMERAYA İZİN VER...",
  "The camera is off for Skybreaker. Turn it on in your phone's Settings, or type the code.": "Skybreaker için kamera kapalı. Telefonunun Ayarlar bölümünden aç ya da kodu yaz.",
- "THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.": "KAMERA AÇILMADI. KODU YAZ."
+ "THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.": "KAMERA AÇILMADI. KODU YAZ.",
+ "ALLOW CAMERA IN SETTINGS": "KAMERAYA AYARLARDAN İZİN VER"
 }

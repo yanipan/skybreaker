@@ -2,3 +2,4 @@ Or point your phone's Camera app at your friend's QR code.	Join-with-code screen
 ALLOW THE CAMERA TO SCAN THE CODE...	Scan screen status while the system camera-permission prompt is open
 The camera is off for Skybreaker. Turn it on in your phone's Settings, or type the code.	Scan screen, camera permission refused; Settings = the phone's system Settings app. Keep SKYBREAKER brand in Latin
 THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.	Scan screen status when the camera could not be switched on
+ALLOW CAMERA IN SETTINGS	Join-with-code screen button when the camera permission was refused before: opens this app's page in the phone's system Settings app

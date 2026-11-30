@@ -480,5 +480,6 @@
  "Or point your phone's Camera app at your friend's QR code.": "Или наведи приложение «Камера» на QR-код друга.",
  "ALLOW THE CAMERA TO SCAN THE CODE...": "РАЗРЕШИ КАМЕРУ, ЧТОБЫ СКАНИРОВАТЬ КОД...",
  "The camera is off for Skybreaker. Turn it on in your phone's Settings, or type the code.": "Камера для Skybreaker выключена. Включи её в настройках телефона или введи код.",
- "THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.": "КАМЕРА НЕ ЗАПУСТИЛАСЬ. ВВЕДИ КОД."
+ "THE CAMERA DID NOT START. TYPE THE CODE INSTEAD.": "КАМЕРА НЕ ЗАПУСТИЛАСЬ. ВВЕДИ КОД.",
+ "ALLOW CAMERA IN SETTINGS": "РАЗРЕШИТЬ КАМЕРУ В НАСТРОЙКАХ"
 }

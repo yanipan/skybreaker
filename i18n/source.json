@@ -1340,6 +1340,10 @@
   "context": "Scan screen status when the camera could not be switched on"
  },
  {
+  "key": "ALLOW CAMERA IN SETTINGS",
+  "context": "Join-with-code screen button when the camera permission was refused before: opens this app's page in the phone's system Settings app"
+ },
+ {
   "key": "HOW TO PLAY",
   "context": ""
  },

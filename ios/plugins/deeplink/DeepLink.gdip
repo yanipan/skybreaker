@@ -1,5 +1,6 @@
 ; Skybreaker deep links (1.1.1). Source + build: plugins/deeplink/ios/.
 ; Enabled in the iOS export preset as plugins/DeepLink=true.
+; Also the in-game QR scanner window (AVFoundation; NSCameraUsageDescription is in the preset).
 [config]
 name="DeepLink"
 binary="DeepLink.xcframework"
@@ -9,7 +10,7 @@ deinitialization="deeplink_plugin_deinit"
 [dependencies]
 linked=[]
 embedded=[]
-system=[]
+system=["AVFoundation.framework"]
 capabilities=[]
 files=[]
 linker_flags=[]
