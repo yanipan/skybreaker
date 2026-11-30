@@ -42,7 +42,7 @@ const KEYART_ANCHOR := Vector2(0.4, 0.3)
 const LOGO_PATH: String = "res://assets/sprites/ui/gamelogo.png"
 const SHIP_PATH: String = "res://assets/sprites/playership.png"
 ## The emblem sits in the middle band of its 1024x1024 image: only that band is drawn.
-const LOGO_REGION := Rect2(0, 176, 1024, 672)
+const LOGO_REGION := Rect2(0, 340, 1024, 344)
 
 ## SbPrefs keys of the staged reveal (display only, never in settings.cfg or the save).
 const PREF_STAGE := "menu_stage"			## "" (never opened), "new" (simple menu), "full" (had played before)

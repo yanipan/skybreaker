@@ -30,7 +30,7 @@ const MASCOT_PATH: String = "res://assets/sprites/brand/shimmy_mascot.png"
 const BRAND_FONT_PATH: String = "res://assets/fonts/Fredoka.ttf"
 const BRAND_WORD := "SHIMONSTER"
 ## Where the emblem's artwork is inside its 1024x1024 image (alpha box, measured): the rest is transparent.
-const LOGO_ART := Rect2(11, 187, 1001, 654)
+const LOGO_ART := Rect2(12, 369, 1000, 286)
 ## The mascot's artwork inside its 512x512 image.
 const MASCOT_ART := Rect2(56, 31, 402, 438)
 

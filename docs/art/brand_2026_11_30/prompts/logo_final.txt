@@ -1,0 +1,7 @@
+Wide landscape picture, 3:2. ONE final game title logo, centred, filling about 85% of the width, on a plain flat pure magenta #FF00FF background (it will be cut out, so the magenta must touch the logo directly). Redraw the reference logo (icy blue SKYBREAKER with the lightning crack) at full quality:
+- The word SKYBREAKER exactly, capital letters, spelled S-K-Y-B-R-E-A-K-E-R, nothing else.
+- Chunky bold slightly italic letters, sky-blue to white gradient face (#2A9DF4 to #9EDCFF) with a darker blue 3D bottom edge (#1767B8), crisp white highlights top-left.
+- One thick even dark navy outline (#0E1030) around the whole word, closed, so the cut-out is clean.
+- A jagged glowing cyan crack (#35E0FF, white core) splitting the word between SKY and BREAKER, with 5 or 6 small cyan glass shards flying off above and below, each shard with the same navy outline.
+- The glow stays INSIDE the navy outline: no soft glow, haze, sparkles or shadow spilling onto the magenta background.
+No other text, no slogan, no watermark, no background scenery.

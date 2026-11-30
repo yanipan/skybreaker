@@ -1,0 +1,8 @@
+Square picture, 1:1. A final mobile game APP ICON, redrawn from the first reference image (the ship-vs-boss concept) but SIMPLER and BOLDER so it reads at 60 pixels:
+- Full-bleed square artwork that fills the whole picture edge to edge. NO rounded corners, NO border, NO frame, NO white margin (the store rounds the corners itself).
+- Top half: the comic red raider boss ship with its big black-and-gold tricorn captain hat and cheeky angry face, drawn BIGGER (about 55% of the width), with only two side engines, fewer small parts. Red #D7263D, gunmetal, gold trim #FFC23D. Funny, not scary.
+- Bottom: the blue fighter ship from the second reference image, seen from behind pointing up, orange engine flames, firing two thick bright cyan laser beams (#35E0FF) that hit the boss with a white-cyan impact flash.
+- Background: simple deep navy space (#1B1F4B) with a few stars and a soft purple cloud band low down. Keep the background quiet.
+- Style: Arcade Cel, thick even dark navy outline #0E1030 on every object, cel shading (base, one hard shade, crisp white highlight), light from the top-left, saturated colours.
+- Keep both ships fully inside the picture with a little space around them so a rounded-corner mask does not cut them.
+No text, no letters, no logo, no watermark.

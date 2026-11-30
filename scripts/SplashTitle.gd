@@ -60,7 +60,7 @@ const PREF_DAY := "splash_full_day"
 ## Key art geometry (fractions of the 1080x1920 file; StartScreen's cover fit, KEYART_ANCHOR (0.4, 0.3)).
 const ART_SIZE := Vector2(1080, 1920)
 const ART_ANCHOR := Vector2(0.4, 0.3)
-const LOGO_REGION := Rect2(0, 176, 1024, 672)
+const LOGO_REGION := Rect2(0, 340, 1024, 344)
 ## Where each actor sits in the key art: centre (art px), scale (art px per sprite px), sprite box centre, turn.
 const SHIP_AT := Vector2(752, 817)
 const SHIP_SCALE := 0.562
