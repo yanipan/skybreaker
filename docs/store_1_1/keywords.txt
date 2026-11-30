@@ -1,0 +1,1 @@
+shmup,shooter,arcade,retro,space,vertical,co-op,bullet hell,story,online

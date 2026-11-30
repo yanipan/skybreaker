@@ -18,8 +18,8 @@ config/quit_on_go_back=false
 
 config/name="Skybreaker"
 config/description="Modern mobile vertical shoot-'em-up inspired by Raptor: Call of the Shadows."
-config/version="1.0.1"
-config/build="41"
+config/version="1.1.0"
+config/build="46"
 run/main_scene="res://scenes/main/Boot.tscn"
 run/flush_stdout_on_print.dedicated_server=true
 run/max_fps=60
