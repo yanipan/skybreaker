@@ -1,0 +1,10 @@
+Wide landscape picture, 3:2. A sheet of 6 different MOBILE GAME APP ICON concepts for a cartoon space shooter called Skybreaker, arranged in a neat grid of 3 columns and 2 rows. Each concept is a separate rounded-square app icon (iOS style corner radius) with its own full-bleed background, with wide plain white gaps between icons. Use the exact character and ship designs from the reference images. Style: Arcade Cel, thick even dark navy outline (#0E1030), cel shading with base + one hard shade + crisp white highlight, light from top-left, saturated colours, bold simple shapes that read at 60 pixels. Each icon needs ONE big focal subject filling most of the square, no small details, NO TEXT, no letters, no logos anywhere.
+Row 1:
+(1) "Hero face": close-up of Kai the pilot girl (dark brown skin #A86B45, three blush strokes on each cheek, orange goggles pushed up on dark spiky hair with a cyan streak, white headset) grinning confidently, filling the icon, the blue fighter ship streaking diagonally behind her shoulder, deep navy space background with a cyan crack of light.
+(2) "Breaking the sky": the blue fighter ship (from the reference) bursting upward through a sky that shatters like glass, cyan crack lines (#35E0FF) radiating out, glowing orange engine flame, deep blue background. No character.
+(3) "Cockpit": Kai inside the open canopy of the blue ship seen from the front, giving a thumbs-up, goggles down over her eyes, big orange goggle lenses reflecting stars.
+Row 2:
+(4) "Mascot": Zibbo the green frog-alien shopkeeper (from the reference) laughing, wearing brass goggles, holding up a gold star coin (#FFD23F), purple vest, on a cyan glowing background.
+(5) "Showdown": the blue ship at the bottom firing two bright cyan laser beams up at a big comic red raider ship with a huge tricorn-style captain hat and a cheeky face at the top, red #D7263D, gunmetal and gold trim; funny, not scary.
+(6) "Duo": Kai and Zibbo side by side cheering, Kai pumping a fist, Zibbo with arms up, the blue ship flying overhead, bright gradient background navy to cyan.
+Plain white background between the icons. No text anywhere.
