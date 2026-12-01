@@ -9,6 +9,7 @@ extends Node
 ##   Godot --path . --resolution 1290x2796 --position 0,0 -- --shots=phone
 ##   Godot --path . --resolution 2048x2732 --position 0,0 -- --shots=tablet
 ##   rm override.cfg
+## Or pass `-- --shots=phone69 --shotsize=1320x2868` (the window goes borderless at runtime).
 ## Add `--beats=boss,shop` after --shots to re-shoot only those beats.
 ## Android tablet is captured natively too: --resolution 1600x2560 --shots=tablet_android
 ##
@@ -62,7 +63,15 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out_dir))
 	# Silent capture; nothing here is heard by players.
 	AudioServer.set_bus_mute(0, true)
+	# Fake runs must never reach the play statistics server.
+	var tel: Node = get_node_or_null("/root/Telemetry")
+	if tel != null:
+		tel.set("enabled", false)
 	_backup_save()
+	# No first-run tips (SLIDE TO SWITCH GUNS ...) in store stills.
+	SbPrefs.file_path = "user://shotdirector_prefs.cfg"
+	SbPrefs.reread()
+	SbPrefs.set_tips_on(false)
 	call_deferred("_run")
 
 
@@ -72,6 +81,7 @@ func _process(delta: float) -> void:
 	if _player != null and is_instance_valid(_player):
 		_player._current_charge = _player.max_charge
 		_player._is_firing = true
+		_player.hp = _player.max_hp
 		if _sweep_enabled:
 			_sweep_t += delta
 			_player._target_position = _sweep_center + Vector2(sin(_sweep_t * 1.6) * _sweep_amp, sin(_sweep_t * 0.9) * 30.0)
@@ -94,13 +104,32 @@ func _process(delta: float) -> void:
 # --- Sequence ---
 
 func _run() -> void:
-	await _frames(30)
+	await _frames(10)
+	# Borderless at runtime (no override.cfg in the repo) so macOS does not
+	# clamp a tall window to the screen height. `--resolution` sets the size.
+	var want: Vector2i = get_window().size
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shotsize="):
+			var wh: PackedStringArray = a.substr(11).split("x")
+			want = Vector2i(int(wh[0]), int(wh[1]))
+	var win: Window = get_window()
+	win.borderless = true
+	win.mode = Window.MODE_WINDOWED
+	for attempt in 3:
+		win.size = want
+		win.position = Vector2i(0, 0)
+		await _frames(6)
+		await RenderingServer.frame_post_draw
+		print("ShotDirector: want %s window %s fb %s" % [want, win.size, get_viewport().get_texture().get_image().get_size()])
+		if get_viewport().get_texture().get_image().get_size() == want:
+			break
+	await _frames(20)
 	var img: Image = get_viewport().get_texture().get_image()
 	print("ShotDirector: mode=%s framebuffer=%s visible=%s" % [_mode, img.get_size(), get_viewport().get_visible_rect().size])
 	if _mode == "probe":
 		get_tree().quit()
 		return
-	for beat in ["title", "combat", "chaos", "beam", "torpedo", "boss", "shop", "story"]:
+	for beat in ["title", "combat", "chaos", "beam", "torpedo", "boss", "shop", "story", "coop", "coopmenu"]:
 		if _only.is_empty() or _only.has(beat):
 			await call("_beat_" + beat)
 	_keep_alive = false
@@ -118,7 +147,9 @@ func _run() -> void:
 
 
 func _beat_title() -> void:
-	GameState.has_active_run = true
+	# No first-launch name prompt over the title.
+	Online.name_asked = true
+	GameState.has_active_run = false
 	GameState.high_score = 128450
 	get_tree().paused = false
 	get_tree().change_scene_to_file(START_SCENE)
@@ -242,7 +273,7 @@ func _beat_boss() -> void:
 		var boss: Node = get_tree().get_first_node_in_group(&"bosses")
 		# Fight line lower than the default 200 px so the whole hull
 		# clears the HUD and the store headline band in a still.
-		boss._target_y = vs.y * 0.30
+		boss._target_y = vs.y * 0.36
 		var guard: int = 0
 		while not boss._entry_done and guard < 600:
 			await _frames(1)
@@ -306,6 +337,58 @@ func _beat_story() -> void:
 		cs.queue_free()
 		get_tree().paused = false
 		await _frames(2)
+
+
+## Co-op (1.1): this phone's ship plus a partner ship fed fake partner states
+## through Main's real co-op path (PartnerShip), both firing into a wave.
+func _beat_coop() -> void:
+	await _enter_main(15, PlayerScript.WeaponType.PHASER, 14)
+	_sweep(0.08)
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	_sweep_center = Vector2(vs.x * 0.66, vs.y * 0.74)
+	_player.position = _sweep_center
+	var names: Array = ["09_coop_a", "09_coop_b", "09_coop_c"]
+	var t: float = 0.0
+	for n in names:
+		for i in 4:
+			_spawner()._spawn_wave()
+			for k in 30:
+				t += 1.0 / 60.0
+				_partner_state(vs, t)
+				await _frames(1)
+		_pop_enemies(1)
+		for k in 8:
+			t += 1.0 / 60.0
+			_partner_state(vs, t)
+			await _frames(1)
+		await _snap(n)
+
+
+func _partner_state(vs: Vector2, t: float) -> void:
+	var pos := Vector2(vs.x * 0.32 + sin(t * 1.3) * vs.x * 0.06, vs.y * 0.70 + sin(t * 0.8) * 24.0)
+	_main._coop_on_partner_state(901, {"p": pos, "a": true, "w": 0, "l": 18, "f": true, "s": 2, "n": "NOVA_7"})
+	var ship = _main._partners.get(901)
+	if ship != null and is_instance_valid(ship):
+		var lb: Label = ship.get_node_or_null(^"NameLabel")
+		if lb != null:
+			lb.add_theme_font_size_override("font_size", 30)
+			lb.add_theme_constant_override("outline_size", 8)
+			lb.add_theme_color_override("font_outline_color", Color.BLACK)
+			lb.position = Vector2(-160.0, -100.0)
+			lb.size = Vector2(320.0, 40.0)
+
+
+func _beat_coopmenu() -> void:
+	Online.name_asked = true
+	GameState.has_active_run = false
+	get_tree().paused = false
+	get_tree().change_scene_to_file(START_SCENE)
+	await _frames(4)
+	await _wait(2.5)
+	var ss: Node = get_tree().current_scene
+	ss._coop_ui.open_menu()
+	await _wait(1.5)
+	await _snap("10_coop_menu")
 
 
 # --- Staging helpers ---
